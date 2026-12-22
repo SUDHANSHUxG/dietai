@@ -416,3 +416,23 @@ toggle for the visitor view and the paying-customer view.
 3. **Distribution, not features.** The standing rule is that features before the
    first payment are the wrong work. Everything above is a bug fix, a measurement
    fix, or an honesty fix — not new surface area. The next thing is traffic.
+
+
+## 22 Dec 2026 — bridge: keep the old payment page until the keys are on
+
+Branch `bridge/keep-payment-page-until-keys`, one commit on top of the 15 Nov update.
+
+Why: the Worker still has no Razorpay keys (`/api/health` says payments off), so the
+15 Nov update on its own would show "payments are being switched on" and nobody could buy.
+The live site still sells through the old Razorpay payment page.
+
+What changes: while the Worker says payments are off, the ₹99 button sends the buyer to the
+old payment page, its `/?premium=unlocked` return link unlocks as it does today, and an
+existing old unlock keeps working. Everything else is the 15 Nov update.
+
+Honest limit: the free-unlock link stays open during the bridge, exactly as on the live
+site today. It closes by itself the first time a browser sees `/api/health` report payments
+configured — no second deploy.
+
+Not run here: the browser checks in `tools/check.js` (no Chromium in this session). The
+checks around the old link and the old flag should be re-run before or after merging.

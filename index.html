@@ -1095,14 +1095,31 @@ var TOKEN_FMT=/^v1\.pay_[A-Za-z0-9]{6,40}\.\d{9,11}\.[a-f0-9]{64}$/;
 var PAY_LABEL='⚡ Unlock all 7 days — ₹99';
 function logEv(ev,meta){try{if(window.dietaiLog)window.dietaiLog(ev,meta);}catch(e){}}
 function readUnlock(){try{var u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||'null');return u&&typeof u.t==='string'&&TOKEN_FMT.test(u.t)?u:null;}catch(e){return null;}}
-function isPremium(){return !!readUnlock();}
+/* Bridge, until the Razorpay keys are on the Worker: the Worker answers "payments off", so
+   the button sends buyers to the old Razorpay payment page (as the site did before this
+   update) and its /?premium=unlocked return link still unlocks. The moment /api/health says
+   payments are configured, this browser remembers it (PAY_ON_KEY), the old flag stops
+   counting and everything below runs the verified flow — no second deploy needed. */
+var OLD_PAY_PAGE='https://pages.razorpay.com/dietai-premium';
+var LEGACY_KEY='dietai_premium',PAY_ON_KEY='dietai_pay_on';
+function payKnownOn(){try{return localStorage.getItem(PAY_ON_KEY)==='1';}catch(e){return false;}}
+function legacyUnlocked(){try{return !payKnownOn()&&localStorage.getItem(LEGACY_KEY)==='1';}catch(e){return false;}}
+/* Resolves true (keys are on), false (keys are missing) or null (couldn't tell). */
+function payHealth(){
+  return fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    var on=!!(d&&d.payments&&d.payments.configured);
+    if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
+    return on;
+  }).catch(function(){return payKnownOn()?true:null;});
+}
+function isPremium(){return !!readUnlock()||legacyUnlocked();}
 function unlockPayId(){var u=readUnlock();return u?u.t.split('.')[1]:null;}
 function saveUnlock(token){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:token,v:Date.now()}));localStorage.removeItem(PENDING_KEY);}catch(e){}}
 function dropUnlock(){try{localStorage.removeItem(UNLOCK_KEY);}catch(e){}}
 function readPending(){try{var p=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');return p&&/^order_[A-Za-z0-9]{6,40}$/.test(p.id)?p:null;}catch(e){return null;}}
 function clearPending(){try{localStorage.removeItem(PENDING_KEY);}catch(e){}}
-/* The old flag unlocked from the URL alone; it proves nothing, so it no longer counts. */
-try{localStorage.removeItem('dietai_premium');}catch(e){}
+/* The old flag unlocked from the URL alone. It stops counting once the keys are on. */
+if(payKnownOn()){try{localStorage.removeItem(LEGACY_KEY);}catch(e){}}
 
 /* POST JSON to the Worker. Resolves with the parsed body plus _status; rejects only on
    a network failure or a 15-second timeout. */
@@ -1151,6 +1168,12 @@ function startCheckout(){
   }).catch(function(e){
     payBusy(false);
     var why=(e&&e.error)||(e&&e.message)||'network';
+    if(why==='payments_not_configured'&&!payKnownOn()){
+      logEv('checkout_opened',{via:'payment_page'});
+      payMsg('Taking you to Razorpay\'s secure payment page…','ok');
+      setTimeout(function(){location.href=OLD_PAY_PAGE;},150);
+      return;
+    }
     logEv('checkout_error',{why:String(why).slice(0,40)});
     payMsg(why==='payments_not_configured'
       ?'Payments are being switched on right now — please try again in a few minutes.'
@@ -1260,8 +1283,8 @@ function restoreById(){
   },function(){b.disabled=false;b.textContent='Restore';payMsg('Couldn\'t reach our server — check your connection and try again.','err');});
 }
 function copyRestore(){
-  var u=readUnlock();if(!u){toast('Unlock the pack first.');return;}
-  var url='https://dietai.in/?restore='+encodeURIComponent(u.t);
+  var u=readUnlock();if(!u&&!legacyUnlocked()){toast('Unlock the pack first.');return;}
+  var url=u?'https://dietai.in/?restore='+encodeURIComponent(u.t):'https://dietai.in/?premium=unlocked';
   function done(){toast('Restore link copied — send it to yourself on WhatsApp.');logEv('restore_copied');}
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){prompt('Copy your restore link:',url);});return;}
@@ -1310,11 +1333,19 @@ function recheckUnlock(){
     },function(){payMsg('Couldn\'t reach our server — open your restore link again when you\'re online.','warn');});
   }
   if(legacy&&!isPremium()){
-    logEv('legacy_unlock_link');
-    setTimeout(function(){
-      var rb=$('restoreBox');if(rb)rb.open=true;
-      payMsg('That old unlock link no longer works on its own. If you paid, enter the payment ID from your Razorpay receipt below and your pack comes straight back.','warn');
-    },300);
+    payHealth().then(function(on){
+      if(on===true){
+        logEv('legacy_unlock_link');
+        var rb=$('restoreBox');if(rb)rb.open=true;
+        payMsg('That old unlock link no longer works on its own. If you paid, enter the payment ID from your Razorpay receipt below and your pack comes straight back.','warn');
+        return;
+      }
+      try{localStorage.setItem(LEGACY_KEY,'1');}catch(e){}
+      try{if(window.dietaiLogOnce)window.dietaiLogOnce('premium_unlocked',{via:'payment_page'});}catch(e){}
+      payMsg('');payBusy(false);renderPremium();
+      toast('🎉 Your week is unlocked below.');
+      var p=$('premium');if(p)p.scrollIntoView({behavior:'smooth'});
+    });
   }
 })();
 
@@ -1748,6 +1779,8 @@ renderTracker();renderWater();renderWeight();renderPremium();
 /* a customer back from their UPI app, or a weekly re-check of a saved unlock */
 if(!isPremium()&&readPending())checkPending({quiet:true});
 recheckUnlock();
+/* An old payment-page unlock stops counting once the keys are on: ask once per visit. */
+if(legacyUnlocked())payHealth().then(function(on){if(on===true){renderPremium();}});
 window.addEventListener('pageshow',function(){}); // no-op; keeps bfcache happy
 
 /* ---------- PWA: service worker + install nudge ---------- */
