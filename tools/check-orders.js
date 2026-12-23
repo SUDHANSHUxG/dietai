@@ -50,4 +50,12 @@ ok('the food type follows what is ordered', function () {
   assert.equal(t(['1 x Chicken Biryani', '1 x Mutton Biryani', '1 x Hyderabadi Biryani', '1 x Veg Burger', '1 x Masala Dosa']), 'Biryani loyalist');
   assert.equal(t(['1 x Masala Dosa', '1 x Idli Sambar', '1 x Rava Dosa', '1 x Chicken Biryani']), 'Dosa and idli devotee');
 });
+ok('shop orders are told apart from meals when no app is named', function () {
+  var a = D.analyse(read('amul toned milk 1 L, brown bread, tomato 1 kg - 210\nlays magic masala, coke 750 ml, kurkure - 160\nmoong dal 500 g, curd 400 g, bananas 6 - 190\npaneer 200 g, spinach 250 g, onion 1 kg - 230\nmaggi 4 pack, dairy milk silk - 180').orders);
+  assert.equal(a.groc.length, 5); assert.equal(a.food.length, 0); assert.equal(D.usuals(a).length, 0); assert.equal(a.money.groc, 970);
+  assert.equal(a.worst, 'sweet'); assert.notEqual(a.worst, a.best); assert.equal(D.foodType(a).name, 'Home stocker');
+  var h = D.habit(a); assert(/^b/.test(h.k) && h.to > a.score.value);
+  a = D.analyse(read('butter chicken, naan, coke 750 ml, water 1 l - 640\ncheese maggi, cold coffee - 180\nveg fried rice 500 g - 180\nmasala dosa - 90').orders);
+  assert.equal(a.food.length, 4);
+});
 console.log(N + ' checks passed');
