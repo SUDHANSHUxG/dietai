@@ -152,7 +152,9 @@ select option{background:#fff;color:var(--ink)}
 .unit-t button{font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:26px}
 .unit-t button.on{background:var(--g1);color:#fff}
 .ftin{display:flex;align-items:center;gap:6px}.ftin[hidden]{display:none}
-.ftin input{min-width:0;flex:1}.ftin span{font-size:13px;color:var(--muted);font-weight:700}
+.ftin input{min-width:0;flex:1;text-align:center;padding-left:8px;padding-right:8px}
+@media(max-width:480px){.grid-3.ftm > *{grid-column:1/-1}}
+.ftin span{font-size:13px;color:var(--muted);font-weight:700}
 .pace{margin-top:10px;padding:11px 13px;border-radius:12px;background:rgba(15,122,74,.08);border:1px solid rgba(15,122,74,.18);font-size:13.5px}
 .pace:empty{display:none}
 @media(max-width:400px){.meal{gap:10px;padding:12px}.meal .ic{width:36px;height:36px;font-size:17px}}
@@ -894,6 +896,7 @@ function setHUnit(u){
   else{$('height').value=ftInToCm();}
   hUnit=u;
   $('height').hidden=(u==='ft');$('ftin').hidden=(u!=='ft');
+  var hg=$('height').closest('.grid-3');if(hg)hg.classList.toggle('ftm',u==='ft');
   $('uCm').classList.toggle('on',u==='cm');$('uFt').classList.toggle('on',u==='ft');
   $('uCm').setAttribute('aria-pressed',u==='cm');$('uFt').setAttribute('aria-pressed',u==='ft');
   try{localStorage.setItem('dietai_hunit',u);}catch(e){}
@@ -929,10 +932,19 @@ function swapMeal(i){
   try{localStorage.setItem('dietai_plan',JSON.stringify(lastPlan));}catch(e){}
   renderDayPlan();
   renderPremium();
+  /* Someone who already unlocked the week sees it rebuilt with the swapped dish too. */
+  if(isPremium()&&lastWeek)buildWeek(true);
   var b=document.querySelectorAll('#mealPlan .swap');if(b[i])b[i].focus({preventScroll:true});
 }
 function generatePlan(){
-  if(hUnit==='ft'){$('height').value=ftInToCm();['hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});}
+  if(hUnit==='ft'){
+    ['hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
+    var fs=$('hFt').value.trim(),is=$('hIn').value.trim(),fv=Number(fs),iv=is===''?0:Number(is);
+    /* "5.7" is how many people write 5 ft 7; taken as 5.7 feet it would be 174 cm, not 170. Ask, don't guess. */
+    if(fs===''||!(fv%1===0)||fv<3||fv>7){markField('hFt','Enter feet as a whole number in the first box and inches in the second, e.g. 5 and 7.');return;}
+    if(!(iv%1===0)||iv<0||iv>11){markField('hIn','Inches should be a whole number from 0 to 11.');return;}
+    $('height').value=ftInToCm();
+  }
   var age=parseFloat($('age').value),h=parseFloat($('height').value),w=parseFloat($('weight').value);
   var act=parseFloat($('activity').value)||1.375;
   ['age','height','weight'].forEach(function(id){$(id).removeAttribute('aria-invalid');}); /* only the field at fault stays red */
@@ -992,7 +1004,7 @@ function generatePlan(){
 
   /* A new region or food preference starts from the default dishes again. */
   if(!lastPlan||lastPlan.region!==region||lastPlan.diet!==diet)swapOff=[0,0,0,0];
-  $('rPace').textContent=(goal==='lose'&&!floored)?'On paper, 500 kcal a day below maintenance is roughly 0.4 to 0.5 kg a week. Real results vary and usually slow down, so judge it over 3 to 4 weeks, not days.':(goal==='gain'?'On paper, 300 kcal a day above maintenance is roughly 0.25 kg a week. Pair it with strength training.':'');
+  $('rPace').textContent=(goal==='lose'&&bmiChk<18.5)?'Your BMI is already under 18.5, so losing more weight is not advised. Try the Maintain or Build muscle goal, and check with a doctor if you are unsure.':(goal==='lose'&&!floored)?'On paper, 500 kcal a day below maintenance is roughly 0.4 to 0.5 kg a week. Real results vary and usually slow down, so judge it over 3 to 4 weeks, not days.':((goal==='gain'&&!floored)?'On paper, 300 kcal a day above maintenance is roughly 0.25 kg a week. Pair it with strength training.':'');
   lastPlan={target:target,protein:protein,carbs:carbs,fat:fat,water:waterL,region:region,diet:diet,w:w,sw:swapOff.slice()};
   try{localStorage.setItem('dietai_plan',JSON.stringify(lastPlan));}catch(e){}
   renderDayPlan();
