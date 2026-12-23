@@ -47,6 +47,7 @@
   function goal(v) {
     try { if (v === undefined) { var o = JSON.parse(localStorage.getItem(GOAL) || 'null'); return o && DO[o.k] && o.n >= 1 && o.n <= 5 && o.t >= 0 && o.t <= o.n ? { k: o.k, n: Math.round(o.n), t: Math.round(o.t), diet: o.diet === 'n' || o.diet === 'e' ? o.diet : 'v' } : null; } if (v === null) localStorage.removeItem(GOAL); else localStorage.setItem(GOAL, JSON.stringify(v)); return true; } catch (e) { return null; }
   }
+  function today() { var d = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function nice(iso) { var p = iso.split('-'); return +p[2] + ' ' + MON[+p[1] - 1]; }
 
   /* ------------------------------------------------------------ getting orders in */
@@ -214,10 +215,10 @@
       el('p', {}, [el('span', { 'class': 'tag' + (v < 60 ? ' mid' : ''), text: label(v) }), up ? el('span', { 'class': 'small', text: plural(up - v, 'point') + ' to "' + label(up) + '"' }) : null]),
       el('h2', { id: 'real', text: reality(a) }),
       el('p', { 'class': 'type' }, ['Your food type: ', el('b', { text: ty.name }), '. ' + ty.line])]));
-    if (last) { var df = v - last.s; kids.push(el('p', { style: 'font-weight:700', text: df > 0 ? 'Up ' + df + ' since ' + nice(last.d) + '.' : df < 0 ? 'Down ' + -df + ' since ' + nice(last.d) + '.' : 'Same as on ' + nice(last.d) + '.' })); }
+    if (last && last.d < today()) { var df = v - last.s; kids.push(el('p', { style: 'font-weight:700', text: df > 0 ? 'Up ' + df + ' since ' + nice(last.d) + '.' : df < 0 ? 'Down ' + -df + ' since ' + nice(last.d) + '.' : 'Same as on ' + nice(last.d) + '.' })); }
     if (a.best) kids.push(el('p', { 'class': 'good', text: good(a) }));
     if (h) kids.push(el('div', { 'class': 'one' }, [el('h3', { text: 'The one change that helps most' }), el('p', {}, [habitText(h) + ', and the same ' + (shop(h.k) ? 'groceries' : 'orders') + ' go from ', el('b', { text: String(v) }), ' to ', el('b', { text: String(h.to) }), '.']),
-      S.sample || (g && g.k === h.k && g.t < g.n) ? null : el('button', { 'class': 'btn main sm', type: 'button', style: 'margin-top:12px', text: 'Try it in my next ' + (shop(h.k) ? '3 baskets' : h.n === 1 ? 'order' : Math.min(h.n, 5) + ' orders'), on: { click: function () { if (goal({ k: h.k, n: shop(h.k) ? 3 : Math.min(h.n, 5), t: 0, diet: a.diet })) { drawScore(); drawLast(); toast('Challenge on. Tick each order here'); } else toast('This browser doesn\'t allow saving'); } } })]));
+      S.sample || (g && g.k === h.k && g.t < g.n) ? null : el('button', { 'class': 'btn main sm', type: 'button', style: 'margin-top:12px', text: 'Try it in my next ' + (shop(h.k) ? '3 baskets' : h.n === 1 ? 'order' : Math.min(h.n, 5) + ' orders'), on: { click: function () { if (goal({ k: h.k, n: shop(h.k) ? 3 : Math.min(h.n, 5), t: 0, diet: a.diet })) { drawScore(); drawLast(); toast('Challenge on. Tick each ' + (shop(h.k) ? 'basket' : 'order') + ' here'); } else toast('This browser doesn\'t allow saving'); } } })]));
     if (g) kids.push(el('div', { 'class': 'one', id: 'goal' }, goalBox(g, function () { drawScore(); drawLast(); })));
     kids = kids.concat(shareBox(s, ty));
     kids.push(el('details', { style: 'margin-top:14px' }, [el('summary', { text: 'What\'s in each bowl' }), el('div', {}, [el('div', { 'class': 'bars' }, s.parts.map(function (p) {
@@ -269,7 +270,7 @@
     if (!m.foodN) { fill(box, kids.concat([el('p', { style: 'margin-top:8px', text: rs(m.groc) + ' on ' + plural(m.grocN, 'grocery order') + '.' })])); return; }
     var figs = [[rs(m.food), 'on ' + plural(m.foodN, 'food order') + (m.days && m.foodN === a.foodOrders.length ? ' in ' + m.days + ' days' : '')], [rs(m.avg), 'an order, on average']];
     if (m.perWeek) figs.push(['~' + rs(m.perWeek), 'a week at this pace']); else if (m.groc) figs.push([rs(m.groc), 'on ' + plural(m.grocN, 'grocery order')]);
-    kids.push(el('div', { 'class': 'figs', style: 'grid-template-columns:repeat(' + figs.length + ',1fr)' }, figs.map(function (f) { return el('div', {}, [el('b', { text: f[0] }), el('span', { text: f[1] })]); })));
+    kids.push(el('div', { 'class': 'figs', style: 'grid-template-columns:repeat(' + figs.length + ',minmax(0,1fr))' }, figs.map(function (f) { return el('div', {}, [el('b', { text: f[0] }), el('span', { text: f[1] })]); })));
     kids.push(el('p', { 'class': 'lab', text: 'How many people does one order feed?' }), seg('How many people does one order feed?', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], S.people, again('money', function (v) { S.people = v; })));
     kids.push(el('p', { 'class': 'lab', text: 'Compare with a home thali' }), seg('Compare with a home thali', [['veg', 'Veg thali'], ['nonveg', 'Chicken thali']], S.thali, again('money', function (v) { S.thali = v; })));
     var rate = D.THALI[S.thali], per = m.avg / S.people, top = Math.max(per, rate), times = Math.floor(m.avg / (rate * S.people));
@@ -349,8 +350,7 @@
     kids.push(el('a', { 'class': 'btn main', href: '/?' + reg + 'diet=' + ({ n: 'nonveg', e: 'egg', v: 'veg' }[a.diet]) + '#planner', text: 'Get my free home food plan' }));
     if (can) {
       kids.push(el('button', { 'class': 'btn ghost', type: 'button', text: 'Save this score and compare later', on: { click: function () {
-        var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
-        toast(store({ d: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), s: a.score.value, n: S.orders.length }) ? 'Saved on this phone' : 'This browser doesn\'t allow saving');
+        toast(store({ d: today(), s: a.score.value, n: S.orders.length }) ? 'Saved on this phone' : 'This browser doesn\'t allow saving');
       } } }));
     }
     kids.push(el('button', { 'class': 'btn ghost', type: 'button', text: S.sample ? 'Add my orders' : 'Start again', on: { click: function () { if (!S.sample) $('in').value = ''; toInput(); } } }));
