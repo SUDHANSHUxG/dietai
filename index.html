@@ -71,8 +71,8 @@ header::before{content:"";display:block;height:4px;background:linear-gradient(90
 .hero-art{position:relative}
 .hero-art svg{width:min(100%,390px);aspect-ratio:1/1;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 18px 26px rgba(120,72,20,.22))}
 .namaste{font-size:14px;font-weight:700;color:var(--c);margin-bottom:14px;line-height:1.9;word-spacing:2px}
-.namaste span{white-space:nowrap}.namaste span+span::before{content:"·";margin:0 7px;color:var(--dim)}
-@media(max-width:820px){.hero{padding:22px 0 20px;text-align:center}.hero-grid{grid-template-columns:1fr;gap:14px}.hero-art{order:-1}.hero-art svg{width:210px}.namaste{font-size:12.5px;margin-bottom:10px}}
+.namaste span{white-space:nowrap;display:inline-block}.namaste span+span::before{content:"·";margin:0 7px;color:var(--dim)}
+@media(max-width:820px){.hero{padding:22px 0 20px;text-align:center}.hero-grid{grid-template-columns:minmax(0,1fr);gap:14px}.hero-copy{min-width:0}.hero-art{order:-1}.hero-art svg{width:210px}.namaste{font-size:12.5px;margin-bottom:10px}}
 .hero .stage>*{opacity:0;transform:translateY(16px);animation:heroIn .8s cubic-bezier(.2,.8,.2,1) forwards}
 .hero .stage>*:nth-child(2){animation-delay:.15s}.hero .stage>*:nth-child(3){animation-delay:.3s}
 .hero .stage>*:nth-child(4){animation-delay:.45s}.hero .stage>*:nth-child(5){animation-delay:.6s}.hero .stage>*:nth-child(6){animation-delay:.75s}
