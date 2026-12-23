@@ -14,13 +14,13 @@
 <meta property="og:title" content="Diet AI — Free Indian diet plans for your region"/>
 <meta property="og:description" content="Personalised calorie & macro targets, region-wise Indian meal plans, water & weight tracker. Free and private."/>
 <meta property="og:url" content="https://dietai.in/"/>
-<meta property="og:image" content="https://dietai.in/og.png"/>
+<meta property="og:image" content="https://dietai.in/og-india.png"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Diet AI — Free Indian diet plans for your region"/>
 <meta name="twitter:description" content="Personalised calorie & macro targets, region-wise Indian meal plans, and trackers. Free and private."/>
-<meta name="twitter:image" content="https://dietai.in/og.png"/>
+<meta name="twitter:image" content="https://dietai.in/og-india.png"/>
 <link rel="manifest" href="/manifest.json"/>
-<link rel="apple-touch-icon" href="/icon-192.png"/>
+<link rel="apple-touch-icon" href="/app-192.png"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <link rel="icon" href="data:,"/>
@@ -145,6 +145,16 @@ select option{background:#fff;color:var(--ink)}
 .meal .ic{width:42px;height:42px;border-radius:12px;background:rgba(246,185,59,.22);display:grid;place-items:center;font-size:20px;flex-shrink:0}
 .meal .mt{font-weight:750}
 .meal .mi{color:var(--muted);font-size:13.5px;margin-top:2px}
+.meal .swap{margin-top:8px;font:inherit;font-size:12.5px;font-weight:700;color:var(--g1);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;min-height:32px}
+.meal .swap:active{transform:scale(.97)}
+.unit-t{display:inline-flex;margin-left:8px;border:1px solid var(--line);border-radius:999px;overflow:hidden;vertical-align:middle}
+.unit-t button{font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:26px}
+.unit-t button.on{background:var(--g1);color:#fff}
+.ftin{display:flex;align-items:center;gap:6px}.ftin[hidden]{display:none}
+.ftin input{min-width:0;flex:1}.ftin span{font-size:13px;color:var(--muted);font-weight:700}
+.pace{margin-top:10px;padding:11px 13px;border-radius:12px;background:rgba(15,122,74,.08);border:1px solid rgba(15,122,74,.18);font-size:13.5px}
+.pace:empty{display:none}
+@media(max-width:400px){.meal{gap:10px;padding:12px}.meal .ic{width:36px;height:36px;font-size:17px}}
 .meal .mk{margin-left:auto;font-weight:800;color:var(--g1);white-space:nowrap;font-size:13.5px;text-align:right}
 .hint{font-size:13px;color:var(--muted);margin-top:10px}
 /* premium */
@@ -486,7 +496,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
 
       <div class="grid grid-3" style="margin-top:14px">
         <div><label for="age">Age (years)</label><input id="age" type="number" min="18" max="100" placeholder="28" value="28" inputmode="numeric"></div>
-        <div><label for="height">Height (cm)</label><input id="height" type="number" min="120" max="230" placeholder="170" value="170" inputmode="numeric"></div>
+        <div><label for="height">Height <span class="unit-t" role="group" aria-label="Height unit"><button type="button" id="uCm" class="on" aria-pressed="true" onclick="setHUnit('cm')">cm</button><button type="button" id="uFt" aria-pressed="false" onclick="setHUnit('ft')">ft</button></span></label><input id="height" type="number" min="120" max="230" placeholder="170" value="170" inputmode="numeric" aria-label="Height in centimetres"><div class="ftin" id="ftin" hidden><input id="hFt" type="number" min="3" max="7" value="5" inputmode="numeric" aria-label="Height, feet"><span>ft</span><input id="hIn" type="number" min="0" max="11" value="7" inputmode="numeric" aria-label="Height, inches"><span>in</span></div></div>
         <div><label for="weight">Weight (kg)</label><input id="weight" type="number" min="30" max="300" placeholder="72" value="72" inputmode="decimal"></div>
       </div>
 
@@ -510,6 +520,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
           <div class="bstat"><div class="v" id="rWater" style="color:var(--w)">—</div><div class="n">Water / day</div></div>
         </div>
         <p class="hint" id="rNote"></p>
+        <div class="pace" id="rPace"></div>
 
         <h2 style="margin:22px 0 4px;font-size:18px" id="mealHead">🍽️ Your day, your region</h2>
         <p class="lead" style="margin-bottom:12px" id="mealSub">Matched to your region &amp; food preference — swap anything you like.</p>
@@ -820,6 +831,12 @@ document.querySelectorAll('#goalSeg button').forEach(function(b){
    (the free preview, the paid week, the share text) used to assign the saved
    plan's region/diet to these globals, which desynced them from the buttons on
    screen: a returning visitor saw "Veg" highlighted and got a non-veg plan. */
+/* "Swap dish": one offset per meal slot (breakfast, lunch, dinner, snack), added to the
+   day index when a dish is picked. It is saved with the plan and read by buildDay, so the
+   free Monday, the share text and the paid week all show the same swapped dishes.
+   All zeros = the plan exactly as before. */
+var swapOff=(lastPlan&&Array.isArray(lastPlan.sw)&&lastPlan.sw.length===4)?lastPlan.sw.map(function(n){return Math.abs(parseInt(n,10))||0;}):[0,0,0,0];
+function slotCount(slotArr,dt){var tags=allowedTags(dt);var n=slotArr.filter(function(m){return tags.indexOf(m.g)>=0;}).length;return n||slotArr.filter(function(m){return m.g==='v';}).length;}
 function allowedTags(dt){dt=dt||diet;return dt==='veg'?['v']:dt==='egg'?['v','e']:['v','e','n'];}
 function pickMeal(slotArr,dayIdx,preferProtein,dt){
   var tags=allowedTags(dt);
@@ -853,7 +870,8 @@ function fitDay(meals,baseK,target,protein,dt){
 }
 function buildDay(dayIdx,target,protein,rg,dt){
   var R=REGIONS[rg||region].meals,highP=protein>=100;
-  var meals=[["Breakfast","🌅",pickMeal(R.B,dayIdx,false,dt)],["Lunch","☀️",pickMeal(R.L,dayIdx,highP,dt)],["Dinner","🌙",pickMeal(R.D,dayIdx+1,highP,dt)],["Snack","🍎",pickMeal(R.S,dayIdx,highP,dt)]];
+  var so=swapOff;
+  var meals=[["Breakfast","🌅",pickMeal(R.B,dayIdx+so[0],false,dt)],["Lunch","☀️",pickMeal(R.L,dayIdx+so[1],highP,dt)],["Dinner","🌙",pickMeal(R.D,dayIdx+1+so[2],highP,dt)],["Snack","🍎",pickMeal(R.S,dayIdx+so[3],highP,dt)]];
   var k=0,p=0;meals.forEach(function(m){k+=m[2].k;p+=m[2].p;});
   var f=fitDay(meals,k,target,protein,dt||diet);
   var ex=extraFor(target,target-f.totK);
@@ -865,7 +883,55 @@ function buildDay(dayIdx,target,protein,rg,dt){
 var MIN_AGE=18;
 function markField(id,msg){var el=$(id);if(el){el.setAttribute('aria-invalid','true');el.focus();}toast(msg);}
 function fieldOk(id,v,lo,hi,msg){if(v<lo||v>hi){markField(id,msg);return false;}return true;}
+/* Height in feet and inches: most people here know "5 ft 7", not "170 cm". The cm box
+   stays the single source of truth; the ft/in boxes just fill it in. */
+var hUnit='cm';
+function ftInToCm(){var f=parseFloat($('hFt').value)||0,i=parseFloat($('hIn').value)||0;return Math.round(f*30.48+i*2.54);}
+function setHUnit(u){
+  if(u===hUnit)return;
+  if(u==='ft'){var cm=parseFloat($('height').value)||170,tot=Math.round(cm/2.54);$('hFt').value=Math.floor(tot/12);$('hIn').value=tot%12;}
+  else{$('height').value=ftInToCm();}
+  hUnit=u;
+  $('height').hidden=(u==='ft');$('ftin').hidden=(u!=='ft');
+  $('uCm').classList.toggle('on',u==='cm');$('uFt').classList.toggle('on',u==='ft');
+  $('uCm').setAttribute('aria-pressed',u==='cm');$('uFt').setAttribute('aria-pressed',u==='ft');
+  try{localStorage.setItem('dietai_hunit',u);}catch(e){}
+}
+try{if(localStorage.getItem('dietai_hunit')==='ft')setHUnit('ft');}catch(e){}
+/* Draws the free day from the saved plan. Used by generatePlan and by Swap dish. */
+function renderDayPlan(){
+  if(!lastPlan)return;
+  var target=lastPlan.target,protein=lastPlan.protein,rg=lastPlan.region,dt=lastPlan.diet,R=REGIONS[rg].meals,slots=[R.B,R.L,R.D,R.S];
+  var day=buildDay(0,target,protein,rg,dt);
+  var host=$('mealPlan'),html='';
+  day.meals.forEach(function(m,i){
+    var sk=Math.round(m[2].k*day.scale),sp=Math.round(m[2].p*day.scale);
+    html+='<div class="meal" style="animation-delay:'+(i*90)+'ms"><div class="ic">'+m[1]+'</div><div><div class="mt">'+esc(m[0])+' — '+esc(m[2].t)+'</div><div class="mi">'+esc(m[2].d)+'</div>'+(slotCount(slots[i],dt)>1?'<button type="button" class="swap" onclick="swapMeal('+i+')" aria-label="Swap '+esc(m[0]).toLowerCase()+' for another dish">↻ Swap dish</button>':'')+'</div><div class="mk">'+sk+' kcal<br><span style="color:var(--p)">'+sp+'g P</span></div></div>';
+  });
+  var tu=day.tu;
+  if(tu)html+='<div class="meal" style="animation-delay:400ms;border-color:rgba(90,162,255,.35)"><div class="ic" style="background:rgba(90,162,255,.14)">➕</div><div><div class="mt">Protein top-up</div><div class="mi">'+esc(topUpText(tu))+'</div></div><div class="mk" style="color:var(--p)">'+(tu.kcal?tu.kcal+' kcal<br>':'')+'+'+tu.got+'g P</div></div>';
+  var ex=day.ex;
+  if(ex)html+='<div class="meal" style="animation-delay:460ms;border-color:rgba(255,184,77,.35)"><div class="ic" style="background:rgba(255,184,77,.14)">🥛</div><div><div class="mt">Extra to reach your target</div><div class="mi">'+esc(ex.combo.join(' + '))+' — eat it as a snack or with any meal</div></div><div class="mk">'+ex.kcal+' kcal<br><span style="color:var(--p)">+'+ex.got+'g P</span></div></div>';
+  host.innerHTML=html+dayTotalHTML(day);
+  $('mealHead').textContent='🍽️ Your day — '+REGIONS[rg].n+(rg==='pan'?'':' India')+' style';
+  var pct=Math.round(Math.abs(1-day.scale)*100),withs=[];
+  if(tu&&tu.kcal)withs.push('the protein top-up');if(ex)withs.push('the extra');
+  $('portionNote').textContent=day.scale.toFixed(2)==='1.00'?'Portions as described hit your target'+(withs.length?', with '+withs.join(' and ')+' counted':'')+'.':
+    'Portions scaled ×'+day.scale.toFixed(2)+' so the day'+(withs.length?', with '+withs.join(' and ')+',':'')+' fits your '+target.toLocaleString()+' kcal target — eat about '+pct+'% '+(day.scale<1?'less':'more')+' rice/roti than written.';
+}
+function swapMeal(i){
+  if(!lastPlan)return;
+  var R=REGIONS[lastPlan.region].meals,n=slotCount([R.B,R.L,R.D,R.S][i],lastPlan.diet);
+  if(n<2)return;
+  swapOff[i]=(swapOff[i]+1)%n;
+  lastPlan.sw=swapOff.slice();
+  try{localStorage.setItem('dietai_plan',JSON.stringify(lastPlan));}catch(e){}
+  renderDayPlan();
+  renderPremium();
+  var b=document.querySelectorAll('#mealPlan .swap');if(b[i])b[i].focus({preventScroll:true});
+}
 function generatePlan(){
+  if(hUnit==='ft'){$('height').value=ftInToCm();['hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});}
   var age=parseFloat($('age').value),h=parseFloat($('height').value),w=parseFloat($('weight').value);
   var act=parseFloat($('activity').value)||1.375;
   ['age','height','weight'].forEach(function(id){$(id).removeAttribute('aria-invalid');}); /* only the field at fault stays red */
@@ -877,7 +943,8 @@ function generatePlan(){
   if(!fieldOk('age',age,MIN_AGE,100,age<MIN_AGE
       ?"Diet AI's calorie formulas are for adults. If you're under 18, please ask a doctor or dietitian — growing bodies need different targets."
       :'Please enter an age between 18 and 100.'))return;
-  if(!fieldOk('height',h,120,230,'Height looks off — enter it in centimetres, e.g. 170.'))return;
+  if(hUnit==='ft'){if(h<120||h>230){markField('hFt','Height looks off — check the feet and inches, e.g. 5 ft 7 in.');return;}}
+  else if(!fieldOk('height',h,120,230,'Height looks off — enter it in centimetres, e.g. 170.'))return;
   if(!fieldOk('weight',w,30,300,'Weight looks off — enter it in kilograms, e.g. 72.'))return;
   var bmiChk=w/Math.pow(h/100,2);
   if(bmiChk<12||bmiChk>80){markField('weight','Those height and weight numbers don\'t fit together — please check both.');return;}
@@ -922,25 +989,12 @@ function generatePlan(){
   $('rWater').textContent=waterL.toFixed(2).replace(/\.?0+$/,'')+' L';
   $('rNote').innerHTML="Estimated maintenance: <b>"+Math.round(tdee).toLocaleString()+" kcal</b>. BMI is a rough screen, not a diagnosis."+(floored?" We raised your target to "+floor+" kcal, the lowest this planner goes. For a lower target, talk to a doctor or registered dietitian.":"");
 
-  var day=buildDay(0,target,protein);
-  var host=$('mealPlan'),html='';
-  day.meals.forEach(function(m,i){
-    var sk=Math.round(m[2].k*day.scale),sp=Math.round(m[2].p*day.scale);
-    html+='<div class="meal" style="animation-delay:'+(i*90)+'ms"><div class="ic">'+m[1]+'</div><div><div class="mt">'+esc(m[0])+' — '+esc(m[2].t)+'</div><div class="mi">'+esc(m[2].d)+'</div></div><div class="mk">'+sk+' kcal<br><span style="color:var(--p)">'+sp+'g P</span></div></div>';
-  });
-  var tu=day.tu;
-  if(tu)html+='<div class="meal" style="animation-delay:400ms;border-color:rgba(90,162,255,.35)"><div class="ic" style="background:rgba(90,162,255,.14)">➕</div><div><div class="mt">Protein top-up</div><div class="mi">'+esc(topUpText(tu))+'</div></div><div class="mk" style="color:var(--p)">'+(tu.kcal?tu.kcal+' kcal<br>':'')+'+'+tu.got+'g P</div></div>';
-  var ex=day.ex;
-  if(ex)html+='<div class="meal" style="animation-delay:460ms;border-color:rgba(255,184,77,.35)"><div class="ic" style="background:rgba(255,184,77,.14)">🥛</div><div><div class="mt">Extra to reach your target</div><div class="mi">'+esc(ex.combo.join(' + '))+' — eat it as a snack or with any meal</div></div><div class="mk">'+ex.kcal+' kcal<br><span style="color:var(--p)">+'+ex.got+'g P</span></div></div>';
-  host.innerHTML=html+dayTotalHTML(day);
-  $('mealHead').textContent='🍽️ Your day — '+REGIONS[region].n+(region==='pan'?'':' India')+' style';
-  var pct=Math.round(Math.abs(1-day.scale)*100),withs=[];
-  if(tu&&tu.kcal)withs.push('the protein top-up');if(ex)withs.push('the extra');
-  $('portionNote').textContent=day.scale.toFixed(2)==='1.00'?'Portions as described hit your target'+(withs.length?', with '+withs.join(' and ')+' counted':'')+'.':
-    'Portions scaled ×'+day.scale.toFixed(2)+' so the day'+(withs.length?', with '+withs.join(' and ')+',':'')+' fits your '+target.toLocaleString()+' kcal target — eat about '+pct+'% '+(day.scale<1?'less':'more')+' rice/roti than written.';
-
-  lastPlan={target:target,protein:protein,carbs:carbs,fat:fat,water:waterL,region:region,diet:diet,w:w};
+  /* A new region or food preference starts from the default dishes again. */
+  if(!lastPlan||lastPlan.region!==region||lastPlan.diet!==diet)swapOff=[0,0,0,0];
+  $('rPace').textContent=(goal==='lose'&&!floored)?'On paper, 500 kcal a day below maintenance is roughly 0.4 to 0.5 kg a week. Real results vary and usually slow down, so judge it over 3 to 4 weeks, not days.':(goal==='gain'?'On paper, 300 kcal a day above maintenance is roughly 0.25 kg a week. Pair it with strength training.':'');
+  lastPlan={target:target,protein:protein,carbs:carbs,fat:fat,water:waterL,region:region,diet:diet,w:w,sw:swapOff.slice()};
   try{localStorage.setItem('dietai_plan',JSON.stringify(lastPlan));}catch(e){}
+  renderDayPlan();
   $('planResults').classList.add('show');
   $('planResults').scrollIntoView({behavior:'smooth',block:'nearest'});
   renderWater();

@@ -1,6 +1,6 @@
 /* Diet AI service worker — offline-first for the app shell */
-var CACHE = 'dietai-v7'; /* v7: warm light redesign */
-var ASSETS = ['/', '/index.html', '/events.js', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+var CACHE = 'dietai-v8'; /* v8: swap dish, ft/in height, logo-free app icon */
+var ASSETS = ['/', '/index.html', '/events.js', '/manifest.json', '/app-192.png', '/app-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(

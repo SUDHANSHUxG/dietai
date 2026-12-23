@@ -292,7 +292,7 @@ ${HTTPS_JS}
 <meta property="og:title" content="${esc(g.title)}">
 <meta property="og:description" content="${esc(g.desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image" content="${SITE}/og-india.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
@@ -429,7 +429,7 @@ ${HTTPS_JS}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image" content="${SITE}/og-india.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
@@ -538,7 +538,7 @@ ${HTTPS_JS}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image" content="${SITE}/og-india.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
@@ -660,7 +660,7 @@ ${HTTPS_JS}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image" content="${SITE}/og-india.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
