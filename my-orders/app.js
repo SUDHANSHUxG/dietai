@@ -68,6 +68,7 @@
       if (!text.trim()) { say('Paste your AI app\'s answer first, or type a few orders.'); $('in').focus(); return; }
       var r = D.parse(text, { now: new Date() });
       if (!r.orders.length) {
+        $('res').hidden = true;
         say(/Reply with one code block/.test(text) ? 'That\'s our prompt, not the answer. Paste it into your AI app first, then bring its reply back here.'
           : r.cancelled ? 'Those orders were all cancelled, so there is nothing to score.'
           : r.refused ? 'Your AI app said it can\'t see your orders. Attach screenshots of your order pages there and send the prompt again, then paste its new answer here.'
@@ -90,7 +91,8 @@
     var s = a.score, c = s.c, m = s.n.meals, e = s.n.eaten, b = s.n.basketItems, food = s.parts.every(function (p) { return p.k !== a.worst || p.from === 'f'; });
     var of = function (n, one, many) { return (n === 0 ? 'None' : n < b / 3 ? 'Only ' + n : String(n)) + ' of ' + b + ' groceries ' + (n === 1 ? one : many) + '.'; };
     var meals = function (n, had) { return m === 1 ? 'The one meal here had ' + (n ? '' : 'no ') + (n ? 'a ' : '') + had + '.' : only(n, m) + ' of your ' + m + ' meals had a ' + had + '.'; };
-    if (!a.worst || s.value >= 90) return a.groc.length > a.food.length ? 'Your baskets hold most of what a good home thali needs.' : c.full >= m * .6 ? 'Your orders look a lot like a good home thali.' : 'These orders hold up well.';
+    if (!a.worst || (s.value >= 90 && !s.snacky)) return a.groc.length > a.food.length ? 'Your baskets hold most of what a good home thali needs.' : c.full >= m * .6 ? 'Your orders look a lot like a good home thali.' : 'These orders hold up well.';
+    if (s.snacky) return s.junk + ' of your ' + e + ' orders were only a snack or a sweet.';
     if (s.light) return 'Lots of vegetables, but these plates are light on dal, curd, roti or rice.';
     if (a.worst === 'veg') return food ? meals(c.vegFull, 'proper serving of vegetables') : of(c.bVeg, 'was a vegetable or fruit', 'were vegetables or fruit');
     if (a.worst === 'pro') return food ? meals(c.proFull, 'proper serving of protein') : of(c.bPro, 'was a protein food', 'were protein foods');
@@ -216,7 +218,7 @@
     if (!a.enough) {
       var why = a.why === 'few' ? ['Almost there: add ' + plural(3 - n, 'more order') + ' for a score.', 'One or two orders can\'t say much about how you eat.']
         : a.why === 'unread' ? ['We couldn\'t read enough of the names to score this fairly.', 'Tell us what they are below and the score will appear.']
-        : ['These are mostly snacks or sweets, so there\'s no fair score yet.', 'Add some of your meal orders too. A treat isn\'t a diet.'];
+        : ['Almost there: a fair score needs at least 3 full meals.', (a.full ? 'These orders have ' + a.full + '. The rest are' : 'These orders are') + ' snacks, sweets or drinks. Add some of your meal orders too.'];
       fill(box, [el('h2', { id: 'real', text: why[0] }), el('p', { 'class': 'sub', style: 'margin-top:8px', text: why[1] }), a.why === 'few' ? el('p', { style: 'margin-top:12px' }, [el('button', { 'class': 'btn ghost sm', type: 'button', text: 'Add more orders', on: { click: toInput } })]) : null]);
       return;
     }
@@ -237,7 +239,7 @@
       var w = Math.round(p.share * 100);
       return el('div', { 'class': 'bar' }, [el('div', { 'class': 't' }, [el('span', { text: p.name }), el('span', { text: p.pts + ' / ' + p.max })]),
         el('div', { 'class': 'trk', 'aria-hidden': 'true' }, [el('i', { 'class': w >= 70 ? '' : w >= 35 ? 'mid' : 'low', style: 'width:' + Math.max(w, 2) + '%' })]), el('div', { 'class': 'small', text: detail(p.k, s) })]);
-    }))])]));
+    })), s.snacky || s.lightcap ? el('p', { 'class': 'small', style: 'margin-top:12px', text: 'The bowls add up to more, but the score stops at ' + v + ' because ' + (s.snacky ? s.junk + ' of ' + s.n.eaten + ' orders were only a snack or a sweet.' : 'most of these plates are vegetables without dal, curd, roti or rice.') }) : null])]));
     var pt = a.pattern, facts = [], odds = {}, odd = 0;
     S.orders.forEach(function (o) { o.items.forEach(function (it) { var k = it.name.toLowerCase(); if (!odds[k] && !D.classify(it.name, it.tag).known) { odds[k] = 1; odd++; } }); });
     if (pt.top) facts.push('Most ordered: ' + pt.top.name + ', ' + pt.top.n + ' times.');
@@ -388,12 +390,13 @@
         li('Vegetables and fruit, 30 points.', 'Full marks when about 8 in 10 meals have a proper serving.'),
         li('Protein foods, 20 points.', 'Dal, rajma, curd, paneer, egg, chicken, fish. Full marks at about 8 in 10 meals.'),
         li('Whole grains, 15 points.', 'Whole wheat, millets and oats count fully, rice, idli and dosa count half. Maida, or a meal with no grain at all, doesn\'t count.'),
-        li('Easy on fried and rich food, 20 points.', 'No points lost for up to 1 in 5 orders. Biryani and butter, cream or cheese dishes count half as much as deep fried.'),
+        li('Easy on fried and rich food, 20 points.', 'No points lost for up to 1 in 5 orders. Biryani and butter, cream or cheese dishes count half as much as deep fried. Naan or puri next to dal and sabzi isn\'t counted here.'),
         li('Easy on sweets, sugary drinks and packets, 15 points.', 'No points lost for up to 1 in 5 orders.'),
         li('Groceries are counted item by item.', 'Full marks when about 1 in 3 is a vegetable or fruit, 1 in 5 is a protein food, and few are packets or sugary drinks.')
       ]),
       el('p', {}, ['The five things come from ', src('ICMR-NIN\'s Dietary Guidelines for Indians, 2024', 'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf'), ': vegetables in every meal, cereals with enough dal, at least half of cereals as whole grain, and less oil, sugar and ultra-processed food. The points and cut-offs are DietAI\'s own judgement.']),
       el('p', { text: 'What we can\'t see: food you cook, how much of an order you ate, who shared it, and how much oil a kitchen used. That is why there are no calories here.' }),
+      el('p', { text: 'A score needs at least 3 full meals or grocery baskets. If more than 4 in 10 food orders are only a snack or a sweet, or most plates are only vegetables, the score stops at a lower number, however good the rest is.' }),
       el('p', { text: 'The score is an average of what you order. Leaving out a meal is not the goal.' })
     ]);
   }

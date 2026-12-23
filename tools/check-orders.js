@@ -98,4 +98,28 @@ ok('typed snacks are meals, Jain orders get no potato or gobi, and copied prompt
   assert(/Never ask me for a password, OTP/.test(D.PROMPT) && /most recent past date/.test(D.PROMPT));
   var w = D.swapHome(score('Zomato', Array(5).fill('1 x Veg Fried Rice')), 3, 4, 200); assert(w.more > 0 && w.keep === 0);
 });
+/* Below: faults a second independent check found. */
+ok('brackets, fish thalis, mock meats and bhaji are read for what they are', function () {
+  ['Biryani (Chicken)', 'Momos (Chicken)', 'Fish Thali', 'Nethili Fry', 'कीमा पाव', 'मुर्गा बिरयानी', 'Raan', 'Tandoori Murga'].forEach(function (n) { assert.equal(eats(n), 'n', n); });
+  ['Veg Chicken 65', 'Veg Fish Finger', 'Baingan Balchao', 'Momos (Veg)', 'Subz Seekh Kebab', 'Jain Keema Pav', 'Nutri Keema'].forEach(function (n) { assert.equal(eats(n), 'v', n); });
+  var p = D.classify('Bhendi Bhaji').parts[0]; assert(p.v >= .5 && !p.r); assert(D.classify('Kanda Bhaji').parts[0].r === 1);
+  assert(!D.classify('Xyzab Fry').known);
+});
+ok('leaving out butter naan or puri beside dal and sabzi never raises the score', function () {
+  [['2 x Butter Naan; 1 x Dal Tadka; 1 x Green Salad', '1 x Dal Tadka; 1 x Green Salad'], ['4 x Puri; 1 x Dal Tadka; 1 x Bhindi Masala', '1 x Dal Tadka; 1 x Bhindi Masala'], ['2 x Chapati; 1 x Dal Tadka; 1 x Bhendi Bhaji', '2 x Chapati; 1 x Dal Tadka']].forEach(function (p) {
+    var full = score('Zomato', Array(5).fill(p[0])).score.value, less = score('Zomato', Array(5).fill(p[1])).score.value; assert(less <= full, p[1] + ' ' + less + ' > ' + full);
+  });
+});
+ok('a few thalis don\'t hide a pile of snacks and sweets', function () {
+  var ice = '1 x Vanilla Ice Cream', a = score('Zomato', ['1 x Veg Thali'].concat(Array(5).fill(ice))); assert(!a.enough && a.why === 'thin' && a.full === 1);
+  a = score('Zomato', Array(3).fill('1 x Veg Thali').concat(Array(5).fill(ice))); assert(a.score.snacky && a.score.value < 70 && a.score.junk === 5); assert.notEqual(D.foodType(a).name, 'Thali keeper');
+  a = score('Zomato', Array(6).fill('1 x Veg Thali').concat(Array(2).fill(ice))); assert(!a.score.snacky && a.score.value >= 90); assert.equal(D.foodType(a).name, 'Thali keeper');
+});
+ok('spelling and script don\'t change the food type, and a rice plate is a meal', function () {
+  var t = function (rows) { return D.foodType(score('Zomato', rows)).name; };
+  assert.equal(t(Array(5).fill('1 x Vada-Pav')), 'Street snack regular'); assert.equal(t(Array(5).fill('1 x चिकन बिरयानी')), 'Biryani loyalist'); assert.notEqual(t(Array(5).fill('1 x Moong Dal Vada; 1 x Poha')), 'Dosa and idli devotee');
+  assert.notEqual(t(['1 x Paneer Tikka; 1 x Roti', '1 x Chilli Paneer; 1 x Fried Rice', '1 x Paneer Bhurji; 1 x Pav', '1 x Tandoori Paneer; 1 x Roti']), 'Gravy lover');
+  ['Rice Plate', 'Ragi Mudde Oota', 'Veg Thali Gulab Jamun', 'Veg Thaali'].forEach(function (n) { assert(score('Zomato', Array(3).fill('1 x ' + n)).score.value >= 90, n); });
+  assert.equal(read('2026-12-20 | Swiggy | Karim | 1 x قیمہ نان; 1 x بریانی | 300').orders[0].items.length, 2);
+});
 console.log(N + ' checks passed');
