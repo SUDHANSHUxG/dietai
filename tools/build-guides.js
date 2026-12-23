@@ -294,7 +294,7 @@ ${HTTPS_JS}
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -431,7 +431,7 @@ ${HTTPS_JS}
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -540,7 +540,7 @@ ${HTTPS_JS}
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -662,7 +662,7 @@ ${HTTPS_JS}
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -727,7 +727,7 @@ ${HTTPS_JS}
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta name="theme-color" content="#fff8ee">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:,"/>
 <script src="/events.js"></script>
 <style>${CSS}</style>
 </head>
