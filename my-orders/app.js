@@ -200,7 +200,7 @@
     b.appendChild(el('img', { alt: 'Your score card: ' + s.value + ' out of 100, ' + ty.name, width: 1080, height: 1350, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) }));
     b.appendChild(el('p', { 'class': 'small', text: fake ? 'This one is from the sample orders. Yours will show your own score.' : 'This picture and one line with your score are shared. Your orders never are.' }));
     if (!fake) b.appendChild(el('div', { 'class': 'stack' }, [el('button', { 'class': 'btn main wide', type: 'button', text: 'Share this picture', on: { click: shareCard } }), el('a', { 'class': 'btn ghost wide', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(shareText(s.value)), text: 'Send only the score on WhatsApp' })]));
-    return [el('button', { 'class': 'btn ghost wide', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'sharebox', style: 'margin-top:18px', text: fake ? 'See the card you can share' : 'Share my score card', on: { click: function () { b.hidden = !b.hidden; this.setAttribute('aria-expanded', String(!b.hidden)); } } }), b];
+    return [el('button', { 'class': 'btn ghost wide', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'sharebox', style: 'margin-top:18px', text: fake ? 'See the card you can share' : 'Share my score card', on: { click: function () { b.hidden = !b.hidden; this.setAttribute('aria-expanded', String(!b.hidden)); if (!b.hidden) this.scrollIntoView({ block: 'start' }); } } }), b];
   }
 
   /* ------------------------------------------------------------ the challenge */
@@ -258,9 +258,9 @@
     if (!list.length) return;
     var more = list.length - 12, left = list.filter(function (it) { return !it.tag; }).length;
     fill(box, [el('h2', { id: 'h-un', text: left ? plural(left, 'name') + ' we don\'t know' : 'Thanks, that\'s in the score now' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: !left ? 'Change it here if it isn\'t right.' : left === 1 ? 'It isn\'t in the score until you say what it is.' : 'They aren\'t in the score until you say what they are.' }),
-      el('ul', { 'class': 'list' }, list.slice(0, 12).map(function (it, i) {
+      el('ul', { 'class': 'list fix' }, list.slice(0, 12).map(function (it, i) {
         var id = 'tag' + i, sel = el('select', { id: id, on: { change: function () { retag(it.name, this.value, id); } } }, TAG.map(function (t) { var op = el('option', { value: t[0], text: t[1] }); if ((it.tag || '') === t[0]) op.selected = true; return op; }));
-        return el('li', { style: 'align-items:center' }, [el('label', { 'for': id, text: it.name }), sel]);
+        return el('li', {}, [el('div', {}, [el('label', { 'for': id, text: it.name }), sel])]);
       })), more > 0 ? el('p', { 'class': 'small', style: 'margin-top:8px', text: 'And ' + more + ' more in the list below.' }) : null]);
   }
   /* our own reading of a dish, in words */
@@ -282,8 +282,8 @@
     var seen = {}, list = [];
     S.orders.forEach(function (o) { o.items.forEach(function (it) { var k = it.name.toLowerCase(); if (!seen[k]) { seen[k] = 1; list.push(it); } }); });
     return el('ul', { 'class': 'list', style: 'border-top:0;margin-top:0' }, list.slice(0, 150).map(function (it, i) {
-      var id = 'fix' + i, sel = el('select', { id: id, on: { change: function () { retag(it.name, this.value, id, true); } } }, TAG.map(function (t) { var op = el('option', { value: t[0], text: t[0] ? t[1] : reading(it.name) }); if ((it.tag || '') === t[0]) op.selected = true; return op; }));
-      return el('li', {}, [el('div', {}, [el('label', { 'for': id, text: it.name }), sel])]);
+      var id = 'fix' + i, known = D.classify(it.name).known, sel = el('select', { id: id, 'aria-describedby': id + 'r', on: { change: function () { retag(it.name, this.value, id, true); } } }, TAG.map(function (t) { var op = el('option', { value: t[0], text: t[0] ? t[1] : known ? 'That\'s right' : 'What is it?' }); if ((it.tag || '') === t[0]) op.selected = true; return op; }));
+      return el('li', {}, [el('div', {}, [el('label', { 'for': id, text: it.name }), el('p', { 'class': 'small', id: id + 'r', text: reading(it.name) }), sel])]);
     }));
   }
   function retag(name, tag, id, fix) {

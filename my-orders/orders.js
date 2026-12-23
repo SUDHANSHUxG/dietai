@@ -946,7 +946,7 @@
     if (a.score.value >= 80 && a.score.c.full >= a.score.n.eaten * .6) return { k: 'thali', name: 'Thali keeper', line: 'You order out and still eat like home.' };
     if (p.timed >= 4 && p.late / p.timed >= .5) return { k: 'late', name: 'Midnight muncher', line: 'Your best cravings arrive after 10 pm.' };
     for (i = 0; i < TYPES.length; i++) { n = cnt(f, function (x) { return TYPES[i][1].test(plain(x.names, TYPES[i][0])); }); if (n > top) { top = n; best = TYPES[i]; } }
-    if (best && top >= 2 && top / f.length >= .34) return { k: best[0], name: best[2], line: best[3] };
+    if (best && top >= 2 && top / f.length >= .3) return { k: best[0], name: best[2], line: best[3] };
     return { k: 'mix', name: 'Little bit of everything', line: 'Your orders go all over the map.' };
   }
 
@@ -1115,7 +1115,7 @@
     '2026-12-13 13:25 | Swiggy | Punjabi Rasoi | 1 x Dal Makhani; 2 x Butter Naan; 1 x Jeera Rice | 455\n' +
     '2026-12-11 22:15 | Bistro | Bistro | 1 x Paneer Roll; 1 x Cold Coffee | 229\n' +
     '2026-12-10 13:40 | Swish | Swish | 1 x Rajma Chawal Bowl; 1 x Masala Chaas | 189\n' +
-    '2026-12-08 21:05 | Zomato | Wok Street | 1 x Veg Hakka Noodles; 1 x Gobi Manchurian | 379\n' +
+    '2026-12-08 21:05 | Zomato | Biryani Darbar | 2 x Chicken Biryani; 1 x Gobi Manchurian | 459\n' +
     '2026-12-06 20:50 | Swiggy | Biryani Darbar | 1 x Chicken Biryani; 1 x Raita | 326\n' +
     'END | 10';
 
