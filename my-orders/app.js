@@ -204,18 +204,18 @@
       S.sample || (g && g.k === h.k && g.t < g.n) ? null : el('button', { 'class': 'btn main sm', type: 'button', style: 'margin-top:12px', text: 'Try it in my next ' + (h.n === 1 ? 'order' : Math.min(h.n, 5) + ' orders'), on: { click: function () { if (goal({ k: h.k, n: Math.min(h.n, 5), t: 0, diet: a.diet })) { drawScore(); drawLast(); toast('Challenge on. Tick each order here'); } else toast('This browser doesn\'t allow saving'); } } })]));
     else if (!a.food.length && BASKET_TIP[a.worst]) kids.push(el('div', { 'class': 'one' }, [el('p', { text: BASKET_TIP[a.worst] })]));
     if (g) kids.push(el('div', { 'class': 'one', id: 'goal' }, goalBox(g, function () { drawScore(); drawLast(); })));
-    kids.push(el('div', { 'class': 'bars' }, s.parts.map(function (p) {
+    kids = kids.concat(shareBox(s, ty));
+    kids.push(el('details', { style: 'margin-top:14px' }, [el('summary', { text: 'What\'s in each bowl' }), el('div', {}, [el('div', { 'class': 'bars' }, s.parts.map(function (p) {
       if (p.share == null) return null;
       var w = Math.round(p.share * 100);
       return el('div', { 'class': 'bar' }, [el('div', { 'class': 't' }, [el('span', { text: p.name }), el('span', { text: p.pts + ' / ' + p.max })]),
         el('div', { 'class': 'trk', 'aria-hidden': 'true' }, [el('i', { 'class': w >= 70 ? '' : w >= 35 ? 'mid' : 'low', style: 'width:' + Math.max(w, 2) + '%' })]), el('div', { 'class': 'small', text: detail(p.k, s) })]);
-    })));
+    }))])]));
     var pt = a.pattern, facts = [];
     if (pt.top) facts.push('Most ordered: ' + pt.top.name + ', ' + pt.top.n + ' times.');
     if (pt.timed >= 3 && pt.late) facts.push(pt.late + ' of ' + pt.timed + ' orders came after 10 pm.');
     if (facts.length) kids.push(el('ul', { 'class': 'facts' }, facts.map(function (f) { return el('li', { text: f }); })));
     kids.push(el('p', { 'class': 'small', style: 'margin-top:16px', text: (a.confidence === 'good' ? 'Good picture' : a.confidence === 'fair' ? 'Fair picture' : 'Rough picture') + ', from ' + plural(n, 'order') + '. It scores what you order, not your whole diet. Home food, portions and restaurant oil don\'t show in an order.' }));
-    kids = kids.concat(shareBox(s, ty));
     fill(box, kids);
   }
 
@@ -225,8 +225,8 @@
     S.orders.forEach(function (o) { o.items.forEach(function (it) { var k = it.name.toLowerCase(); if ((it.asked || !D.classify(it.name, it.tag).known) && !seen[k]) { seen[k] = 1; list.push(it); } }); });
     box.hidden = !list.length;
     if (!list.length) return;
-    var more = list.length - 12;
-    fill(box, [el('h2', { id: 'h-un', text: plural(list.length, 'name') + ' we don\'t know' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'They aren\'t in the score until you say what they are.' }),
+    var more = list.length - 12, left = list.filter(function (it) { return !it.tag; }).length;
+    fill(box, [el('h2', { id: 'h-un', text: left ? plural(left, 'name') + ' we don\'t know' : 'Thanks, that\'s in the score now' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: !left ? 'Change it here if it isn\'t right.' : left === 1 ? 'It isn\'t in the score until you say what it is.' : 'They aren\'t in the score until you say what they are.' }),
       el('ul', { 'class': 'list' }, list.slice(0, 12).map(function (it, i) {
         var id = 'tag' + i, sel = el('select', { id: id, on: { change: function () { retag(it.name, this.value, id); } } }, TAG.map(function (t) { var op = el('option', { value: t[0], text: t[1] }); if ((it.tag || '') === t[0]) op.selected = true; return op; }));
         return el('li', { style: 'align-items:center' }, [el('label', { 'for': id, text: it.name }), sel]);
@@ -281,6 +281,7 @@
     fill(box, kids);
   }
 
+  function shorten(t) { return t.length <= 26 ? t : t.slice(0, 25).replace(/\s+\S*$/, '') + '…'; }
   function drawNext() {
     var a = S.a, box = $('next'), list = D.usuals(a);
     box.hidden = !list.length;
@@ -288,7 +289,7 @@
     if (S.pick >= list.length) S.pick = 0;
     var u = list[S.pick], kids = [el('h2', { id: 'h-nx', text: 'Your usual, made better' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'You keep what you love. Only what helps most changes.' })];
     if (list.length > 1) kids.push(el('div', { style: 'margin-top:12px' }, [(function () {
-      var g = seg('Pick an order', list.map(function (x, i) { return [i, x.main.length > 24 ? x.main.slice(0, 22) + '…' : x.main]; }), S.pick, function (i) { S.pick = i; drawNext(); $('next').querySelectorAll('.seg button')[i].focus({ preventScroll: true }); });
+      var g = seg('Pick an order', list.map(function (x, i) { return [i, shorten(x.main)]; }), S.pick, function (i) { S.pick = i; drawNext(); $('next').querySelectorAll('.seg button')[i].focus({ preventScroll: true }); });
       return g;
     })()]));
     var row = function (kind, cls, x, note, from) {

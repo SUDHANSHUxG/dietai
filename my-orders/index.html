@@ -83,7 +83,7 @@ textarea::placeholder{color:#8a7765}
 .tag{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(13,122,69,.1);color:var(--g2);margin-bottom:8px}
 .tag.mid{background:#ffeccc;color:#7a3a06}
 .good{margin-top:8px;color:#3f2d1d}
-.bars{display:grid;gap:13px;margin-top:18px}
+.bars{display:grid;gap:13px;margin-top:4px}
 .bar .t{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:700}
 .bar .t span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .trk{height:9px;border-radius:9px;background:#f1e4d1;overflow:hidden;margin:5px 0 3px}
@@ -120,7 +120,7 @@ select{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line
 .acts{display:grid;gap:10px;margin:18px 0}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 40px;font-size:13.5px;color:var(--muted)}
 footer p+p{margin-top:8px}
-#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:99px;padding:11px 20px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:99px;padding:11px 20px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.2s;width:max-content;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:400px){.figs b{font-size:18px}h2{font-size:20px}}
 @media(min-width:640px){.acts{grid-template-columns:1fr 1fr}.card{padding:26px 26px}}
@@ -147,7 +147,7 @@ footer p+p{margin-top:8px}
       <a class="btn main" data-open href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
       <a class="btn main" data-open href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
     </div>
-    <div class="stack"><button class="btn ghost wide" id="copy" type="button">Using another one? Copy the prompt</button></div>
+    <div class="stack"><button class="btn ghost wide" id="copy" type="button">Another app? Copy the prompt</button></div>
     <details>
       <summary>Skip screenshots: connect Swiggy or Zomato once</summary>
       <div>

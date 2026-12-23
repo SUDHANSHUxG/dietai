@@ -44,4 +44,10 @@ ok('order and grocery prompts never ask for an order to be placed', function () 
   var a = D.analyse(read(D.SAMPLE).orders); D.usuals(a).forEach(function (u) { assert(/Do not place the order and do not pay/.test(D.orderPrompt(u))); });
   assert(/Do not place the order and do not pay/.test(D.basketPrompt(D.basket(5, 2), 5, 2)));
 });
+ok('the food type follows what is ordered', function () {
+  var t = function (rows) { return D.foodType(score('Zomato', rows)).name; };
+  assert.equal(t(Array(6).fill('1 x Veg Thali')), 'Thali keeper');
+  assert.equal(t(['1 x Chicken Biryani', '1 x Mutton Biryani', '1 x Hyderabadi Biryani', '1 x Veg Burger', '1 x Masala Dosa']), 'Biryani loyalist');
+  assert.equal(t(['1 x Masala Dosa', '1 x Idli Sambar', '1 x Rava Dosa', '1 x Chicken Biryani']), 'Dosa and idli devotee');
+});
 console.log(N + ' checks passed');

@@ -76,7 +76,7 @@
     [W("bhutte ka kees"), { v: .5, r: .5 }],
     [W("garadu"), { r: 1, sn: 1 }],
     [W("al ?fah?am"), { p: 1, d: 'n' }],
-    [W("mandi"), { g: .5, p: 1, d: 'n' }],
+    [W("mandi(?! fresh)"), { g: .5, p: 1, d: 'n' }],
     [W("triple schezwan"), { g: 0, v: .5, r: 1 }],
     [W("tteokbokki|topokki"), { g: .5 }],
     [W("protein bowls?"), { p: 1 }],
@@ -823,6 +823,7 @@
       }
       if (!main) continue;
       var key = main.name.toLowerCase().replace(/\s*[\[(].*$/, '').trim();
+      if (/biryani/.test(key)) key = (key.match(/chicken|mutton|egg|paneer|prawn|fish/) || ['veg'])[0] + ' biryani';
       if (!groups[key]) { groups[key] = { n: 0, worst: null, order: null, plate: null, main: main }; list.push(groups[key]); }
       var g = groups[key]; g.n++;
       if (g.worst == null || worth(pl) < g.worst) { g.worst = worth(pl); g.order = a.foodOrders[i]; g.plate = pl; }
