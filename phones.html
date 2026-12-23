@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Phone width check (test page, not part of the site)</title>
 <meta name="robots" content="noindex">
 <style>body{margin:8px;font:13px sans-serif;background:#ddd}div{display:flex;gap:10px;align-items:flex-start}figure{margin:0}iframe{border:1px solid #333;background:#fff;height:860px}</style>
-<pre id="out" style="white-space:pre-wrap;background:#fff;padding:6px;margin:0 0 8px">waiting</pre><div id="r"></div>
+<pre id="out" style="white-space:pre-wrap;background:#fff;padding:6px;margin:0 0 8px">waiting</pre><pre id="c" style="white-space:pre-wrap;background:#ffe;padding:6px;margin:0 0 8px"></pre><div id="r"></div>
 <script>
 var q=new URLSearchParams(location.search),ws=(q.get('w')||'320,360,390').split(','),path=q.get('p')||'/';
 ws.forEach(function(w){var f=document.createElement('figure');f.innerHTML='<figcaption>'+w+' px</figcaption>';var i=document.createElement('iframe');i.width=w;i.src=path;i.id='f'+w;f.appendChild(i);document.getElementById('r').appendChild(f);});
@@ -21,4 +21,14 @@ ws.forEach(function(w){var fr=document.getElementById('f'+w);fr.addEventListener
   setTimeout(function(){if(sc){var el=win.document.getElementById(sc)||win.document.querySelector(sc);if(el)el.scrollIntoView();}
     if(--left===0)setTimeout(function(){document.getElementById('out').textContent=log.concat(overflow()).join('\n');},600);},1200);
 });});
+
+/* ?c=1 prints what the browser has cached for this site, so a visitor coming back from the old version can be checked */
+if(q.get('c'))setTimeout(function(){var o=[];Promise.all([
+ caches.keys().then(function(k){o.push('caches: '+k.join(','));return Promise.all(k.map(function(n){return caches.open(n).then(function(c){return c.keys();}).then(function(r){o.push(n+' holds: '+r.map(function(x){return new URL(x.url).pathname;}).join(' '));});}));}),
+ navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){o.push('sw active: '+(r.active?r.active.scriptURL+' '+r.active.state:'none')+', waiting: '+(r.waiting?'yes':'no'));});if(!rs.length)o.push('sw: none registered');}),
+ fetch('/sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){o.push('server sw.js: '+(t.match(/CACHE\s*=\s*'[^']+'/)||['?'])[0]);})
+]).then(function(){each(function(win,w){var d=win.document,ic=[].map.call(d.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"],link[rel="manifest"]'),function(l){return l.getAttribute('href');});
+  o.push(w+' page: swap button '+(typeof win.swapMeal==='function'?'yes':'no')+', ft toggle '+(typeof win.setHUnit==='function'?'yes':'no')+', icons '+ic.join(' ')+', controlled by sw '+(win.navigator.serviceWorker.controller?'yes':'no'));
+  ic.forEach(function(h){fetch(h).then(function(r){o.push('  '+h+' -> '+r.status);document.getElementById('c').textContent=o.join('\n');});});});
+  document.getElementById('c').textContent=o.join('\n');}).catch(function(e){document.getElementById('c').textContent='ERROR '+e.message;});},4000);
 </script>
