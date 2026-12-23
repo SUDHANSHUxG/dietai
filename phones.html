@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Phone width check (test page, not part of the site)</title>
+<meta name="robots" content="noindex">
+<style>body{margin:8px;font:13px sans-serif;background:#ddd}div{display:flex;gap:10px;align-items:flex-start}figure{margin:0}iframe{border:1px solid #333;background:#fff;height:860px}</style>
+<div id="r"></div>
+<script>
+var q=new URLSearchParams(location.search),ws=(q.get('w')||'320,360,390').split(','),path=q.get('p')||'/';
+ws.forEach(function(w){var f=document.createElement('figure');f.innerHTML='<figcaption>'+w+' px</figcaption>';var i=document.createElement('iframe');i.width=w;i.src=path;i.id='f'+w;f.appendChild(i);document.getElementById('r').appendChild(f);});
+/* helper for the checker: run the same script in every frame and report overflow */
+function each(fn){return ws.map(function(w){var d=document.getElementById('f'+w).contentWindow;return fn(d,w);});}
+function overflow(){return each(function(win,w){var d=win.document,de=d.documentElement,bad=[];[].forEach.call(d.querySelectorAll('body *'),function(el){var r=el.getBoundingClientRect();if(r.width>0&&r.right>de.clientWidth+1&&getComputedStyle(el).position!=='fixed'){var p=el,clip=false;while(p&&p!==d.body){var o=getComputedStyle(p).overflowX;if(p!==el&&(o==='hidden'||o==='auto'||o==='scroll')){clip=true;break;}p=p.parentElement;}if(!clip)bad.push(el.tagName+'.'+String(el.className).slice(0,30)+':'+Math.round(r.right));}});return w+': scrollW '+de.scrollWidth+'/'+de.clientWidth+' bad '+bad.slice(0,8).join(' | ');});}
+</script>
