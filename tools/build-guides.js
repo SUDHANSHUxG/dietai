@@ -300,7 +300,7 @@ ${HTTPS_JS}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<header><div class="wrap nav"><a class="logo" href="/"><i aria-hidden="true">🥗</i> Diet AI</a><a class="btn sm" href="${planner}">Get my plan — free</a></div></header>
+<header><div class="wrap nav"><a class="logo" href="/">Diet AI</a><a class="btn sm" href="${planner}">Get my plan — free</a></div></header>
 <main class="wrap">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Diet AI</a> › ${esc(g.h1)}</nav>
 <h1>${esc(g.h1)}</h1>
@@ -437,7 +437,7 @@ ${HTTPS_JS}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<header><div class="wrap nav"><a class="logo" href="/"><i aria-hidden="true">🥗</i> Diet AI</a><a class="btn sm" href="${planner}">Get my plan — free</a></div></header>
+<header><div class="wrap nav"><a class="logo" href="/">Diet AI</a><a class="btn sm" href="${planner}">Get my plan — free</a></div></header>
 <main class="wrap">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Diet AI</a> › ${K} calorie Indian diet plan</nav>
 <h1>${K} calorie Indian diet plan</h1>
@@ -546,7 +546,7 @@ ${HTTPS_JS}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<header><div class="wrap nav"><a class="logo" href="/"><i aria-hidden="true">🥗</i> Diet AI</a><a class="btn sm" href="${planner}">Get my plan — free</a></div></header>
+<header><div class="wrap nav"><a class="logo" href="/">Diet AI</a><a class="btn sm" href="${planner}">Get my plan — free</a></div></header>
 <main class="wrap">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Diet AI</a> › Vegetarian Indian diet plan</nav>
 <h1>Vegetarian Indian diet plan for weight loss</h1>
@@ -668,7 +668,7 @@ ${HTTPS_JS}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<header><div class="wrap nav"><a class="logo" href="/"><i aria-hidden="true">🥗</i> Diet AI</a><a class="btn sm" href="${planner}">Get my plan — free</a></div></header>
+<header><div class="wrap nav"><a class="logo" href="/">Diet AI</a><a class="btn sm" href="${planner}">Get my plan — free</a></div></header>
 <main class="wrap">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Diet AI</a> › Indian diet plan for weight gain</nav>
 <h1>Indian diet plan for weight gain</h1>
@@ -732,7 +732,7 @@ ${HTTPS_JS}
 <style>${CSS}</style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="logo" href="/"><i aria-hidden="true">🥗</i> Diet AI</a><a class="btn sm" href="/#planner">Get my plan — free</a></div></header>
+<header><div class="wrap nav"><a class="logo" href="/">Diet AI</a><a class="btn sm" href="/#planner">Get my plan — free</a></div></header>
 <main class="wrap">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Diet AI</a> › Terms, privacy and delivery</nav>
 <h1>Terms, privacy and delivery</h1>

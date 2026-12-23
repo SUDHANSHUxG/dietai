@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E"/>
+<link rel="icon" href="data:,"/>
 <!-- Loaded here, NOT deferred: it must define dietaiLog() before the main script
      runs and logs the unlock. -->
 <script src="/events.js"></script>
@@ -380,7 +380,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
 
 <header>
   <div class="wrap nav">
-    <div class="logo"><span class="dot">🥗</span> Diet AI</div>
+    <div class="logo">Diet AI</div>
     <nav class="nav-links">
       <a href="#planner">Plan</a><a href="#tracker-sec">Track</a><a href="#premium">Premium</a>
       <a href="#planner" class="btn btn-primary" style="padding:9px 16px;font-size:13.5px">Get my plan</a>
@@ -661,7 +661,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div class="logo" style="font-size:17px"><span class="dot" style="width:28px;height:28px;font-size:15px">🥗</span> Diet AI</div>
+      <div class="logo" style="font-size:17px">Diet AI</div>
       <div>© <span id="yr"></span> dietai.in · Made with care for healthier eating · <a href="/policies/">Terms, privacy &amp; delivery</a></div>
     </div>
     <nav class="guides" aria-label="Diet plans by region">
@@ -950,7 +950,7 @@ function generatePlan(){
 function planText(){
   if(!lastPlan)return'';
   var day=buildDay(0,lastPlan.target,lastPlan.protein,lastPlan.region,lastPlan.diet);
-  var lines=['🥗 *My Diet AI plan* ('+REGIONS[lastPlan.region].n+', '+(lastPlan.diet==='veg'?'veg':lastPlan.diet==='egg'?'veg+egg':'non-veg')+')',
+  var lines=['*My Diet AI plan* ('+REGIONS[lastPlan.region].n+', '+(lastPlan.diet==='veg'?'veg':lastPlan.diet==='egg'?'veg+egg':'non-veg')+')',
    '🎯 '+lastPlan.target.toLocaleString()+' kcal · '+lastPlan.protein+'g protein · '+lastPlan.water+'L water',''];
   day.meals.forEach(function(m){lines.push(m[1]+' *'+m[0]+'*: '+m[2].t+' — '+m[2].d+' ('+Math.round(m[2].k*day.scale)+' kcal)');});
   if(day.tu&&day.tu.combo.length)lines.push('➕ *Protein top-up*: '+day.tu.combo.join(' + ')+' ('+day.tu.kcal+' kcal)');
@@ -979,7 +979,7 @@ function planImage(){
     var words=String(t).split(' '),line='',lines=[];
     words.forEach(function(w){var test=line?line+' '+w:w;if(x.measureText(test).width>(maxW||W-144)&&line){lines.push(line);line=w;}else line=test;});
     if(line)lines.push(line);lines.slice(0,2).forEach(function(l,i){x.fillText(l,72,y+i*px*1.25);});return y+lines.slice(0,2).length*px*1.25;}
-  var y=txt('🥗 My Diet AI plan',64,124,'#2b1a0c',800);
+  var y=txt('My Diet AI plan',64,124,'#2b1a0c',800);
   y=txt(REGIONS[lastPlan.region].n+(lastPlan.region==='pan'?'':' India')+' · '+(lastPlan.diet==='veg'?'Vegetarian':lastPlan.diet==='egg'?'Veg + egg':'Non-vegetarian'),34,y+4,'#6a5644',600);
   x.font='800 84px '+F;x.fillStyle='#0d7a45';x.fillText(lastPlan.target.toLocaleString()+' kcal',72,y+96);
   y=txt(lastPlan.protein+' g protein · '+lastPlan.water+' L water a day',34,y+148,'#1b5fc0',700);
@@ -1779,7 +1779,7 @@ function buildWeek(quiet){
   lastGroBag=bag;
   out+='<div class="week-day" style="margin-top:14px"><div style="padding:14px"><b>🛒 Grocery list — the whole week, one trip</b>'+groRender(bag)+
     '<p class="hint">Raw/uncooked quantities, already scaled to your portions, including each day\'s protein top-up and any extra. Round up to the nearest packet. Day totals include both.</p></div></div>';
-  $('printHead').innerHTML='<div class="ph-t">🥗 Diet AI — your 7-day plan</div><div class="ph-s">'+
+  $('printHead').innerHTML='<div class="ph-t">Diet AI — your 7-day plan</div><div class="ph-s">'+
     esc(REGIONS[lastPlan.region].n)+' · '+esc(lastPlan.diet==='veg'?'Vegetarian':lastPlan.diet==='egg'?'Veg + egg':'Non-vegetarian')+
     ' · target '+lastPlan.target.toLocaleString()+' kcal/day · '+lastPlan.protein+'g protein/day · '+lastPlan.water+'L water/day'+
     '<br>Day totals include the protein top-up and any extra to reach your target. Generated '+new Date().toLocaleDateString()+' · dietai.in · General nutrition estimates, not medical advice.</div>';
@@ -1820,7 +1820,7 @@ function shareGrocery(){
 }
 function shareWeek(){
   if(!lastWeek||!lastPlan){toast('Build your week first!');return;}
-  var lines=['🥗 *My 7-day Diet AI plan* ('+REGIONS[lastPlan.region].n+')','🎯 '+lastPlan.target.toLocaleString()+' kcal/day · '+lastPlan.protein+'g protein',''];
+  var lines=['*My 7-day Diet AI plan* ('+REGIONS[lastPlan.region].n+')','🎯 '+lastPlan.target.toLocaleString()+' kcal/day · '+lastPlan.protein+'g protein',''];
   lastWeek.forEach(function(w){lines.push('*'+w.d+'*: '+w.day.meals.map(function(m){return m[2].t;}).join(' · '));});
   lines.push('','Get yours → https://dietai.in/?utm_source=whatsapp');
   logEv('share_week');
