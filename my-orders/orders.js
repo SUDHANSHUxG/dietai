@@ -767,6 +767,26 @@
     return { score: scorePlates(plates, a.groc).value, was: was, cost: cost, keep: Math.max(0, was - cost), k: order.length };
   }
 
+  /* A friendly name for how someone orders, from their own orders only. Never a judgement. */
+  var TYPES = [
+    ['biryani', /\bbir(?:i)?yanis?\b|\bbiriyanis?\b/, 'Biryani loyalist', 'Other dishes come and go. Biryani stays.'],
+    ['south', /\b(?:dosas?|idlis?|idlys?|vadas?|uttapams?|pongal|appams?|parottas?)\b/, 'Dosa and idli devotee', 'If it comes with sambar, you\'re in.'],
+    ['fast', /\b(?:pizzas?|burgers?|fries|wings|sandwich(?:es)?|wraps?|garlic bread|nuggets)\b/, 'Pizza and burger regular', 'The menu changes, the cheese doesn\'t.'],
+    ['chinese', /\b(?:momos?|noodles?|chow ?mein|hakka|manchurian|schezwan|fried rice|thukpa|ramen)\b/, 'Momo and noodle fan', 'Red chutney is basically a food group.'],
+    ['gravy', /\b(?:butter chicken|butter masala|paneer|kormas?|dal makh?ani|naans?|kulchas?)\b/, 'Rich gravy romantic', 'You order for the gravy, the naan is just the spoon.'],
+    ['sweet', /\b(?:cakes?|brownies?|ice ?creams?|gulab jamuns?|jalebis?|rasmalai|donuts?|waffles?|kulfis?|pastr(?:y|ies))\b/, 'Something sweet to finish', 'A meal isn\'t over until the meetha arrives.']
+  ];
+  function foodType(a) {
+    var f = a.food, p = a.pattern, best = null, top = 0, i, n;
+    if (!a.enough) return null;
+    if (a.score.value >= 80) return { k: 'thali', name: 'Thali keeper', line: 'You order out and still eat like home.' };
+    if (f.length < 3) return { k: 'home', name: 'Home stocker', line: 'You buy groceries more than you order meals.' };
+    if (p.timed >= 4 && p.late / p.timed >= .5) return { k: 'late', name: 'Midnight muncher', line: 'Your best cravings arrive after 10 pm.' };
+    for (i = 0; i < TYPES.length; i++) { n = cnt(f, function (x) { return TYPES[i][1].test(x.names || ''); }); if (n > top) { top = n; best = TYPES[i]; } }
+    if (best && top >= 2 && top / f.length >= .34) return { k: best[0], name: best[2], line: best[3] };
+    return { k: 'mix', name: 'Little bit of everything', line: 'Your orders go all over the map.' };
+  }
+
   /* What one habit is worth: the same orders, with one thing changed in half of those that lack it. */
   function habit(a) {
     var tries = [
@@ -904,7 +924,7 @@
     'END | 10';
 
   return {
-    parse: parse, classify: classify, plate: plate, analyse: analyse, swapHome: swapHome, habit: habit, usuals: usuals, basket: basket,
+    parse: parse, classify: classify, plate: plate, analyse: analyse, swapHome: swapHome, habit: habit, foodType: foodType, usuals: usuals, basket: basket,
     orderPrompt: orderPrompt, basketPrompt: basketPrompt, parseDate: parseDate, PROMPT: PROMPT, SAMPLE: SAMPLE, THALI: THALI, PARTS: PARTS, TAGS: TAGS
   };
 });

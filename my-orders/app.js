@@ -3,8 +3,8 @@
 (function () {
   'use strict';
   var D = window.DietOrders, $ = function (id) { return document.getElementById(id); };
-  var KEY = 'dietai_orders_last';
-  var S = { orders: [], res: null, a: null, sample: false, people: 2, thali: null, k: null, pick: 0, meals: 3 };
+  var KEY = 'dietai_orders_last', GOAL = 'dietai_orders_goal';
+  var S = { orders: [], res: null, a: null, sample: false, people: 2, thali: null, k: null, pick: 0, meals: 3, fresh: false, card: null };
 
   /* ------------------------------------------------------------ small helpers */
   function el(tag, attrs, kids) {
@@ -43,6 +43,10 @@
   function store(v) {
     try { if (v === undefined) { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && typeof o.s === 'number' && o.s >= 0 && o.s <= 100 && /^\d{4}-\d\d-\d\d$/.test(o.d) ? o : null; } if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (e) { return null; }
   }
+  /* The challenge: which habit, how many orders, how many done. Nothing about the orders themselves. */
+  function goal(v) {
+    try { if (v === undefined) { var o = JSON.parse(localStorage.getItem(GOAL) || 'null'); return o && DO[o.k] && o.n >= 1 && o.n <= 5 && o.t >= 0 && o.t <= o.n ? { k: o.k, n: Math.round(o.n), t: Math.round(o.t), diet: o.diet === 'n' || o.diet === 'e' ? o.diet : 'v' } : null; } if (v === null) localStorage.removeItem(GOAL); else localStorage.setItem(GOAL, JSON.stringify(v)); return true; } catch (e) { return null; }
+  }
   function nice(iso) { var p = iso.split('-'); return +p[2] + ' ' + MON[+p[1] - 1]; }
 
   /* ------------------------------------------------------------ getting orders in */
@@ -59,7 +63,7 @@
           : 'We couldn\'t find any orders in that. If your AI app said it can\'t see them, attach screenshots of your order pages there and send the prompt again.');
         return;
       }
-      S.orders = r.orders; S.res = r; S.sample = sample; S.k = null; S.pick = 0; S.thali = null; S.people = 2;
+      S.orders = r.orders; S.res = r; S.sample = sample; S.k = null; S.pick = 0; S.thali = null; S.people = 2; S.fresh = true;
       draw();
       $('res').hidden = false;
       $('score').focus({ preventScroll: true });
@@ -98,12 +102,11 @@
     if (k === 'sweet') { if (n.eaten) o.push(c.sweet + ' of ' + n.eaten + ' orders'); if (n.basketItems >= 3) o.push(c.bSweet + ' of ' + n.basketItems + ' groceries'); }
     return o.join(' · ');
   }
-  function habitText(h) {
-    return { veg: 'Add a salad, a dry sabzi or a veg soup to ' + plural(h.n, 'order'), pro: 'Add dal, curd, egg, paneer or chicken to ' + plural(h.n, 'meal'),
-      whole: 'Pick whole wheat roti or millets in ' + plural(h.n, 'meal'), fried: 'Pick the tandoori, steamed or dry version in ' + plural(h.n, 'order'),
-      sweet: 'Swap the sweet or sugary drink for chaas or fruit in ' + plural(h.n, 'order') }[h.k];
-  }
-  var BASKET_TIP = { veg: 'Next basket: add two vegetables and a fruit.', pro: 'Next basket: add dal, eggs, curd or paneer.', whole: 'Next basket: pick atta, oats or brown bread.', sweet: 'Next basket: leave out two packets or sugary drinks and take fruit.' };
+  var PROT = { v: 'dal, curd or paneer', e: 'dal, curd, egg or paneer', n: 'dal, curd, egg, paneer or chicken' };
+  var DO = { veg: 'Add a salad, a dry sabzi or a veg soup to ', pro: 'Add PROT to ', whole: 'Pick whole wheat roti or millets in ', fried: 'Pick the tandoori, steamed or dry version in ', sweet: 'Swap the sweet or sugary drink for chaas or fruit in ' };
+  function doText(k, diet, tail) { return DO[k].replace('PROT', PROT[diet]) + tail; }
+  function habitText(h) { return doText(h.k, S.a.diet, plural(h.n, 'order')); }
+  var BASKET_TIP = { veg: 'Next basket: add two vegetables and a fruit.', pro: 'Next basket: add dal, curd or paneer.', whole: 'Next basket: pick atta, oats or brown bread.', sweet: 'Next basket: leave out two packets or sugary drinks and take fruit.' };
 
   /* ------------------------------------------------------------ drawing */
   function draw() {
@@ -113,15 +116,71 @@
     drawScore(); drawUnread(); drawMoney(); drawNext(); drawCook(); drawRead(); drawActs();
   }
 
-  function ring(v) {
-    var c = v >= 60 ? '#0d7a45' : v >= 40 ? '#f08a1c' : '#b4530a', len = 326.7, ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('aria-hidden', 'true');
-    [['#f1e4d1', len], [c, len * v / 100]].forEach(function (x) {
-      var r = document.createElementNS(ns, 'circle'), at = { cx: 60, cy: 60, r: 52, fill: 'none', stroke: x[0], 'stroke-width': 11, 'stroke-linecap': x[1] === len ? 'butt' : 'round', 'stroke-dasharray': x[1] + ' ' + len };
-      for (var k in at) r.setAttribute(k, at[k]);
-      if (x[1] > 0) svg.appendChild(r);
+  /* The score as a steel thali: five bowls, each as full as that part of the score. Only numbers and
+     fixed words go in, never anything that was pasted. The same drawing makes the picture to share. */
+  var BOWL = { veg: ['Veg', '& fruit'], pro: ['Protein', ''], whole: ['Whole', 'grains'], fried: ['Easy on', 'fried'], sweet: ['Easy on', 'sweets'] };
+  function thali(s, id) {
+    var o = '<defs><radialGradient id="' + id + 'p" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fbfcfd"/><stop offset="1" stop-color="#b4bbc3"/></radialGradient><linearGradient id="' + id + 'l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f9a57"/><stop offset="1" stop-color="#0a6338"/></linearGradient></defs>' +
+      '<rect x="22" y="22" width="256" height="256" rx="104" fill="url(#' + id + 'l)" transform="rotate(14 150 150)"/><circle cx="150" cy="150" r="130" fill="#9aa2ab"/><circle cx="150" cy="150" r="127" fill="url(#' + id + 'p)"/><circle cx="150" cy="150" r="118" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>';
+    s.parts.forEach(function (p, i) {
+      var t = (-90 + 72 * i) * Math.PI / 180, x = 150 + 79 * Math.cos(t), y = 150 + 79 * Math.sin(t), h = p.share, w = BOWL[p.k];
+      x = +x.toFixed(1); y = +y.toFixed(1);
+      o += '<circle cx="' + x + '" cy="' + y + '" r="37" fill="#8f979f"/><circle cx="' + x + '" cy="' + y + '" r="34.5" fill="#fffaf2"/>';
+      if (h != null) o += '<clipPath id="' + id + i + '"><circle cx="' + x + '" cy="' + y + '" r="34.5"/></clipPath><g clip-path="url(#' + id + i + ')"><rect class="lvl" x="' + (x - 35) + '" y="' + (y + 34.5 - 69 * Math.max(h, .06)).toFixed(1) + '" width="70" height="' + (69 * Math.max(h, .06) + 1).toFixed(1) + '" fill="' + (h >= .7 ? '#8fd3ab' : h >= .35 ? '#fbc77f' : '#eda685') + '"/></g>';
+      o += '<g text-anchor="middle" font-size="12.5" font-weight="700" fill="' + (h == null ? '#8a7765' : '#2b1a0c') + '"><text x="' + x + '" y="' + (y + (w[1] ? -1.5 : 4.5)) + '">' + w[0].replace('&', '&amp;') + '</text>' + (w[1] ? '<text x="' + x + '" y="' + (y + 12.5) + '">' + w[1].replace('&', '&amp;') + '</text>' : '') + '</g>';
     });
-    return el('div', { 'class': 'ring' }, [svg, el('div', {}, [el('strong', { text: String(v) }), el('span', { text: 'out of 100' })])]);
+    return o + '<circle cx="150" cy="150" r="40" fill="#fff" stroke="#f08a1c" stroke-width="3"/><g text-anchor="middle" fill="#2b1a0c"><text class="num" x="150" y="157" font-size="37" font-weight="800" letter-spacing="-1">' + s.value + '</text><text x="150" y="173" font-size="11.5" fill="#6a5644">out of 100</text></g>';
+  }
+  var FONT = 'font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif"', NS = 'xmlns="http://www.w3.org/2000/svg"';
+  function thaliEl(s) {
+    var n = document.importNode(new DOMParser().parseFromString('<svg ' + NS + ' viewBox="0 0 300 300" ' + FONT + '>' + thali(s, 'th') + '</svg>', 'image/svg+xml').documentElement, true);
+    n.setAttribute('class', 'thali' + (S.fresh ? ' new' : '')); n.setAttribute('aria-hidden', 'true');
+    if (S.fresh && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) && window.requestAnimationFrame) {
+      var num = n.querySelector('.num'), t0 = null, step = function (t) { if (t0 == null) t0 = t; var f = Math.min(1, (t - t0) / 900); num.textContent = Math.round(s.value * (1 - Math.pow(1 - f, 3))); if (f < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); setTimeout(function () { num.textContent = s.value; }, 1200);
+    }
+    S.fresh = false;
+    return n;
+  }
+  function cardSvg(s, ty) {
+    var c = function (y, size, w, col, t) { return '<text x="540" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + w + '" fill="' + col + '">' + t.replace(/&/g, '&amp;') + '</text>'; };
+    return '<svg ' + NS + ' width="1080" height="1350" viewBox="0 0 1080 1350" ' + FONT + '><rect width="1080" height="1350" fill="#fff8ee"/><rect width="1080" height="16" fill="#f08a1c"/><circle cx="980" cy="90" r="260" fill="#f6b93b" fill-opacity=".18"/><circle cx="60" cy="1230" r="240" fill="#0d7a45" fill-opacity=".08"/>' +
+      c(122, 46, 700, '#6a5644', 'What my food orders really say') + '<g transform="translate(180 165) scale(2.4)">' + thali(s, 'cd') + '</g>' +
+      c(990, 44, 700, '#0a6338', label(s.value)) + c(1078, 76, 800, '#2b1a0c', ty.name) + c(1140, 38, 500, '#6a5644', ty.line) + c(1258, 42, 800, '#2b1a0c', 'What do yours say?') + c(1310, 36, 600, '#0d7a45', 'dietai.in/my-orders') + '</svg>';
+  }
+  /* Made ready before the tap, because a phone only opens its share sheet straight from one. */
+  function makeCard(svg, done) {
+    var im = new Image();
+    im.onload = function () { try { var c = el('canvas', { width: 1080, height: 1350 }); c.getContext('2d').drawImage(im, 0, 0, 1080, 1350); c.toBlob(function (b) { done(b); }, 'image/png'); } catch (e) { done(null); } };
+    im.onerror = function () { done(null); };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function shareCard() {
+    var b = S.card, f = null, v = S.a.score.value;
+    if (!b) { toast('The picture isn\'t ready. Take a screenshot instead.'); return; }
+    try { f = new File([b], 'my-food-score.png', { type: 'image/png' }); } catch (e) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: shareText(v) }).catch(function () { /* closed */ }); return; }
+    var u = URL.createObjectURL(b), l = el('a', { href: u, download: 'my-food-score.png' }); document.body.appendChild(l); l.click(); document.body.removeChild(l); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); toast('Picture saved');
+  }
+  function shareText(v) { return 'My food orders scored ' + v + ' out of 100 on DietAI. What do yours say? https://dietai.in/my-orders/'; }
+  function shareBox(s, ty) {
+    var svg = cardSvg(s, ty), b = el('div', { id: 'sharebox', hidden: '' }), fake = S.sample;
+    S.card = null; makeCard(svg, function (x) { S.card = x; });
+    b.appendChild(el('img', { alt: 'Your score card: ' + s.value + ' out of 100, ' + ty.name, width: 1080, height: 1350, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) }));
+    b.appendChild(el('p', { 'class': 'small', text: fake ? 'This one is from the sample orders. Yours will show your own score.' : 'Only this picture is shared: your score and food type, never your orders.' }));
+    if (!fake) b.appendChild(el('div', { 'class': 'stack' }, [el('button', { 'class': 'btn main wide', type: 'button', text: 'Share this picture', on: { click: shareCard } }), el('a', { 'class': 'btn ghost wide', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(shareText(s.value)), text: 'Send only the score on WhatsApp' })]));
+    return [el('button', { 'class': 'btn ghost wide', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'sharebox', style: 'margin-top:18px', text: fake ? 'See the card you can share' : 'Share my score card', on: { click: function () { b.hidden = !b.hidden; this.setAttribute('aria-expanded', String(!b.hidden)); } } }), b];
+  }
+
+  /* ------------------------------------------------------------ the challenge */
+  function goalBox(g, after) {
+    var left = g.n - g.t, dots = [], set = function (t) { g.t = t; goal(g); after(); if (g.t === g.n) toast('Done. Well eaten!'); };
+    for (var i = 0; i < g.n; i++) (function (i) {
+      dots.push(el('button', { type: 'button', 'class': 'dot', 'aria-pressed': String(i < g.t), 'aria-label': 'Order ' + (i + 1) + ' done', text: i < g.t ? '✓' : String(i + 1), on: { click: function () { set(g.t === i + 1 ? i : i + 1); } } }));
+    })(i);
+    return [el('h3', { text: left ? 'Your challenge' : 'Challenge done' }),
+      el('p', { text: left ? doText(g.k, g.diet, 'your next ' + (g.n === 1 ? 'order' : g.n + ' orders')) + '. Tick each one here.' : 'Now bring in your latest orders and see your new score.' }),
+      el('div', { 'class': 'dots', role: 'group', 'aria-label': 'Challenge progress' }, dots)];
   }
 
   function drawScore() {
@@ -134,11 +193,17 @@
       return;
     }
     var v = s.value, last = S.sample ? null : store(), h = D.habit(a);
-    kids.push(el('div', { 'class': 'hero' }, [ring(v), el('div', {}, [el('span', { 'class': 'tag' + (v < 60 ? ' mid' : ''), text: label(v) }), el('h2', { id: 'real', text: reality(a) })])]));
+    var up = v < 40 ? 40 : v < 60 ? 60 : v < 80 ? 80 : 0, ty = D.foodType(a), g = S.sample ? null : goal();
+    kids.push(el('div', { 'class': 'hero' }, [thaliEl(s), el('p', { 'class': 'sr', text: 'Your score is ' + v + ' out of 100.' }),
+      el('p', {}, [el('span', { 'class': 'tag' + (v < 60 ? ' mid' : ''), text: label(v) }), up ? el('span', { 'class': 'small', text: ' ' + plural(up - v, 'point') + ' to "' + label(up) + '"' }) : null]),
+      el('h2', { id: 'real', text: reality(a) }),
+      el('p', { 'class': 'type' }, ['Your food type: ', el('b', { text: ty.name }), '. ' + ty.line])]));
     if (last) { var df = v - last.s; kids.push(el('p', { style: 'font-weight:700', text: df > 0 ? 'Up ' + df + ' since ' + nice(last.d) + '.' : df < 0 ? 'Down ' + -df + ' since ' + nice(last.d) + '.' : 'Same as on ' + nice(last.d) + '.' })); }
     if (a.best) kids.push(el('p', { 'class': 'good', text: GOOD[a.best] }));
-    if (h) kids.push(el('div', { 'class': 'one' }, [el('h3', { text: 'The one change that helps most' }), el('p', {}, [habitText(h) + ', and the same orders go from ', el('b', { text: String(v) }), ' to ', el('b', { text: String(h.to) }), '.'])]));
+    if (h) kids.push(el('div', { 'class': 'one' }, [el('h3', { text: 'The one change that helps most' }), el('p', {}, [habitText(h) + ', and the same orders go from ', el('b', { text: String(v) }), ' to ', el('b', { text: String(h.to) }), '.']),
+      S.sample || (g && g.k === h.k && g.t < g.n) ? null : el('button', { 'class': 'btn main sm', type: 'button', style: 'margin-top:12px', text: 'Try it in my next ' + (h.n === 1 ? 'order' : Math.min(h.n, 5) + ' orders'), on: { click: function () { if (goal({ k: h.k, n: Math.min(h.n, 5), t: 0, diet: a.diet })) { drawScore(); drawLast(); toast('Challenge on. Tick each order here'); } else toast('This browser doesn\'t allow saving'); } } })]));
     else if (!a.food.length && BASKET_TIP[a.worst]) kids.push(el('div', { 'class': 'one' }, [el('p', { text: BASKET_TIP[a.worst] })]));
+    if (g) kids.push(el('div', { 'class': 'one', id: 'goal' }, goalBox(g, function () { drawScore(); drawLast(); })));
     kids.push(el('div', { 'class': 'bars' }, s.parts.map(function (p) {
       if (p.share == null) return null;
       var w = Math.round(p.share * 100);
@@ -150,6 +215,7 @@
     if (pt.timed >= 3 && pt.late) facts.push(pt.late + ' of ' + pt.timed + ' orders came after 10 pm.');
     if (facts.length) kids.push(el('ul', { 'class': 'facts' }, facts.map(function (f) { return el('li', { text: f }); })));
     kids.push(el('p', { 'class': 'small', style: 'margin-top:16px', text: (a.confidence === 'good' ? 'Good picture' : a.confidence === 'fair' ? 'Fair picture' : 'Rough picture') + ', from ' + plural(n, 'order') + '. It scores what you order, not your whole diet. Home food, portions and restaurant oil don\'t show in an order.' }));
+    kids = kids.concat(shareBox(s, ty));
     fill(box, kids);
   }
 
@@ -270,7 +336,6 @@
         var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
         toast(store({ d: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), s: a.score.value, n: S.orders.length }) ? 'Saved on this phone' : 'This browser doesn\'t allow saving');
       } } }));
-      kids.push(el('a', { 'class': 'btn ghost', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent('My food orders scored ' + a.score.value + ' out of 100 on DietAI. What do yours say? https://dietai.in/my-orders/'), text: 'Share only my score on WhatsApp' }));
     }
     kids.push(el('button', { 'class': 'btn ghost', type: 'button', text: S.sample ? 'Add my orders' : 'Start again', on: { click: function () { if (!S.sample) $('in').value = ''; toInput(); } } }));
     fill($('acts'), kids); $('savenote').hidden = !can;
@@ -279,8 +344,10 @@
   function toInput() { $('s1').scrollIntoView({ block: 'start' }); }
 
   function drawLast() {
-    var l = store(), b = $('last'); b.hidden = !l; if (!l) return;
-    fill(b, [el('span', { text: 'Last time you scored ' + l.s + ', on ' + nice(l.d) + '. Add your latest orders to compare.' }), el('button', { 'class': 'link', type: 'button', text: 'Forget it', on: { click: function () { store(null); b.hidden = true; toast('Forgotten'); } } })]);
+    var l = store(), g = goal(), b = $('last'); b.hidden = !l && !g; if (b.hidden) return;
+    fill(b, [l ? el('div', { 'class': 'was' }, [el('span', { text: 'Last time you scored ' + l.s + ', on ' + nice(l.d) + '. Add your latest orders to compare.' })]) : null,
+      g ? el('div', { 'class': 'was' }, goalBox(g, function () { drawLast(); if (S.a && !$('res').hidden) drawScore(); })) : null,
+      el('button', { 'class': 'link', type: 'button', text: 'Forget ' + (l && g ? 'both' : 'it'), on: { click: function () { store(null); goal(null); b.hidden = true; if (S.a && !$('res').hidden) drawScore(); toast('Forgotten'); } } })]);
   }
 
   function drawHow() {

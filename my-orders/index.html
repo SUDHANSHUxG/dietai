@@ -66,12 +66,20 @@ textarea{display:block;width:100%;min-height:132px;margin-top:10px;padding:13px;
 textarea::placeholder{color:#8a7765}
 .msg{margin-top:12px;border-radius:12px;padding:12px 14px;background:#fff0d0;border:1px solid rgba(180,83,10,.3);font-size:15px}
 .banner{background:#fff0d0;border:1px solid rgba(180,83,10,.3);border-radius:14px;padding:12px 14px;margin:18px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
-.hero{display:flex;gap:18px;align-items:center;margin-bottom:14px}
-.ring{position:relative;flex:none;width:118px;height:118px}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
-.ring strong{font-size:40px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.ring span{font-size:12.5px;color:var(--muted);margin-top:4px}
+.hero{text-align:center;margin-bottom:14px}
+.hero h2{margin-top:4px}
+.thali{display:block;width:min(100%,290px);margin:0 auto 10px;filter:drop-shadow(0 10px 18px rgba(74,44,10,.2))}
+.thali .num{font-variant-numeric:tabular-nums}
+.thali.new .lvl{transform-box:fill-box;transform-origin:50% 100%;animation:rise .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:scaleY(0)}}
+.type{margin-top:8px;color:#4a3626}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dot{width:46px;height:46px;border-radius:50%;border:2px dashed rgba(13,122,69,.55);background:#fff;color:var(--g2);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.dot[aria-pressed=true]{background:var(--g1);border:2px solid var(--g1);color:#fff}
+.was{flex:1 1 100%}
+#sharebox{margin-top:14px;text-align:center}
+#sharebox img{display:block;width:min(100%,300px);height:auto;margin:0 auto 10px;border-radius:14px;border:1px solid var(--line2)}
 .tag{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(13,122,69,.1);color:var(--g2);margin-bottom:8px}
 .tag.mid{background:#ffeccc;color:#7a3a06}
 .good{margin-top:8px;color:#3f2d1d}
@@ -114,9 +122,9 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 40px;font
 footer p+p{margin-top:8px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:99px;padding:11px 20px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:400px){.hero{gap:14px}.ring{width:100px;height:100px}.ring strong{font-size:34px}.figs b{font-size:18px}h2{font-size:20px}}
+@media(max-width:400px){.figs b{font-size:18px}h2{font-size:20px}}
 @media(min-width:640px){.acts{grid-template-columns:1fr 1fr}.card{padding:26px 26px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -183,7 +191,7 @@ footer p+p{margin-top:8px}
     <section class="card" id="read" aria-labelledby="h-rd"></section>
 
     <div class="acts" id="acts"></div>
-    <p class="small" id="savenote" hidden>Saving keeps only the date, the score and the number of orders, on this phone. Your orders are never saved.</p>
+    <p class="small" id="savenote" hidden>Saving keeps only the date, the score and the number of orders, on this phone. A challenge keeps only which habit and how many you've ticked. Your orders are never saved.</p>
 
     <details>
       <summary>How the score works, and what it can't see</summary>
