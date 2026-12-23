@@ -58,6 +58,33 @@
     [W("ker sangri"), { v: 1 }],
     [W("sev tam[ae]t[ae]r?"), { v: .5, r: .5 }],
     [W("navratt?an"), { v: .5 }],
+    [W("(?:mdh|everest|catch|aachi|eastern|sakthi|badshah|goldiee) (?:[a-z]+ )*masala"), { z: 1 }],
+    [W("apollo fish|(?:fish|chicken) kabiraji"), { p: 1, r: 1, d: 'n' }],
+    [W("tunda(?:y|ey?)(?: k[ae]ba+bs?)?|(?:reshmi|boti|chapli|adana) k[ae]ba+bs?|bheja|kaleji|liver|paya"), { p: 1, d: 'n' }],
+    [W("(?:zh?|jh)unka|pithl[ae]"), { p: .5 }],
+    [W("khara bath"), { g: .5, v: .5 }],
+    [W("chow ?chow bath"), { g: .5, v: .5, t: .5, keepv: 1 }],
+    [W("puliyogare|puliyodh?arai|pulihora"), { g: .5 }],
+    [W("(?:mirchi|baingan) ka salan|salan"), { v: .5, r: .5 }],
+    [W("thalipeeth"), { G: 1, p: .5 }],
+    [W("kombdi vade|kombadi vade"), { p: 1, r: .5, g: .5, d: 'n' }],
+    [W("handvo"), { g: .5, p: .5, v: .5 }],
+    [W("radhaballavi"), { g: 0, r: 1 }],
+    [W("dalma"), { p: 1, v: 1 }],
+    [W("pakhala(?: bhata)?|panta bhat"), { g: .5 }],
+    [W("masor tenga"), { p: 1, d: 'n' }],
+    [W("bhutte ka kees"), { v: .5, r: .5 }],
+    [W("garadu"), { r: 1, sn: 1 }],
+    [W("al ?fah?am"), { p: 1, d: 'n' }],
+    [W("mandi"), { g: .5, p: 1, d: 'n' }],
+    [W("triple schezwan"), { g: 0, v: .5, r: 1 }],
+    [W("tteokbokki|topokki"), { g: .5 }],
+    [W("protein bowls?"), { p: 1 }],
+    [W("granola"), { G: 1, t: .5 }],
+    [W("cold brew"), { z: 1 }],
+    [W("kombucha|schweppes"), { t: .5, dr: 1 }],
+    [W("epigamia|amul (?:gold|taa?za)"), { p: .5 }],
+    [W("yam|suran|jimikand|senai"), { st: 1 }],
     [W("thai (?:green|red|yellow) curry"), { v: .5, r: .5 }],
     [W("a[cç]ai bowl|smoothie bowl"), { v: 1, t: .5, keepv: 1 }],
     [W("poke bowls?"), { v: 1, p: .5, g: .5 }],
@@ -79,7 +106,7 @@
     [W("beer|wine|whisky|vodka|rum"), { z: 1 }],
 
     /* sweets, sugary drinks */
-    [W("ice ?creams?|kulfi|gelato|sundae|gulab ?jamuns?|gulab ?jamoons?|jamuns?|ras+o?gull?as?|r[ao]s[ho]+g[ou]ll?as?|ras ?malai|jalebis?|jilapi|imarti|halwa|halva|sheera|kesari bath|kheer|payasam|payesh|phirni|firni|rab[dr]i|lad+[ou]+s?|barfis?|burfis?|kaju kat?li|katli|pedas?|pedha|mysore pak|s[ao]ndesh|mishti(?: doi)?|soan papdi|sweets(?: box)?|sweet box|cornetto|magnum|choco ?bar|kwality walls?|mithai|gajrela|brownies?|cakes?|pastr(?:y|ies)|cheesecakes?|muffins?|cup ?cakes?|do(?:ugh)?nuts?|cookies?|biscuits?|waffles?|pancakes?|pudding|mousse|tiramisu|custard|choco\\w*|dairy ?milk|kit ?kat|5 ?star|snickers|twix|munch|ferrero|oreo|parle ?g|bourbon|good ?day|candy|cand(?:y|ies)|toffees?|lollies|caramel|nutella|jam|puran poli|modaks?|shrikhand|malpuas?|ghevar|balushahi|cham ?cham|basundi|gajak|chikki|rewri|churma|unniyappam|falooda|rusks?|cream rolls?|swiss rolls?|croffles?|fruit cream|apple pie|badam milk|flavou?red milk|chocos"), { t: 1 }],
+    [W("ice ?creams?|kulfi|gelato|sundae|gulab ?jamuns?|gulab ?jamoons?|jamuns?|ras+o?gull?as?|r[ao]s[ho]+g[ou]ll?as?|ras ?malai|jalebis?|jilapi|imarti|halwa|halva|sheera|kesari bath|(?:rava )?kesari(?! (?:lassi|milk|doodh|rice|chai|tea|dal))|(?:double|khubani|qubani) ka meetha|khaja|thekua|chh?ena poda|tarts?|macar(?:oo|o)ns?|churros?|marie(?: gold)?|(?:cadbury )?silk|kheer|payasam|payesh|phirni|firni|rab[dr]i|lad+[ou]+s?|barfis?|burfis?|kaju kat?li|katli|pedas?|pedha|mysore pak|s[ao]ndesh|mishti(?: doi)?|soan papdi|sweets(?: box)?|sweet box|cornetto|magnum|choco ?bar|kwality walls?|mithai|gajrela|brownies?|cakes?|pastr(?:y|ies)|cheesecakes?|muffins?|cup ?cakes?|do(?:ugh)?nuts?|cookies?|biscuits?|waffles?|pancakes?|pudding|mousse|tiramisu|custard|choco\\w*|dairy ?milk|kit ?kat|5 ?star|snickers|twix|munch|ferrero|oreo|parle ?g|bourbon|good ?day|candy|cand(?:y|ies)|toffees?|lollies|caramel|nutella|jam|puran poli|modaks?|shrikhand|malpuas?|ghevar|balushahi|cham ?cham|basundi|gajak|chikki|rewri|churma|unniyappam|falooda|rusks?|cream rolls?|swiss rolls?|croffles?|fruit cream|apple pie|badam milk|flavou?red milk|chocos"), { t: 1 }],
     [W("(?:thick ?|milk ?)?shakes?|smooth(?:ie|ies)|frapp\\w*|cold coffee|iced (?:latte|coffee|mocha|tea)|ice tea|mocha|hot chocolate|mojitos?|coke|coca ?cola|cola|pepsi|sprite|fanta|thums? ?up|limca|mountain dew|mirinda|7 ?up|maaza|frooti|appy(?: fizz)?|tropicana|real juice|real fruit\\w*|b natural|paper boat|red ?bull|monster|sting|gatorade|energy drink|soft drinks?|cold drinks?|aerated\\w*|ginger ale|tonic water|sherbet|sharbat|rooh ?afza|boba|amul kool|hell energy|lahori zeera|lahori jeera|campa|bubble tea|sugar ?cane juice|horlicks|bournvita|boost|complan|lemonade"), { t: 1, dr: 1 }],
     [W("(?:sweet |mango |punjabi |rose |kesar )?lassi"), { t: 1, p: .5, dr: 1 }],
     [W("fresh lime (?:soda |water )?sweet|sweet (?:lime|lemon) soda"), { t: 1, dr: 1 }],
@@ -140,7 +167,7 @@
     [W("thukpa|ramen"), { g: 0, v: .5 }],
     [W("(?:hakka |schezwan |singapore )?noodles?|chow ?mein|chop ?suey|pad thai"), { g: 0, v: .5, r: .5 }],
     [W("momos?|dim ?sums?|dumplings?|wontons?|baos?|gyozas?"), { g: 0 }],
-    [W("naans?|nans?|kulchas?|kulche|pavs?|paos?|buns?|breads?|toasts?|croissants?|pita|khari|baguette"), { g: 0 }],
+    [W("naans?|nans?|kulchas?|kulche|sheermal|pavs?|paos?|buns?|breads?|toasts?|croissants?|pita|khari|baguette"), { g: 0 }],
     [W("maida|suji|sooji|rava(?= *$)"), { g: 0 }],
 
     /* rice and south Indian */
@@ -152,13 +179,13 @@
     [W("utt?h?app?ams?|ooth?app?ams?|uttapp?as?"), { g: .5, p: .5, v: .5 }],
     [W("idl[iy]e?s?|dosas?|dosais?|dhosas?|appams?|aappams?|idiyapp?ams?|puttu|neer dosa"), { g: .5, p: .5, v: .25 }],
     [W("upma|uppit|poha|pohe|avalakki"), { g: .5, v: .5 }],
-    [W("pulaos?|pulavs?|pilaf|tehri|tahri|(?:jeera |steamed |plain |basmati |lemon |ghee |tamarind |coconut |tomato )?rice|chawal|bhaa?t(?:h)?|sadam|annam|sevai|semiya|vermicelli|risotto|sushi"), { g: .5 }],
+    [W("pulaos?|pulavs?|pilaf|tehri|tahri|(?:jeera |steamed |plain |basmati |lemon |ghee |tamarind |coconut |tomato )?rice|basmati|ponni|sona mas(?:oo|u)ri|matta|chawal|bhaa?t(?:h)?|sadam|annam|sevai|semiya|vermicelli|risotto|sushi"), { g: .5 }],
     [W("litti"), { g: 1, p: .5 }],
     [W("chokha"), { v: 1 }],
     [W("ba+tis?"), { g: 1, r: .5 }],
 
     /* whole meals */
-    [W("[a-z]* ?thalis?|sadhya|sadya|(?:south indian|north indian|andhra|kerala|mini|veg|nonveg|executive|lunch|unlimited|full|home ?style|homely) meals?|meals|tiffin|dabba|lunch ?box"), { v: 1, p: 1, g: .5 }],
+    [W("thalis?|sadhya|sadya|(?:south indian|north indian|andhra|kerala|mini|veg|nonveg|executive|lunch|unlimited|full|home ?style|homely) meals?|meals|tiffin|dabba|lunch ?box"), { v: 1, p: 1, g: .5 }],
 
     /* protein */
     [W("chickens?|murgh?|kozhi|kodi|mutton|gosht|lamb|keema|kheema|rogan ?josh|la+l maas|nalli|nihari|haleem|mangsho|fish|machh?i|macch?li|macc?h?her|maach|ma+cher|ilish|hilsa|rohu|katla|bhetki|pomfret|surmai|bangda|meen|karimeen|salmon|tuna|basa|prawns?|shrimps?|chingri|jhinga|crabs?|squid|calamari|pork|beef|bacon|ham|sausages?|salami|pepperoni|turkey|duck|kosha|sukka|seekh|galouti|shami|kakori|non ?veg"), { p: 1, d: 'n' }],
@@ -168,7 +195,7 @@
     [W("sambh?ar|sambaar|kadhi|curd|dahi|yogh?urt|cheese|milk|toned milk|besan|dhoklas?|khaman|khandvi|chillas?|cheelas?|nuts?|almonds?|badam|cashews?|kaju|walnuts?|akhrot|pistachios?|pista|peanuts?|moongphali|groundnuts?|seeds|chia|flax"), { p: .5, ok: 1 }],
 
     /* vegetables and fruit */
-    [W("mix(?:ed)? veg|(?:seasonal |fresh |sauteed |boiled )?veggies|vegetables?|veg (?:kolhapuri|handi|curry|jalfrezi|kadh?ai|stew|hyderabadi|diwani|makhanwala|korma|bowl|platter)|sabzi|sabji|subzi|subji|bhaji|salads?|kachumbe?r|koshimbir|kosambari|palya|poriyal|thoran|kootu|avial|undhiyu|bhindi|okra|lady ?fingers?|gob[hi]+|cauliflower|cabbage|patta gobhi|broccoli|palak|spinach|methi|saag|sarson|amaranth|baingan|brinjal|begun|bharta|lauki|bottle gourd|dudhi|karela|bitter gourd|tinda|tori|turai|ridge gourd|parwal|beans|carrots?|gajar|beet ?roots?|mushrooms?|capsicum|bell peppers?|zucchini|tomato(?:es)?|tamatar|onions?|pyaa?z|cucumbers?|kheera|peas|matar|mutter|mattar|baby corn|corn|lettuce|pumpkin|kaddu|jackfruit|kathal|drumsticks?|radish|mooli|spring onions?|shukto|labra|chorchori|greens|keerai|sag|asparagus|sweet lime"), { v: 1 }],
+    [W("mix(?:ed)? veg|(?:seasonal |fresh |sauteed |boiled )?veggies|vegetables?|veg (?:kolhapuri|handi|curry|jalfrezi|kadh?ai|stew|hyderabadi|diwani|makhanwala|korma|bowl|platter)|sabzi|sabji|subzi|subji|bhaji|salads?|kachumbe?r|koshimbir|kosambari|palya|poriyal|thoran|kootu|avial|undhiyu|bhindi|okra|lady ?fingers?|gob[hi]+|cauliflower|cabbage|patta gobhi|broccoli|palak|spinach|methi|saag|sarson|amaranth|baingan|brinjal|begun|bharta|lauki|bottle gourd|dudhi|karela|bitter gourd|tinda|tori|turai|ridge gourd|parwal|beans|carrots?|gajar|beet ?roots?|mushrooms?|capsicum|bell peppers?|zucchini|tomato(?:es)?|tamatar|onions?|shallots?|pyaa?z|cucumbers?|kheera|peas|matar|mutter|mattar|baby corn|corn|lettuce|pumpkin|kaddu|jackfruit|kathal|drumsticks?|radish|mooli|spring onions?|shukto|labra|chorchori|greens|keerai|sag|asparagus|sweet lime"), { v: 1 }],
     [W("fruits?(?: bowl| salad| platter)?|apples?|bananas?|kela|papayas?|mango(?:es)?|oranges?|mosambi|kinnow|santra|grapes|pomegranates?|anar|water ?melons?|musk ?melons?|melon|guavas?|kiwis?|pineapples?|pears?|berries|strawberr(?:y|ies)|blueberr(?:y|ies)|chikoo|sapota|litchis?|lychees?|dragon ?fruit|avocados?|dates|figs?|plums?|peach(?:es)?|amla|jamun fruit"), { v: 1 }],
     [W("kadh?ai|jalfrezi|do ?pyaza|dopiaza"), { v: .5 }],
     [W("soups?|stew|shorba"), { v: .5, sp: 1 }],

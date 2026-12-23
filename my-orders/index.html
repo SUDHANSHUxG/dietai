@@ -46,6 +46,7 @@ h3{font-size:16px;line-height:1.35}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin:18px 0;box-shadow:0 10px 30px rgba(120,72,20,.08)}
 .card.top{border-top:4px solid var(--saf)}
 .step{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.step.two{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
 .step b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px}
 .sub{color:var(--muted);font-size:15px}
 .small{font-size:13.5px;color:var(--muted)}
@@ -58,6 +59,8 @@ details>div{padding:0 14px 14px;font-size:14.5px}
 details p+p,details ul,details ol{margin-top:8px}
 details ul,details ol{padding-left:20px}
 details li{margin-top:5px}
+details ul.list{padding-left:0}
+details .list li{margin-top:0}
 pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:260px;overflow:auto}
 textarea{display:block;width:100%;min-height:132px;margin-top:10px;padding:13px;font:16px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--soft);border:1.5px solid var(--line2);border-radius:14px;resize:vertical}
 textarea::placeholder{color:#8a7765}
@@ -126,28 +129,21 @@ footer p+p{margin-top:8px}
 
   <div id="last" class="banner" hidden></div>
 
-  <section class="card top" id="s1" aria-labelledby="h-s1">
-    <div class="step"><b aria-hidden="true">1</b><h2 id="h-s1">Ask your AI app for your orders</h2></div>
-    <p class="sub">Copy our prompt and paste it into the AI app you already use. It writes your orders out as a list.</p>
-    <div class="stack"><button class="btn main wide" id="copy" type="button">Copy the prompt</button></div>
-    <p class="small" style="margin-top:14px">Or copy it and open the app in one tap:</p>
+  <section class="card top" id="s1" aria-label="Get your orders out">
+    <div class="step"><b aria-hidden="true">1</b><h2>Screenshot your orders</h2></div>
+    <p class="sub">Open "Your orders" in any food or grocery app and take 3 or 4 screenshots. Crop out your address and phone number.</p>
+    <div class="step two"><b aria-hidden="true">2</b><h2>Send them to your AI app</h2></div>
+    <p class="sub">Tap yours. Our prompt is copied for you: attach the screenshots, paste it and send.</p>
     <div class="row3">
-      <a class="btn ghost" data-open href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-      <a class="btn ghost" data-open href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
-      <a class="btn ghost" data-open href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+      <a class="btn main" data-open href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+      <a class="btn main" data-open href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+      <a class="btn main" data-open href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
     </div>
+    <div class="stack"><button class="btn ghost wide" id="copy" type="button">Using another one? Copy the prompt</button></div>
     <details>
-      <summary>Easiest way: add screenshots</summary>
+      <summary>Skip screenshots: connect Swiggy or Zomato once</summary>
       <div>
-        <p>Works in any AI app and for any order app, including Blinkit, Bistro and Swish.</p>
-        <ol><li>Open "Your orders" in the food app and take a few screenshots.</li><li>Attach them in your AI app, paste the prompt and send.</li></ol>
-        <p>Crop out your address and phone number if they show.</p>
-      </div>
-    </details>
-    <details>
-      <summary>Or connect Swiggy or Zomato once</summary>
-      <div>
-        <p>Then your AI app can read your orders without screenshots.</p>
+        <p>Then your AI app reads your orders by itself, and you only send the prompt.</p>
         <p><b>ChatGPT:</b> add Swiggy's own <a href="https://chatgpt.com/plugins/plugin_asdk_app_6a3de8146ae4819186b6799a5d907074" target="_blank" rel="noopener">food</a> or <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ac4a11bbd3481918ec1ccd4e2c2b169" target="_blank" rel="noopener">Instamart</a> plugin, or find Zomato in ChatGPT's plugins, and sign in. Then type @Swiggy or @Zomato before you paste the prompt.</p>
         <p><b>Claude:</b> open Settings, then Connectors. Pick Zomato from the list, or add Swiggy as a custom connector with the address <code>https://mcp.swiggy.com/food</code>.</p>
         <p>You sign in with Swiggy or Zomato themselves. DietAI never sees it. Swiggy shows its last 15 food orders and about 15 days of Instamart.</p>
@@ -160,8 +156,8 @@ footer p+p{margin-top:8px}
   </section>
 
   <section class="card top" id="s2" aria-labelledby="h-s2">
-    <div class="step"><b aria-hidden="true">2</b><h2 id="h-s2"><label for="in">Paste the answer here</label></h2></div>
-    <p class="sub">No AI app? Copy the text of your order page, or type your orders, one on each line.</p>
+    <div class="step"><b aria-hidden="true">3</b><h2 id="h-s2"><label for="in">Paste its answer here</label></h2></div>
+    <p class="sub">No AI app? Type your orders instead, one on each line, or paste the text of your order page.</p>
     <textarea id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="butter chicken, 3 butter naan - 612&#10;masala dosa, filter coffee - 180&#10;chicken biryani, coke - 340"></textarea>
     <div class="msg" id="msg" role="alert" hidden></div>
     <div class="stack">
