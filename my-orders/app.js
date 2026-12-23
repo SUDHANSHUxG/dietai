@@ -269,7 +269,7 @@
     if (!c.known) return 'We don\'t know this one';
     if (!c.food) return 'We read: not food';
     c.parts.forEach(function (p) { ['v', 'p', 'r', 't'].forEach(function (k) { o[k] = Math.max(o[k], p[k]); }); if (p.g != null) o.g = Math.max(o.g || 0, p.g); if (p.starch) o.st = true; if (p.diet === 'n') o.d = 'non-veg'; else if (p.diet === 'e' && !o.d) o.d = 'egg'; });
-    if (o.v) w.push(o.v >= 1 ? 'vegetables' : 'some vegetables');
+    if (o.v) w.push(o.v >= 1 ? 'vegetables or fruit' : 'some vegetables');
     if (o.p) w.push(o.p >= 1 ? 'protein' : 'a little protein');
     if (o.g != null) w.push(o.g >= 1 ? 'whole grain' : o.g > 0 ? 'rice, idli or dosa' : 'maida');
     if (o.st && !o.v) w.push('potato');
