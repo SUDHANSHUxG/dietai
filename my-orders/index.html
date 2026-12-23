@@ -97,7 +97,7 @@ textarea::placeholder{color:#8a7765}
 .facts li{padding-left:14px;border-left:3px solid var(--hal)}
 .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .figs div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
-.figs b{display:block;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.figs b{display:block;white-space:nowrap;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .figs span{font-size:12.5px;color:var(--muted);line-height:1.3;display:block}
 .lab{display:block;font-size:14.5px;font-weight:700;margin:18px 0 6px}
 .seg{display:flex;gap:6px}
@@ -110,7 +110,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--g1);cursor:pointer}
 .out{font-size:18px;font-weight:700;line-height:1.35}
 .list{list-style:none;margin-top:12px;border-top:1px solid var(--line)}
 .list li{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-.list li>div{min-width:0}
+.list li>*{min-width:0;overflow-wrap:anywhere}
 .list b{display:block;font-size:15.5px}
 .list small{display:block;font-size:13.5px;color:var(--muted)}
 .list s{color:#8a7765;font-weight:400;font-size:14px}
@@ -122,9 +122,11 @@ select{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line
 footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 40px;font-size:13.5px;color:var(--muted)}
 footer p+p{margin-top:8px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:99px;padding:11px 20px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.2s;width:max-content;max-width:calc(100% - 32px);text-align:center}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card,#fff);border-top:3px solid var(--g1);box-shadow:0 -8px 30px rgba(43,26,12,.25);padding:16px 16px 22px;display:grid;gap:10px}
+#sheet textarea{width:100%;font:inherit;font-size:16px;min-height:150px;max-height:40vh}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:400px){.figs b{font-size:18px}h2{font-size:20px}}
-@media(max-width:345px){.figs{gap:6px}.figs div{padding:10px 4px}.figs b{font-size:16px}}
+@media(max-width:345px){.figs{gap:6px}.figs div{padding:10px 4px}.figs b{font-size:15px;letter-spacing:-.04em}.row3{gap:6px}.row3 .btn{font-size:14px}}
 @media(min-width:640px){.acts{grid-template-columns:1fr 1fr}.card{padding:26px 26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
@@ -135,7 +137,7 @@ footer p+p{margin-top:8px}
 <main class="wrap">
   <h1>What do your food orders really say?</h1>
   <p class="lede">Bring in your Swiggy, Zomato, Blinkit, Zepto, Bistro or Swish orders. Get one honest score, what they cost you, and a better next order.</p>
-  <p class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7a45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Your orders are read on this phone. DietAI doesn't upload them, save them or ask for any app's password.</span></p>
+  <p class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7a45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Your orders are read on this device. DietAI doesn't upload them, save them or ask for any app's password.</span></p>
 
   <div id="last" class="banner" hidden></div>
 
@@ -193,7 +195,8 @@ footer p+p{margin-top:8px}
     <section class="card" id="read" aria-labelledby="h-rd"></section>
 
     <div class="acts" id="acts"></div>
-    <p class="small" id="savenote" hidden>Saving keeps only the date, the score and the number of orders, on this phone. A challenge keeps only which habit and how many you've ticked. Your orders are never saved.</p>
+    <p class="small" id="plannote"></p>
+    <p class="small" id="savenote" style="margin-top:8px" hidden>Saving keeps only the date, the score and the number of orders, on this device. A challenge keeps only which habit, how many you've ticked, and whether you eat veg, egg or non-veg. Your orders are never saved.</p>
 
     <details>
       <summary>How the score works, and what it can't see</summary>

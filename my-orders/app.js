@@ -4,7 +4,7 @@
   'use strict';
   var D = window.DietOrders, $ = function (id) { return document.getElementById(id); };
   var KEY = 'dietai_orders_last', GOAL = 'dietai_orders_goal';
-  var S = { orders: [], res: null, a: null, sample: false, people: 2, thali: null, k: null, pick: 0, meals: 3, fresh: false, card: null };
+  var S = { orders: [], res: null, a: null, sample: false, people: null, thali: null, k: null, pick: 0, meals: 3, fresh: false, card: null };
 
   /* ------------------------------------------------------------ small helpers */
   function el(tag, attrs, kids) {
@@ -37,8 +37,17 @@
   }
   function copy(text, said) {
     if (copyNow(text)) { toast(said); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(said); }, function () { toast('Copying is blocked here. Hold the text to copy it.'); });
-    else toast('Copying is blocked here. Hold the text to copy it.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(said); }, function () { sheet(text); });
+    else sheet(text);
+  }
+  /* Where a browser blocks copying, show the text itself so it can still be taken. */
+  function sheet(text) {
+    var old = $('sheet'), back = document.activeElement; if (old) document.body.removeChild(old);
+    var t = el('textarea', { readonly: '', rows: '8', 'aria-label': 'Text to copy' }), close = function () { document.body.removeChild(b); if (back && back.focus) back.focus({ preventScroll: true }); };
+    t.value = text;
+    var b = el('div', { id: 'sheet', role: 'dialog', 'aria-label': 'Copy this text' }, [el('b', { text: 'Your browser blocked copying' }), el('p', { 'class': 'small', text: 'Hold the text, choose Select all, then Copy.' }), t, el('button', { 'class': 'btn main wide', type: 'button', text: 'Close', on: { click: close } })]);
+    b.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.body.appendChild(b); t.focus({ preventScroll: true }); t.select();
   }
   function store(v) {
     try { if (v === undefined) { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && typeof o.s === 'number' && o.s >= 0 && o.s <= 100 && /^\d{4}-\d\d-\d\d$/.test(o.d) ? o : null; } if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (e) { return null; }
@@ -61,10 +70,11 @@
       if (!r.orders.length) {
         say(/Reply with one code block/.test(text) ? 'That\'s our prompt, not the answer. Paste it into your AI app first, then bring its reply back here.'
           : r.cancelled ? 'Those orders were all cancelled, so there is nothing to score.'
+          : r.refused ? 'Your AI app said it can\'t see your orders. Attach screenshots of your order pages there and send the prompt again, then paste its new answer here.'
           : 'We couldn\'t find any orders in that. If your AI app said it can\'t see them, attach screenshots of your order pages there and send the prompt again.');
         return;
       }
-      S.orders = r.orders; S.res = r; S.sample = sample; S.k = null; S.pick = 0; S.thali = null; S.people = 2; S.fresh = true;
+      S.orders = r.orders; S.res = r; S.sample = sample; S.k = null; S.pick = 0; S.thali = null; S.people = sample ? 2 : null; S.fresh = true;
       draw();
       $('res').hidden = false;
       $('score').focus({ preventScroll: true });
@@ -73,32 +83,33 @@
   }
 
   /* ------------------------------------------------------------ words for the result */
-  function label(v) { return v >= 80 ? 'Strong plate' : v >= 60 ? 'Good base' : v >= 40 ? 'Half way there' : 'Mostly treats so far'; }
+  function label(v) { return v >= 80 ? 'Strong plate' : v >= 60 ? 'Good base' : v >= 40 ? 'Half way there' : 'Room to grow'; }
   function only(n, of) { return n === 0 ? 'None' : (n < of / 2 ? 'Only ' + n : String(n)); }
 
   function reality(a) {
     var s = a.score, c = s.c, m = s.n.meals, e = s.n.eaten, b = s.n.basketItems, food = s.parts.every(function (p) { return p.k !== a.worst || p.from === 'f'; });
     var of = function (n, one, many) { return (n === 0 ? 'None' : n < b / 3 ? 'Only ' + n : String(n)) + ' of ' + b + ' groceries ' + (n === 1 ? one : many) + '.'; };
-    if (!a.worst) return 'Your orders look a lot like a good home thali.';
+    var meals = function (n, had) { return m === 1 ? 'The one meal here had ' + (n ? '' : 'no ') + (n ? 'a ' : '') + had + '.' : only(n, m) + ' of your ' + m + ' meals had a ' + had + '.'; };
+    if (!a.worst || s.value >= 90) return a.groc.length > a.food.length ? 'Your baskets hold most of what a good home thali needs.' : c.full >= m * .6 ? 'Your orders look a lot like a good home thali.' : 'These orders hold up well.';
     if (s.light) return 'Lots of vegetables, but these plates are light on dal, curd, roti or rice.';
-    if (a.worst === 'veg') return food ? only(c.vegFull, m) + ' of your ' + m + ' meals had a proper serving of vegetables.' : of(c.bVeg, 'was a vegetable or fruit', 'were vegetables or fruit');
-    if (a.worst === 'pro') return food ? only(c.proFull, m) + ' of your ' + m + ' meals had a proper serving of protein.' : of(c.bPro, 'was a protein food', 'were protein foods');
+    if (a.worst === 'veg') return food ? meals(c.vegFull, 'proper serving of vegetables') : of(c.bVeg, 'was a vegetable or fruit', 'were vegetables or fruit');
+    if (a.worst === 'pro') return food ? meals(c.proFull, 'proper serving of protein') : of(c.bPro, 'was a protein food', 'were protein foods');
     if (a.worst === 'whole' && !food) return only(c.bWhole, c.bGrain) + ' of the ' + plural(c.bGrain, 'grain, bread or noodle pack') + ' you bought ' + (c.bWhole === 1 ? 'was' : 'were') + ' whole grain.';
-    if (a.worst === 'whole') return c.maida >= c.rice ? 'Most of your roti, bread and noodles are maida, not whole wheat.' : 'It\'s nearly all rice, with little whole grain.';
+    if (a.worst === 'whole') return c.none >= c.maida ? c.none + ' of your ' + m + ' meals came without roti, rice or another grain. If you make those at home, you\'re fine.' : c.maida + ' of your ' + m + ' meals came with maida (naan, white bread or noodles), not whole wheat.';
     if (a.worst === 'fried') return c.fried + ' of your ' + e + ' orders had something fried or rich (ghee, butter, cream or cheese).';
     return food ? c.sweet + ' of your ' + e + ' orders had a sweet, a sugary drink or a packet.' : c.bSweet + ' of ' + b + ' groceries were sweets, sugary drinks or packets.';
   }
   var GOOD = {
     veg: 'What\'s working: vegetables turn up in most of what you order.',
-    pro: 'What\'s working: nearly every meal has protein in it.',
-    whole: 'What\'s working: you often pick whole grains.',
+    pro: 'What\'s working: most of your meals have protein in them.',
+    whole: 'What\'s working: most of your meals come with whole grains.',
     fried: 'What\'s working: you go easy on fried and rich food.',
     sweet: 'What\'s working: you go easy on sweets and sugary drinks.'
   };
   var GOODB = {
     veg: 'What\'s working: you buy plenty of vegetables and fruit.',
     pro: 'What\'s working: there\'s enough protein food in your basket.',
-    whole: 'What\'s working: you often pick whole grains.',
+    whole: 'What\'s working: most of the grains you buy are whole.',
     sweet: 'What\'s working: you go easy on packets and sugary drinks.'
   };
   function good(a) { var p = a.score.parts.filter(function (x) { return x.k === a.best; })[0]; return a.groc.length > a.food.length && GOODB[p.k] ? GOODB[p.k] : GOOD[p.k]; }
@@ -107,13 +118,13 @@
     var two = function (full, some, what) { if (n.meals) o.push(full + ' of ' + n.meals + ' meals had a proper serving' + (some ? ', ' + some + ' had a little' : '')); if (n.basketItems >= 3) o.push(what + ' of ' + n.basketItems + ' groceries'); };
     if (k === 'veg') two(c.vegFull, c.vegSome, c.bVeg);
     if (k === 'pro') two(c.proFull, c.proSome, c.bPro);
-    if (k === 'whole') { if (n.grains) o.push('In meals: ' + c.whole + ' whole grain, ' + c.rice + ' rice, idli or dosa, ' + c.maida + ' maida'); if (c.bGrain) o.push(c.bWhole + ' of ' + c.bGrain + ' grocery grains were whole'); }
+    if (k === 'whole') { if (n.meals) o.push('Meals: ' + c.whole + ' with whole grain, ' + c.rice + ' with rice, idli or dosa, ' + c.maida + ' with maida' + (c.none ? ', ' + c.none + ' with none' : '')); if (c.bGrain) o.push(c.bWhole + ' of ' + c.bGrain + ' grocery grains were whole'); }
     if (k === 'fried') o.push(c.fried + ' of ' + n.eaten + ' orders had something fried or rich (ghee, butter, cream or cheese)');
     if (k === 'sweet') { if (n.eaten) o.push(c.sweet + ' of ' + n.eaten + ' orders'); if (n.basketItems >= 3) o.push(c.bSweet + ' of ' + n.basketItems + ' groceries'); }
     return o.join(' · ');
   }
   var PROT = { v: 'dal, curd or paneer', e: 'dal, curd, egg or paneer', n: 'dal, curd, egg, paneer or chicken' };
-  var DO = { veg: 'Add a salad, a dry sabzi or a veg soup to ', pro: 'Add PROT to ', whole: 'Pick whole wheat roti or millets in ', fried: 'Pick the tandoori, steamed or dry version in ', sweet: 'Swap the sweet or sugary drink for chaas or fruit in ',
+  var DO = { veg: 'Add a salad or a dry sabzi to ', pro: 'Add PROT to ', whole: 'Have whole wheat roti or millets with ', fried: 'Pick the tandoori, steamed or dry version in ', sweet: 'Swap the sweet or sugary drink for chaas or fruit in ',
     bsweet: 'Swap one packet or sugary drink for fruit or nuts in ', bveg: 'Add two vegetables and a fruit to ', bpro: 'Add PROT to ', bwhole: 'Pick atta, oats or brown bread in ' };
   function doText(k, diet, tail) { return DO[k].replace('PROT', PROT[diet]) + tail; }
   function habitText(h) {
@@ -184,7 +195,7 @@
     var svg = cardSvg(s, ty), b = el('div', { id: 'sharebox', hidden: '' }), fake = S.sample;
     S.card = null; makeCard(svg, function (x) { S.card = x; });
     b.appendChild(el('img', { alt: 'Your score card: ' + s.value + ' out of 100, ' + ty.name, width: 1080, height: 1350, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) }));
-    b.appendChild(el('p', { 'class': 'small', text: fake ? 'This one is from the sample orders. Yours will show your own score.' : 'Only this picture is shared: your score and food type, never your orders.' }));
+    b.appendChild(el('p', { 'class': 'small', text: fake ? 'This one is from the sample orders. Yours will show your own score.' : 'This picture and one line with your score are shared. Your orders never are.' }));
     if (!fake) b.appendChild(el('div', { 'class': 'stack' }, [el('button', { 'class': 'btn main wide', type: 'button', text: 'Share this picture', on: { click: shareCard } }), el('a', { 'class': 'btn ghost wide', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(shareText(s.value)), text: 'Send only the score on WhatsApp' })]));
     return [el('button', { 'class': 'btn ghost wide', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'sharebox', style: 'margin-top:18px', text: fake ? 'See the card you can share' : 'Share my score card', on: { click: function () { b.hidden = !b.hidden; this.setAttribute('aria-expanded', String(!b.hidden)); } } }), b];
   }
@@ -227,11 +238,12 @@
       return el('div', { 'class': 'bar' }, [el('div', { 'class': 't' }, [el('span', { text: p.name }), el('span', { text: p.pts + ' / ' + p.max })]),
         el('div', { 'class': 'trk', 'aria-hidden': 'true' }, [el('i', { 'class': w >= 70 ? '' : w >= 35 ? 'mid' : 'low', style: 'width:' + Math.max(w, 2) + '%' })]), el('div', { 'class': 'small', text: detail(p.k, s) })]);
     }))])]));
-    var pt = a.pattern, facts = [];
+    var pt = a.pattern, facts = [], odds = {}, odd = 0;
+    S.orders.forEach(function (o) { o.items.forEach(function (it) { var k = it.name.toLowerCase(); if (!odds[k] && !D.classify(it.name, it.tag).known) { odds[k] = 1; odd++; } }); });
     if (pt.top) facts.push('Most ordered: ' + pt.top.name + ', ' + pt.top.n + ' times.');
     if (pt.timed >= 3 && pt.late) facts.push(pt.late + ' of ' + pt.timed + ' orders came after 10 pm.');
     if (facts.length) kids.push(el('ul', { 'class': 'facts' }, facts.map(function (f) { return el('li', { text: f }); })));
-    kids.push(el('p', { 'class': 'small', style: 'margin-top:16px', text: (a.confidence === 'good' ? 'Good picture' : a.confidence === 'fair' ? 'Fair picture' : 'Rough picture') + ', from ' + plural(n, 'order') + '. It scores what you order, not your whole diet. Home food, portions and restaurant oil don\'t show in an order.' }));
+    kids.push(el('p', { 'class': 'small', style: 'margin-top:16px', text: (a.confidence === 'good' ? 'Good picture' : a.confidence === 'fair' ? 'Fair picture' : 'Rough picture') + ', from ' + plural(n, 'order') + (odd ? ', leaving out ' + plural(odd, 'name') + ' we don\'t know' : '') + '. It scores what you order, not your whole diet. Home food, portions and restaurant oil don\'t show in an order.' }));
     fill(box, kids);
   }
 
@@ -271,7 +283,8 @@
     var figs = [[rs(m.food), 'on ' + plural(m.foodN, 'food order') + (m.days && m.foodN === a.foodOrders.length ? ' in ' + m.days + ' days' : '')], [rs(m.avg), 'an order, on average']];
     if (m.perWeek) figs.push(['~' + rs(m.perWeek), 'a week at this pace']); else if (m.groc) figs.push([rs(m.groc), 'on ' + plural(m.grocN, 'grocery order')]);
     kids.push(el('div', { 'class': 'figs', style: 'grid-template-columns:repeat(' + figs.length + ',minmax(0,1fr))' }, figs.map(function (f) { return el('div', {}, [el('b', { text: f[0] }), el('span', { text: f[1] })]); })));
-    kids.push(el('p', { 'class': 'lab', text: 'How many people does one order feed?' }), seg('How many people does one order feed?', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], S.people, again('money', function (v) { S.people = v; })));
+    kids.push(el('p', { 'class': 'lab', text: 'How many people does one order feed?' }), seg('How many people does one order feed?', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], S.people, again('money', function (v) { S.people = v; })));
+    if (!S.people) { fill(box, kids.concat([el('p', { 'class': 'small', style: 'margin-top:10px', text: 'Tap a number to see what you pay per person, and what the same money buys as home food.' })])); return; }
     kids.push(el('p', { 'class': 'lab', text: 'Compare with a home thali' }), seg('Compare with a home thali', [['veg', 'Veg thali'], ['nonveg', 'Chicken thali']], S.thali, again('money', function (v) { S.thali = v; })));
     var rate = D.THALI[S.thali], per = m.avg / S.people, top = Math.max(per, rate), times = Math.floor(m.avg / (rate * S.people));
     kids.push(el('div', { 'class': 'cmp' }, [
@@ -287,8 +300,8 @@
       var paint = function () {
         var w = D.swapHome(a, S.k, S.people, rate), full = m.foodN === a.foodOrders.length;
         lab.textContent = 'Cook ' + S.k + ' of these ' + max + ' at home instead';
-        out.textContent = (w.keep >= 1 ? 'You keep about ' + rs(w.keep) + ', and' : 'It costs about the same, and') + ' your score goes from ' + a.score.value + ' to ' + w.score + '.';
-        sm.textContent = (m.days && full && w.keep >= 1 && m.days >= 7 ? 'At this pace that is about ' + rs(w.keep / m.days * 30) + ' a month. ' : '') + 'It swaps the orders that would gain most, for a full thali each. Ordering less and eating less doesn\'t raise the score.';
+        out.textContent = (w.keep >= 1 ? 'You keep about ' + rs(w.keep) + ', and' : w.more >= 1 ? 'It costs about ' + rs(w.more) + ' more, and' : 'It costs about the same, and') + (w.score > a.score.value ? ' your score goes from ' + a.score.value + ' to ' + w.score + '.' : ' your score stays at ' + a.score.value + '.');
+        sm.textContent = (m.days && full && w.keep >= 1 && m.days >= 14 ? 'At this pace that is about ' + rs(w.keep / m.days * 30) + ' a month. ' : '') + 'It swaps the orders that would gain most, for a full thali each. The score is an average of what you order. Leaving out a meal is not the goal.';
       };
       var sl = el('input', { type: 'range', id: 'sl', min: 1, max: max, step: 1, on: { input: function () { S.k = +this.value; paint(); } } });
       sl.value = S.k; paint(); kids.push(lab, sl, out, sm);
@@ -319,13 +332,14 @@
   }
 
   function drawCook() {
-    var box = $('cook'), list = D.basket(S.meals, S.people);
+    var box = $('cook'), ppl = S.people || 2, list = D.basket(S.meals, ppl);
     box.hidden = false;
-    fill(box, [el('h2', { id: 'h-ck', text: 'Or cook it: your grocery list' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'For full home thalis for ' + (S.people === 1 ? 'one person' : S.people + ' people') + ', in the amounts India\'s dietary guidelines suggest.' }),
+    fill(box, [el('h2', { id: 'h-ck', text: 'Or cook it: your grocery list' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'For full home thalis for ' + (ppl === 1 ? 'one person' : ppl + ' people') + ', in the amounts India\'s dietary guidelines suggest.' }),
+      el('p', { 'class': 'lab', text: 'For how many people?' }), seg('For how many people?', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], ppl, again('cook', function (v) { S.people = v; })),
       el('p', { 'class': 'lab', text: 'How many meals?' }), seg('How many meals?', [[3, '3'], [5, '5'], [7, '7'], [10, '10']], S.meals, again('cook', function (v) { S.meals = v; })),
       el('ul', { 'class': 'list' }, list.map(function (x) { return el('li', {}, [el('div', { text: x[0] }), el('b', { style: 'white-space:nowrap', text: x[1] })]); })),
-      el('div', { 'class': 'stack' }, [el('button', { 'class': 'btn ghost wide', type: 'button', text: 'Copy this basket for my AI app', on: { click: function () { copy(D.basketPrompt(list, S.meals, S.people), 'Basket copied. Paste it in your AI app'); } } })]),
-      el('p', { 'class': 'small', style: 'margin-top:10px', text: 'It fills a cart where Instamart or Zepto is connected. You check it, place it and pay. Raw weights, for an adult who eats about 2,000 kcal a day; add oil and spices you don\'t have.' })]);
+      el('div', { 'class': 'stack' }, [el('button', { 'class': 'btn ghost wide', type: 'button', text: 'Copy this basket for my AI app', on: { click: function () { copy(D.basketPrompt(list, S.meals, ppl, S.a.jain), 'Basket copied. Paste it in your AI app'); } } })]),
+      el('p', { 'class': 'small', style: 'margin-top:10px', text: 'It fills a cart where Instamart or Zepto is connected. You check it, place it and pay. Raw weights: each meal is a third of the guideline\'s day for an adult who eats about 2,000 kcal. It has more vegetables than the basic thali priced above, plus fruit and nuts, so it costs more. Add oil and spices if you\'re out.' })]);
   }
 
   function drawRead() {
@@ -350,11 +364,11 @@
     kids.push(el('a', { 'class': 'btn main', href: '/?' + reg + 'diet=' + ({ n: 'nonveg', e: 'egg', v: 'veg' }[a.diet]) + '#planner', text: 'Get my free home food plan' }));
     if (can) {
       kids.push(el('button', { 'class': 'btn ghost', type: 'button', text: 'Save this score and compare later', on: { click: function () {
-        toast(store({ d: today(), s: a.score.value, n: S.orders.length }) ? 'Saved on this phone' : 'This browser doesn\'t allow saving');
+        toast(store({ d: today(), s: a.score.value, n: S.orders.length }) ? 'Saved on this device' : 'This browser doesn\'t allow saving');
       } } }));
     }
     kids.push(el('button', { 'class': 'btn ghost', type: 'button', text: S.sample ? 'Add my orders' : 'Start again', on: { click: function () { if (!S.sample) $('in').value = ''; toInput(); } } }));
-    fill($('acts'), kids); $('savenote').hidden = !can;
+    fill($('acts'), kids); $('savenote').hidden = !can; $('plannote').textContent = 'The food plan opens with ' + (reg ? 'your region and ' : '') + ({ n: 'non-veg', e: 'veg and egg', v: 'veg' }[a.diet]) + ' already picked. Nothing else goes with it.';
   }
 
   function toInput() { $('s1').scrollIntoView({ block: 'start' }); }
@@ -373,14 +387,14 @@
       el('ul', {}, [
         li('Vegetables and fruit, 30 points.', 'Full marks when about 8 in 10 meals have a proper serving.'),
         li('Protein foods, 20 points.', 'Dal, rajma, curd, paneer, egg, chicken, fish. Full marks at about 8 in 10 meals.'),
-        li('Whole grains, 15 points.', 'Whole wheat, millets and oats count fully, rice, idli and dosa count half, maida doesn\'t count.'),
+        li('Whole grains, 15 points.', 'Whole wheat, millets and oats count fully, rice, idli and dosa count half. Maida, or a meal with no grain at all, doesn\'t count.'),
         li('Easy on fried and rich food, 20 points.', 'No points lost for up to 1 in 5 orders. Biryani and butter, cream or cheese dishes count half as much as deep fried.'),
         li('Easy on sweets, sugary drinks and packets, 15 points.', 'No points lost for up to 1 in 5 orders.'),
         li('Groceries are counted item by item.', 'Full marks when about 1 in 3 is a vegetable or fruit, 1 in 5 is a protein food, and few are packets or sugary drinks.')
       ]),
       el('p', {}, ['The five things come from ', src('ICMR-NIN\'s Dietary Guidelines for Indians, 2024', 'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf'), ': vegetables in every meal, cereals with enough dal, at least half of cereals as whole grain, and less oil, sugar and ultra-processed food. The points and cut-offs are DietAI\'s own judgement.']),
       el('p', { text: 'What we can\'t see: food you cook, how much of an order you ate, who shared it, and how much oil a kitchen used. That is why there are no calories here.' }),
-      el('p', { text: 'Ordering less never raises the score, and skipping a meal never helps it.' })
+      el('p', { text: 'The score is an average of what you order. Leaving out a meal is not the goal.' })
     ]);
   }
 

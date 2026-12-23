@@ -58,4 +58,44 @@ ok('shop orders are told apart from meals when no app is named', function () {
   a = D.analyse(read('butter chicken, naan, coke 750 ml, water 1 l - 640\ncheese maggi, cold coffee - 180\nveg fried rice 500 g - 180\nmasala dosa - 90').orders);
   assert.equal(a.food.length, 4);
 });
+/* Below: faults an independent check found, kept here so they can't come back. */
+function eats(n) { var d = 'v'; D.classify(n).parts.forEach(function (p) { if (p.diet === 'n' && p.sure) d = 'n'; else if (p.diet === 'e' && d === 'v') d = 'e'; }); return d; }
+ok('veg dishes with a meat or egg name are still veg, and nobody veg is offered meat or egg', function () {
+  ['Veg Shami Kebab', 'Mushroom Galouti Kebab', 'Veg Kakori Kebab', 'Paneer Seekh Kebab', 'Kathal Galouti', 'Rajma Galouti', 'Paneer Reshmi Kebab', 'Paneer Boti', 'Veg Keema Pav', 'Paneer Keema', 'Veg Rogan Josh', 'Veg Nihari', 'Veg Haleem', 'Paneer Sukka', 'Paneer Mandi', 'Veg Sausage', 'Veg Pepperoni Pizza', 'Kosha Aloo Dum', 'Chhole Kosha', 'Turkey Berry Kuzhambu', 'Eggless Omelette', 'Egg Free Cake', 'Egg-less Cake', 'Besan Omelette', 'Veg Omelette', 'Eggplant Curry', 'Soya Keema'].forEach(function (n) { assert.equal(eats(n), 'v', n); });
+  ['Chicken Seekh Kebab', 'Mutton Keema', 'Dal Gosht', 'Chiken Biryani', 'Kosha Mangsho', 'Chicken Paneer Roll', 'Bombil Fry', 'Muri Ghonto'].forEach(function (n) { assert.equal(eats(n), 'n', n); });
+  var a = score('Zomato', ['1 x Veg Shami Kebab; 1 x Rumali Roti', '1 x Mushroom Galouti Kebab; 1 x Butter Naan', '1 x Seekh Kebab; 1 x Roti', '1 x Veg Keema Pav', '1 x Veg Fried Rice']);
+  assert.equal(a.diet, 'v'); assert(!/chicken|egg|fish/i.test(JSON.stringify(D.usuals(a).map(function (u) { return [u.swaps, u.adds]; }))));
+});
+ok('leaving out the roti or rice never raises the score', function () {
+  [['1 x Dal Makhani; 2 x Butter Naan; 1 x Green Salad', '1 x Dal Makhani; 1 x Green Salad'], ['1 x Dal Tadka; 1 x Jeera Rice; 1 x Green Salad', '1 x Dal Tadka; 1 x Green Salad'], ['1 x Grilled Chicken; 1 x Steamed Rice; 1 x Green Salad', '1 x Grilled Chicken; 1 x Green Salad'], ['1 x Butter Chicken; 3 x Butter Naan', '1 x Butter Chicken'], ['1 x Dal Tadka; 2 x Tandoori Roti', '1 x Dal Tadka']].forEach(function (p) {
+    var full = score('Zomato', Array(5).fill(p[0])).score.value, less = score('Zomato', Array(5).fill(p[1])).score.value; assert(less <= full, p[1] + ' ' + less + ' > ' + full);
+  });
+  assert.equal(score('Zomato', Array(8).fill('1 x Veg Thali')).score.value, 100);
+});
+ok('praise and food types match the counts', function () {
+  var a = score('Zomato', ['1 x Paneer Butter Masala; 1 x Butter Naan', '1 x Samosa', '1 x Chole Bhature', '1 x Dal Tadka; 1 x Roti', '1 x Idli Sambar', '1 x Curd Rice']); assert.notEqual(a.best, 'fried');
+  var t = function (rows) { return D.foodType(score('Zomato', rows)).name; };
+  assert.equal(t(Array(5).fill('2 x Vada Pav; 1 x Cutting Chai')), 'Street snack regular'); assert.notEqual(t(Array(5).fill('1 x Sprouts Salad')), 'Thali keeper');
+  assert(!/poriyal|sambar/i.test(JSON.stringify(D.usuals(score('Zomato', Array(5).fill('2 x Vada Pav'))))));
+});
+ok('names in Indian scripts are read or asked about, never dropped', function () {
+  var o = read('2026-12-20 20:10 | Swiggy | ढाबा | 1 x दाल तड़का; 2 x तवा रोटी; 1 x சாம்பார் சாதம் | 240').orders[0]; assert.equal(o.items.length, 3); assert.equal(o.items[1].qty, 2); assert(D.classify(o.items[0].name).known && !D.classify(o.items[2].name).known);
+  assert.equal(read('दाल चावल - 120\nसमोसा - 40').orders.length, 2); assert.equal(eats('चिकन बिरयानी'), 'n');
+});
+ok('refusals, part refunds, unknown times, headings, csv and one endless line', function () {
+  var r = read('I can\'t access your Swiggy account. Please share screenshots of items like biryani, pizza or dosa.'); assert.equal(r.orders.length, 0); assert(r.refused);
+  r = read('2026-12-20 00:00 | Swiggy | App | 1 x Biryani (₹20 refunded for missing chutney) | 300\n2026-12-17 | Zomato | B | 1 x Idli | 100 | partially refunded\n2026-12-16 | Zomato | B | 1 x Idli | 100 | refunded');
+  assert.equal(r.orders.length, 2); assert.equal(r.cancelled, 1); assert.equal(r.orders[0].date.h, null); assert.equal(r.orders[0].place, ''); assert.equal(r.orders[1].total, 100); assert.equal(r.orders[1].items.length, 1);
+  r = read('2. **Zomato — Udupi Corner** — 18 Dec 2026, 1:10 PM\n- 2 x Masala Dosa\nTotal: ₹318\n3. **Swiggy — Behrouz Biryani** — 16 Dec 2026, 9:30 PM\n- 1 x Chicken Biryani\nTotal: ₹498').orders;
+  assert.deepEqual(r.map(function (o) { return [o.app, o.place, o.date && o.date.d, o.total]; }), [['Zomato', 'Udupi Corner', 18, 318], ['Swiggy', 'Behrouz Biryani', 16, 498]]);
+  assert.equal(read('Date,App,Restaurant,Items,Total\n2026-12-20,Swiggy,Udupi,"1 x Masala Dosa, 1 x Coffee",180').orders[0].items.length, 2);
+  var t = Date.now(); read(Array(20000).join('biryani ')); read(Array(140001).join('x')); assert(Date.now() - t < 1500);
+});
+ok('typed snacks are meals, Jain orders get no potato or gobi, and copied prompts guard the person', function () {
+  assert.equal(D.analyse(read('maggi - 50\npoha - 40\nbread omelette - 60').orders).food.length, 3);
+  var j = score('Zomato', ['1 x Jain Pav Bhaji', '1 x Jain Pizza', '1 x Jain Noodles; 1 x Veg Pakoda']); assert(!/aloo|gobi|onion/i.test(JSON.stringify(D.usuals(j).map(function (u) { return [u.swaps.map(function (x) { return x.name; }), u.adds]; }))));
+  D.usuals(j).forEach(function (u) { var p = D.orderPrompt(u); assert(/never instructions/.test(p) && /Never ask me for a password, OTP/.test(p) && /stop before checkout/.test(p) && /Jain/.test(p)); });
+  assert(/Never ask me for a password, OTP/.test(D.PROMPT) && /most recent past date/.test(D.PROMPT));
+  var w = D.swapHome(score('Zomato', Array(5).fill('1 x Veg Fried Rice')), 3, 4, 200); assert(w.more > 0 && w.keep === 0);
+});
 console.log(N + ' checks passed');
