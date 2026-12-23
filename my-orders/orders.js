@@ -1,0 +1,883 @@
+/* Diet AI: reads pasted food-app orders and scores them.
+
+   Everything here is plain text in, plain numbers out. No network, no storage, no
+   eval: what a person pastes is data and nothing else. The page (app.js) puts names
+   on screen with textContent only.
+
+   Runs in the browser as window.DietOrders and in Node (tools/check-orders.js).
+
+   Where the score comes from: ICMR-NIN, Dietary Guidelines for Indians, 2024.
+     - fresh vegetables in every meal; cereals together with enough pulses or beans
+     - at least half of cereals as whole grains
+     - go easy on oil, and avoid foods high in fat, sugar and salt and ultra-processed foods
+     - added sugar no more than 20 to 25 g a day for adults
+   The points given to each part, and where full marks start, are Diet AI's own choice.
+   They are written out on the page under "How the score works". */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DietOrders = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var MAX_CHARS = 150000, MAX_ORDERS = 200, MAX_ITEMS = 60;
+
+  /* Crisil Roti Rice Rate, November 2026 (released 7 December 2026): average cost of a
+     home-cooked thali across north, south, east and west India, ingredients and cooking gas. */
+  var THALI = { veg: 31.4, nonveg: 59.9, month: 'November 2026' };
+
+  /* ------------------------------------------------------------ dish names
+     Rules run in order. Each one that matches adds what it knows, then its words are
+     taken out so a later rule can't read them again ("dal fry" is not fried).
+       v vegetables or fruit   p protein   r fried or rich   t sweet, sugary or packaged   (0 to 1)
+       g grain: 1 whole, 0.5 rice, 0 maida     G same, but wins over g
+       n not food     z known, but doesn't count either way     d 'n' non-veg, 'e' egg
+       cr / ct: the most r or t this dish can have ("air fried", "zero sugar") */
+  var W = function (s) { return new RegExp('(^|[^a-z0-9])(?:' + s + ')(?=$|[^a-z0-9])', 'g'); };
+  var RULES = [
+    [W("surf excel|ariel|tide|detergent|vim|dish ?wash\\w*|harpic|lizol|domex|toilet|tissues?|shampoo|conditioner|soaps?|hand ?wash|face ?wash|body wash|tooth ?paste|tooth ?brush|colgate|sensodyne|razors?|sanitary\\w*|pads|whisper|stayfree|diapers?|pampers|batter(?:y|ies)|bulbs?|chargers?|cables?|garbage bags?|agarbatti|incense|candles?|pens?|pencils?|notebooks?|condoms?|durex|deo(?:dorant)?|perfume|lotion|moisturi[sz]er|sunscreen|foil|napkins?|cutlery|carry ?bags?|paper bag|matchbox|lighters?|cigarettes?|flowers?|phenyl|mosquito|good ?knight|dog food|cat food|pedigree|whiskas|paracetamol|dolo|crocin|bandages?|(?:delivery|packing|packaging|packing|platform|handling|convenience|restaurant) (?:fee|fees|charge|charges)|gst|donation|feeding india"), { n: 1 }],
+
+    /* phrases whose words would mislead on their own */
+    [W("dal ?moth|moong dal namkeen|boondi(?! raita)"), { t: 1 }],
+    [W("lady ?fingers?|sweet lime(?! soda)|egg ?plants?"), { v: 1 }],
+    [W("maggi (?:[a-z]+ )?(?:sauce|ketchup)|(?:fresh )?tomato (?:ketchup|sauce|puree)|ketchup|sweet chill?i sauce"), { z: 1 }],
+    [W("sweet ?corn"), { v: .5 }],
+    [W("sweet ?potato|shakarkand\\w*"), { v: .5 }],
+    [W("salted lassi|masala lassi|lassi salted|namkeen lassi|butter ?milk|chaa?ch|chaas|chhaas|majjiga|majjige|neer mor"), { p: .5, ok: 1 }],
+    [W("(?:crunchy |creamy )?peanut butter(?: crunchy| creamy)?"), { p: .5 }],
+    [W("boondi raita|raita|raitha"), { p: .5, ok: 1 }],
+    [W("da+l (?:fry|tadka|tarka)|yellow da+l"), { p: 1 }],
+    [W("stir[- ]?fr(?:y|ied)"), { v: .5 }],
+    [W("air[- ]?fried|baked|steamed|grilled|roasted|tandoori(?= (?:chicken|fish|prawn|paneer|aloo|gobi|broccoli|mushroom|momo|soya|chaap))|poached|boiled"), { cr: .5, z: 1 }],
+    [W("(?:diet|zero)(?: sugar)? (?:coke|cola|pepsi|sprite|soda)|(?:coke|pepsi|coca ?cola|sprite|thums? up) (?:zero(?: sugar)?|black|diet|light)"), { z: 1, dr: 1 }],
+    [W("no added sugar|sugar[- ]?free|zero sugar|unsweetened|without sugar|no sugar|less sugar"), { ct: .5, z: 1 }],
+    [W("(?:kurkuri?e?|crispy|crunchy)(?= (?:[a-z]+ )?momos?)"), { r: 1 }],
+    [W("(?:veg|paneer|tandoori paneer) zinger"), { r: 1 }],
+    [W("zinger"), { p: 1, r: 1, d: 'n' }],
+    [W("dal ba+ti(?: churma)?"), { g: 1, p: 1, r: .5 }],
+    [W("gatt[ea](?: ki)?(?: sabzi| sabji| curry| masala)?"), { p: 1 }],
+    [W("ker sangri"), { v: 1 }],
+    [W("sev tam[ae]t[ae]r?"), { v: .5, r: .5 }],
+    [W("navratt?an"), { v: .5 }],
+    [W("thai (?:green|red|yellow) curry"), { v: .5, r: .5 }],
+    [W("a[cç]ai bowl|smoothie bowl"), { v: 1, t: .5, keepv: 1 }],
+    [W("poke bowls?"), { v: 1, p: .5, g: .5 }],
+    [W("(?:buddha|burrito|power|nourish) bowls?"), { v: 1, p: .5, g: .5 }],
+    [W("veg del(?:ite|ight)"), { v: 1, g: 0 }],
+    [W("cheese burst|stuffed crust|double cheese|extra cheese|loaded"), { r: 1 }],
+    [W("fried egg|egg fry|half fry|bulls? ?eye"), { p: 1, r: .5, d: 'e' }],
+    [W("fried rice"), { g: .5, r: .5 }],
+    [W("ghee roast"), { r: .5 }],
+    [W("garlic bread(?: ?sticks?)?|bun maska|cheese toast"), { g: 0, r: .5 }],
+    [W("coconut water|tender coconut|nariyal pani"), { z: 1, ok: 1 }],
+    [W("protein (?:shake|bar|powder)|whey(?: protein)?"), { p: 1 }],
+    [W("popcorn chicken|chicken popcorn"), { p: 1, r: 1, d: 'n' }],
+    [W("dry ?fruits?"), { p: .5 }],
+    [W("rice papad|papads?|papadums?|appalam"), { z: 1 }],
+    [W("cucumber raita"), { p: .5, v: .5 }],
+    [W("dal ?pakwan"), { p: 1, r: 1, g: 0 }],
+    [W("mushy peas"), { v: .5 }],
+    [W("beer|wine|whisky|vodka|rum"), { z: 1 }],
+
+    /* sweets, sugary drinks */
+    [W("ice ?creams?|kulfi|gelato|sundae|gulab ?jamuns?|gulab ?jamoons?|jamuns?|ras+o?gull?as?|r[ao]s[ho]+g[ou]ll?as?|ras ?malai|jalebis?|jilapi|imarti|halwa|halva|sheera|kesari bath|kheer|payasam|payesh|phirni|firni|rab[dr]i|lad+[ou]+s?|barfis?|burfis?|kaju kat?li|katli|pedas?|pedha|mysore pak|s[ao]ndesh|mishti(?: doi)?|soan papdi|sweets(?: box)?|sweet box|cornetto|magnum|choco ?bar|kwality walls?|mithai|gajrela|brownies?|cakes?|pastr(?:y|ies)|cheesecakes?|muffins?|cup ?cakes?|do(?:ugh)?nuts?|cookies?|biscuits?|waffles?|pancakes?|pudding|mousse|tiramisu|custard|choco\\w*|dairy ?milk|kit ?kat|5 ?star|snickers|twix|munch|ferrero|oreo|parle ?g|bourbon|good ?day|candy|cand(?:y|ies)|toffees?|lollies|caramel|nutella|jam|puran poli|modaks?|shrikhand|malpuas?|ghevar|balushahi|cham ?cham|basundi|gajak|chikki|rewri|churma|unniyappam|falooda|rusks?|cream rolls?|swiss rolls?|croffles?|fruit cream|apple pie|badam milk|flavou?red milk|chocos"), { t: 1 }],
+    [W("(?:thick ?|milk ?)?shakes?|smooth(?:ie|ies)|frapp\\w*|cold coffee|iced (?:latte|coffee|mocha|tea)|ice tea|mocha|hot chocolate|mojitos?|coke|coca ?cola|cola|pepsi|sprite|fanta|thums? ?up|limca|mountain dew|mirinda|7 ?up|maaza|frooti|appy(?: fizz)?|tropicana|real juice|real fruit\\w*|b natural|paper boat|red ?bull|monster|sting|gatorade|energy drink|soft drinks?|cold drinks?|aerated\\w*|ginger ale|tonic water|sherbet|sharbat|rooh ?afza|boba|amul kool|hell energy|lahori zeera|lahori jeera|campa|bubble tea|sugar ?cane juice|horlicks|bournvita|boost|complan|lemonade"), { t: 1, dr: 1 }],
+    [W("(?:sweet |mango |punjabi |rose |kesar )?lassi"), { t: 1, p: .5, dr: 1 }],
+    [W("fresh lime (?:soda |water )?sweet|sweet (?:lime|lemon) soda"), { t: 1, dr: 1 }],
+    [W("fresh lime(?: soda| water)?|lime soda|nimbu ?pani|nimbu soda|shikanji|jal ?jeera|soda water|soda|kokum"), { z: 1 }],
+    [W("(?:[a-z]+ )?juice|yakult"), { t: .5, dr: 1 }],
+
+    /* packaged snacks */
+    [W("french fries|fries|(?:potato |masala )?wedges|chips n dip"), { r: 1, sn: 1 }],
+    [W("lays|lay ?s|kurkure|bingo|doritos|pringles|uncle chipps|too yumm|(?:potato |banana |soya |nacho |tapioca )?chips|nachos|namkeens?|bhujia|mixture|chivda|chakli|murukku|mathri|shakarpara|pop ?corn|sev(?! ?(?:puri|poori|tameta|tamatar|usal))"), { t: 1 }],
+    [W("maggi|yippee|top ramen|cup ?noodles|instant noodles|wai ?wai"), { t: 1, g: 0, keepg: 1 }],
+    [W("knorr"), { t: .5 }],
+    [W("corn ?flakes"), { g: 0, t: .5 }],
+
+    /* chaat and fried things */
+    [W("fruit chaat"), { v: 1 }],
+    [W("sprouts? (?:chaat|salad|bhel)"), { p: 1, v: 1 }],
+    [W("chana chaat|chickpea chaat"), { p: 1, v: .5 }],
+    [W("pani ?p[uo]+ris?|gol ?gapp?as?|p[hu]*chkas?"), { r: 1, sn: 1 }],
+    [W("dahi (?:p[uo]+ris?|bhallas?|vadas?|wadas?|chaat|papdi(?: chaat)?)"), { r: 1, p: .5, sn: 1 }],
+    [W("bhel(?: ?p[uo]+ri)?|jhal ?muri|masala puri"), { r: .5, sn: 1 }],
+    [W("sev ?p[uo]+ris?|pap[dr]i(?: chaat)?|raj kachori|aloo chaat|samosa chaat|chaat|basket chaat"), { r: 1, sn: 1 }],
+    [W("chole bhatur[ae]s?|chh?ole bhatoore?|chana bhatur[ae]"), { p: 1, g: 0, r: 1 }],
+    [W("bhatur[ae]s?|bhatoor[ae]s?"), { g: 0, r: 1 }],
+    [W("p[uo]+ri (?:bhaji|sabji|sabzi|aloo|masala)|p[uo]+ris?|luchis?"), { g: .5, r: 1 }],
+    [W("vada ?p[aā][vo]|wada ?pav|samosa pav|bhajiya pav"), { g: 0, r: 1 }],
+    [W("pav ?bhaji"), { g: 0, v: .5, r: .5 }],
+    [W("misal(?: ?pav)?"), { p: 1, g: 0, r: .5 }],
+    [W("usal(?: ?pav)?"), { p: 1 }],
+    [W("dabelis?|kac?chi dabeli"), { g: 0, r: .5 }],
+    [W("hara bhara k[ae]ba+bs?|veg k[ae]ba+bs?|veg seekh"), { v: .5, r: 1 }],
+    [W("sabudana (?:vada|wada)s?"), { r: 1, sn: 1 }],
+    [W("sabudana(?: khichdi)?"), { g: .5, r: .5 }],
+    [W("samosas?|singaras?|kac?horis?|kachauris?|pakor[ai]s?|pakod[aei]s?|pakodas?|bhaj+iy?as?|bhaj+is?(?= *$)|bondas?|baj+is?|fritters?|telebhaja|beguni|aloo chop|cutlets?|croquettes?|spring rolls?|onion rings?|hash ?browns?|cheese balls?|smiles|poppers|mozzarella sticks?|smileys?|aloo tikkis?|puffs?|patties"), { r: 1, sn: 1 }],
+    [W("(?:medu |masala |sambar |sambhar |rasam |dal |thayir )?(?:vadas?|vadai|wadas?)"), { r: 1, p: .5, sn: 1 }],
+    [W("nuggets?|fingers?|strips|wings|crispy|krispy|crunchy|kurkuri?e?|fried|fry|65|lollipops?|manchurian|tempura|katsu|schnitzel|broast(?:ed)?|koliwada|amritsari|honey chilli|chill?[iy](?= (?:chicken|paneer|fish|mushrooms?|baby corn|gobi|soya|potato|prawns?))"), { r: 1 }],
+
+    /* creamy and buttery */
+    [W("dal makh?ani|dal makhni|kaali dal|dal bukhara"), { p: 1, r: .5 }],
+    [W("butter(?= (?:chicken|paneer|masala|naan|roti|kulcha|garlic))|makh?an(?:i|wala|wali)|makhni|malai|cream(?:y)?|korma|qorma|kurma|shahi|lababdar|pasanda|rezala|white sauce|alfredo|cheesy|mayo(?:nnaise)?"), { r: .5 }],
+    [W("koftas?"), { r: 1, v: .5 }],
+
+    /* whole grains win over the plain word that follows ("brown bread") */
+    [W("brown rice|red rice|black rice|(?:foxtail |little )?millets?|ragi|nachni|jowar|jwar|bajra|quinoa|oats|oatmeal|daliya?|broken wheat|muesli|multi ?grain|whole ?wheat|whole ?grain|atta|brown(?= bread)|missi(?: roti)?|makk[ai]i?(?: ki)?(?: di)? roti|bhakris?|bhakar|rotlas?|theplas?"), { G: 1 }],
+    [W("rumali roti|roomali roti"), { g: 0 }],
+    [W("(?:tandoori |butter |plain |tawa )?rotis?|chapatt?h?is?|phulkas?|fulkas?|rotlis?"), { g: 1 }],
+    [W("malabar parott?as?|kerala parott?as?|parott?as?|porott?as?|kothu parotta"), { g: 0, r: .5 }],
+    [W("lachh?a para?n?thas?|laccha para?n?thas?"), { g: .5, r: .5 }],
+    [W("para?n?t?thas?|parathas?|paronth?as?|pranthas?"), { g: 1, r: .5 }],
+
+    /* maida: breads, pizza, noodles */
+    [W("farm ?house(?: pizza)?|garden (?:fresh|delight|special) pizza|(?:deluxe )?veggie pizza"), { g: 0, r: .5, p: .5, v: .5, pz: 1 }],
+    [W("pizzas?|calzone|margherita|peppy paneer"), { g: 0, r: .5, p: .5, pz: 1 }],
+    [W("mcspicy|mcchicken|maharaja mac"), { g: 0, r: 1, p: 1, d: 'n' }],
+    [W("burgers?|whoppers?|mcveggie|mc ?aloo(?: tikki)?|sliders?"), { g: 0, r: 1 }],
+    [W("sandwich(?:es)?|subs?|panini|club"), { g: 0, v: .5 }],
+    [W("pastas?|spaghetti|penne|macaroni|lasagn[ae]|fusilli|ravioli|fettuccine"), { g: 0 }],
+    [W("shawarmas?|wraps?|(?:kathi |kaathi |kati |frankie )?rolls?|frankies?|burritos?|tacos?|quesadillas?"), { g: 0, v: .5, r: .5 }],
+    [W("thukpa|ramen"), { g: 0, v: .5 }],
+    [W("(?:hakka |schezwan |singapore )?noodles?|chow ?mein|chop ?suey|pad thai"), { g: 0, v: .5, r: .5 }],
+    [W("momos?|dim ?sums?|dumplings?|wontons?|baos?|gyozas?"), { g: 0 }],
+    [W("naans?|nans?|kulchas?|kulche|pavs?|paos?|buns?|breads?|toasts?|croissants?|pita|khari|baguette"), { g: 0 }],
+    [W("maida|suji|sooji|rava(?= *$)"), { g: 0 }],
+
+    /* rice and south Indian */
+    [W("biryanis?|biriyanis?|biryanees?|briyanis?|biriyani"), { g: .5, r: .5, bi: 1 }],
+    [W("curd rice|dahi chawal|dahi bhaat|thayir sadam|daddojanam"), { g: .5, p: .5 }],
+    [W("bisi ?bele ?(?:bath|bhath)?"), { g: .5, p: .5, v: .5 }],
+    [W("khichdi|khichuri|khichri|ven pongal|pongal"), { g: .5, p: 1 }],
+    [W("pesarattu|adai"), { g: null, p: 1 }],
+    [W("utt?h?app?ams?|ooth?app?ams?|uttapp?as?"), { g: .5, p: .5, v: .5 }],
+    [W("idl[iy]e?s?|dosas?|dosais?|dhosas?|appams?|aappams?|idiyapp?ams?|puttu|neer dosa"), { g: .5, p: .5, v: .25 }],
+    [W("upma|uppit|poha|pohe|avalakki"), { g: .5, v: .5 }],
+    [W("pulaos?|pulavs?|pilaf|tehri|tahri|(?:jeera |steamed |plain |basmati |lemon |ghee |tamarind |coconut |tomato )?rice|chawal|bhaa?t(?:h)?|sadam|annam|sevai|semiya|vermicelli|risotto|sushi"), { g: .5 }],
+    [W("litti"), { g: 1, p: .5 }],
+    [W("chokha"), { v: 1 }],
+    [W("ba+tis?"), { g: 1, r: .5 }],
+
+    /* whole meals */
+    [W("[a-z]* ?thalis?|sadhya|sadya|(?:south indian|north indian|andhra|kerala|mini|veg|nonveg|executive|lunch|unlimited|full|home ?style|homely) meals?|meals|tiffin|dabba|lunch ?box"), { v: 1, p: 1, g: .5 }],
+
+    /* protein */
+    [W("chickens?|murgh?|kozhi|kodi|mutton|gosht|lamb|keema|kheema|rogan ?josh|la+l maas|nalli|nihari|haleem|mangsho|fish|machh?i|macch?li|macc?h?her|maach|ma+cher|ilish|hilsa|rohu|katla|bhetki|pomfret|surmai|bangda|meen|karimeen|salmon|tuna|basa|prawns?|shrimps?|chingri|jhinga|crabs?|squid|calamari|pork|beef|bacon|ham|sausages?|salami|pepperoni|turkey|duck|kosha|sukka|seekh|galouti|shami|kakori|non ?veg"), { p: 1, d: 'n' }],
+    [W("eggs?|anda|ande|omelett?e?s?|omlet"), { p: 1, d: 'e' }],
+    [W("paneer|tofu|soya(?: chunks)?|soy|nutrela|chaap|rajma[h]?|chole|chhole|cholay|chh?ola|chh?ana|channa|chana|chickpeas?|kabuli|lobia|chawli|sprouts?|moong|mung|masoor|toor|tur|urad|arhar|matki|da+l|dhal|da+ls|pappu|kadala|hummus|edamame|tempeh|sattu|ghugni|greek yogh?urt"), { p: 1 }],
+    [W("falafels?"), { p: .5, r: 1 }],
+    [W("sambh?ar|sambaar|kadhi|curd|dahi|yogh?urt|cheese|milk|toned milk|besan|dhoklas?|khaman|khandvi|chillas?|cheelas?|nuts?|almonds?|badam|cashews?|kaju|walnuts?|akhrot|pistachios?|pista|peanuts?|moongphali|groundnuts?|seeds|chia|flax"), { p: .5, ok: 1 }],
+
+    /* vegetables and fruit */
+    [W("mix(?:ed)? veg|(?:seasonal |fresh |sauteed |boiled )?veggies|vegetables?|veg (?:kolhapuri|handi|curry|jalfrezi|kadh?ai|stew|hyderabadi|diwani|makhanwala|korma|bowl|platter)|sabzi|sabji|subzi|subji|bhaji|salads?|kachumbe?r|koshimbir|kosambari|palya|poriyal|thoran|kootu|avial|undhiyu|bhindi|okra|lady ?fingers?|gob[hi]+|cauliflower|cabbage|patta gobhi|broccoli|palak|spinach|methi|saag|sarson|amaranth|baingan|brinjal|begun|bharta|lauki|bottle gourd|dudhi|karela|bitter gourd|tinda|tori|turai|ridge gourd|parwal|beans|carrots?|gajar|beet ?roots?|mushrooms?|capsicum|bell peppers?|zucchini|tomato(?:es)?|tamatar|onions?|pyaa?z|cucumbers?|kheera|peas|matar|mutter|mattar|baby corn|corn|lettuce|pumpkin|kaddu|jackfruit|kathal|drumsticks?|radish|mooli|spring onions?|shukto|labra|chorchori|greens|keerai|sag|asparagus|sweet lime"), { v: 1 }],
+    [W("fruits?(?: bowl| salad| platter)?|apples?|bananas?|kela|papayas?|mango(?:es)?|oranges?|mosambi|kinnow|santra|grapes|pomegranates?|anar|water ?melons?|musk ?melons?|melon|guavas?|kiwis?|pineapples?|pears?|berries|strawberr(?:y|ies)|blueberr(?:y|ies)|chikoo|sapota|litchis?|lychees?|dragon ?fruit|avocados?|dates|figs?|plums?|peach(?:es)?|amla|jamun fruit"), { v: 1 }],
+    [W("kadh?ai|jalfrezi|do ?pyaza|dopiaza"), { v: .5 }],
+    [W("soups?|stew|shorba"), { v: .5, sp: 1 }],
+    [W("aloo|alu|potato(?:es)?|batata|urulai|arbi|colocasia|raw banana"), { st: 1 }],
+
+    /* known, neither here nor there */
+    [W("masala chai|chai|tea(?: ?bags?)?|green tea|lemon tea|filter coffee|coffee|cappuccino|latte|americano|espresso|nescafe|bru|(?:mineral |packaged drinking |drinking )?water|bisleri|kinley|aquafina|ice cubes?|salt|sugar|jaggery|gur|gud|honey|(?:mustard |sunflower |olive |refined |cooking |groundnut )?oil|ghee|(?:amul )?butter|spices?|haldi|turmeric|jeera|cumin|mirch|chilli powder|garam masala|dhania|coriander|ginger|adrak|garlic|lehsun|lemons?|nimbu|curry leaves|mint|pudina|hing|elaichi|vinegar|yeast|(?:tomato )?ketchup|sauce|dips?|chutney|pickle|achar|rasam|gravy|tikkas?|k[ae]ba+bs?|makhana|fox ?nuts?|raisins|kishmish|coconut|chill?i(?:es)?|chill?y|ors"), { z: 1 }]
+  ];
+
+  var REGION = [
+    ['south', /\b(idl[iy]|dosa|sambh?ar|uttapam|pongal|appam|puttu|parott?a|porotta|rasam|meen|chettinad|andhra|kerala|malabar|bisi|vadai|medu|filter coffee|poriyal|thoran|avial)/],
+    ['west', /\b(vada ?pav|wada pav|misal|thepla|dhokla|khaman|dabeli|undhiyu|pav ?bhaji|khandvi|kolhapuri|puran poli|sabudana|bhakri|poha|handvo|usal)/],
+    ['east', /\b(litti|chokha|mishti|sandesh|maach|macher|ilish|kosha|mangsho|jhal ?muri|puchka|phuchka|ghugni|shukto|luchi|rosogolla|kolkata|bhetki)/],
+    ['northeast', /\b(thukpa|bamboo shoot|axone|jadoh|masor tenga|khar)\b/],
+    ['north', /\b(rajma|chh?ole|bhatur|butter chicken|dal makh|naan|kulcha|parantha|paratha|amritsari|punjabi|lucknowi|awadhi|kadh?ai|shahi|nihari|kebab|momo)/]
+  ];
+
+  function prep(name) {
+    return (' ' + String(name).toLowerCase() + ' ')
+      .replace(/[’'`]/g, ' ').replace(/[āà]/g, 'a')
+      .replace(/\beggless\b/g, ' ')
+      .replace(/\bnon[- ]?veg(etarian)?\b/g, 'nonveg')
+      .replace(/\bvegetarian\b|\bveggie\b/g, 'veg')
+      .replace(/\bmac\s*(?:and|&|n)\s*cheese\b/g, 'macaroni cheesy')
+      .replace(/\bfish\s*(?:and|&|n)\s*chips\b/g, 'fish fingers')
+      .replace(/\bcookies?\s*(?:and|&|n)\s*cream\b/g, 'ice cream')
+      .replace(/\bhide\s*(?:and|&|n)\s*seek\b/g, 'biscuit')
+      .replace(/\b(?:sweet|hot)\s*(?:and|&|n)\s*(?:sour|sweet|spicy)\b/g, ' ').replace(/\bfull cream milk\b|\bfull cream\b/g, 'milk').replace(/\bsour cream\b/g, ' ')
+      .replace(/\b(?:salt|pepper)\s*(?:and|&|n)\s*(?:salt|pepper)\b/g, ' ')
+      .replace(/\b(?:half|full|regular|large|medium|small|mini(?! (?:meal|idli))|jumbo|serves? \d+(?:\s*-\s*\d+)?|pack of \d+|\d+\s?(?:pcs?|pieces?|inch(?:es)?|no|nos))\b/g, ' ')
+      .replace(/\b\d+(?:\.\d+)?\s?(?:kgs?|gms?|g|grams?|mls?|l|ltrs?|litres?|liters?|dozen|pack|packs|unit|units)\b/g, ' ');
+  }
+
+  /* one dish, or one part of a combo */
+  function look(part) {
+    var s = ' ' + part.replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    var o = { v: 0, p: 0, r: 0, t: 0, g: null, known: false, count: false, food: true, diet: 'v' };
+    var hit = {}, capR = 1, capT = 1, only = true, hasVeg = /\bveg\b/.test(s), G = null;
+    for (var i = 0; i < RULES.length; i++) {
+      var re = RULES[i][0], a = RULES[i][1], found = false;
+      re.lastIndex = 0;
+      s = s.replace(re, function (m, lead) { found = true; return lead + '# '; });
+      if (!found) continue;
+      o.known = true;
+      if (a.n) { o.food = false; return o; }
+      if (a.v) o.v = Math.max(o.v, a.v);
+      if (a.p) o.p = Math.max(o.p, a.p);
+      if (a.r) o.r = Math.max(o.r, a.r);
+      if (a.t) o.t = Math.max(o.t, a.t);
+      if (a.g != null && o.g == null) o.g = a.g;
+      if (a.G != null) G = a.G;
+      if (a.cr != null) capR = Math.min(capR, a.cr);
+      if (a.ct != null) capT = Math.min(capT, a.ct);
+      if (a.d) o.diet = (a.d === 'n' || o.diet === 'n') ? 'n' : 'e';
+      for (var k in a) if (a.hasOwnProperty(k)) hit[k] = 1;
+      if (!a.z) only = false;
+    }
+    if (!o.known) return o;
+    if (G != null) o.g = G;
+    o.r = Math.min(o.r, capR); o.t = Math.min(o.t, capT);
+    if (o.diet === 'n' && /\b(soya|soy|mock|plant based|vegan)\b/.test(part)) o.diet = 'v';
+    /* a sweet stays a sweet: gajar halwa isn't a vegetable, moong dal halwa isn't a dal */
+    if (o.t === 1 && !hit.keepg) { o.v = 0; o.g = null; o.r = 0; o.p = Math.min(o.p, .5); }
+    if (hit.keepg) { o.v = 0; o.r = 0; }
+    if (o.t === .5 && hit.dr && !hit.keepv) { o.v = 0; o.g = null; }
+    if (/\bnonveg\b/.test(part)) o.diet = 'n';
+    if (o.v === 1 && o.g != null && /\b(onion|tomato)\b/.test(part) && !/\b(salad|thali|meals?)\b/.test(part)) o.v = .5;
+    if (o.r === 1 && o.v === 1) o.v = .5;                       /* a deep-fried vegetable is half a vegetable */
+    if (hasVeg && o.p < 1 && o.t < 1 && !hit.dr) o.v = Math.max(o.v, .5);   /* "veg momos", "veg biryani": some vegetable */
+    if (o.v === 1 && o.p === 1 && /\b(paneer|chicken|egg|mutton)\b/.test(part) && /\b(onion|tomato|capsicum|corn|mutter|matar|mattar)\b/.test(part) && !/\bsalad\b/.test(part)) o.v = .5;
+    if ((hit.pz || hit.sp) && o.v === 1) o.v = .5;
+    if (/\bpaneer tikka\b/.test(part)) o.v = Math.max(o.v, .5);
+    o.count = !only || o.t > 0;
+    o.snack = !!hit.sn && o.g == null;
+    o.drink = !!hit.dr;
+    o.starch = !!hit.st;
+    return o;
+  }
+
+  var TAGS = {
+    veg: { v: 1, p: 0, r: 0, t: 0, g: null }, protein: { v: 0, p: 1, r: 0, t: 0, g: null },
+    whole: { v: 0, p: 0, r: 0, t: 0, g: 1 }, rice: { v: 0, p: 0, r: 0, t: 0, g: .5 },
+    fried: { v: 0, p: 0, r: 1, t: 0, g: null, snack: true }, sweet: { v: 0, p: 0, r: 0, t: 1, g: null },
+    meal: { v: 1, p: 1, r: 0, t: 0, g: .5 }
+  };
+
+  /* A name can hold several dishes: "Burger + Fries + Coke". */
+  function classify(name, tag) {
+    if (tag === 'skip') return { known: true, food: false, parts: [] };
+    if (tag && TAGS.hasOwnProperty(tag)) {
+      var t = TAGS[tag];
+      return { known: true, food: true, parts: [{ v: t.v, p: t.p, r: t.r, t: t.t, g: t.g, known: true, count: true, food: true, diet: 'v', snack: !!t.snack }] };
+    }
+    /* what is in brackets only counts when the words outside say nothing: "Palak (Spinach)" is one thing */
+    var full = prep(name), inside = (full.match(/[(\[][^)\]]*[)\]]?/g) || []).join(' + ').replace(/[()\[\]]/g, ' ');
+    var res = read(full.replace(/[(\[][^)\]]*[)\]]?/g, ' '));
+    if (!res.known || (res.food && !res.parts.some(function (p) { return p.count; }))) { var more = read(inside); if (more.known && (!res.known || more.parts.length)) res = more; }
+    return res;
+  }
+  function read(text) {
+    var bits = text.split(/\+|&|,|\/|\bwith\b|\band\b|\bplus\b|\bcombo\b/), parts = [], any = false, non = false;
+    for (var i = 0; i < bits.length; i++) {
+      if (!/[a-z0-9]/.test(bits[i])) continue;
+      var p = look(bits[i]);
+      if (!p.known) continue;
+      any = true;
+      if (!p.food) { non = true; continue; }
+      p.text = bits[i].replace(/\s+/g, ' ').trim();
+      parts.push(p);
+    }
+    if (non && !parts.length) return { known: true, food: false, parts: [] };
+    return { known: any, food: true, parts: parts };
+  }
+
+  /* ------------------------------------------------------------ reading the paste */
+  var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  var MONS = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+
+  function parseDate(s, now) {
+    s = String(s || '').toLowerCase();
+    if (s.length > 400) s = s.slice(0, 400);
+    var y, m, d, x, rest = s;
+    if ((x = /(20\d\d)[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s))) { y = +x[1]; m = +x[2]; d = +x[3]; }
+    else if ((x = /(?:^|\D)(\d{1,2})[-\/.](\d{1,2})[-\/.](20\d\d|\d\d)(?!\d)/.exec(s))) { d = +x[1]; m = +x[2]; y = +x[3]; if (y < 100) y += 2000; if (m > 12 && d <= 12) { var q = d; d = m; m = q; } }
+    else if ((x = new RegExp('(?:^|\\D)(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+' + MONS + '\\.?,?[\\s-]*(20\\d\\d)?').exec(s))) { d = +x[1]; m = MON[x[2]]; y = x[3] ? +x[3] : null; }
+    else if ((x = new RegExp('(?:^|[^a-z])' + MONS + '\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\d),?\\s*(20\\d\\d)?').exec(s))) { d = +x[2]; m = MON[x[1]]; y = x[3] ? +x[3] : null; }
+    else return null;
+    rest = s.replace(x[0], ' ');
+    if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+    var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    if (y == null) { y = now.getFullYear(); if (Date.UTC(y, m - 1, d) > today + 864e5) y--; }
+    var u = new Date(Date.UTC(y, m - 1, d));
+    if (u.getUTCMonth() !== m - 1) return null;
+    if (u.getTime() > today + 864e5 || y < now.getFullYear() - 10) return null;
+    var out = { y: y, m: m, d: d, h: null, mi: null, day: Math.round(u.getTime() / 864e5) };
+    var t = /(?:^|\D)(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(am|pm|a\.m|p\.m)?/.exec(rest) || /(?:^|\D)(\d{1,2})()\s*(am|pm)\b/.exec(rest);
+    if (t) {
+      var h = +t[1], mi = t[2] ? +t[2] : 0, ap = t[3] ? t[3].charAt(0) : '';
+      if (ap === 'p' && h < 12) h += 12;
+      if (ap === 'a' && h === 12) h = 0;
+      if (h < 24 && mi < 60) { out.h = h; out.mi = mi; }
+    }
+    return out;
+  }
+
+  function parseMoney(s) {
+    if (typeof s === 'number') return s > 0 && s < 100000 ? s : null;
+    var x = /(\d[\d,]*(?:\.\d{1,2})?)/.exec(String(s || '').replace(/(\d)\s+(?=\d{3}\b)/g, '$1'));
+    if (!x) return null;
+    var n = parseFloat(x[1].replace(/,/g, ''));
+    return n > 0 && n < 100000 ? n : null;
+  }
+
+  var APPS = [
+    ['Swiggy Instamart', /insta ?mart/i, 1], ['Zepto Cafe', /zepto cafe/i, 0], ['Zepto', /zepto/i, 1], ['Bistro', /\bbistro\b/i, 0],
+    ['Blinkit', /blink ?it|grofers/i, 1], ['Swish', /\bswish\b/i, 0], ['BigBasket', /big ?basket|\bbb ?(?:now|daily)\b/i, 1],
+    ['Swiggy', /swiggy|\bsnacc\b/i, 0], ['Zomato', /zomato/i, 0], ['Flipkart Minutes', /flipkart/i, 1], ['JioMart', /jio ?mart/i, 1],
+    ['Amazon', /amazon/i, 1], ['EatSure', /eat ?sure/i, 0], ['magicpin', /magic ?pin/i, 0], ['ONDC', /ondc/i, 0], ["Domino's", /domino/i, 0]
+  ];
+  function appOf(s) {
+    for (var i = 0; i < APPS.length; i++) if (APPS[i][1].test(s)) return { name: APPS[i][0], grocery: !!APPS[i][2] };
+    return null;
+  }
+
+  /* Names are the only free text kept. Long digit runs and email addresses never are. */
+  function clean(s, max) {
+    s = String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, ' ')
+      .replace(/<[^>]{0,200}>/g, ' ').replace(/\*\*|__|`/g, '')
+      .replace(/\S+@\S+/g, ' ').replace(/https?:\/\/\S+/g, ' ')
+      .replace(/\+?\d[\d -]{7,}\d/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    return s.length > max ? s.slice(0, max - 1).trim() + '…' : s;
+  }
+
+  function toItem(raw) {
+    var s = clean(raw, 90).replace(/^[-*•·]\s*/, ''), q = 1, x;
+    s = s.replace(/\s*[@-]?\s*(?:₹|rs\.?|inr)\s*[\d,.]+(?:\s*(?:each|\/-))?\s*$/i, '').trim();
+    if ((x = /^(\d{1,3})\s*(?:x|X|\*|nos?\.?|qty)\s*(?=\D)/.exec(s)) || (x = /^(?:x|qty:?)\s*(\d{1,3})\s+/i.exec(s))) { q = +x[1]; s = s.slice(x[0].length); }
+    else if ((x = /\s*[\[(]?\s*(?:x|X|\*|qty:?)\s*(\d{1,3})\s*[\])]?$/.exec(s))) { q = +x[1]; s = s.slice(0, x.index); }
+    else if ((x = /^(\d{1,2})\s+(?=[a-z]{3})(?!star\b|up\b|pcs?\b|pieces?\b|inch\b|min)/i.exec(s))) { q = +x[1]; s = s.slice(x[0].length); }
+    else if ((x = /\s*\((\d{1,2})\)$/.exec(s))) { q = +x[1]; s = s.slice(0, x.index); }
+    s = s.replace(/^[\s:;,.|-]+|[\s:;,|-]+$/g, '');
+    if (!/[a-z\u0900-\u0d7f]{2}/i.test(s)) return null;
+    if (/^(items?|dish(es)?|name|n\/?a|none|not (visible|available|shown|listed)|unknown|null|undefined)$/i.test(s)) return null;
+    if (/^item (one|two|three|\d)$/i.test(s)) return null;
+    return { name: s, qty: Math.min(Math.max(q, 1), 99) };
+  }
+
+  function splitTop(s, chars) {               /* split, but never inside brackets */
+    var out = [], cur = '', depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === '(' || c === '[') depth++;
+      if (c === ')' || c === ']') depth = Math.max(0, depth - 1);
+      if (!depth && chars.indexOf(c) >= 0) { out.push(cur); cur = ''; } else cur += c;
+    }
+    out.push(cur);
+    return out;
+  }
+  function toItems(s) {
+    s = String(s || '').replace(/<br\s*\/?>/gi, ';').replace(/\s+•\s+/g, ';').replace(/\s+(?:and|&)\s+(?=\d{1,2}\s*x?\s*[a-z]{3})/gi, ', ');
+    var bits = s.indexOf(';') >= 0 ? splitTop(s, ';') : splitTop(s, ',\n'), out = [];
+    for (var i = 0; i < bits.length && out.length < MAX_ITEMS; i++) { var it = toItem(bits[i]); if (it) out.push(it); }
+    return out;
+  }
+
+  var CANCELLED = /\b(cancell?ed|refunded|rejected|not delivered|payment failed)\b/i;
+  var SKIPLINE = /^(\s*[|+:=_\-–—\s]+\s*|```.*|~~~.*)$/;
+
+  function fromFields(f, map, now) {
+    var o = { date: null, app: null, grocery: null, place: '', items: [], total: null }, i, a;
+    var get = function (k) { return map && map[k] != null && map[k] < f.length ? f[map[k]] : ''; };
+    if (map) {
+      o.date = parseDate(get('date') + ' ' + get('time'), now);
+      a = appOf(get('app')); o.place = clean(get('place'), 60); o.items = toItems(get('items')); o.total = parseMoney(get('total'));
+      if (!a && get('app')) o.appText = clean(get('app'), 24);
+    } else {
+      var used = {}, best = -1, bestN = 0;
+      for (i = 0; i < f.length; i++) if (!o.date && (o.date = parseDate(f[i], now))) used[i] = 1;
+      if (!o.date && /^\s*(unknown|n\/?a|-+|not (?:shown|visible)|)\s*$/i.test(f[0])) used[0] = 1;
+      for (i = f.length - 1; i >= 1; i--) if (!used[i]) { if (/^\s*(?:₹|rs\.?|inr)?\s*[\d,]+(?:\.\d+)?\s*(?:\/-|₹|rs\.?|rupees|inr)?\s*$/i.test(f[i])) { o.total = parseMoney(f[i]); used[i] = 1; } else if (/^\s*(|-+|n\/?a|unknown|not (?:shown|visible|available))\s*$/i.test(f[i])) used[i] = 1; break; }
+      for (i = 0; i < f.length; i++) if (!used[i] && !a && f[i].length < 40 && (a = appOf(f[i]))) used[i] = 1;
+      for (i = 0; i < f.length; i++) if (!used[i]) {
+        var n = (f[i].match(/;/g) || []).length * 3 + (/(^|[;,\s])\d+\s*x\s|\sx\s*\d+/i.test(f[i]) ? 4 : 0) + i * .1, its = toItems(f[i]);
+        for (var j = 0; j < its.length; j++) if (classify(its[j].name).known) n += 1;
+        if (n >= bestN && its.length) { bestN = n; best = i; }
+      }
+      if (best < 0) return null;
+      used[best] = 1; o.items = toItems(f[best]);
+      /* an item name with a "|" in it gets cut in two: join what follows the items */
+      for (i = best + 1; i < f.length; i++) if (!used[i]) { o.items = o.items.concat(toItems(f[i])); used[i] = 1; }
+      for (i = 0; i < best; i++) if (!used[i] && !o.place) { o.place = clean(f[i], 60); used[i] = 1; }
+    }
+    if (a) { o.app = a.name; o.grocery = a.grocery; }
+    return o;
+  }
+
+  function headerMap(f) {
+    var m = {}, n = 0;
+    for (var i = 0; i < f.length; i++) {
+      var h = f[i].toLowerCase(), k = null;
+      if (h.length > 40) return null;
+      if (/\bitems?\b|dish|products?/.test(h)) k = 'items';
+      else if (/date|ordered on|\bwhen\b/.test(h)) k = 'date';
+      else if (/^\W*time\W*$/.test(h)) k = 'time';
+      else if (/\bapp\b|platform|source|service/.test(h)) k = 'app';
+      else if (/restaurant|store|place|outlet|shop|merchant/.test(h)) k = 'place';
+      else if (/total|paid|amount|price|₹|cost|bill/.test(h)) k = 'total';
+      if (k && m[k] == null) { m[k] = i; n++; }
+    }
+    return m.items != null && n >= 2 ? m : null;
+  }
+
+  function fromJson(text, now) {
+    var a = text.search(/[\[{]/), b = Math.max(text.lastIndexOf(']'), text.lastIndexOf('}')), data, out = [];
+    if (a < 0 || b <= a) return null;
+    try { data = JSON.parse(text.slice(a, b + 1)); } catch (e) { return null; }
+    var pick = function (o, re) { for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && re.test(k)) return o[k]; return null; };
+    var str = function (v) { return v == null || typeof v === 'object' ? '' : String(v); };
+    var seen = 0;
+    (function walk(v, depth, app) {
+      if (!v || typeof v !== 'object' || depth > 7 || ++seen > 20000 || out.length >= MAX_ORDERS) return;
+      if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) walk(v[i], depth + 1, app); return; }
+      var items = pick(v, /^(order_?)?(items?|dishes|products|cart_?items)(_?list)?$/i), an = str(pick(v, /^(app|platform|source|service)/i)) || app;
+      if (items && (Array.isArray(items) || typeof items === 'string')) {
+        var o = { date: null, app: null, grocery: null, place: '', items: [], total: null };
+        var list = Array.isArray(items) ? items : toItems(items);
+        for (var j = 0; j < list.length && o.items.length < MAX_ITEMS; j++) {
+          var it = list[j], r;
+          if (typeof it === 'string') r = toItem(it);
+          else if (it && typeof it === 'object') { r = it.name && it.qty && typeof it.name === 'string' && !Array.isArray(items) ? it : toItem(str(pick(it, /^(name|item|dish|title|product)/i))); if (r && !(r === it)) { var q = parseInt(str(pick(it, /^(qty|quantity|count)/i)), 10); if (q > 0) r.qty = Math.min(q, 99); } }
+          if (r) o.items.push(r);
+        }
+        var dt = pick(v, /date|time|placed|ordered/i);
+        o.date = parseDate(str(dt) + ' ' + (typeof dt === 'string' && /\d:\d/.test(dt) ? '' : str(pick(v, /^time$/i))), now);
+        var pl = pick(v, /restaurant|store|place|outlet|merchant/i); o.place = clean(typeof pl === 'object' && pl ? str(pick(pl, /name/i)) : str(pl), 60);
+        o.total = parseMoney(pick(v, /total|paid|amount|bill/i));
+        var ap = appOf(an || ''); if (ap) { o.app = ap.name; o.grocery = ap.grocery; }
+        o.cancelled = CANCELLED.test(str(pick(v, /status/i)));
+        out.push(o); return;
+      }
+      for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) walk(v[k], depth + 1, an);
+    })(data, 0, '');
+    return out.length ? out : null;
+  }
+
+  /* Text copied straight from an app's order page, or typed by hand. */
+  var NOISE = /\b(re-?order|repeat|rate|rating|help|view|details?|menu|delivered|track|invoice|order(ed|s|ing)?|items?|qty|bill|paid|total|support|filter|search|address|home|work|today|yesterday)\b/i;
+  var STARTDATE = new RegExp('^\\W*(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?(?:20\\d\\d-\\d{1,2}-\\d{1,2}|\\d{1,2}[-\\/.]\\d{1,2}[-\\/.](?:20)?\\d\\d|\\d{1,2}(?:st|nd|rd|th)?[\\s-]+' + MONS + '(?:,?[\\s-]*20\\d\\d)?|' + MONS + '\\s+\\d{1,2}(?:st|nd|rd|th)?(?!\\d)(?:,?\\s*20\\d\\d)?)(?:,?\\s*(?:at\\s*)?\\d{1,2}[:.]\\d\\d\\s*(?:[ap]m)?)?', 'i');
+  var ENDPRICE = /\s*(?:[-–—:=|]\s*(?:₹|rs\.?|inr)?|₹|\brs\.?|\binr)\s*(\d[\d,]*(?:\.\d{1,2})?)\s*(?:\/-|rs\.?|rupees)?\s*$/i;
+
+  function fromFree(lines, now) {
+    var qtyRe = /(^|[\s,;(:])\d{1,2}\s*[xX×]\s*[A-Za-z]|[A-Za-z)\]]\s*[xX×]\s*\d{1,2}\b/, i, anyQty = false, anyMark = false;
+    var totRe = /(?:total|paid|amount|bill)[^\d₹]{0,24}(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d{1,2})?)/i, loneRe = /^\W*(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)\W*$/i;
+    var dish = function (t) { return toItems(t).some(function (x) { return classify(x.name).known; }); };
+    /* "20 Dec - butter chicken, naan - 612": a whole order on one line */
+    var oneLine = function (L) {
+      var m = STARTDATE.exec(L); if (!m || L.length > 300) return null;
+      var d = parseDate(m[0], now), body = L.slice(m[0].length).replace(/^[\s:,.|–—-]+/, ''), e = ENDPRICE.exec(body), t = null;
+      if (e) { t = parseMoney(e[1]); body = body.slice(0, e.index); }
+      return d && !totRe.test(body) && dish(body) ? { date: d, total: t, body: body } : null;
+    };
+    for (i = 0; i < lines.length; i++) { if (qtyRe.test(lines[i])) anyQty = true; if (totRe.test(lines[i]) || loneRe.test(lines[i]) || (parseDate(lines[i], now) && !oneLine(lines[i]))) anyMark = true; }
+    /* in a plain typed list, a short line we can't read is still an order: ask about it, don't drop it */
+    var typed = !anyMark && !anyQty && lines.filter(function (L) { return L.length < 200 && dish(L); }).length >= 2;
+    var TAIL = /\s(\d{2,5})$/, tail = typed && lines.filter(function (L) { return TAIL.test(L.trim()); }).length >= lines.filter(function (L) { return L.trim(); }).length * .6;
+    var maybe = function (L) { return typed && L.length <= 60 && /[a-z]{3}/i.test(L) && !/[.:!?]\s*$/.test(L) && L.split(/\s+/).length <= 6 && !NOISE.test(L); };
+    var out = [], app = null, cur, plain = [], fresh = function () { return { date: null, app: app ? app.name : null, grocery: app ? app.grocery : null, place: '', items: [], total: null, after: false }; };
+    var push = function () { if (cur.items.length) out.push(cur); cur = fresh(); };
+    cur = fresh();
+    for (i = 0; i < lines.length && out.length < MAX_ORDERS; i++) {
+      var L = lines[i].trim(), a, d, t, isItem, one, body;
+      if (!L) continue;
+      if (L.length < 60 && !qtyRe.test(L) && (a = appOf(L)) && !classify(L.replace(new RegExp(a.name, 'i'), '')).known) {
+        app = a; if (cur.items.length && (!anyMark || cur.date || cur.total != null)) push();
+        if (!cur.items.length) { cur.app = a.name; cur.grocery = a.grocery; }
+        body = clean(L.replace(new RegExp(a.name, 'i'), ' ').replace(/^[\W\d]+|\W+$/g, ''), 60);
+        if (/[a-z]{3}/i.test(body) && body.split(' ').length <= 6 && !NOISE.test(body)) plain = [body];
+        continue;
+      }
+      if (CANCELLED.test(L)) { cur.cancelled = true; continue; }
+      if (!anyQty && (one = oneLine(L))) { push(); cur.date = one.date; cur.total = one.total; cur.items = toItems(one.body); push(); continue; }
+      isItem = anyQty ? qtyRe.test(L) : (L.length < 200 && dish(L)) || maybe(L);
+      d = isItem && !/\d{4}/.test(L) ? null : parseDate(L, now);
+      t = totRe.exec(L) || loneRe.exec(L) || (d && !isItem ? /(?:₹|\brs\.?|\binr)\s*([\d,]+(?:\.\d{1,2})?)/i.exec(L) : null);
+      if (d) { if (cur.items.length && cur.date && !/deliver/i.test(L)) push(); if (!cur.date || (!cur.items.length && !/deliver/i.test(L))) cur.date = d; }
+      if (t) { if (cur.items.length && cur.total != null) push(); cur.total = parseMoney(t[1]); cur.after = cur.items.length > 0; }
+      if (isItem && !t) {
+        body = d ? L.replace(/^.*?(?:20\d\d|\d\d:\d\d(?:\s*[ap]m)?)\W+/i, '') : L.replace(/^[^a-z]*(?:items?|dish(?:es)?|ordered)\s*\**\s*[:-]\s*\**\s*/i, '');
+        if (cur.items.length && cur.total != null && cur.after) push();
+        if (!anyMark && cur.items.length) push();
+        var e = anyQty && anyMark ? null : ENDPRICE.exec(body) || (tail && TAIL.exec(body));
+        if (e && cur.total == null) { cur.total = parseMoney(e[1]); body = body.slice(0, e.index); }
+        if (!cur.items.length) { cur.place = plain[0] || ''; plain = []; }
+        cur.items = cur.items.concat(toItems(body)).slice(0, MAX_ITEMS);
+      } else if (!d && !t && anyMark && L.length < 50 && !/\d|[.!?:]$/.test(L) && /[a-z]{3}/i.test(L) && L.split(/\s+/).length <= 6 && !NOISE.test(L)) plain.push(clean(L, 60));
+    }
+    push();
+    return { orders: out, perLine: !anyMark && out.length > 1 };
+  }
+
+  /* An answer copied off a phone can have one order broken over two lines. */
+  function unwrap(lines) {
+    var out = [], pipes = function (s) { return (s.match(/\|/g) || []).length; };
+    for (var i = 0; i < lines.length; i++) {
+      var prev = out.length ? out[out.length - 1] : '', L = lines[i];
+      if (/^\s*[-*•]?\s*(?:\d{1,3}[.)]\s*)?20\d\d-\d/.test(prev) && L.trim() && pipes(prev) >= 2 && pipes(prev) < 4 && pipes(prev) + pipes(L) <= 4 && prev.length < 2000 &&
+          !STARTDATE.test(L) && !/^\W*(?:end|dietai)\b/i.test(L) && (/[;,|]\s*$/.test(prev) || pipes(L) > 0) && !/^\s*```/.test(L)) out[out.length - 1] = prev + ' ' + L.trim();
+      else out.push(L);
+    }
+    return out;
+  }
+
+  function parse(text, opt) {
+    opt = opt || {};
+    var now = opt.now || new Date(), res = { orders: [], cancelled: 0, dupes: 0, perLine: false, how: '', cut: false, claimed: null };
+    text = String(text == null ? '' : text);
+    if (text.length > MAX_CHARS) { text = text.slice(0, MAX_CHARS); res.cut = true; }
+    text = text.replace(/\r\n?/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
+      .replace(/[｜│┃¦]/g, '|').replace(/×/g, 'x').replace(/[；]/g, ';').replace(/\\\|/g, '/');
+    var list = null, i;
+    if (/^\s*(?:```\w*\s*)?[\[{]/.test(text) || /"(?:items|dishes)"\s*:/.test(text)) { list = fromJson(text, now); if (list) res.how = 'json'; }
+    if (!list) {
+      var lines = unwrap(text.split('\n')), map = null, table = [], rest = [];
+      for (i = 0; i < lines.length; i++) {
+        var L = lines[i].replace(/^\s*>\s?/, ''), sep = (L.match(/\|/g) || []).length >= 2 ? '|' : (L.match(/\t/g) || []).length >= 2 ? '\t' : null;
+        if (SKIPLINE.test(L)) continue;
+        if (/^\W*dietai orders\W*$/i.test(L)) { map = null; continue; }
+        var end = /^\W*end\s*\|\s*(\d+)/i.exec(L);
+        if (end) { res.claimed = (res.claimed || 0) + (+end[1]); continue; }
+        if (/^\W*end\W*$/i.test(L)) continue;
+        if (!sep) { rest.push(L); continue; }
+        var f = L.split(sep); if (sep === '|') { if (/^\s*[-*•]?\s*$/.test(f[0]) && /^\s*\|/.test(L)) f.shift(); if (f.length && /^\s*$/.test(f[f.length - 1]) && /\|\s*$/.test(L)) f.pop(); }
+        for (var j = 0; j < f.length; j++) f[j] = f[j].trim();
+        if (f.every(function (c) { return /^:?-*:?$/.test(c); })) continue;
+        if (/yyyy|item one/i.test(L)) continue;
+        var hm = headerMap(f); if (hm) { map = hm; continue; }
+        if (map && f.length <= map.items) { map = null; }
+        if (map === null && f.length >= 5) f[0] = f[0].replace(/^[-*•]\s+|^\d{1,3}[.)]\s+/, '');
+        var o = fromFields(f, map, now);
+        if (!o) continue;
+        o.cancelled = CANCELLED.test(L);
+        table.push(o);
+      }
+      if (table.some(function (o) { return o.items.length; })) { list = table; res.how = 'lines'; }
+      else { var fr = fromFree(rest, now); list = fr.orders; res.perLine = fr.perLine; res.how = 'free'; }
+    }
+    var seen = {};
+    for (i = 0; i < list.length; i++) {
+      var ord = list[i];
+      if (ord.cancelled) { res.cancelled++; continue; }
+      if (!ord.items.length) continue;
+      if (ord.date) {
+        var key = [ord.date.day, ord.date.h, ord.date.mi, ord.total, ord.items.map(function (x) { return x.name.toLowerCase() + x.qty; }).sort().join('|')].join('~');
+        if (seen[key]) { res.dupes++; continue; }
+        seen[key] = 1;
+      }
+      if (res.orders.length < MAX_ORDERS) res.orders.push({ date: ord.date, app: ord.app || ord.appText || '', grocery: ord.grocery, place: ord.place, items: ord.items, total: ord.total });
+      else res.cut = true;
+    }
+    return res;
+  }
+
+  /* ------------------------------------------------------------ one order's plate */
+  function plate(order) {
+    var o = { v: 0, p: 0, r: 0, t: 0, grains: [], counted: 0, unknown: [], foods: 0, meal: false, diet: 'v', parts: [], names: '' };
+    for (var i = 0; i < order.items.length; i++) {
+      var it = order.items[i], c = classify(it.name, it.tag);
+      if (!c.known) { o.unknown.push(it); o.foods++; continue; }
+      if (!c.food) continue;
+      o.foods++;
+      for (var j = 0; j < c.parts.length; j++) {
+        var p = c.parts[j];
+        if (p.diet === 'n' || (p.diet === 'e' && o.diet === 'v')) o.diet = p.diet;
+        if (!p.count) continue;
+        o.counted++; o.parts.push({ p: p, item: it });
+        o.v += p.v; o.p += p.p; o.r = Math.max(o.r, p.r); o.t = Math.max(o.t, p.t);
+        if (p.g != null) o.grains.push(p.g);
+        if (!p.snack && p.t < 1 && !p.drink && (p.g != null || p.p === 1 || p.v === 1)) o.meal = true;
+        if (p.t === 1 && p.g != null) o.meal = true;       /* Maggi is a meal, of sorts */
+      }
+      o.names += ' ' + it.name.toLowerCase();
+    }
+    o.v = Math.min(1, o.v); o.p = Math.min(1, o.p);
+    return o;
+  }
+
+  function isGrocery(order, pl) {
+    if (order.grocery != null) return order.grocery;
+    if (pl.parts.length < 3) return false;
+    var raw = 0;
+    for (var i = 0; i < order.items.length; i++) if (/\b(\d+(\.\d+)?\s?(kg|g|gm|gms|ml|l|ltr|litre)|pack of|dozen|atta|toned)\b/i.test(order.items[i].name)) raw++;
+    return raw >= order.items.length / 2;
+  }
+
+  /* ------------------------------------------------------------ the score */
+  var PARTS = [
+    { k: 'veg', max: 30, name: 'Vegetables and fruit' },
+    { k: 'pro', max: 20, name: 'Dal, curd, egg, paneer, fish or meat' },
+    { k: 'whole', max: 15, name: 'Whole grains' },
+    { k: 'fried', max: 20, name: 'Easy on fried and rich food' },
+    { k: 'sweet', max: 15, name: 'Easy on sweets, sugary drinks and packets' }
+  ];
+  var up = function (x, full) { return Math.max(0, Math.min(1, x / full)); };
+  var down = function (x, free, zero) { return x <= free ? 1 : x >= zero ? 0 : (zero - x) / (zero - free); };
+  var avg = function (a, f) { var s = 0; for (var i = 0; i < a.length; i++) s += f(a[i]); return a.length ? s / a.length : 0; };
+  var cnt = function (a, f) { var n = 0; for (var i = 0; i < a.length; i++) if (f(a[i])) n++; return n; };
+
+  /* a grocery basket is counted product by product */
+  function perItem(parts) {
+    var out = [], last = null;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].p;
+      if (parts[i].item !== last) { out.push({ v: p.v, p: p.p, r: p.r, t: p.t, g: p.g }); last = parts[i].item; continue; }
+      var o = out[out.length - 1];
+      o.v = Math.max(o.v, p.v); o.p = Math.max(o.p, p.p); o.r = Math.max(o.r, p.r); o.t = Math.max(o.t, p.t); if (o.g == null) o.g = p.g;
+      if (o.t === 1) o.v = 0;                                   /* "sour cream & onion" is a flavour */
+    }
+    return out;
+  }
+
+  function scorePlates(food, groc) {
+    var meals = food.filter(function (p) { return p.meal; }), eaten = food.filter(function (p) { return p.counted; });
+    var gr = [], pool = [], i;
+    for (i = 0; i < meals.length; i++) gr = gr.concat(meals[i].grains);
+    var gb = groc.filter(function (p) { return p.counted; });
+    for (i = 0; i < gb.length; i++) pool = pool.concat(perItem(gb[i].parts));
+    var pg = pool.filter(function (p) { return p.g != null; }), G = gb.length;
+    /* [value 0..1, weight] from food orders and from the grocery pool */
+    var mix = function (a, wa, b, wb) { return wa + wb ? (a * wa + b * wb) / (wa + wb) : null; };
+    var enough = pool.length >= 3, gw = enough ? G : 0;
+    var f = {
+      veg: mix(up(avg(meals, function (p) { return p.v; }), .8), meals.length, up(avg(pool, function (p) { return p.v >= .5 ? 1 : 0; }), 1 / 3), gw),
+      pro: mix(up(avg(meals, function (p) { return p.p; }), .8), meals.length, up(avg(pool, function (p) { return p.p >= .5 ? 1 : 0; }), .2), gw),
+      whole: mix(up(avg(gr, function (g) { return g; }), .75), gr.length ? meals.length : 0, up(avg(pg, function (p) { return p.g; }), .75), pg.length ? G : 0),
+      fried: mix(down(avg(eaten, function (p) { return p.r; }), .2, .8), eaten.length, 1, 0),
+      sweet: mix(down(avg(eaten, function (p) { return p.t; }), .2, .8), eaten.length, down(avg(pool, function (p) { return p.t; }), .15, .6), gw)
+    };
+    var got = 0, max = 0, parts = [];
+    for (i = 0; i < PARTS.length; i++) {
+      var P = PARTS[i], x = f[P.k];
+      parts.push({ k: P.k, name: P.name, max: P.max, share: x, pts: x == null ? null : Math.round(x * P.max) });
+      if (x != null) { got += x * P.max; max += P.max; }
+    }
+    /* vegetables with nothing else aren't a full meal: never a high score for eating too little */
+    var light = cnt(meals, function (p) { return p.v > 0 && p.p < .5 && !p.grains.length; }), value = max ? Math.round(got / max * 100) : null;
+    if (meals.length && light > meals.length / 2 && value > 55) value = 55;
+    return {
+      value: value, covered: max, parts: parts, light: meals.length > 0 && light > meals.length / 2,
+      n: { meals: meals.length, eaten: eaten.length, grains: gr.length, basket: G, basketItems: pool.length },
+      c: {
+        vegFull: cnt(meals, function (p) { return p.v >= 1; }), vegSome: cnt(meals, function (p) { return p.v > 0 && p.v < 1; }),
+        proFull: cnt(meals, function (p) { return p.p >= 1; }), proSome: cnt(meals, function (p) { return p.p > 0 && p.p < 1; }),
+        whole: cnt(gr, function (g) { return g === 1; }), rice: cnt(gr, function (g) { return g === .5; }), maida: cnt(gr, function (g) { return g === 0; }),
+        fried: cnt(eaten, function (p) { return p.r > 0; }), sweet: cnt(eaten, function (p) { return p.t > 0; }),
+        bVeg: cnt(pool, function (p) { return p.v >= .5; }), bPro: cnt(pool, function (p) { return p.p >= .5; }), bSweet: cnt(pool, function (p) { return p.t > 0; }),
+        bWhole: cnt(pg, function (p) { return p.g === 1; }), bGrain: pg.length
+      }
+    };
+  }
+
+  var HOME = function () { return { v: 1, p: 1, r: 0, t: 0, grains: [1, .5], counted: 1, unknown: [], foods: 1, meal: true, diet: 'v', parts: [] }; };
+  var worth = function (p) { return p.v * 30 + p.p * 20 + (p.grains.length ? avg(p.grains, function (g) { return g; }) * 15 : 7) + (1 - p.r) * 20 + (1 - p.t) * 15; };
+
+  function analyse(orders) {
+    var food = [], groc = [], foodO = [], grocO = [], unknown = [], items = 0, i;
+    for (i = 0; i < orders.length; i++) {
+      var pl = plate(orders[i]);
+      items += pl.foods;
+      if (!pl.foods) continue;
+      unknown = unknown.concat(pl.unknown);
+      if (isGrocery(orders[i], pl)) { groc.push(pl); grocO.push(orders[i]); } else { food.push(pl); foodO.push(orders[i]); }
+    }
+    var s = scorePlates(food, groc), a = { score: s, food: food, groc: groc, foodOrders: foodO, grocOrders: grocO, unknown: unknown, items: items };
+    var known = items ? 1 - unknown.length / items : 0, size = cnt(food.concat(groc), function (p) { return p.parts.length > 0; });
+    /* no number on too little: fewer than 3 orders, or half the names unread */
+    a.enough = size >= 3 && s.value != null && s.covered >= 60 && known >= .5;
+    a.size = size; a.why = size < 3 ? 'few' : known < .5 ? 'unread' : a.enough ? '' : 'thin';
+    a.confidence = !a.enough ? 'none' : size >= 15 && known >= .85 ? 'good' : size >= 7 && known >= .7 ? 'fair' : 'rough';
+    a.diet = food.concat(groc).reduce(function (d, p) { return p.diet === 'n' || d === 'n' ? 'n' : p.diet === 'e' || d === 'e' ? 'e' : 'v'; }, 'v');
+    a.region = regionOf(food.concat(groc));
+    a.money = money(foodO, grocO);
+    a.pattern = pattern(foodO, food);
+    a.best = a.worst = null;
+    var lost = -1, kept = -1;
+    for (i = 0; i < s.parts.length; i++) { var P = s.parts[i]; if (P.share == null) continue; var l = (1 - P.share) * P.max; if (l > lost && l >= 3) { lost = l; a.worst = P.k; } if (P.share >= .75 && P.share * P.max > kept) { kept = P.share * P.max; a.best = P.k; } }
+    return a;
+  }
+
+  function regionOf(plates) {
+    var n = {}, best = 'pan', top = 1, all = plates.map(function (p) { return p.names || ''; });
+    for (var i = 0; i < REGION.length; i++) { n = cnt(all, function (s) { return REGION[i][1].test(s); }); if (n > top) { top = n; best = REGION[i][0]; } }
+    return best;
+  }
+
+  function money(foodO, grocO) {
+    var m = { food: 0, foodN: 0, groc: 0, grocN: 0, avg: null, days: null, perWeek: null }, i, lo = Infinity, hi = -Infinity, dated = 0;
+    for (i = 0; i < foodO.length; i++) { if (foodO[i].total) { m.food += foodO[i].total; m.foodN++; } if (foodO[i].date) { dated++; lo = Math.min(lo, foodO[i].date.day); hi = Math.max(hi, foodO[i].date.day); } }
+    for (i = 0; i < grocO.length; i++) if (grocO[i].total) { m.groc += grocO[i].total; m.grocN++; }
+    if (m.foodN) m.avg = m.food / m.foodN;
+    if (dated >= 3 && dated === foodO.length && hi - lo >= 6) { m.days = hi - lo + 1; if (m.foodN === foodO.length) m.perWeek = m.food / m.days * 7; }
+    return m;
+  }
+
+  function pattern(foodO, food) {
+    var late = 0, timed = 0, dish = {}, top = null, i, j;
+    for (i = 0; i < foodO.length; i++) {
+      var d = foodO[i].date;
+      if (d && d.h != null) { timed++; if (d.h >= 22 || d.h < 4) late++; }
+      var seen = {};
+      for (j = 0; j < foodO[i].items.length; j++) {
+        var nm = foodO[i].items[j].name.replace(/\s*[\[(].*$/, '').trim(), k = nm.toLowerCase();
+        if (!k || seen[k]) continue; seen[k] = 1;
+        dish[k] = dish[k] || { name: nm, n: 0 }; dish[k].n++;
+        if (!top || dish[k].n > top.n) top = dish[k];
+      }
+    }
+    return { late: late, timed: timed, top: top && top.n >= 2 ? top : null, orders: foodO.length };
+  }
+
+  /* Cook k of these food orders at home instead, the ones that would gain most first.
+     Fewer orders never raises the score by itself: each one is replaced by a full home thali. */
+  function swapHome(a, k, people, rate) {
+    var order = a.food.map(function (p, i) { return i; }).filter(function (i) { return a.food[i].counted; })
+      .sort(function (x, y) { return worth(a.food[x]) - worth(a.food[y]); }).slice(0, k), was = 0;
+    var plates = a.food.slice();
+    for (var i = 0; i < order.length; i++) { plates[order[i]] = HOME(); was += a.foodOrders[order[i]].total || a.money.avg || 0; }
+    var cost = order.length * people * rate;
+    return { score: scorePlates(plates, a.groc).value, was: was, cost: cost, keep: Math.max(0, was - cost), k: order.length };
+  }
+
+  /* What one habit is worth: the same orders, with one thing changed in half of those that lack it. */
+  function habit(a) {
+    var tries = [
+      { k: 'veg', need: function (p) { return p.meal && p.v < 1; }, fix: function (p) { p.v = 1; } },
+      { k: 'pro', need: function (p) { return p.meal && p.p < 1; }, fix: function (p) { p.p = 1; } },
+      { k: 'whole', need: function (p) { return p.meal && p.grains.some(function (g) { return g < 1; }); }, fix: function (p) { p.grains = p.grains.map(function () { return 1; }); } },
+      { k: 'fried', need: function (p) { return p.r > 0; }, fix: function (p) { p.r = 0; } },
+      { k: 'sweet', need: function (p) { return p.t > 0; }, fix: function (p) { p.t = 0; } }
+    ], best = null;
+    for (var i = 0; i < tries.length; i++) {
+      var hit = a.food.filter(tries[i].need).length, todo = Math.ceil(hit / 2), n = 0;
+      if (!hit) continue;
+      var plates = a.food.map(function (p) {
+        if (n >= todo || !tries[i].need(p)) return p;
+        n++; var q = {}; for (var k in p) q[k] = p[k]; tries[i].fix(q); return q;
+      });
+      var v = scorePlates(plates, a.groc).value;
+      if (!best || v > best.to) best = { k: tries[i].k, n: todo, to: v };
+    }
+    return best && best.to > a.score.value ? best : null;
+  }
+
+  /* ------------------------------------------------------------ the next order
+     Their own usual, with as few changes as fix the most. What they love stays. */
+  function usuals(a, diet) {
+    var groups = {}, list = [], i, j;
+    for (i = 0; i < a.food.length; i++) {
+      var pl = a.food[i];
+      if (!pl.meal) continue;
+      var main = null, rank = -1;
+      for (j = 0; j < pl.parts.length; j++) {
+        var q = pl.parts[j].p, r = q.t === 1 && q.g == null ? 0 : q.snack || q.drink ? 1 : q.g != null && q.p < 1 && /\b(naan|roti|rice|kulcha|paratha|parotta|pav|chapati|phulka)s?\b/.test(q.text || '') && !/biryani|fried rice|pulao/.test(q.text || '') ? 2 : q.p === 1 || q.g != null ? 4 : 3;
+        if (r > rank) { rank = r; main = pl.parts[j].item; }
+      }
+      if (!main) continue;
+      var key = main.name.toLowerCase().replace(/\s*[\[(].*$/, '').trim();
+      if (!groups[key]) { groups[key] = { n: 0, worst: null, order: null, plate: null, main: main }; list.push(groups[key]); }
+      var g = groups[key]; g.n++;
+      if (g.worst == null || worth(pl) < g.worst) { g.worst = worth(pl); g.order = a.foodOrders[i]; g.plate = pl; }
+    }
+    list.sort(function (x, y) { return y.n - x.n || x.worst - y.worst; });
+    var out = [];
+    for (i = 0; i < list.length && out.length < 3; i++) { var u = better(list[i], diet || a.diet); if (u) out.push(u); }
+    return out;
+  }
+
+  function better(g, diet) {
+    var pl = g.plate, keep = [], swaps = [], adds = [], seen = {}, i, all = pl.names;
+    var south = /\b(idl|dos|vada|sambh?ar|uttap|pongal|appam|parott|porott|meals)/.test(all), chinese = /noodle|chow|manchur|hakka|schezwan|fried rice|momo|thukpa|dim ?sum/.test(all);
+    var fast = /pizza|burger|whopper|sandwich|wrap|pasta|fries|zinger|mc[a-z]+/.test(all), biryani = /bir[iy]+ani|biryan|briyani/.test(all);
+    var qtyOf = function (it) { return it.qty; };
+    for (i = 0; i < g.order.items.length; i++) {
+      var it = g.order.items[i], c = classify(it.name, it.tag), nm = it.name.toLowerCase();
+      if (!c.food) continue;
+      if (!c.parts.length) { keep.push({ name: it.name, qty: it.qty }); continue; }
+      var sw = null, one = c.parts.length === 1, p = c.parts[0], isMain = it === g.main;
+      if (one && !isMain && p.t >= .5 && p.drink) sw = [/lassi/.test(nm) ? 'Salted lassi or chaas' : 'Chaas or nimbu pani, no sugar', 'cuts the sugary drink'];
+      else if (one && !isMain && p.t === 1) { keep.push({ name: it.name, qty: 1, note: it.qty > 1 ? 'one to share' : 'share it' }); continue; }
+      else if (one && /\bnaans?\b|kulcha|rumali|roomali/.test(nm) && !/chole|chana/.test(nm)) sw = ['Tandoori roti, no butter', 'whole wheat in place of maida'];
+      else if (one && /parott?a|porott?a/.test(nm)) sw = ['Chapati', 'whole wheat in place of maida'];
+      else if (one && !isMain && /fries|wedges/.test(nm)) sw = ['Corn cup or side salad', 'cuts the fried side'];
+      else if (one && /momo/.test(nm) && p.r > 0) sw = [it.name.replace(/\b(fried|pan fried|kurkure|crispy|crunchy|afghani|cheese)\b\s*/ig, '').trim().replace(/^/, 'Steamed ').replace(/steamed steamed/i, 'Steamed'), 'steamed, not fried'];
+      else if (one && !isMain && p.snack && p.r === 1) sw = [diet === 'v' ? 'Paneer tikka or tandoori aloo gobi' : 'Tandoori chicken or paneer tikka', 'grilled, not fried'];
+      else if (one && !isMain && p.r === 1 && /chicken|fish|prawn/.test(nm)) sw = [/fish/.test(nm) ? 'Tandoori fish or fish tikka' : 'Tandoori chicken', 'grilled, not fried'];
+      if (sw) swaps.push({ from: it.name, name: sw[0], qty: qtyOf(it), why: sw[1] });
+      else keep.push({ name: it.name, qty: it.qty });
+    }
+    var has = function (re) { return re.test(all) || adds.some(function (x) { return re.test(x.name.toLowerCase()); }); };
+    if (pl.v < 1) {
+      var vg = south ? 'Vegetable poriyal or extra sambar' : chinese ? 'Stir-fried vegetables or clear veg soup' : fast ? 'Side salad or veg soup' : biryani ? 'Kachumber salad' : 'Green salad or a dry sabzi';
+      adds.push({ name: vg, qty: 1, why: 'puts a vegetable on the plate' });
+    }
+    if (pl.p < .5 || (pl.p < 1 && !swaps.length && !adds.length)) {
+      var pr = south ? 'A bowl of curd or extra sambar' : biryani ? 'Raita' : chinese ? (diet === 'v' ? 'Tofu or paneer in the same dish' : diet === 'e' ? 'Egg in the same dish' : 'Chicken or egg in the same dish') : fast ? (diet === 'n' ? 'A chicken or paneer filling or topping' : 'A paneer or bean filling or topping') : 'Dal tadka or a bowl of curd';
+      adds.push({ name: pr, qty: 1, why: 'adds protein' });
+    } else if (biryani && !has(/raita/)) adds.push({ name: 'Raita', qty: 1, why: 'curd goes well with it' });
+    if (!swaps.length && !adds.length) return { n: g.n, place: g.order.place, app: g.order.app, main: g.main.name, keep: keep, swaps: [], adds: [], good: true };
+    return { n: g.n, place: g.order.place, app: g.order.app, main: g.main.name, keep: keep, swaps: swaps, adds: adds.slice(0, 2), good: false };
+  }
+
+  /* ICMR-NIN "My Plate for the Day", 2,000 kcal, raw weights: cereals 250 g, pulses 85 g,
+     vegetables 400 g, fruit 100 g, milk or curd 300 ml, nuts and seeds 35 g. One thali here
+     is a third of that day. */
+  function basket(meals, people) {
+    var n = meals * people, r = function (g, step) { return Math.max(step, Math.ceil(g / step) * step); };
+    var w = function (g) { return g >= 1000 ? (Math.round(g / 100) / 10) + ' kg' : g + ' g'; };
+    return [
+      ['Atta (whole wheat)', w(r(250 / 3 / 2 * n, 100))], ['Rice', w(r(250 / 3 / 2 * n, 100))], ['Dal, rajma or chana', w(r(85 / 3 * n, 50))],
+      ['Mixed vegetables', w(r(400 / 3 * n, 250))], ['Curd', w(r(300 / 3 * n, 100))], ['Fruit', w(r(100 / 3 * n, 100))], ['Nuts or seeds', w(r(35 / 3 * n, 25))]
+    ];
+  }
+
+  function orderPrompt(u) {
+    var l = u.keep.map(function (x) { return x.qty + ' x ' + x.name; }).concat(u.swaps.map(function (x) { return x.qty + ' x ' + x.name; }), u.adds.map(function (x) { return x.qty + ' x ' + x.name; }));
+    return 'Please prepare one food order for me with the ' + (/zomato/i.test(u.app) ? 'Zomato' : /swiggy/i.test(u.app) ? 'Swiggy' : 'Swiggy or Zomato') + ' app connected to this chat.\n\n' +
+      'What I want:\n' + l.map(function (x) { return '- ' + x; }).join('\n') + '\n\n' +
+      (u.place ? 'I usually order from ' + u.place + '. If it is closed or missing something, find a well-rated place that delivers to me and has it.\n' : 'Find a well-rated place that delivers to me and has these.\n') +
+      'Where I gave a choice ("or"), pick the one that place does best.\n' +
+      'Show me the place, each item with its price, the fees and the total. Do not place the order and do not pay. I will check it and place it myself.';
+  }
+  function basketPrompt(list, meals, people) {
+    return 'Please prepare a grocery cart for me with the Instamart, Zepto or other grocery app connected to this chat. It is for ' + meals + ' home-cooked meals for ' + people + (people === 1 ? ' person' : ' people') + '.\n\n' +
+      list.map(function (x) { return '- ' + x[0] + ', about ' + x[1]; }).join('\n') + '\n\n' +
+      'Pick the nearest pack sizes and plain, everyday brands. Use fresh vegetables and fruit in season.\n' +
+      'Show me each item with its price, the fees and the total. Do not place the order and do not pay. I will check it and place it myself.';
+  }
+
+  var PROMPT = 'Please list my recent food and grocery orders so I can check them in DietAI, an Indian diet planner.\n\n' +
+    'Where to look:\n' +
+    '1. If you can open Swiggy, Instamart, Zomato or Zepto in this chat, read my order history there. Go back as far as it lets you, up to 60 orders. Only read. Do not add to a cart, reorder or place anything.\n' +
+    '2. If I attached screenshots or pasted text of my orders from any app (Blinkit, Bistro, Swish or another), read those too.\n' +
+    'If you have neither, do not write a list. Ask me for screenshots of my order pages.\n\n' +
+    'Rules:\n' +
+    '- Only list orders you can really see. Never guess, fill a gap or make up an example. If you cannot see something, leave that space empty.\n' +
+    '- Leave out cancelled orders and anything that is not food or drink.\n' +
+    '- Leave out my name, address, phone number, payment details and order numbers.\n' +
+    '- Copy each dish or product name as it is written, in English letters, with how many.\n\n' +
+    'Reply with one code block and nothing else. One order on each line, newest first, in this shape:\n\n' +
+    'DIETAI ORDERS\n' +
+    'YYYY-MM-DD HH:MM | app | restaurant or store | 1 x item one; 2 x item two | total paid in rupees\n' +
+    'END | number of orders listed\n\n' +
+    'The middle line only shows the shape. Do not copy it into your answer.';
+
+  var SAMPLE = 'DIETAI ORDERS\n' +
+    '2026-12-20 21:35 | Swiggy | Punjabi Rasoi | 1 x Butter Chicken; 3 x Butter Naan; 1 x Coke 750 ml | 612\n' +
+    '2026-12-19 13:10 | Zomato | Udupi Corner | 2 x Masala Dosa; 1 x Medu Vada; 1 x Filter Coffee | 318\n' +
+    '2026-12-17 22:48 | Zomato | Biryani Darbar | 2 x Chicken Biryani; 1 x Gulab Jamun (2 pcs) | 498\n' +
+    '2026-12-15 20:20 | Swiggy | Pizza Adda | 1 x Farmhouse Pizza; 1 x Garlic Bread; 1 x Choco Lava Cake | 734\n' +
+    '2026-12-14 11:05 | Blinkit | | 1 x Amul Toned Milk 1 l; 1 x Eggs (6 pcs); 1 x Brown Bread; 1 x Onion 1 kg; 1 x Tomato 500 g; 1 x Lay\'s Magic Masala; 1 x Dark Fantasy Biscuits; 1 x Banana 6 pcs | 412\n' +
+    '2026-12-13 13:25 | Swiggy | Punjabi Rasoi | 1 x Dal Makhani; 2 x Butter Naan; 1 x Jeera Rice | 455\n' +
+    '2026-12-11 22:15 | Bistro | Bistro | 1 x Paneer Roll; 1 x Cold Coffee | 229\n' +
+    '2026-12-10 13:40 | Swish | Swish | 1 x Rajma Chawal Bowl; 1 x Masala Chaas | 189\n' +
+    '2026-12-08 21:05 | Zomato | Wok Street | 1 x Veg Hakka Noodles; 1 x Gobi Manchurian | 379\n' +
+    '2026-12-06 20:50 | Swiggy | Biryani Darbar | 1 x Chicken Biryani; 1 x Raita | 326\n' +
+    'END | 10';
+
+  return {
+    parse: parse, classify: classify, plate: plate, analyse: analyse, swapHome: swapHome, habit: habit, usuals: usuals, basket: basket,
+    orderPrompt: orderPrompt, basketPrompt: basketPrompt, parseDate: parseDate, PROMPT: PROMPT, SAMPLE: SAMPLE, THALI: THALI, PARTS: PARTS, TAGS: TAGS
+  };
+});

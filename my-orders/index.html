@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<script>/* http:// visitors go to https://dietai.in */(function(l){if(l.protocol==='http:'&&/(^|\.)dietai\.in$/i.test(l.hostname))l.replace('https://dietai.in'+l.pathname+l.search+l.hash)})(location);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score your Swiggy, Zomato and Blinkit orders | Diet AI</title>
+<meta name="description" content="Bring in your food and grocery orders and get one honest score out of 100, what you spend, and a better next order. Read on your phone, nothing uploaded.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://dietai.in/my-orders/">
+<meta name="theme-color" content="#fff8ee">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Diet AI">
+<meta property="og:title" content="What do your food orders really say?">
+<meta property="og:description" content="One honest score for your Swiggy, Zomato and Blinkit orders, what they cost you, and a better next order.">
+<meta property="og:url" content="https://dietai.in/my-orders/">
+<meta property="og:image" content="https://dietai.in/og-india.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,"/>
+<script src="/events.js"></script>
+<style>
+:root{--bg:#fff8ee;--card:#fff;--card2:#fff3e0;--soft:#fffaf2;--line:rgba(74,44,10,.13);--line2:rgba(74,44,10,.24);--ink:#2b1a0c;--muted:#6a5644;--g1:#0d7a45;--g2:#0a6338;--saf:#f08a1c;--hal:#f6b93b;--burnt:#b4530a}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 85% -5%,rgba(246,185,59,.30),transparent 60%),radial-gradient(50% 35% at 5% 10%,rgba(240,138,28,.13),transparent 60%),var(--bg)}
+a{color:var(--g1)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--g1);outline-offset:2px;border-radius:6px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);background:rgba(255,248,238,.92);border-top:4px solid var(--saf)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.logo{font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 20px;min-height:50px;font:inherit;font-weight:800;font-size:16px;text-decoration:none;cursor:pointer;text-align:center}
+.btn.main{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 8px 22px rgba(13,122,69,.22)}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line2)}
+.btn.sm{padding:9px 14px;min-height:42px;font-size:14px;border-radius:12px}
+.btn.wide{width:100%}
+.link{background:none;border:0;font:inherit;font-weight:700;color:var(--g1);text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
+h1{font-size:clamp(31px,8.4vw,46px);line-height:1.08;letter-spacing:-.03em;font-weight:850;text-wrap:balance;margin:26px 0 12px}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:16px;line-height:1.35}
+.lede{font-size:17px;color:#4a3626;max-width:56ch}
+.priv{display:flex;gap:10px;margin:14px 0 0;font-size:14px;color:var(--muted)}
+.priv svg{flex:none;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin:18px 0;box-shadow:0 10px 30px rgba(120,72,20,.08)}
+.card.top{border-top:4px solid var(--saf)}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.step b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px}
+.sub{color:var(--muted);font-size:15px}
+.small{font-size:13.5px;color:var(--muted)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.row3 .btn{padding:10px 4px;min-height:46px;font-size:15px}
+.stack{display:grid;gap:10px;margin-top:14px}
+details{border:1px solid var(--line);border-radius:14px;background:var(--soft);margin-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:15px;padding:12px 14px;min-height:46px}
+details>div{padding:0 14px 14px;font-size:14.5px}
+details p+p,details ul,details ol{margin-top:8px}
+details ul,details ol{padding-left:20px}
+details li{margin-top:5px}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:260px;overflow:auto}
+textarea{display:block;width:100%;min-height:132px;margin-top:10px;padding:13px;font:16px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--soft);border:1.5px solid var(--line2);border-radius:14px;resize:vertical}
+textarea::placeholder{color:#8a7765}
+.msg{margin-top:12px;border-radius:12px;padding:12px 14px;background:#fff0d0;border:1px solid rgba(180,83,10,.3);font-size:15px}
+.banner{background:#fff0d0;border:1px solid rgba(180,83,10,.3);border-radius:14px;padding:12px 14px;margin:18px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.hero{display:flex;gap:18px;align-items:center;margin-bottom:14px}
+.ring{position:relative;flex:none;width:118px;height:118px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.ring strong{font-size:40px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ring span{font-size:12.5px;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(13,122,69,.1);color:var(--g2);margin-bottom:8px}
+.tag.mid{background:#ffeccc;color:#7a3a06}
+.good{margin-top:8px;color:#3f2d1d}
+.bars{display:grid;gap:13px;margin-top:18px}
+.bar .t{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:700}
+.bar .t span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.trk{height:9px;border-radius:9px;background:#f1e4d1;overflow:hidden;margin:5px 0 3px}
+.trk i{display:block;height:100%;border-radius:9px;background:var(--g1)}
+.trk i.mid{background:var(--saf)}
+.trk i.low{background:var(--burnt)}
+.one{margin-top:18px;background:linear-gradient(135deg,rgba(13,122,69,.12),rgba(246,185,59,.14));border:1px solid rgba(13,122,69,.25);border-radius:14px;padding:14px}
+.one b{font-variant-numeric:tabular-nums}
+.facts{list-style:none;display:grid;gap:8px;margin-top:14px;font-size:15px}
+.facts li{padding-left:14px;border-left:3px solid var(--hal)}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.figs div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.figs b{display:block;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.figs span{font-size:12.5px;color:var(--muted);line-height:1.3;display:block}
+.lab{display:block;font-size:14.5px;font-weight:700;margin:18px 0 6px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:15px;min-height:44px;border:1.5px solid var(--line2);background:var(--soft);color:var(--ink);border-radius:12px;cursor:pointer;padding:6px 8px}
+.seg button[aria-pressed=true]{border-color:var(--g1);background:rgba(13,122,69,.1);color:var(--g2)}
+input[type=range]{width:100%;height:34px;accent-color:var(--g1);cursor:pointer}
+.cmp{display:grid;gap:8px;margin-top:16px}
+.cmp div{font-size:14.5px}
+.cmp i{display:block;height:14px;border-radius:5px;min-width:6px;margin-top:3px}
+.out{font-size:18px;font-weight:700;line-height:1.35}
+.list{list-style:none;margin-top:12px;border-top:1px solid var(--line)}
+.list li{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.list li>div{min-width:0}
+.list b{display:block;font-size:15.5px}
+.list small{display:block;font-size:13.5px;color:var(--muted)}
+.list s{color:#8a7765;font-weight:400;font-size:14px}
+.k{flex:none;font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;margin-top:2px;background:#f1e4d1;color:#5b4632}
+.k.a{background:rgba(13,122,69,.12);color:var(--g2)}
+.x{flex:none;width:44px;height:44px;margin:-8px -8px -8px 0;border:0;background:none;font-size:22px;color:var(--muted);cursor:pointer}
+select{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line2);border-radius:12px;background:var(--soft);color:var(--ink);padding:6px 8px;max-width:52%}
+.acts{display:grid;gap:10px;margin:18px 0}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 40px;font-size:13.5px;color:var(--muted)}
+footer p+p{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:99px;padding:11px 20px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:400px){.hero{gap:14px}.ring{width:100px;height:100px}.ring strong{font-size:34px}.figs b{font-size:18px}h2{font-size:20px}}
+@media(min-width:640px){.acts{grid-template-columns:1fr 1fr}.card{padding:26px 26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="logo" href="/">Diet AI</a><a class="btn ghost sm" href="/#planner">Get my plan</a></div></header>
+
+<main class="wrap">
+  <h1>What do your food orders really say?</h1>
+  <p class="lede">Bring in your Swiggy, Zomato, Blinkit, Zepto, Bistro or Swish orders. Get one honest score, what they cost you, and a better next order.</p>
+  <p class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7a45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Your orders are read on this phone. DietAI doesn't upload them, save them or ask for any app's password.</span></p>
+
+  <div id="last" class="banner" hidden></div>
+
+  <section class="card top" id="s1" aria-labelledby="h-s1">
+    <div class="step"><b aria-hidden="true">1</b><h2 id="h-s1">Ask your AI app for your orders</h2></div>
+    <p class="sub">Copy our prompt and paste it into the AI app you already use. It writes your orders out as a list.</p>
+    <div class="stack"><button class="btn main wide" id="copy" type="button">Copy the prompt</button></div>
+    <p class="small" style="margin-top:14px">Or copy it and open the app in one tap:</p>
+    <div class="row3">
+      <a class="btn ghost" data-open href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+      <a class="btn ghost" data-open href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+      <a class="btn ghost" data-open href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+    </div>
+    <details>
+      <summary>Easiest way: add screenshots</summary>
+      <div>
+        <p>Works in any AI app and for any order app, including Blinkit, Bistro and Swish.</p>
+        <ol><li>Open "Your orders" in the food app and take a few screenshots.</li><li>Attach them in your AI app, paste the prompt and send.</li></ol>
+        <p>Crop out your address and phone number if they show.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Or connect Swiggy or Zomato once</summary>
+      <div>
+        <p>Then your AI app can read your orders without screenshots.</p>
+        <p><b>ChatGPT:</b> add Swiggy's own <a href="https://chatgpt.com/plugins/plugin_asdk_app_6a3de8146ae4819186b6799a5d907074" target="_blank" rel="noopener">food</a> or <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ac4a11bbd3481918ec1ccd4e2c2b169" target="_blank" rel="noopener">Instamart</a> plugin, or find Zomato in ChatGPT's plugins, and sign in. Then type @Swiggy or @Zomato before you paste the prompt.</p>
+        <p><b>Claude:</b> open Settings, then Connectors. Pick Zomato from the list, or add Swiggy as a custom connector with the address <code>https://mcp.swiggy.com/food</code>.</p>
+        <p>You sign in with Swiggy or Zomato themselves. DietAI never sees it. Swiggy shows its last 15 food orders and about 15 days of Instamart.</p>
+      </div>
+    </details>
+    <details>
+      <summary>See the prompt</summary>
+      <div><pre id="prompt" tabindex="0"></pre></div>
+    </details>
+  </section>
+
+  <section class="card top" id="s2" aria-labelledby="h-s2">
+    <div class="step"><b aria-hidden="true">2</b><h2 id="h-s2"><label for="in">Paste the answer here</label></h2></div>
+    <p class="sub">No AI app? Copy the text of your order page, or type your orders, one on each line.</p>
+    <textarea id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="butter chicken, 3 butter naan - 612&#10;masala dosa, filter coffee - 180&#10;chicken biryani, coke - 340"></textarea>
+    <div class="msg" id="msg" role="alert" hidden></div>
+    <div class="stack">
+      <button class="btn ghost wide" id="paste" type="button" hidden>Paste</button>
+      <button class="btn main wide" id="go" type="button">Score my orders</button>
+      <button class="link" id="sample" type="button">See it with sample orders</button>
+    </div>
+  </section>
+
+  <div id="res" hidden>
+    <div id="fake" class="banner" hidden><span>These are made-up sample orders, not yours.</span><button class="link" id="mine" type="button">Add my orders</button></div>
+
+    <section class="card top" id="score" aria-labelledby="real" tabindex="-1"></section>
+
+    <section class="card" id="unread" aria-labelledby="h-un" hidden></section>
+
+    <section class="card" id="money" aria-labelledby="h-mo" hidden></section>
+
+    <section class="card" id="next" aria-labelledby="h-nx" hidden></section>
+
+    <section class="card" id="cook" aria-labelledby="h-ck" hidden></section>
+
+    <section class="card" id="read" aria-labelledby="h-rd"></section>
+
+    <div class="acts" id="acts"></div>
+    <p class="small" id="savenote" hidden>Saving keeps only the date, the score and the number of orders, on this phone. Your orders are never saved.</p>
+
+    <details>
+      <summary>How the score works, and what it can't see</summary>
+      <div id="how"></div>
+    </details>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <p>A general guide for healthy adults, not medical advice. If you're pregnant, under 18, or managing a health condition, go by your doctor or dietitian.</p>
+  <p>DietAI isn't connected with Swiggy, Zomato, Blinkit, Zepto, Bistro, Swish or any AI app. Your AI app handles what you send it under its own privacy terms.</p>
+  <p>© dietai.in · <a href="/">Home</a> · <a href="/policies/">Terms, privacy &amp; delivery</a></p>
+</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="orders.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
