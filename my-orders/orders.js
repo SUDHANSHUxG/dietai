@@ -41,6 +41,7 @@
     [W("(?:[a-z]+ )?(?:meals? )?buckets?(?: meals?)?"), { p: 1, r: 1, d: 'n' }],
 
     /* dishes from around India that the general words below would miss or misread */
+    [W("kari(?= (?:dosai?|kulambu|kuzhambu|kozhambu|varuval|sukka|soup|idiyappam)(?:[^a-z]|$))|korr?ameenu|bommidayilu|pulasa"), { p: 1, d: 'n' }],
     [W("nethili|netholi|anchov(?:y|ies)|sardines?|mackerels?|mathi|chaala|ayala|ayila|aiyla|vanjaram|vanjiram|seer|sankara|bangud[ae]|paplet|rawas|rohu|mandeli|kane|lady ?fish|king ?fish|neymeen|chemmeen|konju|eral|iraal|nandu|kanava|koonthal|kolbi|kolambi|jawla|sukat|tisrya|clams?|mussels?|oysters?|octopus|lobsters?|kankra|kakda|parshe|pabda|tangra|tengra|chital|loitta|shutki|chep[ae]|chapala|murgir?|murg[ae]|kadaknath|teetar|spare ribs|(?:shish )?tawook|gyros?|wazwan|(?:[a-z]+ )?steaks?|guddu|koram|baida|quails?|bater|kaada|meat(?! ?less| ?free)s?|meat ?balls?|qeema|kima|raan|trotters?|goat|rabbit|veal|hot ?dogs?|doner|donner|corn ?dogs?|burra|brain|oxtail|khasi|khassi|maans|maas"), { p: 1, d: 'n' }],
     [W("muttai|mutta|motte|shakshuka|akuri|kalakki|sunny side(?: up)?"), { p: 1, d: 'e' }],
     [W("(?:kanda|onion|pyaa?z|mirchi|chill?i|moong|mung|bread|khekda|egg) bhaj+is?"), { r: 1, sn: 1 }],
@@ -168,6 +169,7 @@
     [W("vada ?p[aā][vo]|wada ?pav|samosa pav|bhajiya pav"), { g: 0, r: 1 }],
     [W("pav ?bhaji"), { g: 0, v: .5, r: .5 }],
     [W("misal(?: ?pav)?"), { p: 1, g: 0, r: .5 }],
+    [W("usal ?pav"), { p: 1, g: 0 }],
     [W("usal(?: ?pav)?"), { p: 1 }],
     [W("dabelis?|kac?chi dabeli"), { g: 0, r: .5 }],
     [W("hara bhara k[ae]ba+bs?|veg k[ae]ba+bs?|veg seekh"), { v: .5, r: 1 }],
@@ -250,21 +252,27 @@
   ];
 
   /* the commonest words of a menu written in Hindi or Marathi; other scripts are asked about on the page */
-  var HINDI = {}, HW = 'दाल dal,तडका tadka,फ्राई fry,मखनी makhani,चावल chawal,राइस rice,जीरा jeera,रोटी roti,रोटियां roti,चपाती chapati,तवा tawa,तंदूरी tandoori,नान naan,बटर butter,लच्छा lachha,पराठा paratha,पराठे paratha,परांठा paratha,पनीर paneer,शाही shahi,कढाई kadhai,कडाही kadhai,मसाला masala,टिक्का tikka,चिकन chicken,मुर्गा chicken,मुर्गे chicken,मुर्गी chicken,कीमा keema,खीमा keema,गोश्त gosht,बकरा mutton,मांस meat,मटण mutton,कोंबडी chicken,मासे fish,मासा fish,मच्छी fish,कोळंबी prawn,सुरमई surmai,पापलेट paplet,मुर्ग murgh,मटन mutton,मछली fish,फिश fish,झींगा prawn,अंडा egg,अंडे egg,एग egg,करी curry,बिरयानी biryani,बिरियानी biryani,पुलाव pulao,खिचडी khichdi,राजमा rajma,छोले chole,छोला chole,चना chana,भटूरे bhature,भटूरा bhatura,आलू aloo,गोभी gobi,मटर matar,पालक palak,भिंडी bhindi,बैंगन baingan,भरता bharta,भर्ता bharta,मिक्स mix,वेज veg,सब्जी sabzi,भाजी bhaji,सलाद salad,रायता raita,दही dahi,छाछ chaas,ताक chaas,लस्सी lassi,डोसा dosa,इडली idli,सांभर sambar,सांबर sambar,वडा vada,उत्तपम uttapam,उपमा upma,पोहा poha,पोहे poha,साबूदाना sabudana,समोसा samosa,समोसे samosa,कचौडी kachori,कचौरी kachori,पकोडा pakoda,पकौडा pakoda,पकौडे pakoda,पाव pav,पूरी puri,थाली thali,गुलाब gulab,जामुन jamun,जलेबी jalebi,रसमलाई rasmalai,रसगुल्ला rasgulla,खीर kheer,हलवा halwa,केक cake,आइसक्रीम ice cream,लड्डू laddu,बर्फी barfi,मिठाई mithai,चाय chai,चहा chai,कॉफी coffee,कोल्ड cold,ड्रिंक drink,कोक coke,पिज्जा pizza,बर्गर burger,मोमो momo,मोमोज momos,नूडल्स noodles,चाउमीन chowmein,मंचूरियन manchurian,मैगी maggi,सैंडविच sandwich,रोल roll,सूप soup,दूध milk,केला banana,केले banana,सेब apple,फल fruit,प्याज onion,टमाटर tomato,साग saag,सरसों sarson,मक्की makki,बाजरा bajra,बाजरे bajra,ज्वार jowar,ज्वारी jowar,भाकरी bhakri,मिसल misal,उसल usal,वरण varan,भात bhaat,आमटी aamti,पिठलं pithla,कढी kadhi,कोफ्ता kofta,ब्रेड bread,टोस्ट toast,आमलेट omelette,ऑमलेट omelette,और and,व and,मेथी methi,करेला karela,लौकी lauki,कद्दू kaddu,तोरी tori,तुरई turai,टिंडा tinda,परवल parwal,अरबी arbi,मूली mooli,गाजर gajar,कांदा onion,मूंग moong,मूंगदाल moong dal,मसूर masoor,उडद urad,अरहर arhar,तूर toor,मशरूम mushroom,खुंब mushroom,मक्का makki,कोफ्ते kofta,भुर्जी bhurji,अंडाकरी egg curry,गुलाबजामुन gulab jamun,चाऊमीन chowmein,चाट chaat,पानीपूरी pani puri,गोलगप्पे golgappa,गोलगप्पा golgappa,भेल bhel,पुरी puri,भेलपुरी bhel puri,वडापाव vada pav,मिसळ misal,पावभाजी pav bhaji,रागी ragi,दलिया dalia,ओट्स oats,मक्खन butter,घी ghee,आम mango,जूस juice,कोरमा korma,कोल्हापुरी kolhapuri,निहारी nihari,कबाब kebab,सीख seekh,शामी shami,सोया soya,चाप chaap,बिस्कुट biscuit,चटनी chutney,पापड papad,अचार achar,भेंडी bhindi,वांगी vangi,कोबी kobi,फ्लॉवर gobi,बटाटा batata,मेथीची methi,पालकची palak';
-  HW.split(',').forEach(function (p) { var i = p.indexOf(' '); HINDI[p.slice(0, i)] = p.slice(i + 1); });
+  /* long and short vowels, retroflex letters and joined letters are written both ways: read them as one */
+  function fold(w) { return w.replace(/\u0933/g, '\u0932').replace(/\u0923/g, '\u0928').replace(/\u0940/g, '\u093f').replace(/\u0942/g, '\u0941').replace(/\u094d/g, ''); }
+  var HINDI = {}, HW = 'भजी pakoda,भजिया pakoda,भज्जी pakoda,भजीया pakoda,पोळी poli,पोळ्या poli,पुरण puran,मलाई malai,रोगन rogan,जोश josh,फ्राय fry,बोंबील bombil,रस्सा rassa,नींबू nimbu,निंबू nimbu,लिंबू nimbu,पानी pani,पाणी pani,टी tea,चीला chilla,चिल्ला chilla,बेसन besan,थालीपीठ thalipeeth,झुणका pithla,पिठला pithla,भाकर bhakri,सुक्का sukka,सुक्के sukka,हंडी handi,शेजवान schezwan,चिली chilli,फ्राइड fried,पास्ता pasta,चीज cheese,ढोकला dhokla,ढोकळा dhokla,खमण khaman,थेपला thepla,दाबेली dabeli,टिक्की tikki,कटलेट cutlet,शेक shake,सोडा soda,उबला boiled,उबले boiled,दम dum,हैदराबादी hyderabadi,लखनवी lucknowi,अमृतसरी amritsari,पंजाबी punjabi,गुजराती gujarati,राजस्थानी rajasthani,चूरमा churma,बाटी baati,साबुदाणा sabudana,शिरा sheera,श्रीखंड shrikhand,फुलका roti,दाल dal,तडका tadka,फ्राई fry,मखनी makhani,चावल chawal,राइस rice,जीरा jeera,रोटी roti,रोटियां roti,चपाती chapati,तवा tawa,तंदूरी tandoori,नान naan,बटर butter,लच्छा lachha,पराठा paratha,पराठे paratha,परांठा paratha,पनीर paneer,शाही shahi,कढाई kadhai,कडाही kadhai,मसाला masala,टिक्का tikka,चिकन chicken,मुर्गा chicken,मुर्गे chicken,मुर्गी chicken,कीमा keema,खीमा keema,गोश्त gosht,बकरा mutton,मांस meat,मटण mutton,कोंबडी chicken,मासे fish,मासा fish,मच्छी fish,कोळंबी prawn,सुरमई surmai,पापलेट paplet,मुर्ग murgh,मटन mutton,मछली fish,फिश fish,झींगा prawn,अंडा egg,अंडे egg,एग egg,करी curry,बिरयानी biryani,बिरियानी biryani,पुलाव pulao,खिचडी khichdi,राजमा rajma,छोले chole,छोला chole,चना chana,भटूरे bhature,भटूरा bhatura,आलू aloo,गोभी gobi,मटर matar,पालक palak,भिंडी bhindi,बैंगन baingan,भरता bharta,भर्ता bharta,मिक्स mix,वेज veg,सब्जी sabzi,भाजी bhaji,सलाद salad,रायता raita,दही dahi,छाछ chaas,ताक chaas,लस्सी lassi,डोसा dosa,इडली idli,सांभर sambar,सांबर sambar,वडा vada,उत्तपम uttapam,उपमा upma,पोहा poha,पोहे poha,साबूदाना sabudana,समोसा samosa,समोसे samosa,कचौडी kachori,कचौरी kachori,पकोडा pakoda,पकौडा pakoda,पकौडे pakoda,पाव pav,पूरी puri,थाली thali,गुलाब gulab,जामुन jamun,जलेबी jalebi,रसमलाई rasmalai,रसगुल्ला rasgulla,खीर kheer,हलवा halwa,केक cake,आइसक्रीम ice cream,लड्डू laddu,बर्फी barfi,मिठाई mithai,चाय chai,चहा chai,कॉफी coffee,कोल्ड cold,ड्रिंक drink,कोक coke,पिज्जा pizza,बर्गर burger,मोमो momo,मोमोज momos,नूडल्स noodles,चाउमीन chowmein,मंचूरियन manchurian,मैगी maggi,सैंडविच sandwich,रोल roll,सूप soup,दूध milk,केला banana,केले banana,सेब apple,फल fruit,प्याज onion,टमाटर tomato,साग saag,सरसों sarson,मक्की makki,बाजरा bajra,बाजरे bajra,ज्वार jowar,ज्वारी jowar,भाकरी bhakri,मिसल misal,उसल usal,वरण varan,भात bhaat,आमटी aamti,पिठलं pithla,कढी kadhi,कोफ्ता kofta,ब्रेड bread,टोस्ट toast,आमलेट omelette,ऑमलेट omelette,और and,व and,मेथी methi,करेला karela,लौकी lauki,कद्दू kaddu,तोरी tori,तुरई turai,टिंडा tinda,परवल parwal,अरबी arbi,मूली mooli,गाजर gajar,कांदा onion,मूंग moong,मूंगदाल moong dal,मसूर masoor,उडद urad,अरहर arhar,तूर toor,मशरूम mushroom,खुंब mushroom,मक्का makki,कोफ्ते kofta,भुर्जी bhurji,अंडाकरी egg curry,गुलाबजामुन gulab jamun,चाऊमीन chowmein,चाट chaat,पानीपूरी pani puri,गोलगप्पे golgappa,गोलगप्पा golgappa,भेल bhel,पुरी puri,भेलपुरी bhel puri,वडापाव vada pav,मिसळ misal,पावभाजी pav bhaji,रागी ragi,दलिया dalia,ओट्स oats,मक्खन butter,घी ghee,आम mango,जूस juice,कोरमा korma,कोल्हापुरी kolhapuri,निहारी nihari,कबाब kebab,सीख seekh,शामी shami,सोया soya,चाप chaap,बिस्कुट biscuit,चटनी chutney,पापड papad,अचार achar,भेंडी bhindi,वांगी vangi,कोबी kobi,फ्लॉवर gobi,बटाटा batata,मेथीची methi,पालकची palak';
+  HW.split(',').forEach(function (p) { var i = p.indexOf(' '); HINDI[fold(p.slice(0, i))] = p.slice(i + 1); });
   function latin(s) {
     if (s.normalize) s = s.normalize('NFD');
-    return s.replace(/[\u0300-\u036f\u093c]/g, '').replace(/[\u0901-\u0963]+/g, function (w) { return Object.prototype.hasOwnProperty.call(HINDI, w) ? HINDI[w] : w; });
+    s = s.replace(/[\u0966-\u096f]/g, function (c) { return String(c.charCodeAt(0) - 0x966); });
+    return s.replace(/[\u0300-\u036f\u093c]/g, '').replace(/[\u0901-\u0963]+/g, function (w) { var f = fold(w); return Object.prototype.hasOwnProperty.call(HINDI, f) ? HINDI[f] : w; });
   }
 
   /* one spelling for the word lists: "Vada-Pav", "चिकन बिरयानी" */
-  function tidy(name) { return latin(String(name).toLowerCase()).replace(/[^a-z0-9\u0600-\u06ff\u0900-\u0d7f\uabc0-\uabff]+/g, ' ').trim(); }
+  function spell(s) { return s.replace(/\b(?:daal|dhal|dahl)(?=s?\b)/g, 'dal').replace(/\b(?:paav|pao|paw)\b/g, 'pav').replace(/\b(?:vadaa|wadaa|vadha)\b/g, 'vada').replace(/\btha(?:al|all|l)i(?=s?\b)/g, 'thali'); }
+  function tidy(name) { return spell(latin(String(name).toLowerCase())).replace(/[^a-z0-9\u0600-\u06ff\u0900-\u0d7f\uabc0-\uabff]+/g, ' ').trim(); }
 
   function prep(name) {
-    return (' ' + latin(String(name).toLowerCase()) + ' ')
+    return (' ' + spell(latin(String(name).toLowerCase())) + ' ')
       .replace(/[’'`]/g, ' ').replace(/[āà]/g, 'a')
       .replace(/\b(?:egg[- ]?less|egg[- ]?free|without eggs?|no eggs?)\b/g, ' noegg ')
-      .replace(/\bnon[- ]?veg(etarian)?\b/g, 'nonveg').replace(/[-_]+/g, ' ').replace(/\bkodi(?= millets?\b)/g, 'kodo').replace(/\begg plant/g, 'eggplant').replace(/\btha(?:al|all|l)i(?=s?\b)/g, 'thali')
+      .replace(/\bnon[- ]?veg(etarian)?\b/g, 'nonveg').replace(/[-_]+/g, ' ').replace(/\bkodi(?= millets?\b)/g, 'kodo').replace(/\begg plant/g, 'eggplant')
+      .replace(/\bcottage cheese\b/g, 'paneer').replace(/\bflower(?= (?:bhaji|sabzi|sabji|curry|masala|fry|rassa|batata|aloo)\b)|(\baloo )flower\b/g, '$1gobi').replace(/\b(?:chapath?i|chapatt?i|poli|rotis?|phulka|bhakri) bhaji\b/g, 'roti sabzi')
+      .replace(/\bpoli\b/g, function (w, at, all) { return /\b(?:puran|gul|til|sweet|khava|khoya) $/.test(all.slice(0, at)) ? w : 'chapati'; })
       .replace(/\bvegetarian\b|\bveggie\b/g, 'veg')
       .replace(/\bmac\s*(?:and|&|n)\s*cheese\b/g, 'macaroni cheesy')
       .replace(/\bfish\s*(?:and|&|n)\s*chips\b/g, 'fish fingers')
@@ -278,7 +286,10 @@
 
   var MEAT = /\b(chic?k[ae]ns?|chik[ae]ns?|murgh?|murgir?|murg[ae]|meat|dimer|muttai|motte|nethili|sardines?|kozhi|kodi|kori|koli|mutton|gosht|lamb|mangsho|mamsam|fish|machh?i|macch?li|macc?h?her|maach|ma+cher|chepala|prawns?|shrimps?|chingri|royyala|crabs?|squid|pork|beef|bacon|ham|duck|eggs?|anda|ande|nonveg)\b/;
   /* "veg chicken 65", "mock mutton": a meat name on something without meat in it */
-  var MOCK = /(?:^|[^a-z ]|\b(?!mix |mixed |mixd )[a-z]+ |^ +)(?:veg|vegan|mock|soya|soy|plant based|meat ?less|meat ?free) (?:(?!sauce )[a-z]+ )?(?:chic?k[ae]ns?|chik[ae]ns?|murgh?|mutton|fish|lamb|prawns?|duck|meat|ham|bacon|gosht|kh?eema)\b/;
+  var MEATY = '(?:chic?k[ae]ns?|chik[ae]ns?|murgh?|mutton|fish|lamb|prawns?|duck|meat|ham|bacon|gosht|kh?eema)\\b';
+  var MOCK = new RegExp('(?:^|[^a-z ]|\\b(?!mix |mixed |mixd )[a-z]+ |^ +)(?:(?:veg|vegan|mock|plant based|meat ?less|meat ?free) (?:(?:crispy|crunchy|spicy|classic|fried|grilled|roast(?:ed)?|tandoori|bbq|peri|hot|smoky|smoked|chill?i|malai|butter|kadh?ai|seekh|shami|boneless|chinese|style|mini|popcorn|achari|afghani) )?|soya )' + MEATY +
+    '|(?:^|[^a-z])soy (?!chic?k|chik|murgh?|duck|garlic)' + MEATY +
+    '|\\b(?:kaddu|baingan|cauliflower|gobi|lauki|mushroom|kathal|jackfruit|paneer|tofu) (?:ka |ki |ke )?kh?eema\\b|\\b(?:kathal|jackfruit|gluten|seitan) (?:ka |ki |ke )?mutton\\b');
   var VEGGED = /\b(veg|vegan|jain|subz[ie]?|sabz|noegg|nutri|nutrela|soya ?bean|echor|meat ?less|paneer|tofu|mushrooms?|kathal|jackfruit|soya|soy|mock|plant based)\b/;
   var PULSE = /\b(rajma|chana|channa|chh?ole|aloo|alu|besan|moong|dal|corn|gobi|arbi|beet ?root|lauki|palak|makhana|baingan|brinjal|bhindi|bhend[iy]|okra|cauliflower|cabbage|potato(?:es)?|karela|matar|mutter|peas|carrots?|gajar|beans|vegetables?|lentils?|yam|raw banana|chaap)\b/;
   var MAYBE = /\b(seekh|shami|galouti|kakori|reshmi|boti|chapli|adana|kosha|sukka|rogan ?josh|nihari|haleem|mandi|sausages?|yakhni|vindaloo|balchao|cafreal|recheado|al ?fah?am|wings|buckets?)\b/;
@@ -328,7 +339,7 @@
     if (hit.ml && o.t === 1) o.t = .5;                          /* "veg thali gulab jamun" is a thali with a sweet */
     if (o.t === 1 && !hit.keepg) { o.v = 0; o.g = null; o.r = 0; o.p = Math.min(o.p, .5); }
     if (hit.keepg) { o.v = 0; o.r = 0; }
-    if (o.t === .5 && hit.dr && !hit.keepv) { o.v = 0; o.g = null; }
+    if (o.t === .5 && hit.dr && !hit.keepv && !hit.ml) { o.v = 0; o.g = null; }
     if (/\bnonveg\b/.test(part)) o.diet = 'n';
     if (o.v === 1 && o.g != null && /\b(onion|tomato)\b/.test(part) && !/\b(salad|thali|meals?)\b/.test(part)) o.v = .5;
     if (o.r === 1 && o.v === 1) o.v = .5;                       /* a deep-fried vegetable is half a vegetable */
@@ -338,7 +349,7 @@
     if (/\bpaneer tikka\b/.test(part)) o.v = Math.max(o.v, .5);
     o.count = !only || o.t > 0;
     o.snack = !!hit.sn && o.g == null;
-    o.drink = !!hit.dr;
+    o.drink = !!hit.dr && !hit.ml;
     o.starch = !!hit.st;
     return o;
   }
@@ -357,8 +368,8 @@
   function classify(name, tag) {
     if (tag === 'skip') return { known: true, food: false, parts: [] };
     if (tag && TAGS.hasOwnProperty(tag)) {
-      var t = TAGS[tag];
-      return { known: true, food: true, parts: [{ v: t.v, p: t.p, r: t.r, t: t.t, g: t.g, known: true, count: true, food: true, diet: 'v', snack: !!t.snack }] };
+      var t = TAGS[tag], own = classify(name).parts.reduce(function (d, p) { return (p.diet === 'n' && p.sure !== false) || d === 'n' ? 'n' : p.diet === 'e' || d === 'e' ? 'e' : 'v'; }, 'v');
+      return { known: true, food: true, parts: [{ v: t.v, p: t.p, r: t.r, t: t.t, g: t.g, known: true, count: true, food: true, diet: own, sure: true, snack: !!t.snack }] };
     }
     /* what is in brackets only counts when the words outside say nothing: "Palak (Spinach)" is one thing */
     var full = prep(name), inside = (full.match(/[(\[][^)\]]*[)\]]?/g) || []).join(' + ').replace(/[()\[\]]/g, ' ');
@@ -368,7 +379,7 @@
     var fill = FILLING.exec(inside);
     if (fill && res.food && res.parts.length && inside.trim().split(/\s+/).length <= 4 && !FILLING.test(full.replace(/[(\[][^)\]]*[)\]]?/g, ' ')) && !/\b(?:or|no|without|free)\b/.test(inside)) res = read(fill[0] + ' ' + full.replace(/[(\[][^)\]]*[)\]]?/g, ' '));
     /* a Hindi name with its main word unread: ask rather than guess */
-    if (res.food && res.parts.length && /[\u0600-\u06ff\u0900-\u0d7f\uabc0-\uabff]{2}/.test(full.replace(SMALL, ' ')) && res.parts.every(function (p) { return p.p < 1 && p.v < 1 && p.t < 1; })) return { known: false, food: true, parts: [] };
+    if (res.food && res.parts.length && /[\u0600-\u06ff\u0900-\u0d7f\uabc0-\uabff]{2}/.test(full.replace(SMALL, ' ')) && (res.parts.every(function (p) { return p.p < 1 && p.v < 1 && p.t < 1; }) || /[\u0600-\u06ff\u0900-\u0d7f\uabc0-\uabff]{2,}\W*$/.test(full.replace(/[(\[].*$/, ' ').replace(SMALL, ' ')))) return { known: false, food: true, parts: [] };
     return res;
   }
   function read(text) {
@@ -571,20 +582,23 @@
 
   /* Text copied straight from an app's order page, or typed by hand. */
   var NOISE = /\b(re-?order|repeat|rate|rating|help|view|details?|menu|delivered|track|invoice|order(ed|s|ing)?|items?|qty|bill|paid|total|support|filter|search|address|home|work|today|yesterday)\b/i;
-  var STARTDATE = new RegExp('^\\W*(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?(?:20\\d\\d-\\d{1,2}-\\d{1,2}|\\d{1,2}[-\\/.]\\d{1,2}[-\\/.](?:20)?\\d\\d|\\d{1,2}(?:st|nd|rd|th)?[\\s-]+' + MONS + '(?:,?[\\s-]*20\\d\\d)?|' + MONS + '\\s+\\d{1,2}(?:st|nd|rd|th)?(?!\\d)(?:,?\\s*20\\d\\d)?)(?:,?\\s*(?:at\\s*)?\\d{1,2}[:.]\\d\\d\\s*(?:[ap]m)?)?', 'i');
+  var STARTDATE = new RegExp('^[^\\w\\u0600-\\u06ff\\u0900-\\u0d7f\\uabc0-\\uabff]*(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?(?:20\\d\\d-\\d{1,2}-\\d{1,2}|\\d{1,2}[-\\/.]\\d{1,2}[-\\/.](?:20)?\\d\\d|\\d{1,2}(?:st|nd|rd|th)?[\\s-]+' + MONS + '(?:,?[\\s-]*20\\d\\d)?|' + MONS + '\\s+\\d{1,2}(?:st|nd|rd|th)?(?!\\d)(?:,?\\s*20\\d\\d)?)(?:,?\\s*(?:at\\s*)?\\d{1,2}[:.]\\d\\d\\s*(?:[ap]m)?)?', 'i');
+  var SCRIPT = '\\u0600-\\u06ff\\u0900-\\u0d7f\\uabc0-\\uabff', LETTERS = new RegExp('[' + SCRIPT + ']{2}');
   var ENDPRICE = /\s*(?:[-–—:=|]\s*(?:₹|rs\.?|inr)?|₹|\brs\.?|\binr)\s*(\d[\d,]*(?:\.\d{1,2})?)\s*(?:\/-|rs\.?|rupees)?\s*$/i;
 
   function fromFree(lines, now) {
     var qtyRe = /(^|[\s,;(:])\d{1,2}\s*[xX×]\s*[A-Za-z\u0600-\u06ff\u0900-\u0d7f\uabc0-\uabff]|[A-Za-z\u0600-\u06ff\u0900-\u0d7f\uabc0-\uabff)\]]\s*[xX×]\s*\d{1,2}\b/, i, anyQty = false, anyMark = false;
-    var totRe = /(?:total|paid|amount|bill)[^\d₹]{0,24}(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d{1,2})?)/i, loneRe = /^\W*(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)\W*$/i;
+    var totRe = /(?:total|paid|amount|bill)[^\d₹]{0,24}(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d{1,2})?)/i, loneRe = new RegExp('^[^\\w' + SCRIPT + ']*(?:₹|rs\\.?|inr)\\s*([\\d,]+(?:\\.\\d{1,2})?)[^\\w' + SCRIPT + ']*$', 'i');
     var dish = function (t) { return toItems(t).some(function (x) { return classify(x.name).known; }); };
     /* "20 Dec - butter chicken, naan - 612": a whole order on one line */
-    var oneLine = function (L) {
+    var loose = false, oneLine = function (L) {
       var m = STARTDATE.exec(L); if (!m || L.length > 300) return null;
       var d = parseDate(m[0], now), body = L.slice(m[0].length).replace(/^[\s:,.|–—-]+/, ''), e = ENDPRICE.exec(body), t = null;
       if (e) { t = parseMoney(e[1]); body = body.slice(0, e.index); }
-      return d && !totRe.test(body) && dish(body) ? { date: d, total: t, body: body } : null;
+      return d && !totRe.test(body) && (dish(body) || (e && LETTERS.test(body)) || (loose && /[a-z]{3}/i.test(body) && body.length <= 60 && body.split(/\s+/).length <= 6 && !NOISE.test(body))) ? { date: d, total: t, body: body } : null;
     };
+    /* when most lines are whole orders, a line with a name we can't read is one too: ask, don't drop it */
+    loose = lines.filter(function (L) { return oneLine(L); }).length >= Math.max(2, lines.filter(function (L) { return L.trim(); }).length / 2);
     for (i = 0; i < lines.length; i++) { if (qtyRe.test(lines[i])) anyQty = true; if (totRe.test(lines[i]) || loneRe.test(lines[i]) || (parseDate(lines[i], now) && !oneLine(lines[i]))) anyMark = true; }
     /* in a plain typed list, a short line we can't read is still an order: ask about it, don't drop it */
     var typed = !anyMark && !anyQty && lines.filter(function (L) { return L.length < 200 && (dish(L) || (/[\u0600-\u06ff\u0900-\u0d7f\uabc0-\uabff]{2}/.test(L) && (ENDPRICE.test(L) || (L.length <= 60 && L.trim().split(/\s+/).length <= 5 && !/[.:!?।۔]\s*$/.test(L))))); }).length >= 2;
@@ -729,9 +743,9 @@
       o.names += ' ' + tidy(it.name);
     }
     /* next to a dal and a sabzi, butter naan or puri is judged as the grain only: leaving it out never helps */
-    var side = { v: 0, p: 0, r: 0 }, rich = 0;
-    o.parts.forEach(function (x) { if (x.p.g == null) { side.v += x.p.v; side.p += x.p.p; side.r = Math.max(side.r, x.p.r); } else rich = Math.max(rich, x.p.r); });
-    if (rich > side.r && side.v >= .5 && side.p >= .5) { o.r = Math.max(side.r, 0); o.eased = true; }
+    var side = { v: 0, p: 0, r: 0 }, rich = 0, sabzi = false;
+    o.parts.forEach(function (x) { if (x.p.g == null) { side.v += x.p.v; side.p += x.p.p; side.r = Math.max(side.r, x.p.r); if (x.p.starch && !x.p.snack && x.p.r < 1) sabzi = true; } else rich = Math.max(rich, x.p.r); });
+    if (rich > side.r && (side.v >= .5 || sabzi) && side.p >= .5) { o.r = Math.max(side.r, 0); o.eased = true; }
     o.v = Math.min(1, o.v); o.p = Math.min(1, o.p);
     return o;
   }
@@ -783,6 +797,9 @@
     return out;
   }
 
+  /* nothing but a snack, a sweet or a drink */
+  function isJunk(p) { return p.counted > 0 && !p.meal && p.parts.every(function (x) { return x.p.snack || x.p.drink || x.p.t > 0; }); }
+
   function scorePlates(food, groc) {
     var meals = food.filter(function (p) { return p.meal; }), eaten = food.filter(function (p) { return p.counted; });
     var pool = [], i, gr = meals.map(grain);       /* leaving out the roti or rice never helps */
@@ -810,8 +827,8 @@
     /* vegetables with nothing else aren't a full meal: never a high score for eating too little */
     var capL = false, light = cnt(meals, function (p) { return p.v > 0 && p.p < .5 && !p.grains.length; }), value = max ? Math.round(got / max * 100) : null;
     if (meals.length && light > meals.length / 2 && value > 55) { value = 55; capL = true; }
-    /* two thalis and six ice creams don't make a home-style eater: when snacks and sweets are over 40% of food orders, the score has a ceiling */
-    var junk = cnt(eaten, function (p) { return !p.meal && (p.t > 0 || p.r > 0); }), top = eaten.length ? Math.max(40, Math.round(100 - Math.max(0, junk / eaten.length - .4) * 150)) : 100, capped = value != null && value > top;
+    /* two thalis and six ice creams don't make a home-style eater: when snacks, sweets and drinks are over a third of food orders, the score has a ceiling */
+    var junk = cnt(eaten, isJunk), top = eaten.length ? Math.max(40, Math.round(100 - Math.max(0, junk / eaten.length - 1 / 3) * 150)) : 100, capped = value != null && value > top;
     if (capped) value = top;
     return {
       value: value, covered: max, parts: parts, light: meals.length > 0 && light > meals.length / 2, snacky: capped, lightcap: capL && !capped, junk: junk,
@@ -921,7 +938,7 @@
   /* Mumbai's vada pav and sabudana vada aren't South Indian food */
   function notSouth(names) { return String(names || '').replace(/\b(?:vada|wada) ?pav\b|\b(?:sabudana|batata|dahi|kothimbir|kanji|bread|mirchi|aloo|cheese|corn|moong|mung|(?:moong |mung |chana |urad )?dal) (?:vada|wada)s?\b/g, ' '); }
   /* and a dry paneer starter isn't a gravy */
-  function plain(names, k) { return k === 'south' ? notSouth(names) : k === 'gravy' ? String(names || '').replace(/\b(?:chilli|tandoori|grilled|crispy|dragon|achari|malai|hariyali) paneer(?: tikka)?(?! masala)\b|\bpaneer (?:tikka(?! masala)|bhurji|65|chilli|manchurian|rolls?|wraps?|pakod[ai]|paratha|momos?|dosa|burger|pizza|sandwich|salad|fry|kathi|frankie|puff|satay|shashlik|pulao|biryani|fried)\b/g, ' ') : String(names || ''); }
+  function plain(names, k) { return k === 'south' ? notSouth(names) : k === 'gravy' ? String(names || '').replace(/\b(?:chilli|tandoori|grilled|crispy|dragon|achari|malai|hariyali) paneer(?: tikka)?(?! masala)\b|\bpaneer (?:(?:(?:malai|hariyali|achari|lasooni|lehsuni|pudina|tandoori|angara|kali mirch) )?tikka(?! masala)|bhurji|65|chilli|manchurian|rolls?|wraps?|pakod[ai]|paratha|momos?|dosa|burger|pizza|sandwich|salad|fry|kathi|frankie|puff|satay|shashlik|pulao|biryani|fried)\b/g, ' ') : String(names || ''); }
   function foodType(a) {
     var f = a.food, p = a.pattern, best = null, top = 0, i, n;
     if (!a.enough) return null;
@@ -940,7 +957,8 @@
       { k: 'pro', need: function (p) { return p.meal && p.p < 1; }, fix: function (p) { p.p = 1; } },
       { k: 'whole', need: function (p) { return p.meal && grain(p) < 1; }, fix: function (p) { p.grains = [1]; } },
       { k: 'fried', need: function (p) { return p.r > 0; }, fix: function (p) { p.r = 0; } },
-      { k: 'sweet', need: function (p) { return p.t > 0; }, fix: function (p) { p.t = 0; } }
+      { k: 'sweet', need: function (p) { return p.t > 0; }, fix: function (p) { p.t = 0; } },
+      { k: 'junk', need: function (p) { return a.score.snacky && isJunk(p); }, fix: function (p) { var h = HOME(); for (var k in h) p[k] = h[k]; } }
     ], best = null;
     for (var i = 0; i < tries.length; i++) {
       var hit = a.food.filter(tries[i].need).length, todo = Math.ceil(hit / 2), n = 0;
@@ -982,7 +1000,7 @@
     var groups = {}, list = [], i, j;
     for (i = 0; i < a.food.length; i++) {
       var pl = a.food[i];
-      if (!pl.meal) continue;
+      if (!pl.meal || (diet && diet !== 'n' && pl.diet !== 'v' && !(diet === 'e' && pl.diet === 'e'))) continue;
       var main = null, rank = -1;
       for (j = 0; j < pl.parts.length; j++) {
         var q = pl.parts[j].p, r = q.t === 1 && q.g == null ? 0 : q.snack || q.drink ? 1 : q.g != null && q.p < 1 && /\b(naan|roti|rice|kulcha|paratha|parotta|pav|chapati|phulka)s?\b/.test(q.text || '') && !/biryani|fried rice|pulao/.test(q.text || '') ? 2 : q.p === 1 || q.g != null ? 4 : 3;
@@ -1004,7 +1022,7 @@
   function better(g, diet, jain) {
     var pl = g.plate, keep = [], swaps = [], adds = [], seen = {}, i, all = pl.names;
     var street = /\b(?:(?:vada|wada|samosa) ?pav|dabeli|samosa|kac?hori|chaat|bhel|(?:sabudana|batata) (?:vada|wada)|pakod[ai])/.test(all);
-    var south = !street && /\b(idl|dos|vada|sambh?ar|uttap|pongal|appam|parott|porott|meals)/.test(notSouth(all)), chinese = /noodle|chow|manchur|hakka|schezwan|fried rice|momo|thukpa|dim ?sum|\bthai\b/.test(all);
+    var south = !street && !/bucket/.test(all) && /\b(idl|dos|vada|sambh?ar|uttap|pongal|appam|parott|porott|meals)/.test(notSouth(all)), chinese = /noodle|chow|manchur|hakka|schezwan|fried rice|momo|thukpa|dim ?sum|\bthai\b/.test(all);
     var fast = /pizza|burger|whopper|sandwich|wrap|pasta|fries|zinger|mc[a-z]+/.test(all), biryani = /bir[iy]+ani|biryan|briyani/.test(all);
     var qtyOf = function (it) { return it.qty; };
     for (i = 0; i < g.order.items.length; i++) {
@@ -1019,8 +1037,8 @@
       else if (one && !isMain && /fries|wedges/.test(nm)) sw = ['Corn cup or side salad', 'cuts the fried side'];
       else if (one && /momo/.test(nm) && p.r > 0) sw = [it.name.replace(/\b(fried|pan fried|kurkure|crispy|crunchy|afghani|cheese)\b\s*/ig, '').trim().replace(/^/, 'Steamed ').replace(/steamed steamed/i, 'Steamed'), 'steamed, not fried'];
       else if (one && south && /vada|wada/.test(nm)) sw = ['Steamed idli', 'steamed, not fried'];
-      else if (one && !isMain && p.snack && p.r === 1) sw = [diet === 'v' ? (jain ? 'Paneer tikka' : 'Paneer tikka or tandoori gobi') : 'Tandoori chicken or paneer tikka', 'grilled, not fried'];
-      else if (one && !isMain && p.r === 1 && /chicken|fish|prawn/.test(nm)) sw = [/fish/.test(nm) ? 'Tandoori fish or fish tikka' : 'Tandoori chicken', 'grilled, not fried'];
+      else if (one && !isMain && p.snack && p.r === 1) sw = [diet === 'n' ? 'Tandoori chicken or paneer tikka' : jain ? 'Paneer tikka' : 'Paneer tikka or tandoori gobi', 'grilled, not fried'];
+      else if (one && !isMain && p.r === 1 && /chicken|fish|prawn/.test(nm)) sw = [diet !== 'n' || p.diet !== 'n' ? 'Paneer tikka' : /fish/.test(nm) ? 'Tandoori fish or fish tikka' : 'Tandoori chicken', 'grilled, not fried'];
       if (sw) swaps.push({ from: it.name, name: sw[0], qty: qtyOf(it), why: sw[1] });
       else keep.push({ name: it.name, qty: it.qty });
     }

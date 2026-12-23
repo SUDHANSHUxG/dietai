@@ -122,4 +122,30 @@ ok('spelling and script don\'t change the food type, and a rice plate is a meal'
   ['Rice Plate', 'Ragi Mudde Oota', 'Veg Thali Gulab Jamun', 'Veg Thaali'].forEach(function (n) { assert(score('Zomato', Array(3).fill('1 x ' + n)).score.value >= 90, n); });
   assert.equal(read('2026-12-20 | Swiggy | Karim | 1 x قیمہ نان; 1 x بریانی | 300').orders[0].items.length, 2);
 });
+/* Below: what a third check found. */
+ok('a person\'s own word on what they eat decides the next order', function () {
+  var words = /chicken|mutton|fish|prawn|\begg\b/i, said = function (rows, diet) { return JSON.stringify(D.usuals(score('Zomato', rows), diet).map(function (u) { return [u.main, u.keep, u.swaps.map(function (x) { return x.name; }), u.adds]; })); };
+  var mixed = ['1 x Chicken Biryani', '1 x Egg Curry; 2 x Roti', '1 x Veg Hakka Noodles; 1 x Spring Roll', '1 x Dal Makhani; 1 x Butter Naan', '1 x Paneer Pizza; 1 x Fries'];
+  assert(!words.test(said(mixed, 'v'))); assert(!/chicken|mutton|fish|prawn/i.test(said(mixed, 'e'))); assert(/Chicken Biryani/.test(said(mixed.slice(0, 3), 'n')));
+  [['1 x Veg Burger; 1 x Veg Chicken Nuggets'], ['1 x Dal Makhani; 1 x Butter Naan; 1 x Veg Fish Finger'], ['1 x Dal Makhani; 1 x Roti; 1 x Veg Chicken 65']].forEach(function (r) { var a = score('Zomato', Array(4).fill(r[0])); assert.equal(a.diet, 'v'); D.usuals(a).forEach(function (u) { u.swaps.concat(u.adds).forEach(function (x) { assert(!words.test(x.name), x.name); }); }); });
+  var egg = score('Zomato', Array(4).fill('1 x Egg Curry; 1 x Roti; 1 x Samosa')); assert.equal(egg.diet, 'e'); assert(!/chicken/i.test(JSON.stringify(D.usuals(egg))));
+});
+ok('a corrected dish keeps what it says about meat', function () { assert.equal(D.classify('Butter Chicken', 'protein').parts[0].diet, 'n'); assert.equal(D.classify('Dal Fry', 'protein').parts[0].diet, 'v'); assert.equal(D.classify('Dal Fry', 'sweet').parts[0].t, 1); });
+ok('soy, combo, southern fish, cauliflower and Marathi names', function () {
+  ['Soy Garlic Chicken', 'Veg Biryani Chicken 65 Combo', 'Kari Dosa', 'Korameenu Pulusu', 'चिकन बिर्याणी', 'मटण थाळी'].forEach(function (n) { assert.equal(eats(n), 'n', n); });
+  ['Cottage Cheese Steak', 'Soya Keema', 'Veg Chicken Nuggets', 'Flower Bhaji'].forEach(function (n) { assert.equal(eats(n), 'v', n); });
+  assert.equal(D.classify('Flower Bhaji').parts[0].v, 1); assert.equal(D.classify('कांदा भजी').parts[0].r, 1); assert.equal(D.classify('मेथी की भाजी').parts[0].v, 1);
+  ['मटण थाळी', 'Punjabi Thali Sweet Lassi', 'Roti Sabzi', 'Chapati Bhaji', 'Poli Bhaji'].forEach(function (n) { var a = score('Zomato', Array(4).fill('1 x ' + n)); assert(a.enough && a.score.value >= 70, n + ' ' + a.score.value); });
+  assert.equal(D.foodType(score('Zomato', Array(4).fill('1 x Vada Pao'))).name, 'Street snack regular');
+});
+ok('a typed list in any script keeps every line and its own price', function () {
+  var o = read('dal chawal - ₹120\nsamosa - ₹40\nपोहा - ₹30\nmasala dosa - ₹90').orders; assert.deepEqual(o.map(function (x) { return x.total; }), [120, 40, 30, 90]);
+  o = read('19 Dec - মাছ ভাত - 140\n18 Dec - Khar - 90\n17 Dec - chicken biryani - 220').orders; assert.equal(o.length, 3); assert.equal(o[0].total, 140);
+  assert.equal(read('দাল ভাত - ₹90\nমাছ ভাত - ₹140').orders.length, 2);
+});
+ok('potato sabzi is a sabzi, and as many snacks as meals isn\'t a strong plate', function () {
+  [['1 x Butter Naan; 1 x Dal Tadka; 1 x Aloo Jeera', '1 x Dal Tadka; 1 x Aloo Jeera'], ['4 x Luchi; 1 x Cholar Dal; 1 x Aloor Dom', '1 x Cholar Dal; 1 x Aloor Dom']].forEach(function (p) { var f = score('Zomato', Array(5).fill(p[0])).score.value, l = score('Zomato', Array(5).fill(p[1])).score.value; assert(f >= l, f + ' < ' + l); });
+  var a = score('Zomato', Array(3).fill('1 x Veg Thali').concat(Array(3).fill('1 x Samosa'))); assert(a.score.snacky && a.score.value < 80); assert.equal(D.habit(a).k, 'junk');
+  assert.equal(score('Zomato', Array(3).fill('1 x Veg Thali').concat(Array(4).fill('1 x Malai Kofta'))).score.junk, 0);
+});
 console.log(N + ' checks passed');

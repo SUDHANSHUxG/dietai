@@ -75,7 +75,7 @@
           : 'We couldn\'t find any orders in that. If your AI app said it can\'t see them, attach screenshots of your order pages there and send the prompt again.');
         return;
       }
-      S.orders = r.orders; S.res = r; S.sample = sample; S.k = null; S.pick = 0; S.thali = null; S.people = sample ? 2 : null; S.fresh = true;
+      S.orders = r.orders; S.res = r; S.sample = sample; S.k = null; S.pick = 0; S.thali = null; S.people = sample ? 2 : null; S.diet = null; S.fix = false; S.list = false; S.fresh = true;
       draw();
       $('res').hidden = false;
       $('score').focus({ preventScroll: true });
@@ -91,9 +91,9 @@
     var s = a.score, c = s.c, m = s.n.meals, e = s.n.eaten, b = s.n.basketItems, food = s.parts.every(function (p) { return p.k !== a.worst || p.from === 'f'; });
     var of = function (n, one, many) { return (n === 0 ? 'None' : n < b / 3 ? 'Only ' + n : String(n)) + ' of ' + b + ' groceries ' + (n === 1 ? one : many) + '.'; };
     var meals = function (n, had) { return m === 1 ? 'The one meal here had ' + (n ? '' : 'no ') + (n ? 'a ' : '') + had + '.' : only(n, m) + ' of your ' + m + ' meals had a ' + had + '.'; };
-    if (!a.worst || (s.value >= 90 && !s.snacky)) return a.groc.length > a.food.length ? 'Your baskets hold most of what a good home thali needs.' : c.full >= m * .6 ? 'Your orders look a lot like a good home thali.' : 'These orders hold up well.';
-    if (s.snacky) return s.junk + ' of your ' + e + ' orders were only a snack or a sweet.';
-    if (s.light) return 'Lots of vegetables, but these plates are light on dal, curd, roti or rice.';
+    if (s.snacky) return s.junk + ' of your ' + e + ' orders were only a snack, a sweet or a drink.';
+    if (s.light) return 'Lots of vegetables, but most of these plates have no dal, curd, roti or rice.';
+    if (!a.worst || s.value >= 90) return a.groc.length > a.food.length ? 'Your baskets hold most of what a good home thali needs.' : c.full >= m * .6 ? 'Your orders look a lot like a good home thali.' : 'These orders hold up well.';
     if (a.worst === 'veg') return food ? meals(c.vegFull, 'proper serving of vegetables') : of(c.bVeg, 'was a vegetable or fruit', 'were vegetables or fruit');
     if (a.worst === 'pro') return food ? meals(c.proFull, 'proper serving of protein') : of(c.bPro, 'was a protein food', 'were protein foods');
     if (a.worst === 'whole' && !food) return only(c.bWhole, c.bGrain) + ' of the ' + plural(c.bGrain, 'grain, bread or noodle pack') + ' you bought ' + (c.bWhole === 1 ? 'was' : 'were') + ' whole grain.';
@@ -102,7 +102,7 @@
     return food ? c.sweet + ' of your ' + e + ' orders had a sweet, a sugary drink or a packet.' : c.bSweet + ' of ' + b + ' groceries were sweets, sugary drinks or packets.';
   }
   var GOOD = {
-    veg: 'What\'s working: vegetables turn up in most of what you order.',
+    veg: 'What\'s working: vegetables turn up in most of your meals.',
     pro: 'What\'s working: most of your meals have protein in them.',
     whole: 'What\'s working: most of your meals come with whole grains.',
     fried: 'What\'s working: you go easy on fried and rich food.',
@@ -126,7 +126,7 @@
     return o.join(' · ');
   }
   var PROT = { v: 'dal, curd or paneer', e: 'dal, curd, egg or paneer', n: 'dal, curd, egg, paneer or chicken' };
-  var DO = { veg: 'Add a salad or a dry sabzi to ', pro: 'Add PROT to ', whole: 'Have whole wheat roti or millets with ', fried: 'Pick the tandoori, steamed or dry version in ', sweet: 'Swap the sweet or sugary drink for chaas or fruit in ',
+  var DO = { veg: 'Add a salad or a dry sabzi to ', pro: 'Add PROT to ', whole: 'Have whole wheat roti or millets with ', fried: 'Pick the tandoori, steamed or dry version in ', sweet: 'Swap the sweet or sugary drink for chaas or fruit in ', junk: 'Pick a thali or another full meal in place of just a snack or sweet in ',
     bsweet: 'Swap one packet or sugary drink for fruit or nuts in ', bveg: 'Add two vegetables and a fruit to ', bpro: 'Add PROT to ', bwhole: 'Pick atta, oats or brown bread in ' };
   function doText(k, diet, tail) { return DO[k].replace('PROT', PROT[diet]) + tail; }
   function habitText(h) {
@@ -141,6 +141,7 @@
   /* ------------------------------------------------------------ drawing */
   function draw() {
     S.a = D.analyse(S.orders);
+    if (S.diet) S.a.diet = S.diet;                              /* their word beats our guess */
     if (S.thali == null) S.thali = S.a.diet === 'n' ? 'nonveg' : 'veg';
     $('fake').hidden = !S.sample;
     drawScore(); drawUnread(); drawMoney(); drawNext(); drawCook(); drawRead(); drawActs();
@@ -218,7 +219,7 @@
     if (!a.enough) {
       var why = a.why === 'few' ? ['Almost there: add ' + plural(3 - n, 'more order') + ' for a score.', 'One or two orders can\'t say much about how you eat.']
         : a.why === 'unread' ? ['We couldn\'t read enough of the names to score this fairly.', 'Tell us what they are below and the score will appear.']
-        : ['Almost there: a fair score needs at least 3 full meals.', (a.full ? 'These orders have ' + a.full + '. The rest are' : 'These orders are') + ' snacks, sweets or drinks. Add some of your meal orders too.'];
+        : ['Almost there: a fair score needs at least 3 full meals.', (a.full ? 'These orders have ' + a.full + '. ' : '') + 'Snacks, sweets, drinks, sides on their own and names we don\'t know aren\'t counted as a meal. Add a few of your meal orders too.'];
       fill(box, [el('h2', { id: 'real', text: why[0] }), el('p', { 'class': 'sub', style: 'margin-top:8px', text: why[1] }), a.why === 'few' ? el('p', { style: 'margin-top:12px' }, [el('button', { 'class': 'btn ghost sm', type: 'button', text: 'Add more orders', on: { click: toInput } })]) : null]);
       return;
     }
@@ -239,7 +240,7 @@
       var w = Math.round(p.share * 100);
       return el('div', { 'class': 'bar' }, [el('div', { 'class': 't' }, [el('span', { text: p.name }), el('span', { text: p.pts + ' / ' + p.max })]),
         el('div', { 'class': 'trk', 'aria-hidden': 'true' }, [el('i', { 'class': w >= 70 ? '' : w >= 35 ? 'mid' : 'low', style: 'width:' + Math.max(w, 2) + '%' })]), el('div', { 'class': 'small', text: detail(p.k, s) })]);
-    })), s.snacky || s.lightcap ? el('p', { 'class': 'small', style: 'margin-top:12px', text: 'The bowls add up to more, but the score stops at ' + v + ' because ' + (s.snacky ? s.junk + ' of ' + s.n.eaten + ' orders were only a snack or a sweet.' : 'most of these plates are vegetables without dal, curd, roti or rice.') }) : null])]));
+    })), s.snacky || s.lightcap ? el('p', { 'class': 'small', style: 'margin-top:12px', text: 'The bowls add up to more, but the score stops at ' + v + ' because ' + (s.snacky ? s.junk + ' of ' + s.n.eaten + ' orders were only a snack, a sweet or a drink.' : 'most of these plates have vegetables but no dal, curd, roti or rice.') }) : null])]));
     var pt = a.pattern, facts = [], odds = {}, odd = 0;
     S.orders.forEach(function (o) { o.items.forEach(function (it) { var k = it.name.toLowerCase(); if (!odds[k] && !D.classify(it.name, it.tag).known) { odds[k] = 1; odd++; } }); });
     if (pt.top) facts.push('Most ordered: ' + pt.top.name + ', ' + pt.top.n + ' times.');
@@ -262,9 +263,32 @@
         return el('li', { style: 'align-items:center' }, [el('label', { 'for': id, text: it.name }), sel]);
       })), more > 0 ? el('p', { 'class': 'small', style: 'margin-top:8px', text: 'And ' + more + ' more in the list below.' }) : null]);
   }
-  function retag(name, tag, id) {
+  /* our own reading of a dish, in words */
+  function reading(name) {
+    var c = D.classify(name), o = { v: 0, p: 0, r: 0, t: 0, g: null, d: '', st: false }, w = [];
+    if (!c.known) return 'We don\'t know this one';
+    if (!c.food) return 'We read: not food';
+    c.parts.forEach(function (p) { ['v', 'p', 'r', 't'].forEach(function (k) { o[k] = Math.max(o[k], p[k]); }); if (p.g != null) o.g = Math.max(o.g || 0, p.g); if (p.starch) o.st = true; if (p.diet === 'n') o.d = 'non-veg'; else if (p.diet === 'e' && !o.d) o.d = 'egg'; });
+    if (o.v) w.push(o.v >= 1 ? 'vegetables' : 'some vegetables');
+    if (o.p) w.push(o.p >= 1 ? 'protein' : 'a little protein');
+    if (o.g != null) w.push(o.g >= 1 ? 'whole grain' : o.g > 0 ? 'rice, idli or dosa' : 'maida');
+    if (o.st && !o.v) w.push('potato');
+    if (o.r) w.push(o.r >= 1 ? 'fried' : 'rich');
+    if (o.t) w.push('sweet or packet');
+    if (o.d) w.push(o.d);
+    return 'We read: ' + (w.join(', ') || 'counts neither way');
+  }
+  function fixList() {
+    var seen = {}, list = [];
+    S.orders.forEach(function (o) { o.items.forEach(function (it) { var k = it.name.toLowerCase(); if (!seen[k]) { seen[k] = 1; list.push(it); } }); });
+    return el('ul', { 'class': 'list', style: 'border-top:0;margin-top:0' }, list.slice(0, 150).map(function (it, i) {
+      var id = 'fix' + i, sel = el('select', { id: id, on: { change: function () { retag(it.name, this.value, id, true); } } }, TAG.map(function (t) { var op = el('option', { value: t[0], text: t[0] ? t[1] : reading(it.name) }); if ((it.tag || '') === t[0]) op.selected = true; return op; }));
+      return el('li', {}, [el('div', {}, [el('label', { 'for': id, text: it.name }), sel])]);
+    }));
+  }
+  function retag(name, tag, id, fix) {
     var k = name.toLowerCase();
-    S.orders.forEach(function (o) { o.items.forEach(function (it) { if (it.name.toLowerCase() === k) { it.tag = tag || null; it.asked = true; } }); });
+    S.orders.forEach(function (o) { o.items.forEach(function (it) { if (it.name.toLowerCase() === k) { it.tag = tag || null; if (!fix) it.asked = true; } }); });
     draw(); if ($(id)) $(id).focus({ preventScroll: true });
     if (S.a.enough) toast('Score: ' + S.a.score.value);
   }
@@ -314,15 +338,16 @@
 
   function shorten(t) { return t.length <= 26 ? t : t.slice(0, 25).replace(/\s+\S*$/, '') + '…'; }
   function drawNext() {
-    var a = S.a, box = $('next'), list = D.usuals(a);
-    box.hidden = !list.length;
-    if (!list.length) return;
+    var a = S.a, box = $('next'), list = D.usuals(a, a.diet);
+    box.hidden = !D.usuals(a, 'n').length;
+    if (box.hidden) return;
     if (S.pick >= list.length) S.pick = 0;
-    var u = list[S.pick], kids = [el('h2', { id: 'h-nx', text: 'Your usual, made better' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'You keep what you love. Only what helps most changes.' })];
-    if (list.length > 1) kids.push(el('div', { style: 'margin-top:12px' }, [(function () {
-      var g = seg('Pick an order', list.map(function (x, i) { return [i, shorten(x.main)]; }), S.pick, function (i) { S.pick = i; drawNext(); $('next').querySelectorAll('.seg button')[i].focus({ preventScroll: true }); });
-      return g;
-    })()]));
+    var u = list[S.pick], kids = [el('h2', { id: 'h-nx', text: 'Your usual, made better' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'You keep what you love. Only what helps most changes.' }),
+      el('p', { 'class': 'lab', text: 'What do you eat?' }), seg('What do you eat?', [['v', 'Veg'], ['e', 'Veg and egg'], ['n', 'Non-veg']], a.diet, function (v) {
+        S.diet = v; S.thali = null; S.pick = 0; draw(); $('next').querySelector('.seg [aria-pressed=true]').focus({ preventScroll: true });
+      })];
+    if (!u) { fill(box, kids.concat([el('p', { style: 'margin-top:14px', text: (a.diet === 'v' ? 'All the meals here have meat, fish or egg in them.' : 'All the meals here have meat or fish in them.') + ' Add a few of your own and your next order shows up here.' })])); return; }
+    if (list.length > 1) kids.push(el('p', { 'class': 'lab', text: 'Pick an order' }), seg('Pick an order', list.map(function (x, i) { return [i, shorten(x.main)]; }), S.pick, function (i) { S.pick = i; drawNext(); $('next').querySelectorAll('.seg')[1].children[i].focus({ preventScroll: true }); }));
     var row = function (kind, cls, x, note, from) {
       return el('li', {}, [el('div', {}, [from ? el('s', { text: from }) : null, el('b', { text: (x.qty > 1 ? x.qty + ' x ' : '') + x.name }), note ? el('small', { text: note }) : null]), el('span', { 'class': 'k' + cls, text: kind })]);
     };
@@ -351,14 +376,18 @@
     if (r.dupes) bits.push(plural(r.dupes, 'repeated order') + ' counted once');
     if (r.cut) bits.push('only the first ' + S.orders.length + ' orders were used');
     if (r.claimed && r.claimed !== r.orders.length + r.cancelled + r.dupes) bits.push('your AI app said ' + r.claimed + ', so check that nothing is missing');
-    var det = el('details', {}, [el('summary', { text: 'Check the list' }), el('div', {}, [el('ul', { 'class': 'list', style: 'border-top:0;margin-top:0' }, S.orders.map(function (o, i) {
+    var det = el('details', { on: { toggle: function () { S.list = this.open; } } }, [el('summary', { text: 'Check the list' }), el('div', {}, [el('ul', { 'class': 'list', style: 'border-top:0;margin-top:0' }, S.orders.map(function (o, i) {
       var head = [o.date ? day(o.date) : null, o.app || null, o.place && o.place !== o.app ? o.place : null, o.total ? rs(o.total) : null].filter(Boolean).join(' · ');
       return el('li', {}, [el('div', {}, [el('div', { text: o.items.map(function (it) { return (it.qty > 1 ? it.qty + ' x ' : '') + it.name; }).join(', ') }), head ? el('small', { text: head }) : null]),
-        el('button', { 'class': 'x', type: 'button', 'aria-label': 'Remove order ' + (i + 1), title: 'Remove', text: '×', on: { click: function () { S.orders.splice(i, 1); if (!S.orders.length) { $('res').hidden = true; toInput(); return; } draw(); var d = $('read').querySelector('details'); d.open = true; toast('Removed'); } } })]);
+        el('button', { 'class': 'x', type: 'button', 'aria-label': 'Remove order ' + (i + 1), title: 'Remove', text: '×', on: { click: function () { S.orders.splice(i, 1); if (!S.orders.length) { $('res').hidden = true; toInput(); return; } S.list = true; draw(); toast('Removed'); } } })]);
     }))])]);
+    /* one row a dish, made only when it is opened */
+    var body = el('div', {}), fix = el('details', { 'class': 'fix', on: { toggle: function () { S.fix = this.open; if (this.open && !body.firstChild) body.appendChild(fixList()); } } }, [el('summary', { text: 'Fix a dish we read wrong' }), body]);
+    if (S.list) det.open = true;
+    if (S.fix) { body.appendChild(fixList()); fix.open = true; }
     fill(box, [el('h2', { id: 'h-rd', text: 'We read ' + plural(S.orders.length, 'order') + ', ' + plural(items, 'item') }), bits.length ? el('p', { 'class': 'sub', style: 'margin-top:6px', text: bits.join('. ').replace(/^./, function (c) { return c.toUpperCase(); }) + '.' }) : null,
       r.perLine ? el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'We counted each line as one order.' }) : null,
-      el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'Remove any order that wasn\'t yours, like one for a party.' }), det]);
+      el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'Remove any order that wasn\'t yours, like one for a party. If we got a dish wrong, say what it is.' }), det, fix]);
   }
 
   function drawActs() {
@@ -390,13 +419,13 @@
         li('Vegetables and fruit, 30 points.', 'Full marks when about 8 in 10 meals have a proper serving.'),
         li('Protein foods, 20 points.', 'Dal, rajma, curd, paneer, egg, chicken, fish. Full marks at about 8 in 10 meals.'),
         li('Whole grains, 15 points.', 'Whole wheat, millets and oats count fully, rice, idli and dosa count half. Maida, or a meal with no grain at all, doesn\'t count.'),
-        li('Easy on fried and rich food, 20 points.', 'No points lost for up to 1 in 5 orders. Biryani and butter, cream or cheese dishes count half as much as deep fried. Naan or puri next to dal and sabzi isn\'t counted here.'),
+        li('Easy on fried and rich food, 20 points.', 'No points lost for up to 1 in 5 orders. Biryani and butter, cream or cheese dishes count half as much as deep fried. Naan or puri eaten with dal and sabzi isn\'t counted here.'),
         li('Easy on sweets, sugary drinks and packets, 15 points.', 'No points lost for up to 1 in 5 orders.'),
         li('Groceries are counted item by item.', 'Full marks when about 1 in 3 is a vegetable or fruit, 1 in 5 is a protein food, and few are packets or sugary drinks.')
       ]),
       el('p', {}, ['The five things come from ', src('ICMR-NIN\'s Dietary Guidelines for Indians, 2024', 'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf'), ': vegetables in every meal, cereals with enough dal, at least half of cereals as whole grain, and less oil, sugar and ultra-processed food. The points and cut-offs are DietAI\'s own judgement.']),
       el('p', { text: 'What we can\'t see: food you cook, how much of an order you ate, who shared it, and how much oil a kitchen used. That is why there are no calories here.' }),
-      el('p', { text: 'A score needs at least 3 full meals or grocery baskets. If more than 4 in 10 food orders are only a snack or a sweet, or most plates are only vegetables, the score stops at a lower number, however good the rest is.' }),
+      el('p', { text: 'A score needs at least 3 full meals or grocery baskets. When more than a third of your food orders are only a snack, a sweet or a drink, there is a limit to how high the score can go. The same is true when most plates are only vegetables.' }),
       el('p', { text: 'The score is an average of what you order. Leaving out a meal is not the goal.' })
     ]);
   }
