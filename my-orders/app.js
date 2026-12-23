@@ -334,12 +334,12 @@
   function drawCook() {
     var box = $('cook'), ppl = S.people || 2, list = D.basket(S.meals, ppl);
     box.hidden = false;
-    fill(box, [el('h2', { id: 'h-ck', text: 'Or cook it: your grocery list' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'For full home thalis for ' + (ppl === 1 ? 'one person' : ppl + ' people') + ', in the amounts India\'s dietary guidelines suggest.' }),
+    fill(box, [el('h2', { id: 'h-ck', text: S.a.food.length ? 'Or cook it: your grocery list' : 'A grocery list for full home meals' }), el('p', { 'class': 'sub', style: 'margin-top:6px', text: 'For full home thalis for ' + (ppl === 1 ? 'one person' : ppl + ' people') + ', in the amounts India\'s dietary guidelines suggest.' }),
       el('p', { 'class': 'lab', text: 'For how many people?' }), seg('For how many people?', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], ppl, again('cook', function (v) { S.people = v; })),
       el('p', { 'class': 'lab', text: 'How many meals?' }), seg('How many meals?', [[3, '3'], [5, '5'], [7, '7'], [10, '10']], S.meals, again('cook', function (v) { S.meals = v; })),
       el('ul', { 'class': 'list' }, list.map(function (x) { return el('li', {}, [el('div', { text: x[0] }), el('b', { style: 'white-space:nowrap', text: x[1] })]); })),
       el('div', { 'class': 'stack' }, [el('button', { 'class': 'btn ghost wide', type: 'button', text: 'Copy this basket for my AI app', on: { click: function () { copy(D.basketPrompt(list, S.meals, ppl, S.a.jain), 'Basket copied. Paste it in your AI app'); } } })]),
-      el('p', { 'class': 'small', style: 'margin-top:10px', text: 'It fills a cart where Instamart or Zepto is connected. You check it, place it and pay. Raw weights: each meal is a third of the guideline\'s day for an adult who eats about 2,000 kcal. It has more vegetables than the basic thali priced above, plus fruit and nuts, so it costs more. Add oil and spices if you\'re out.' })]);
+      el('p', { 'class': 'small', style: 'margin-top:10px', text: 'It fills a cart where Instamart or Zepto is connected. You check it, place it and pay. Raw weights: each meal is a third of the guideline\'s day for an adult who eats about 2,000 kcal. ' + (S.people && S.a.money.foodN ? 'It has more vegetables than the basic thali priced above, plus fruit and nuts, so it costs more. ' : '') + 'Add oil and spices if you\'re out.' })]);
   }
 
   function drawRead() {

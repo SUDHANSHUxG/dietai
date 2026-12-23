@@ -813,6 +813,9 @@
     a.best = a.worst = null;
     var lost = -1, kept = -1;
     for (i = 0; i < s.parts.length; i++) { var P = s.parts[i]; if (P.share == null) continue; var l = (1 - P.share) * P.max; if (P.k === 'whole' && P.share >= .6) continue;      /* rice, idli and dosa are normal food, never the headline */ if (l > lost && l >= 3) { lost = l; a.worst = P.k; } }
+    /* when two parts are nearly as weak, the headline names the one the tip below it fixes */
+    var hb = a.enough ? habit(a) : null, hk = hb && (hb.k.length > 1 && /^b(?:sweet|whole|veg|pro)$/.test(hb.k) ? hb.k.slice(1) : hb.k);
+    for (i = 0; hk && i < s.parts.length; i++) { var H = s.parts[i], hl = (1 - H.share) * H.max; if (H.k === hk && H.share != null && hl >= 3 && hl >= lost * .5 && !(hk === 'whole' && H.share >= .6) && (H.from === 'g') === (hk !== hb.k)) a.worst = hk; }
     /* praise only what the counts back up */
     var c = s.c, M = s.n.meals, E = s.n.eaten, N = s.n.basketItems, g = groc.length > food.length;
     var fair = g ? { veg: c.bVeg >= N / 3, pro: c.bPro >= N / 5, whole: c.bGrain && c.bWhole > c.bGrain / 2, sweet: c.bSweet <= N * .15 }
