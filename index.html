@@ -3,90 +3,104 @@
 <html lang="en-IN">
 <head>
 <meta charset="UTF-8"/>
+<script>/* http:// visitors go to https://dietai.in: payments, the unlock and saved plans live there */(function(l){if(l.protocol==='http:'&&/(^|\.)dietai\.in$/i.test(l.hostname))l.replace('https://dietai.in'+l.pathname+l.search+l.hash)})(location);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Diet AI — Free AI Diet Plan, Indian Meal Plans & Calorie Tracker</title>
-<meta name="description" content="India's free AI nutrition coach. Personalised calorie & macro targets, region-wise Indian meal plans (North, South, East, West, North-East), water & weight tracking — private, in your browser, no sign-up."/>
-<meta name="theme-color" content="#07090f"/>
+<meta name="description" content="Free Indian diet planner. Personalised calorie & protein estimates, region-wise Indian meal plans (North, South, East, West, North-East), water & weight tracking — private, in your browser, no sign-up."/>
+<meta name="theme-color" content="#fff8ee"/>
 <link rel="canonical" href="https://dietai.in/"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Diet AI"/>
-<meta property="og:title" content="Diet AI — Your free AI nutrition coach"/>
+<meta property="og:title" content="Diet AI — Free Indian diet plans for your region"/>
 <meta property="og:description" content="Personalised calorie & macro targets, region-wise Indian meal plans, water & weight tracker. Free and private."/>
 <meta property="og:url" content="https://dietai.in/"/>
-<meta property="og:image" content="https://dietai.in/og.png"/>
+<meta property="og:image" content="https://dietai.in/og-india.png"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Diet AI — Your free AI nutrition coach"/>
+<meta name="twitter:title" content="Diet AI — Free Indian diet plans for your region"/>
 <meta name="twitter:description" content="Personalised calorie & macro targets, region-wise Indian meal plans, and trackers. Free and private."/>
-<meta name="twitter:image" content="https://dietai.in/og.png"/>
+<meta name="twitter:image" content="https://dietai.in/og-india.png"/>
 <link rel="manifest" href="/manifest.json"/>
-<link rel="apple-touch-icon" href="/icon-192.png"/>
+<link rel="apple-touch-icon" href="/app-192.png"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E"/>
+<link rel="icon" href="data:,"/>
 <!-- Loaded here, NOT deferred: it must define dietaiLog() before the main script
-     runs, because the main script strips ?premium=unlocked from the URL. -->
+     runs and logs the unlock. -->
 <script src="/events.js"></script>
+<link rel="preconnect" href="https://dietai-events.sudhanshuxg.workers.dev" crossorigin/>
+<link rel="preconnect" href="https://checkout.razorpay.com"/>
 <style>
 :root{
-  --bg:#07090f; --bg2:#0b0f1a; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.07);
-  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
-  --ink:#eef2f8; --muted:#94a0b5; --dim:#5c6880;
-  --g1:#34e58c; --g2:#0ec47a; --glow:rgba(52,229,140,.35);
-  --p:#5aa2ff; --c:#ffb84d; --f:#ff6b81; --w:#4dd6ff;
+  /* Dec 2026 redesign: warm and light. Cream like a kitchen wall, banana-leaf
+     green for actions, haldi and kesar for accents. System fonts only and no
+     3D, so it is quick on a basic phone and a slow connection. */
+  --bg:#fff8ee; --bg2:#fff1dc; --card:#ffffff; --card2:#fff3e0;
+  --line:rgba(74,44,10,.13); --line2:rgba(74,44,10,.24);
+  --ink:#2b1a0c; --muted:#6a5644; --dim:#8a7765;
+  --g1:#0d7a45; --g2:#0a6338; --glow:rgba(13,122,69,.22);
+  --p:#1b5fc0; --c:#b4530a; --f:#c22a3f; --w:#0a7ea4;
+  --saf:#f08a1c; --hal:#f6b93b; --soft:#fffaf2;
   --r:18px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:
-  radial-gradient(60% 40% at 80% -5%, rgba(52,229,140,.13), transparent 60%),
-  radial-gradient(50% 35% at 10% 15%, rgba(90,162,255,.10), transparent 60%),
-  radial-gradient(45% 40% at 90% 85%, rgba(255,107,129,.06), transparent 60%),var(--bg)}
+  radial-gradient(60% 40% at 85% -5%, rgba(246,185,59,.30), transparent 60%),
+  radial-gradient(50% 35% at 5% 10%, rgba(240,138,28,.13), transparent 60%),
+  radial-gradient(45% 40% at 95% 90%, rgba(13,122,69,.09), transparent 60%),var(--bg)}
 .wrap{max-width:1000px;margin:0 auto;padding:0 18px}
 a{color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;padding:15px 24px;font-size:16px;font-weight:800;cursor:pointer;transition:.18s;text-decoration:none;font-family:inherit}
-.btn-primary{background:linear-gradient(135deg,var(--g1),var(--g2));color:#04160c;box-shadow:0 8px 28px var(--glow)}
+.btn-primary{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 8px 22px var(--glow)}
 .btn-primary:active{transform:scale(.97)}
 .btn-ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line2)}
 .btn-wa{background:#1ebe5d;color:#fff}
-header{position:sticky;top:0;z-index:50;background:rgba(7,9,15,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,248,238,.94);border-bottom:1px solid var(--line)}
+header::before{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--saf) 0 33.33%,#fff 33.33% 66.66%,var(--g1) 66.66%)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em}
-.logo .dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2));display:grid;place-items:center;font-size:17px}
+.logo .dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--hal),var(--saf));display:grid;place-items:center;font-size:17px}
 .nav-links{display:flex;gap:20px;align-items:center}
 .nav-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+.nav-links a.btn-primary{color:#fff}
 @media(max-width:640px){.nav-links a:not(.btn){display:none}}
 /* hero */
-.hero{padding:56px 0 30px;text-align:center;position:relative;min-height:520px}
-#orbWrap{position:absolute;inset:-60px 0 0 0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
-#orbWrap.on{opacity:1}
-#orbWrap canvas{width:100%;height:100%;display:block}
+.hero{padding:34px 0 26px;position:relative}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:28px;align-items:center}
+.hero-art{position:relative}
+.hero-art svg{width:min(100%,390px);aspect-ratio:1/1;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 18px 26px rgba(120,72,20,.22))}
+.namaste{font-size:14px;font-weight:700;color:var(--c);margin-bottom:14px;line-height:1.9;word-spacing:2px}
+.namaste span{white-space:nowrap;display:inline-block}.namaste span+span::before{content:"·";margin:0 7px;color:var(--dim)}
+@media(max-width:820px){.hero{padding:22px 0 20px;text-align:center}.hero-grid{grid-template-columns:minmax(0,1fr);gap:14px}.hero-copy{min-width:0}.hero-art{order:-1}.hero-art svg{width:210px}.namaste{font-size:12.5px;margin-bottom:10px}}
 .hero .stage>*{opacity:0;transform:translateY(16px);animation:heroIn .8s cubic-bezier(.2,.8,.2,1) forwards}
 .hero .stage>*:nth-child(2){animation-delay:.15s}.hero .stage>*:nth-child(3){animation-delay:.3s}
 .hero .stage>*:nth-child(4){animation-delay:.45s}.hero .stage>*:nth-child(5){animation-delay:.6s}.hero .stage>*:nth-child(6){animation-delay:.75s}
 @keyframes heroIn{to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.hero .stage>*{animation:none;opacity:1;transform:none}#orbWrap{display:none}}
-.pill{display:inline-flex;align-items:center;gap:7px;background:rgba(52,229,140,.10);border:1px solid rgba(52,229,140,.25);color:var(--g1);font-weight:700;font-size:12.5px;padding:7px 15px;border-radius:999px;margin-bottom:20px}
+@media(prefers-reduced-motion:reduce){.hero .stage>*{animation:none;opacity:1;transform:none}}
+.pill{display:inline-flex;align-items:center;gap:7px;background:rgba(13,122,69,.09);border:1px solid rgba(13,122,69,.28);color:var(--g1);font-weight:700;font-size:12.5px;padding:7px 15px;border-radius:999px;margin-bottom:20px}
 .pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--g1);animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 6px transparent}}
-.hero h1{font-size:clamp(34px,7.5vw,60px);line-height:1.06;letter-spacing:-.035em;font-weight:850;margin-bottom:16px}
-.hero h1 .hl{background:linear-gradient(120deg,var(--g1),#8df7c0 55%,var(--g1));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.hero h1{font-size:clamp(31px,5.4vw,50px);line-height:1.08;letter-spacing:-.035em;font-weight:850;margin-bottom:16px}
+.hero h1 .hl{background:linear-gradient(120deg,#c2410c,#f08a1c 55%,#c2410c);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
 @keyframes shine{to{background-position:200% center}}
-.hero p.sub{font-size:clamp(15px,2.4vw,19px);color:var(--muted);max-width:600px;margin:0 auto 26px}
+.hero p.sub{font-size:clamp(15px,2.2vw,18px);color:var(--muted);max-width:560px;margin:0 0 24px}
+.cta,.trust{justify-content:flex-start!important}
+@media(max-width:820px){.hero p.sub{margin:0 auto 22px}.cta,.trust{justify-content:center!important}}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .trust{margin-top:20px;color:var(--muted);font-size:13.5px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 .ticker{margin-top:34px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .ticker .row{display:flex;gap:10px;width:max-content;animation:tick 30s linear infinite}
 @keyframes tick{to{transform:translateX(-50%)}}
-.chip{white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13.5px;color:var(--muted);font-weight:600}
+.chip{white-space:nowrap;background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font-size:13.5px;color:var(--muted);font-weight:600}
 /* reveal */
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .rv.in{opacity:1;transform:none}
 /* app card */
-.app{background:var(--card);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(8px);margin:20px 0 46px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.app{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--saf);border-radius:22px;margin:20px 0 46px;overflow:hidden;box-shadow:0 18px 46px rgba(120,72,20,.14)}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
 .tab{flex:1;padding:15px 8px;text-align:center;font-weight:700;color:var(--muted);cursor:pointer;border:none;background:none;font-size:14.5px;border-bottom:2px solid transparent;transition:.15s;font-family:inherit}
-.tab.active{color:var(--g1);border-bottom-color:var(--g1);background:rgba(52,229,140,.05)}
+.tab.active{color:var(--g1);border-bottom-color:var(--g1);background:rgba(13,122,69,.06)}
 .panel{padding:26px 22px}
 @media(max-width:640px){.panel{padding:20px 16px}}
 .panel h2{font-size:21px;letter-spacing:-.02em;margin-bottom:4px}
@@ -94,32 +108,33 @@ header{position:sticky;top:0;z-index:50;background:rgba(7,9,15,.72);backdrop-fil
 .grid{display:grid;gap:14px}.grid-2{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:repeat(3,1fr)}
 @media(max-width:640px){.grid-3{grid-template-columns:1fr 1fr}.grid-3 > :first-child{grid-column:1/-1}}
 label{display:block;font-weight:650;font-size:12.5px;margin-bottom:7px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line2);border-radius:12px;font-size:16px;font-family:inherit;background:rgba(0,0,0,.25);color:var(--ink);transition:.15s}
-input:focus,select:focus{outline:none;border-color:var(--g1);box-shadow:0 0 0 3px rgba(52,229,140,.15)}
-input[aria-invalid="true"]{border-color:var(--f);box-shadow:0 0 0 3px rgba(255,107,129,.18)}
-select option{background:#0b0f1a;color:var(--ink)}
+input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line2);border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink);transition:.15s}
+input:focus,select:focus{outline:none;border-color:var(--g1);box-shadow:0 0 0 3px rgba(13,122,69,.16)}
+input[aria-invalid="true"]{border-color:var(--f);box-shadow:0 0 0 3px rgba(194,42,63,.16)}
+select option{background:#fff;color:var(--ink)}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
-.seg button{flex:1;min-width:80px;padding:12px 8px;border:1.5px solid var(--line2);background:rgba(0,0,0,.2);border-radius:12px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted);transition:.15s;font-family:inherit}
-.seg button.on{border-color:var(--g1);background:rgba(52,229,140,.12);color:var(--g1)}
+.seg button{flex:1;min-width:80px;padding:12px 8px;border:1.5px solid var(--line2);background:var(--soft);border-radius:12px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted);transition:.15s;font-family:inherit}
+.seg button.on{border-color:var(--g1);background:rgba(13,122,69,.1);color:var(--g1);box-shadow:inset 0 0 0 1px var(--g1)}
 .regions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media(max-width:640px){.regions{grid-template-columns:repeat(2,1fr)}}
-.regions button{padding:12px 6px;border:1.5px solid var(--line2);background:rgba(0,0,0,.2);border-radius:12px;cursor:pointer;color:var(--muted);transition:.15s;font-family:inherit;text-align:center}
-.regions button .re{font-size:20px;display:block}
+.regions button{padding:12px 6px;border:1.5px solid var(--line2);background:var(--soft);border-radius:12px;cursor:pointer;color:var(--muted);transition:.15s;font-family:inherit;text-align:center}
+.regions button .re{font-size:26px;display:block}
 .regions button .rn{font-weight:700;font-size:12.5px;display:block;margin-top:3px}
-.regions button .rf{font-size:10.5px;display:block;color:var(--dim,#5c6880)}
-.regions button.on{border-color:var(--g1);background:rgba(52,229,140,.12);color:var(--g1)}
+.regions button .rf{font-size:10.5px;display:block;color:#6f5c4a} /* 6.1:1 on the card, 4.8:1 when selected (was 3.1 and 2.4) */
+.regions button.on{border-color:var(--g1);background:rgba(13,122,69,.1);color:var(--g1);box-shadow:inset 0 0 0 1px var(--g1)}
 /* results */
 .results{margin-top:24px;display:none}
 .results.show{display:block;animation:fadeUp .5s ease}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.kcal-hero{text-align:center;background:linear-gradient(160deg,rgba(52,229,140,.13),rgba(52,229,140,.03));border:1px solid rgba(52,229,140,.28);border-radius:18px;padding:26px 18px;margin-bottom:16px;position:relative;overflow:hidden}
-.kcal-hero::after{content:"";position:absolute;top:-60%;left:-30%;width:60%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.06),transparent);transform:rotate(8deg);animation:sweep 4s ease-in-out infinite}
+.kcal-hero{text-align:center;background:linear-gradient(160deg,rgba(13,122,69,.12),rgba(246,185,59,.12));border:1px solid rgba(13,122,69,.28);border-radius:18px;padding:26px 18px;margin-bottom:16px;position:relative;overflow:hidden}
+.kcal-hero::after{content:"";position:absolute;top:-60%;left:-30%;width:60%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:rotate(8deg);animation:sweep 4s ease-in-out infinite}
 @keyframes sweep{0%,20%{left:-40%}60%,100%{left:120%}}
-.kcal-hero .big{font-size:56px;font-weight:850;letter-spacing:-.03em;background:linear-gradient(120deg,var(--g1),#c8ffe3);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;font-variant-numeric:tabular-nums}
+.kcal-hero .big{font-size:56px;font-weight:850;letter-spacing:-.03em;background:linear-gradient(120deg,var(--g2),var(--g1));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;font-variant-numeric:tabular-nums}
 .kcal-hero .lbl{color:var(--muted);font-weight:600;margin-top:8px;font-size:14px}
-.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .ring{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 8px;text-align:center}
-.ring svg{width:82px;height:82px}
+.ring svg{width:82px;height:82px;max-width:100%;height:auto;aspect-ratio:1}
+@media(max-width:400px){.rings{gap:8px}.ring{padding:12px 6px}.ring .rv2{font-size:17px}.ring .rn2{font-size:10.5px;letter-spacing:.3px}}
 .ring .rv2{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
 .ring .rn2{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
 .bodyrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}
@@ -128,24 +143,56 @@ select option{background:#0b0f1a;color:var(--ink)}
 .bstat .v{font-size:19px;font-weight:800}
 .bstat .n{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
 .meal{display:flex;gap:13px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--card);opacity:0;transform:translateY(10px);animation:fadeUp .45s ease forwards}
-.meal .ic{width:42px;height:42px;border-radius:12px;background:rgba(52,229,140,.12);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.meal .ic{width:42px;height:42px;border-radius:12px;background:rgba(246,185,59,.22);display:grid;place-items:center;font-size:20px;flex-shrink:0}
 .meal .mt{font-weight:750}
 .meal .mi{color:var(--muted);font-size:13.5px;margin-top:2px}
+.meal .swap{margin-top:8px;font:inherit;font-size:12.5px;font-weight:700;color:var(--g1);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;min-height:32px}
+.meal .swap:active{transform:scale(.97)}
+.unit-t{display:inline-flex;margin-left:8px;border:1px solid var(--line);border-radius:999px;overflow:hidden;vertical-align:middle}
+.unit-t button{font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:26px}
+.unit-t button.on{background:var(--g1);color:#fff}
+.ftin{display:flex;align-items:center;gap:6px}.ftin[hidden]{display:none}
+.ftin input{min-width:0;flex:1;text-align:center;padding-left:8px;padding-right:8px}
+@media(max-width:480px){.grid-3.ftm > *{grid-column:1/-1}}
+.ftin span{font-size:13px;color:var(--muted);font-weight:700}
+.pace{margin-top:10px;padding:11px 13px;border-radius:12px;background:rgba(15,122,74,.08);border:1px solid rgba(15,122,74,.18);font-size:13.5px}
+.pace:empty{display:none}
+@media(max-width:400px){.meal{gap:10px;padding:12px}.meal .ic{width:36px;height:36px;font-size:17px}}
 .meal .mk{margin-left:auto;font-weight:800;color:var(--g1);white-space:nowrap;font-size:13.5px;text-align:right}
 .hint{font-size:13px;color:var(--muted);margin-top:10px}
 /* premium */
-.prem{margin:8px 0 46px;background:linear-gradient(160deg,rgba(255,184,77,.10),rgba(255,107,129,.05)),var(--card);border:1px solid rgba(255,184,77,.3);border-radius:22px;padding:28px 22px;position:relative;overflow:hidden}
-.prem .tag{display:inline-block;background:rgba(255,184,77,.15);border:1px solid rgba(255,184,77,.4);color:var(--c);font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px;letter-spacing:.6px;margin-bottom:14px}
+.prem{margin:8px 0 46px;background:linear-gradient(160deg,#fff0d0,#ffe9dd);border:1.5px solid rgba(240,138,28,.45);box-shadow:0 14px 36px rgba(180,83,10,.10);border-radius:22px;padding:28px 22px;position:relative;overflow:hidden}
+.prem .tag{display:inline-block;background:#fff;border:1px solid rgba(240,138,28,.55);color:var(--c);font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px;letter-spacing:.6px;margin-bottom:14px}
 .prem h2{font-size:clamp(22px,4.5vw,30px);letter-spacing:-.02em;line-height:1.15;margin-bottom:10px}
 .prem p.pl{color:var(--muted);font-size:15px;max-width:560px;margin-bottom:18px}
 .prem ul{list-style:none;margin:0 0 20px}
-.prem li{padding:7px 0;color:#d7deea;font-size:14.5px;display:flex;gap:10px}
+.prem li{padding:7px 0;color:#4a3626;font-size:14.5px;display:flex;gap:10px}
 .prem li b{color:var(--ink)}
 .price{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
 .price .old{color:var(--muted);text-decoration:line-through;font-size:18px}
-.price .new{font-size:40px;font-weight:850;color:var(--c)}
-.price .lp{background:rgba(255,184,77,.15);color:var(--c);font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.5px}
+.price .new{font-size:40px;font-weight:850;color:#c2410c}
+.price .lp{background:#fff;border:1px solid rgba(240,138,28,.45);color:var(--c);font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.5px}
 .prem .paynote{font-size:12.5px;color:var(--muted);margin-top:10px}
+.btn-pay{width:100%;background:linear-gradient(135deg,#f9a826,#ef6c0a);box-shadow:0 8px 22px rgba(239,108,10,.28);color:#2a1300}
+.btn-pay[disabled]{opacity:.75;cursor:progress}
+.paystatus{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;border:1px solid var(--line2);background:#fff}
+.paystatus.ok{border-color:rgba(13,122,69,.45);color:#0a5c34}
+.paystatus.err{border-color:rgba(194,42,63,.45);color:#96192c}
+.paystatus.warn{border-color:rgba(240,138,28,.55);color:#7d3f00}
+.paystatus b{color:var(--ink)}
+.paystatus a,.paystatus button.linkish{color:var(--c);font-weight:700;background:none;border:none;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.restore{margin-top:14px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.7)}
+.restore summary{padding:11px 14px;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);list-style:none}
+.restore summary::-webkit-details-marker{display:none}
+.restore .restore-in{padding:0 14px 14px}
+.restore-row{display:flex;gap:8px}
+.restore-row input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
+.restore-row .btn{padding:12px 16px;font-size:14px}
+.daytot{display:flex;justify-content:space-between;gap:10px;margin:2px 0 8px;padding:10px 13px;border-radius:12px;background:rgba(13,122,69,.07);border:1px solid rgba(13,122,69,.25);font-size:13.5px;font-weight:700}
+.daytot span:last-child{color:var(--g1);white-space:nowrap}
+.daytot i{display:block;font-style:normal;font-weight:600;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.daynote{font-size:12.5px;color:var(--c);margin:-2px 0 8px}
+.week-day .wd-body .daytot{padding:10px 13px;margin:10px 0 2px;border:1px solid rgba(13,122,69,.25)}
 .week-day{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--card);overflow:hidden}
 .week-day summary{padding:14px;font-weight:750;cursor:pointer;display:flex;justify-content:space-between;list-style:none}
 .week-day summary::-webkit-details-marker{display:none}
@@ -154,7 +201,7 @@ select option{background:#0b0f1a;color:var(--ink)}
 /* free preview + locked days */
 .pv{margin:0 0 20px}
 .pv-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;font-weight:800;font-size:15px}
-.pv-head .free{background:rgba(52,229,140,.14);border:1px solid rgba(52,229,140,.35);color:var(--g1);font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.5px}
+.pv-head .free{background:rgba(13,122,69,.1);border:1px solid rgba(13,122,69,.35);color:var(--g1);font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.5px}
 .pv-row{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
 .pv-row .ic{font-size:17px;flex-shrink:0;width:26px;text-align:center}
 .pv-row .tx{flex:1;min-width:0}
@@ -164,7 +211,7 @@ select option{background:#0b0f1a;color:var(--ink)}
 .pv-locked{position:relative;margin-top:6px;border:1px dashed var(--line2);border-radius:14px;overflow:hidden}
 .pv-locked .blur{filter:blur(5px);opacity:.5;pointer-events:none;user-select:none;padding:12px 13px}
 .pv-locked .blur div{padding:5px 0;font-size:13.5px;color:var(--muted)}
-.pv-locked .cap{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;background:linear-gradient(180deg,rgba(11,15,26,.35),rgba(11,15,26,.8))}
+.pv-locked .cap{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;background:linear-gradient(180deg,rgba(255,244,224,.45),rgba(255,244,224,.92))}
 .pv-locked .cap b{display:block;font-size:15px}
 .pv-locked .cap span{font-size:12.5px;color:var(--muted)}
 .pv-empty{text-align:center;padding:22px 16px;border:1px dashed var(--line2);border-radius:14px;color:var(--muted);font-size:14px}
@@ -179,20 +226,20 @@ select option{background:#0b0f1a;color:var(--ink)}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
 .stat .v{font-size:21px;font-weight:800;color:var(--g1);font-variant-numeric:tabular-nums}
 .stat .n{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;font-weight:700}
-.bar{height:14px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin:8px 0 2px}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--g1));width:0;transition:width .7s cubic-bezier(.2,.8,.2,1);border-radius:999px;box-shadow:0 0 12px var(--glow)}
+.bar{height:14px;background:rgba(74,44,10,.1);border-radius:999px;overflow:hidden;margin:8px 0 2px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--g1));width:0;transition:width .7s cubic-bezier(.2,.8,.2,1);border-radius:999px}
 .bar.over>i{background:linear-gradient(90deg,var(--c),var(--f))}
 .log-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
 .log-item .nm{font-weight:650}
 .log-item .meta{color:var(--muted);font-size:12.5px}
 .log-item .k{margin-left:auto;font-weight:750}
-.del{border:none;background:rgba(255,107,129,.12);color:var(--f);width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:16px;line-height:1;flex-shrink:0}
+.del{border:none;background:rgba(194,42,63,.1);color:var(--f);width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:16px;line-height:1;flex-shrink:0}
 .empty{text-align:center;color:var(--muted);padding:26px;border:1px dashed var(--line2);border-radius:14px;font-size:14px}
 datalist{display:none}
 .subcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
 .glasses{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.glass{width:38px;height:46px;border:1.5px solid var(--line2);border-radius:8px 8px 12px 12px;background:rgba(0,0,0,.2);cursor:pointer;font-size:19px;display:grid;place-items:center;transition:.2s;color:transparent}
-.glass.fill{background:linear-gradient(180deg,rgba(77,214,255,.25),rgba(77,214,255,.5));border-color:var(--w);color:#fff;transform:scale(1.04)}
+.glass{width:38px;height:46px;border:1.5px solid var(--line2);border-radius:8px 8px 12px 12px;background:#fff;cursor:pointer;font-size:19px;display:grid;place-items:center;transition:.2s;color:transparent}
+.glass.fill{background:linear-gradient(180deg,rgba(10,126,164,.15),rgba(10,126,164,.4));border-color:var(--w);color:#fff;transform:scale(1.04)}
 .spark{width:100%;height:56px;margin-top:10px}
 /* features */
 .features{padding:14px 0 6px}
@@ -201,7 +248,7 @@ datalist{display:none}
 .fcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:740px){.fcards{grid-template-columns:1fr}}
 .fcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.fcard .ic{width:44px;height:44px;border-radius:12px;background:rgba(52,229,140,.1);display:grid;place-items:center;font-size:21px;margin-bottom:10px}
+.fcard .ic{width:44px;height:44px;border-radius:12px;background:rgba(246,185,59,.25);display:grid;place-items:center;font-size:21px;margin-bottom:10px}
 .fcard h3{font-size:16px;margin-bottom:5px}
 .fcard p{color:var(--muted);font-size:13.5px}
 .faq{max-width:720px;margin:36px auto 0}
@@ -212,13 +259,29 @@ datalist{display:none}
 .faq .fa{padding:0 15px 15px;color:var(--muted);font-size:14px}
 footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var(--muted);font-size:13.5px}
 .foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
-.disc{font-size:12px;color:#66738a;margin-top:12px;max-width:760px}
+.disc{font-size:12px;color:#6f5c4a;margin-top:12px;max-width:760px} /* 5.4:1 (was 4.2) */
 .guides{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px}
 .guides b{color:var(--ink);font-weight:700;width:100%}
 .guides a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .guides a:hover{color:var(--g1)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#132218;border:1px solid rgba(52,229,140,.4);color:var(--g1);padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;transition:.3s;z-index:99;opacity:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#0b3d25;border:1px solid #0b3d25;color:#fff;box-shadow:0 10px 30px rgba(43,26,12,.3);padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;transition:.3s;z-index:99;opacity:0}
 .toast.show{transform:translateX(-50%);opacity:1}
+/* kitchens of India */
+.kitchens{padding:4px 0 34px}
+.kitchens h2{text-align:center;font-size:26px;letter-spacing:-.02em;margin-bottom:6px}
+.kitchens .lead{text-align:center;color:var(--muted);margin-bottom:22px;font-size:14.5px}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:740px){.kgrid{grid-template-columns:1fr 1fr;gap:10px}}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px;border-left:4px solid var(--kc,var(--saf))}
+.kcard .ke{font-size:28px;line-height:1}
+.kcard h3{font-size:16px;margin-top:4px}
+.kcard .ks{font-size:12px;color:var(--dim);font-weight:700}
+.kcard .kd{font-size:13px;color:var(--muted);flex:1}
+.kcard .ka{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;align-items:center}
+.kcard button{border:none;background:var(--g1);color:#fff;font:inherit;font-weight:800;font-size:13px;padding:9px 13px;border-radius:10px;cursor:pointer}
+.kcard a{font-size:12.5px;color:var(--muted);text-underline-offset:2px}
+.kcard.all{grid-column:1/-1;border-left-color:var(--g1);background:linear-gradient(120deg,#fff,#f1f9f3)}
+@media(max-width:740px){.kcard{padding:13px}.kcard h3{font-size:15px}}
 /* keyboard focus — the site had no visible focus ring anywhere */
 :focus-visible{outline:3px solid var(--g1);outline-offset:2px;border-radius:8px}
 .tab:focus-visible,.glass:focus-visible{outline-offset:-3px}
@@ -231,8 +294,8 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
 @media print{
   :root{--ink:#111;--muted:#444;--dim:#666;--g1:#0a7a43;--g2:#0a7a43;--p:#14508c;--c:#8a5a00;--line:#dcdcdc;--line2:#bbb;--card:#fff;--card2:#fff}
   html,body{background:#fff!important;color:#111!important}
-  body::before,#orbWrap{display:none!important}
-  header,.hero,.app,.features,.faq,footer,.toast,#weekActions,#premLocked,
+  body::before{display:none!important}
+  header,.hero,.app,.kitchens,.features,.faq,footer,.toast,#weekActions,#premLocked,
   .prem .tag,.prem h2,.prem p.pl,#premUnlocked>.btn,#premUnlocked>.subcard,
   .prem ul,.price,#payBtn,.paynote{display:none!important}
   .wrap{max-width:100%!important;padding:0!important}
@@ -244,6 +307,8 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
   .week-day summary{padding:8px 10px!important;font-size:14px!important}
   .week-day .wd-body{padding:0 10px 8px!important;font-size:12.5px!important}
   .week-day .wd-body div,.gro-row{border-top:1px solid #eee!important}
+  .daytot,.week-day .wd-body .daytot{background:#fff!important;border:1px solid #bbb!important;color:#111!important}
+  .daynote{color:#8a5a00!important}
   .gro-cat{color:#0a7a43!important;margin-top:10px!important}
   .hint{color:#555!important;font-size:11px!important}
   a[href]::after{content:""!important}
@@ -308,7 +373,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
     "name": "Where is my data stored?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "Your age, weight, height, plans, food log, water and weight history are stored only in your own browser and are never uploaded — we couldn't see them even if we wanted to. The one thing we do collect is anonymous usage counts (page views, which buttons get clicked, roughly where visitors came from) so we know which parts of the site are worth improving. No names, no personal data, no advertising trackers."
+     "text": "Your age, weight, height, plans, food log, water and weight history are stored only in your own browser and are never uploaded — we couldn't see them even if we wanted to. The one thing we do collect is anonymous usage counts — page views, which buttons get clicked, the region, diet, goal and calorie target of a plan that was made, roughly where visitors came from, and any error the page runs into — so we know which parts of the site are worth improving. No names, no age, height or weight, no advertising trackers. If you buy the Premium Pack, Razorpay handles the payment; we keep only the payment ID and amount so your purchase can be confirmed and restored."
     }
    },
    {
@@ -316,7 +381,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
     "name": "How fast will I lose weight?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "The default deficit targets roughly 0.45 kg/week — the pace most dietitians consider sustainable. Slower is fine; consistency beats speed."
+     "text": "The plan sets your calories about 500 kcal a day below your estimated maintenance. On paper that is roughly 0.45 kg a week, but real results vary from person to person and usually slow down over time. Slower is fine; consistency matters more than speed."
     }
    }
   ]
@@ -328,7 +393,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
 
 <header>
   <div class="wrap nav">
-    <div class="logo"><span class="dot">🥗</span> Diet AI</div>
+    <div class="logo">Diet AI</div>
     <nav class="nav-links">
       <a href="#planner">Plan</a><a href="#tracker-sec">Track</a><a href="#premium">Premium</a>
       <a href="#planner" class="btn btn-primary" style="padding:9px 16px;font-size:13.5px">Get my plan</a>
@@ -337,18 +402,47 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
 </header>
 
 <section class="hero">
-  <div id="orbWrap" aria-hidden="true"></div>
-  <div class="wrap stage">
-    <span class="pill"><span class="pulse"></span> 100% free · no sign-up · made for India 🇮🇳</span>
-    <h1>The diet plan that knows<br/><span class="hl" id="heroDish">your region's food</span></h1>
-    <p class="sub">Pick your part of India. Diet AI builds your exact calorie &amp; protein targets and a full day of <b style="color:var(--ink)">your</b> food — idli-sambar in the South, rajma-chawal in the North, macher jhol in the East. Private, in your browser.</p>
-    <div class="cta">
-      <a href="#planner" class="btn btn-primary">Build my free plan →</a>
-      <a href="#tracker-sec" class="btn btn-ghost">Track my food</a>
+  <div class="wrap stage hero-grid">
+    <div class="hero-copy">
+      <p class="namaste" aria-label="Hello, in the languages of India"><span lang="hi">नमस्ते</span><span lang="ta">வணக்கம்</span><span lang="bn">নমস্কার</span><span lang="te">నమస్కారం</span><span lang="kn">ನಮಸ್ಕಾರ</span><span lang="ml">നമസ്കാരം</span><span lang="gu">નમસ્તે</span><span lang="pa">ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ</span><span lang="or">ନମସ୍କାର</span><span lang="as">নমস্কাৰ</span></p>
+      <span class="pill"><span class="pulse"></span> 100% free · no sign-up · made for India 🇮🇳</span>
+      <h1>The diet plan that knows<br/><span class="hl" id="heroDish">your region's food</span></h1>
+      <p class="sub">Pick your part of India. Diet AI works out your calorie &amp; protein targets and builds a full day of <b style="color:var(--ink)">your</b> food — idli-sambar in the South, rajma-chawal in the North, macher jhol in the East. Private, in your browser.</p>
+      <div class="cta">
+        <a href="#planner" class="btn btn-primary">Build my free plan →</a>
+        <a href="#tracker-sec" class="btn btn-ghost">Track my food</a>
+      </div>
+      <div class="trust"><span>✅ No account</span><span>🔒 Data stays on your phone</span><span>🍛 Real Indian food</span></div>
     </div>
-    <div class="trust"><span>✅ No account</span><span>🔒 Data stays on your phone</span><span>🍛 Real Indian food</span></div>
-    <div class="ticker" aria-hidden="true"><div class="row" id="tickerRow"></div></div>
+    <div class="hero-art">
+      <svg viewBox="0 0 400 400" role="img" aria-label="A steel thali with rice, roti, dal, sabzi, curd and salad on a banana leaf">
+        <defs>
+          <radialGradient id="tSteel" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#fbfbfb"/><stop offset=".55" stop-color="#d9dde2"/><stop offset="1" stop-color="#a9b0b8"/></radialGradient>
+          <radialGradient id="tBowl" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f4f5f7"/><stop offset="1" stop-color="#9aa2ab"/></radialGradient>
+          <linearGradient id="tLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fa45e"/><stop offset="1" stop-color="#0d7a45"/></linearGradient>
+        </defs>
+        <path d="M22 236C4 120 96 22 214 18c112-4 176 78 168 184-8 108-92 184-196 182C98 382 34 318 22 236z" fill="url(#tLeaf)"/>
+        <path d="M60 330C150 250 250 130 352 70" fill="none" stroke="#bfe6c6" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+        <g fill="none" stroke="#bfe6c6" stroke-width="1.6" opacity=".4" stroke-linecap="round"><path d="M110 286c-14-30-30-52-56-70M160 240c-10-36-30-70-62-98M214 188c-6-40-22-78-52-112M270 134c0-34-10-62-30-90M130 268c34 8 62 24 84 50M184 216c40 6 76 24 104 56M240 160c42 4 82 22 112 52"/></g>
+        <circle cx="200" cy="204" r="150" fill="url(#tSteel)" stroke="#8d949c" stroke-width="2"/>
+        <circle cx="200" cy="204" r="134" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+        <circle cx="200" cy="204" r="131" fill="none" stroke="#9aa2ab" stroke-width="1" opacity=".7"/>
+        <!-- rice -->
+        <ellipse cx="200" cy="262" rx="62" ry="40" fill="#fffdf6" stroke="#e6dcc6" stroke-width="2"/>
+        <g fill="#e9dfc8"><ellipse cx="176" cy="252" rx="5" ry="2" transform="rotate(-20 176 252)"/><ellipse cx="204" cy="244" rx="5" ry="2" transform="rotate(15 204 244)"/><ellipse cx="226" cy="262" rx="5" ry="2" transform="rotate(-35 226 262)"/><ellipse cx="190" cy="276" rx="5" ry="2" transform="rotate(30 190 276)"/><ellipse cx="214" cy="280" rx="5" ry="2" transform="rotate(-10 214 280)"/><ellipse cx="166" cy="270" rx="5" ry="2" transform="rotate(40 166 270)"/></g>
+        <circle cx="200" cy="258" r="4" fill="#2f8f4e"/><circle cx="208" cy="266" r="3" fill="#2f8f4e"/>
+        <!-- roti -->
+        <g transform="rotate(-14 120 236)"><ellipse cx="118" cy="238" rx="44" ry="40" fill="#e9c58b" stroke="#c99a55" stroke-width="2"/><g fill="#b9823f" opacity=".75"><circle cx="104" cy="226" r="5"/><circle cx="130" cy="244" r="6"/><circle cx="112" cy="256" r="4"/><circle cx="134" cy="220" r="3.5"/><circle cx="96" cy="246" r="3"/></g></g>
+        <!-- katoris -->
+        <g><circle cx="128" cy="132" r="36" fill="url(#tBowl)" stroke="#858c94" stroke-width="1.5"/><circle cx="128" cy="132" r="28" fill="#f2b21d"/><circle cx="120" cy="126" r="4" fill="#c2410c" opacity=".8"/><circle cx="136" cy="138" r="3" fill="#c2410c" opacity=".8"/><path d="M118 140c6 4 14 4 20-1" stroke="#2f8f4e" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+        <g><circle cx="206" cy="106" r="36" fill="url(#tBowl)" stroke="#858c94" stroke-width="1.5"/><circle cx="206" cy="106" r="28" fill="#4c9a4a"/><g fill="#f6d04a"><rect x="194" y="96" width="9" height="9" rx="2"/><rect x="210" y="104" width="9" height="9" rx="2"/><rect x="198" y="112" width="8" height="8" rx="2"/></g><circle cx="214" cy="94" r="4" fill="#d94a2b"/></g>
+        <g><circle cx="282" cy="140" r="36" fill="url(#tBowl)" stroke="#858c94" stroke-width="1.5"/><circle cx="282" cy="140" r="28" fill="#fffef9"/><path d="M266 138c8-8 24-8 32 2" stroke="#e8e2d2" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="286" cy="148" r="2.5" fill="#c2410c" opacity=".7"/><circle cx="276" cy="130" r="2" fill="#2f8f4e"/></g>
+        <!-- salad -->
+        <g><circle cx="286" cy="232" r="15" fill="#f7c8d6" stroke="#b23a6a" stroke-width="2.5"/><circle cx="286" cy="232" r="7" fill="none" stroke="#b23a6a" stroke-width="1.5" opacity=".7"/><circle cx="304" cy="256" r="13" fill="#e7f3c5" stroke="#6fa23a" stroke-width="2.5"/><path d="M304 245v22M293 256h22" stroke="#6fa23a" stroke-width="1" opacity=".6"/><path d="M262 272l34 14a10 10 0 0 1-20 4z" fill="#f9e15b" stroke="#d2b21c" stroke-width="2" stroke-linejoin="round"/><path d="M252 300c12 6 26 4 36-8" stroke="#2f8f4e" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      </svg>
+    </div>
   </div>
+  <div class="wrap"><div class="ticker" aria-hidden="true"><div class="row" id="tickerRow"></div></div></div>
 </section>
 
 <div class="wrap">
@@ -361,7 +455,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
     <!-- PLANNER -->
     <div class="panel" data-panel="planner" id="panelPlanner" role="tabpanel" aria-labelledby="tabPlanner">
       <h2>Get your personalised plan</h2>
-      <p class="lead">Built on the Mifflin-St Jeor formula dietitians use — tuned to your goal, body, region and food preference.</p>
+      <p class="lead">Uses the Mifflin-St Jeor equation, a standard way to estimate calorie needs — tuned to your goal, body, region and food preference. Estimates, not medical advice.</p>
 
       <div style="margin-bottom:16px">
         <label id="lblRegion">Where in India do you eat?</label>
@@ -405,7 +499,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
 
       <div class="grid grid-3" style="margin-top:14px">
         <div><label for="age">Age (years)</label><input id="age" type="number" min="18" max="100" placeholder="28" value="28" inputmode="numeric"></div>
-        <div><label for="height">Height (cm)</label><input id="height" type="number" min="120" max="230" placeholder="170" value="170" inputmode="numeric"></div>
+        <div><label for="height">Height <span class="unit-t" role="group" aria-label="Height unit"><button type="button" id="uCm" class="on" aria-pressed="true" onclick="setHUnit('cm')">cm</button><button type="button" id="uFt" aria-pressed="false" onclick="setHUnit('ft')">ft</button></span></label><input id="height" type="number" min="120" max="230" placeholder="170" value="170" inputmode="numeric" aria-label="Height in centimetres"><div class="ftin" id="ftin" hidden><input id="hFt" type="number" min="3" max="7" value="5" inputmode="numeric" aria-label="Height, feet"><span>ft</span><input id="hIn" type="number" min="0" max="11" value="7" inputmode="numeric" aria-label="Height, inches"><span>in</span></div></div>
         <div><label for="weight">Weight (kg)</label><input id="weight" type="number" min="30" max="300" placeholder="72" value="72" inputmode="decimal"></div>
       </div>
 
@@ -419,25 +513,28 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
           <div class="lbl" id="rGoalLbl">calories per day</div>
         </div>
         <div class="rings">
-          <div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/><circle class="arc" cx="42" cy="42" r="36" fill="none" stroke="#5aa2ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 42 42)"/></svg><div class="rv2" id="rP" style="color:var(--p)">0g</div><div class="rn2">Protein</div></div>
-          <div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/><circle class="arc" cx="42" cy="42" r="36" fill="none" stroke="#ffb84d" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 42 42)"/></svg><div class="rv2" id="rC" style="color:var(--c)">0g</div><div class="rn2">Carbs</div></div>
-          <div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/><circle class="arc" cx="42" cy="42" r="36" fill="none" stroke="#ff6b81" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 42 42)"/></svg><div class="rv2" id="rF" style="color:var(--f)">0g</div><div class="rn2">Fat</div></div>
+          <div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="rgba(74,44,10,.1)" stroke-width="8"/><circle class="arc" cx="42" cy="42" r="36" fill="none" stroke="#1b5fc0" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 42 42)"/></svg><div class="rv2" id="rP" style="color:var(--p)">0g</div><div class="rn2">Protein</div></div>
+          <div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="rgba(74,44,10,.1)" stroke-width="8"/><circle class="arc" cx="42" cy="42" r="36" fill="none" stroke="#f08a1c" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 42 42)"/></svg><div class="rv2" id="rC" style="color:var(--c)">0g</div><div class="rn2">Carbs</div></div>
+          <div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="rgba(74,44,10,.1)" stroke-width="8"/><circle class="arc" cx="42" cy="42" r="36" fill="none" stroke="#d6455a" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 42 42)"/></svg><div class="rv2" id="rF" style="color:var(--f)">0g</div><div class="rn2">Fat</div></div>
         </div>
         <div class="bodyrow">
           <div class="bstat"><div class="v" id="rBMI">—</div><div class="n">Your BMI</div></div>
-          <div class="bstat"><div class="v" id="rHW" style="font-size:15px;padding-top:4px">—</div><div class="n">Healthy weight</div></div>
+          <div class="bstat"><div class="v" id="rHW" style="font-size:15px;padding-top:4px">—</div><div class="n">BMI 18.5–25 range</div></div>
           <div class="bstat"><div class="v" id="rWater" style="color:var(--w)">—</div><div class="n">Water / day</div></div>
         </div>
         <p class="hint" id="rNote"></p>
+        <div class="pace" id="rPace"></div>
 
         <h2 style="margin:22px 0 4px;font-size:18px" id="mealHead">🍽️ Your day, your region</h2>
         <p class="lead" style="margin-bottom:12px" id="mealSub">Matched to your region &amp; food preference — swap anything you like.</p>
         <div id="mealPlan"></div>
         <p class="hint" id="portionNote"></p>
+        <a href="#premium" class="btn btn-pay" id="weekCta" style="margin-top:12px">📅 See all 7 days + grocery list — Monday is free</a>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
           <button class="btn btn-ghost" onclick="sendToTracker()">📊 Load into tracker</button>
           <button class="btn btn-wa" onclick="sharePlan()">📲 WhatsApp</button>
+          <button class="btn btn-ghost" id="shareImgBtn" onclick="shareImage()" style="grid-column:1/-1">🖼️ Share my plan as an image</button>
         </div>
       </div>
     </div>
@@ -447,7 +544,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
       <h2>Today's dashboard</h2>
       <p class="lead">Food, water and weight in one place. Saved on your device automatically.</p>
 
-      <div style="background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div style="background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <label style="margin:0">Calorie target</label>
         <input id="targetCal" type="number" aria-label="Daily calorie target" style="width:110px" placeholder="2000" inputmode="numeric" oninput="saveTarget();renderTracker()">
         <span class="hint" style="margin:0">Generate a plan and it fills in automatically.</span>
@@ -497,17 +594,29 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
     <div id="premLocked">
       <span class="tag">🔥 THE PREMIUM PACK</span>
       <h2>Monday is on us.<br/>See it before you pay a rupee.</h2>
-      <p class="pl">This is your real Monday — built from <b id="premRegion" style="color:var(--ink)">your region's</b> everyday food, at your calorie target, with a protein top-up where the meals fall short. The other six days work the same way.</p>
+      <p class="pl">This is your real Monday — built from <b id="premRegion" style="color:var(--ink)">your region's</b> everyday food, sized to your calorie target, with a protein top-up where the meals fall short. The day total below includes the top-up. The other six days work the same way.</p>
       <div id="previewOut"></div>
       <ul>
-        <li>✅ <span><b>All 7 days</b> — region-matched, veg / egg / non-veg, on your calorie target with a daily protein top-up</span></li>
+        <li>✅ <span><b>All 7 days</b> — region-matched, veg / egg / non-veg, sized to your calories, with a daily protein top-up and each day's true total</span></li>
         <li>✅ <span><b>A real grocery list</b> — actual quantities in grams and kilos, sorted by aisle</span></li>
         <li>✅ <span><b>Print / save as PDF</b> — fridge, family, or your cook</span></li>
-        <li>✅ <span><b>Protein cheat-sheet</b> — the cheapest Indian protein per rupee</span></li>
+        <li>✅ <span><b>Protein cheat-sheet</b> — common Indian protein sources compared</span></li>
       </ul>
       <div class="price"><span class="new">₹99</span><span class="lp">ONE-TIME · NOT A SUBSCRIPTION</span></div>
-      <a class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#ffb84d,#ff8a3d);box-shadow:0 8px 28px rgba(255,184,77,.3);color:#241303" id="payBtn" href="https://pages.razorpay.com/dietai-premium" target="_blank" rel="noopener">⚡ Unlock all 7 days — ₹99</a>
-      <p class="paynote">28 meals planned · one shopping list · yours to print. Secure via Razorpay — UPI, cards, netbanking. You'll come back here unlocked.</p>
+      <button type="button" class="btn btn-pay" id="payBtn">⚡ Unlock all 7 days — ₹99</button>
+      <p class="paynote">Pay with GPay, PhonePe, Paytm or any UPI app — or card / netbanking. Secure Razorpay checkout opens right here, and your week unlocks as soon as the payment goes through.</p>
+      <div id="payStatus" class="paystatus" role="status" aria-live="polite" hidden></div>
+      <details class="restore" id="restoreBox">
+        <summary>Already paid? Restore your purchase</summary>
+        <div class="restore-in">
+          <label for="restoreId">Payment ID from your Razorpay receipt</label>
+          <div class="restore-row">
+            <input id="restoreId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="44">
+            <button type="button" class="btn btn-ghost" id="restoreBtn">Restore</button>
+          </div>
+          <p class="hint">It starts with <b>pay_</b> and is in the email or SMS Razorpay sent when you paid.</p>
+        </div>
+      </details>
     </div>
     <div id="premUnlocked" style="display:none">
       <span class="tag">⭐ PREMIUM UNLOCKED</span>
@@ -519,22 +628,37 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
       <div id="weekActions" style="display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
         <button class="btn btn-ghost" onclick="printPack()">🖨️ Print / PDF</button>
         <button class="btn btn-wa" onclick="shareWeek()">📲 WhatsApp</button>
+        <button class="btn btn-ghost" id="groShareBtn" onclick="shareGrocery()" style="grid-column:1/-1">🛒 Send the grocery list on WhatsApp</button>
       </div>
       <div id="cheatSheet" style="margin-top:16px"></div>
       <div class="subcard" style="margin-top:16px">
         <b>🔑 Keep your access</b>
-        <p class="hint" style="margin-top:4px">Your unlock lives in this browser. If you clear your browsing data or switch phone, it's gone — unless you save your restore link now.</p>
+        <p class="hint" style="margin-top:4px">Your purchase is confirmed and saved in this browser. On a new phone, or after clearing your browser, use your restore link — or your payment ID <b id="payIdShow">—</b> under “Already paid?”.</p>
         <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="copyRestore()">📋 Copy my restore link</button>
       </div>
     </div>
   </div>
+
+  <section class="kitchens rv" id="kitchens">
+    <h2>One India, many kitchens</h2>
+    <p class="lead">Your plan is built from the food your home already cooks. Pick yours.</p>
+    <div class="kgrid">
+      <div class="kcard" style="--kc:#c2410c"><span class="ke" aria-hidden="true">🫓</span><h3>North</h3><div class="ks">Punjab · Delhi · UP · Haryana</div><div class="kd">Rajma-chawal, paneer paratha, chole, tandoori chicken.</div><div class="ka"><button type="button" data-kregion="north">Plan with this food</button><a href="/north-indian-diet-plan/">Read the guide</a></div></div>
+      <div class="kcard" style="--kc:#0d7a45"><span class="ke" aria-hidden="true">🥥</span><h3>South</h3><div class="ks">Tamil Nadu · Kerala · Karnataka · Andhra · Telangana</div><div class="kd">Idli-sambar, dosa, curd rice, ragi mudde, fish curry meals.</div><div class="ka"><button type="button" data-kregion="south">Plan with this food</button><a href="/south-indian-diet-plan/">Read the guide</a></div></div>
+      <div class="kcard" style="--kc:#1b5fc0"><span class="ke" aria-hidden="true">🐟</span><h3>East</h3><div class="ks">Bengal · Bihar · Odisha · Jharkhand</div><div class="kd">Macher jhol, litti-chokha, dal-bhaat, sattu, khichuri.</div><div class="ka"><button type="button" data-kregion="east">Plan with this food</button><a href="/east-indian-diet-plan/">Read the guide</a></div></div>
+      <div class="kcard" style="--kc:#d97706"><span class="ke" aria-hidden="true">🌶️</span><h3>West</h3><div class="ks">Gujarat · Maharashtra · Goa</div><div class="kd">Thepla, dhokla, misal, and more from the western kitchen.</div><div class="ka"><button type="button" data-kregion="west">Plan with this food</button><a href="/west-indian-diet-plan/">Read the guide</a></div></div>
+      <div class="kcard" style="--kc:#a16207"><span class="ke" aria-hidden="true">🌾</span><h3>Central</h3><div class="ks">Madhya Pradesh · Chhattisgarh</div><div class="kd">Poha, dal bafla, and everyday dal-roti done right.</div><div class="ka"><button type="button" data-kregion="central">Plan with this food</button><a href="/central-indian-diet-plan/">Read the guide</a></div></div>
+      <div class="kcard" style="--kc:#7c3aed"><span class="ke" aria-hidden="true">🍜</span><h3>North-East</h3><div class="ks">Assam to Sikkim, all eight states</div><div class="kd">Momos, thukpa, greens, fish and rice.</div><div class="ka"><button type="button" data-kregion="northeast">Plan with this food</button><a href="/north-east-indian-diet-plan/">Read the guide</a></div></div>
+      <div class="kcard all"><span class="ke" aria-hidden="true">🇮🇳</span><h3>A bit of everywhere</h3><div class="kd">Moved cities, or your family mixes kitchens? Pan-India plans pull from all of them — veg, egg or non-veg.</div><div class="ka"><button type="button" data-kregion="pan">Plan with Pan-India food</button><a href="/indian-diet-plan-for-weight-loss/">Read the guide</a></div></div>
+    </div>
+  </section>
 
   <section class="features rv" id="features">
     <h2>Why people use Diet AI</h2>
     <p class="lead">A real nutrition tool — not another locked-down app.</p>
     <div class="fcards">
       <div class="fcard"><div class="ic">🗺️</div><h3>Knows your region</h3><p>Idli in the South, thepla in the West, momos in the North-East. Plans built from what your kitchen already cooks.</p></div>
-      <div class="fcard"><div class="ic">🧮</div><h3>Honest numbers</h3><p>Mifflin-St Jeor + 1.8g protein/kg — the same formulas dietitians use. No fake "AI magic" overnight promises.</p></div>
+      <div class="fcard"><div class="ic">🧮</div><h3>Honest numbers</h3><p>Calories from the Mifflin-St Jeor equation, protein from your body weight, and every day's real total shown — including the top-up. Estimates, not overnight promises.</p></div>
       <div class="fcard"><div class="ic">🔒</div><h3>Private &amp; free, forever</h3><p>No account, no ads, no tracking cookies. Your weight, meals and logs are computed in your browser and never leave your device.</p></div>
     </div>
   </section>
@@ -543,16 +667,16 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
     <h2>Questions people ask</h2>
     <details><summary>Is it really free?</summary><div class="fa">Yes. The planner, tracker, water and weight logs are free forever. The optional Premium Pack (₹99 one-time) adds a full 7-day region-matched plan with a grocery list.</div></details>
     <details><summary>Will I have to eat boiled chicken and salads?</summary><div class="fa">No. Plans are built from your region's everyday meals — dal-roti, idli-sambar, macher jhol, thepla. Fat loss comes from portions and consistency, not exotic food.</div></details>
-    <details><summary>Where is my data stored?</summary><div class="fa">Your age, weight, height, plans, food log, water and weight history are stored only in your own browser and are never uploaded — we couldn't see them even if we wanted to. The one thing we do collect is anonymous usage counts (page views, which buttons get clicked, roughly where visitors came from) so we know which parts of the site are worth improving. No names, no personal data, no advertising trackers.</div></details>
-    <details><summary>How fast will I lose weight?</summary><div class="fa">The default deficit targets roughly 0.45 kg/week — the pace most dietitians consider sustainable. Slower is fine; consistency beats speed.</div></details>
+    <details><summary>Where is my data stored?</summary><div class="fa">Your age, weight, height, plans, food log, water and weight history are stored only in your own browser and are never uploaded — we couldn't see them even if we wanted to. The one thing we do collect is anonymous usage counts — page views, which buttons get clicked, the region, diet, goal and calorie target of a plan that was made, roughly where visitors came from, and any error the page runs into — so we know which parts of the site are worth improving. No names, no age, height or weight, no advertising trackers. If you buy the Premium Pack, Razorpay handles the payment; we keep only the payment ID and amount so your purchase can be confirmed and restored.</div></details>
+    <details><summary>How fast will I lose weight?</summary><div class="fa">The plan sets your calories about 500 kcal a day below your estimated maintenance. On paper that is roughly 0.45 kg a week, but real results vary from person to person and usually slow down over time. Slower is fine; consistency matters more than speed.</div></details>
   </section>
 </div>
 
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div class="logo" style="font-size:17px"><span class="dot" style="width:28px;height:28px;font-size:15px">🥗</span> Diet AI</div>
-      <div>© <span id="yr"></span> dietai.in · Made with care for healthier eating</div>
+      <div class="logo" style="font-size:17px">Diet AI</div>
+      <div>© <span id="yr"></span> dietai.in · Made with care for healthier eating · <a href="/policies/">Terms, privacy &amp; delivery</a></div>
     </div>
     <nav class="guides" aria-label="Diet plans by region">
       <b>Diet plans by region:</b>
@@ -563,6 +687,15 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
       <a href="/west-indian-diet-plan/">Gujarati &amp; Maharashtrian</a>
       <a href="/central-indian-diet-plan/">Madhya Pradesh</a>
       <a href="/north-east-indian-diet-plan/">North-East</a>
+    </nav>
+    <nav class="guides" aria-label="Diet plans by calories">
+      <b>Diet plans by calories:</b>
+      <a href="/1200-calorie-indian-diet-plan/">1,200 kcal</a>
+      <a href="/1500-calorie-indian-diet-plan/">1,500 kcal</a>
+      <a href="/1800-calorie-indian-diet-plan/">1,800 kcal</a>
+      <a href="/2000-calorie-indian-diet-plan/">2,000 kcal</a>
+      <a href="/vegetarian-indian-diet-plan/">Vegetarian</a>
+      <a href="/indian-diet-plan-for-weight-gain/">Weight gain</a>
     </nav>
     <p class="disc">Diet AI provides general nutrition estimates for educational purposes only and is not medical advice. Calorie and macro figures are approximations. Consult a qualified doctor or registered dietitian before making significant changes to your diet, especially if you are pregnant, under 18, or managing a health condition.</p>
   </div>
@@ -652,9 +785,17 @@ try{
   var qp=new URLSearchParams(location.search);
   var qr=qp.get('region');if(qr&&REGIONS[qr]){region=qr;try{localStorage.setItem('dietai_region',qr);}catch(e){}}
   var qd=qp.get('diet');if(qd==='veg'||qd==='egg'||qd==='nonveg')diet=qd;
+  var qg=qp.get('goal');if(qg==='lose'||qg==='maintain'||qg==='gain')goal=qg;
 }catch(e){}
 var lastPlan=null;
 try{lastPlan=JSON.parse(localStorage.getItem('dietai_plan')||'null');}catch(e){lastPlan=null;}
+
+/* ---------- region cards lower on the page: same as tapping the picker ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-kregion]');if(!b)return;
+  var t=document.querySelector('#regionSeg button[data-region="'+b.dataset.kregion+'"]');if(t)t.click();
+  var pl=$('planner');if(pl)pl.scrollIntoView({behavior:'smooth',block:'start'});
+});
 
 /* ---------- region picker ---------- */
 (function(){
@@ -682,15 +823,23 @@ function wireSeg(segId,attr,setter){document.querySelectorAll('#'+segId+' button
 wireSeg('goalSeg','goal',function(v){goal=v;});
 wireSeg('sexSeg','sex',function(v){sex=v;});
 wireSeg('dietSeg','diet',function(v){diet=v;});
-/* reflect a diet passed in from a guide page (markup defaults to Veg) */
+/* reflect a diet or goal passed in from a guide page (markup defaults to Veg, Lose fat) */
 document.querySelectorAll('#dietSeg button').forEach(function(b){
   var on=b.dataset.diet===diet;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+document.querySelectorAll('#goalSeg button').forEach(function(b){
+  var on=b.dataset.goal===goal;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
 
 /* ---------- planner ---------- */
 /* region and diet are passed in, never written back. Rebuilding a saved plan
    (the free preview, the paid week, the share text) used to assign the saved
    plan's region/diet to these globals, which desynced them from the buttons on
    screen: a returning visitor saw "Veg" highlighted and got a non-veg plan. */
+/* "Swap dish": one offset per meal slot (breakfast, lunch, dinner, snack), added to the
+   day index when a dish is picked. It is saved with the plan and read by buildDay, so the
+   free Monday, the share text and the paid week all show the same swapped dishes.
+   All zeros = the plan exactly as before. */
+var swapOff=(lastPlan&&Array.isArray(lastPlan.sw)&&lastPlan.sw.length===4)?lastPlan.sw.map(function(n){return Math.abs(parseInt(n,10))||0;}):[0,0,0,0];
+function slotCount(slotArr,dt){var tags=allowedTags(dt);var n=slotArr.filter(function(m){return tags.indexOf(m.g)>=0;}).length;return n||slotArr.filter(function(m){return m.g==='v';}).length;}
 function allowedTags(dt){dt=dt||diet;return dt==='veg'?['v']:dt==='egg'?['v','e']:['v','e','n'];}
 function pickMeal(slotArr,dayIdx,preferProtein,dt){
   var tags=allowedTags(dt);
@@ -704,19 +853,98 @@ function pickMeal(slotArr,dayIdx,preferProtein,dt){
   if(preferProtein){ok=ok.slice().sort(function(a,b){return b.p-a.p;});return ok[dayIdx%ok.length];}
   return ok[dayIdx%ok.length];
 }
+function clampScale(s){return Math.max(.75,Math.min(1.35,s));}
+function mealSums(meals,scale){var k=0,p=0;meals.forEach(function(m){k+=Math.round(m[2].k*scale);p+=Math.round(m[2].p*scale);});return {k:k,p:p};}
+/* Size the meals so that meals + protein top-up land on the calorie target. The top-up
+   depends on how much protein the (resized) meals give, so settle the two together,
+   then cap the top-up to whatever calories are left (+3% slack for rounding). */
+function fitDay(meals,baseK,target,protein,dt){
+  var scale=clampScale(target/baseK),s,tu;
+  for(var i=0;i<8;i++){
+    s=mealSums(meals,scale);
+    tu=topUp(protein-s.p,dt);
+    var next=clampScale((target-(tu?tu.kcal:0))/baseK);
+    if(Math.abs(next-scale)<0.002){scale=next;break;}
+    scale=next;
+  }
+  s=mealSums(meals,scale);
+  tu=topUp(protein-s.p,dt,Math.round(target*1.03)-s.k);
+  return {scale:scale,tu:tu,mealK:s.k,mealP:s.p,totK:s.k+(tu?tu.kcal:0),totP:s.p+(tu?tu.got:0)};
+}
 function buildDay(dayIdx,target,protein,rg,dt){
   var R=REGIONS[rg||region].meals,highP=protein>=100;
-  var meals=[["Breakfast","🌅",pickMeal(R.B,dayIdx,false,dt)],["Lunch","☀️",pickMeal(R.L,dayIdx,highP,dt)],["Dinner","🌙",pickMeal(R.D,dayIdx+1,highP,dt)],["Snack","🍎",pickMeal(R.S,dayIdx,highP,dt)]];
+  var so=swapOff;
+  var meals=[["Breakfast","🌅",pickMeal(R.B,dayIdx+so[0],false,dt)],["Lunch","☀️",pickMeal(R.L,dayIdx+so[1],highP,dt)],["Dinner","🌙",pickMeal(R.D,dayIdx+1+so[2],highP,dt)],["Snack","🍎",pickMeal(R.S,dayIdx+so[3],highP,dt)]];
   var k=0,p=0;meals.forEach(function(m){k+=m[2].k;p+=m[2].p;});
-  var scale=Math.max(.75,Math.min(1.35,target/k));
-  return {meals:meals,k:k,p:p,scale:scale};
+  var f=fitDay(meals,k,target,protein,dt||diet);
+  var ex=extraFor(target,target-f.totK);
+  /* k/p: the dishes as described. mealK/mealP: as portioned. totK/totP: with the top-up and any extra. */
+  return {meals:meals,k:k,p:p,scale:f.scale,tu:f.tu,ex:ex,mealK:f.mealK,mealP:f.mealP,totK:f.totK+(ex?ex.kcal:0),totP:f.totP+(ex?ex.got:0),target:target,protein:protein};
 }
 /* The planner's formulas (Mifflin-St Jeor, a fixed deficit) are adult formulas;
    the disclaimer already sends under-18s to a doctor. One constant to change. */
 var MIN_AGE=18;
 function markField(id,msg){var el=$(id);if(el){el.setAttribute('aria-invalid','true');el.focus();}toast(msg);}
 function fieldOk(id,v,lo,hi,msg){if(v<lo||v>hi){markField(id,msg);return false;}return true;}
+/* Height in feet and inches: most people here know "5 ft 7", not "170 cm". The cm box
+   stays the single source of truth; the ft/in boxes just fill it in. */
+var hUnit='cm';
+function ftInToCm(){var f=parseFloat($('hFt').value)||0,i=parseFloat($('hIn').value)||0;return Math.round(f*30.48+i*2.54);}
+function setHUnit(u){
+  if(u===hUnit)return;
+  if(u==='ft'){var cm=parseFloat($('height').value)||170,tot=Math.round(cm/2.54);$('hFt').value=Math.floor(tot/12);$('hIn').value=tot%12;}
+  else{$('height').value=ftInToCm();}
+  hUnit=u;
+  $('height').hidden=(u==='ft');$('ftin').hidden=(u!=='ft');
+  var hg=$('height').closest('.grid-3');if(hg)hg.classList.toggle('ftm',u==='ft');
+  $('uCm').classList.toggle('on',u==='cm');$('uFt').classList.toggle('on',u==='ft');
+  $('uCm').setAttribute('aria-pressed',u==='cm');$('uFt').setAttribute('aria-pressed',u==='ft');
+  try{localStorage.setItem('dietai_hunit',u);}catch(e){}
+}
+try{if(localStorage.getItem('dietai_hunit')==='ft')setHUnit('ft');}catch(e){}
+/* Draws the free day from the saved plan. Used by generatePlan and by Swap dish. */
+function renderDayPlan(){
+  if(!lastPlan)return;
+  var target=lastPlan.target,protein=lastPlan.protein,rg=lastPlan.region,dt=lastPlan.diet,R=REGIONS[rg].meals,slots=[R.B,R.L,R.D,R.S];
+  var day=buildDay(0,target,protein,rg,dt);
+  var host=$('mealPlan'),html='';
+  day.meals.forEach(function(m,i){
+    var sk=Math.round(m[2].k*day.scale),sp=Math.round(m[2].p*day.scale);
+    html+='<div class="meal" style="animation-delay:'+(i*90)+'ms"><div class="ic">'+m[1]+'</div><div><div class="mt">'+esc(m[0])+' — '+esc(m[2].t)+'</div><div class="mi">'+esc(m[2].d)+'</div>'+(slotCount(slots[i],dt)>1?'<button type="button" class="swap" onclick="swapMeal('+i+')" aria-label="Swap '+esc(m[0]).toLowerCase()+' for another dish">↻ Swap dish</button>':'')+'</div><div class="mk">'+sk+' kcal<br><span style="color:var(--p)">'+sp+'g P</span></div></div>';
+  });
+  var tu=day.tu;
+  if(tu)html+='<div class="meal" style="animation-delay:400ms;border-color:rgba(90,162,255,.35)"><div class="ic" style="background:rgba(90,162,255,.14)">➕</div><div><div class="mt">Protein top-up</div><div class="mi">'+esc(topUpText(tu))+'</div></div><div class="mk" style="color:var(--p)">'+(tu.kcal?tu.kcal+' kcal<br>':'')+'+'+tu.got+'g P</div></div>';
+  var ex=day.ex;
+  if(ex)html+='<div class="meal" style="animation-delay:460ms;border-color:rgba(255,184,77,.35)"><div class="ic" style="background:rgba(255,184,77,.14)">🥛</div><div><div class="mt">Extra to reach your target</div><div class="mi">'+esc(ex.combo.join(' + '))+' — eat it as a snack or with any meal</div></div><div class="mk">'+ex.kcal+' kcal<br><span style="color:var(--p)">+'+ex.got+'g P</span></div></div>';
+  host.innerHTML=html+dayTotalHTML(day);
+  $('mealHead').textContent='🍽️ Your day — '+REGIONS[rg].n+(rg==='pan'?'':' India')+' style';
+  var pct=Math.round(Math.abs(1-day.scale)*100),withs=[];
+  if(tu&&tu.kcal)withs.push('the protein top-up');if(ex)withs.push('the extra');
+  $('portionNote').textContent=day.scale.toFixed(2)==='1.00'?'Portions as described hit your target'+(withs.length?', with '+withs.join(' and ')+' counted':'')+'.':
+    'Portions scaled ×'+day.scale.toFixed(2)+' so the day'+(withs.length?', with '+withs.join(' and ')+',':'')+' fits your '+target.toLocaleString()+' kcal target — eat about '+pct+'% '+(day.scale<1?'less':'more')+' rice/roti than written.';
+}
+function swapMeal(i){
+  if(!lastPlan)return;
+  var R=REGIONS[lastPlan.region].meals,n=slotCount([R.B,R.L,R.D,R.S][i],lastPlan.diet);
+  if(n<2)return;
+  swapOff[i]=(swapOff[i]+1)%n;
+  lastPlan.sw=swapOff.slice();
+  try{localStorage.setItem('dietai_plan',JSON.stringify(lastPlan));}catch(e){}
+  renderDayPlan();
+  renderPremium();
+  /* Someone who already unlocked the week sees it rebuilt with the swapped dish too. */
+  if(isPremium()&&lastWeek)buildWeek(true);
+  var b=document.querySelectorAll('#mealPlan .swap');if(b[i])b[i].focus({preventScroll:true});
+}
 function generatePlan(){
+  if(hUnit==='ft'){
+    ['hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
+    var fs=$('hFt').value.trim(),is=$('hIn').value.trim(),fv=Number(fs),iv=is===''?0:Number(is);
+    /* "5.7" is how many people write 5 ft 7; taken as 5.7 feet it would be 174 cm, not 170. Ask, don't guess. */
+    if(fs===''||!(fv%1===0)||fv<3||fv>7){markField('hFt','Enter feet as a whole number in the first box and inches in the second, e.g. 5 and 7.');return;}
+    if(!(iv%1===0)||iv<0||iv>11){markField('hIn','Inches should be a whole number from 0 to 11.');return;}
+    $('height').value=ftInToCm();
+  }
   var age=parseFloat($('age').value),h=parseFloat($('height').value),w=parseFloat($('weight').value);
   var act=parseFloat($('activity').value)||1.375;
   ['age','height','weight'].forEach(function(id){$(id).removeAttribute('aria-invalid');}); /* only the field at fault stays red */
@@ -728,27 +956,34 @@ function generatePlan(){
   if(!fieldOk('age',age,MIN_AGE,100,age<MIN_AGE
       ?"Diet AI's calorie formulas are for adults. If you're under 18, please ask a doctor or dietitian — growing bodies need different targets."
       :'Please enter an age between 18 and 100.'))return;
-  if(!fieldOk('height',h,120,230,'Height looks off — enter it in centimetres, e.g. 170.'))return;
+  if(hUnit==='ft'){if(h<120||h>230){markField('hFt','Height looks off — check the feet and inches, e.g. 5 ft 7 in.');return;}}
+  else if(!fieldOk('height',h,120,230,'Height looks off — enter it in centimetres, e.g. 170.'))return;
   if(!fieldOk('weight',w,30,300,'Weight looks off — enter it in kilograms, e.g. 72.'))return;
   var bmiChk=w/Math.pow(h/100,2);
   if(bmiChk<12||bmiChk>80){markField('weight','Those height and weight numbers don\'t fit together — please check both.');return;}
   var bmr=10*w+6.25*h-5*age+(sex==='male'?5:-161);
   var tdee=bmr*act,target=tdee,lbl="calories to maintain";
-  if(goal==='lose'){target=tdee-500;lbl="calories/day to lose fat (~0.45 kg/week)";}
-  if(goal==='gain'){target=tdee+300;lbl="calories/day to build muscle";}
+  if(goal==='lose'){target=tdee-500;lbl="calories/day for fat loss (about 500 below maintenance)";}
+  if(goal==='gain'){target=tdee+300;lbl="calories/day for muscle gain (about 300 above maintenance, with training)";}
   var floor=sex==='male'?1500:1200,floored=false;
   if(target<floor){target=floor;floored=true;}
   target=Math.round(target/10)*10;
   var bmi=w/Math.pow(h/100,2);
   /* Protein is set per kg of ADJUSTED body weight, not scale weight. Fat mass
-     needs very little protein, so 1.8g/kg of a 110kg body asks for ~200g/day —
-     unreachable, and it squeezes carbs down to nothing. Above BMI 25 we count
-     the weight at BMI 25 plus 40% of the excess (the standard adjusted-body-
-     weight correction), then cap protein at 35% of calories so the split stays
-     something a person can actually eat. */
+     needs very little protein, so a per-kg target on a 110kg body asks for far
+     more than anyone eats and squeezes carbs down to nothing. Above BMI 25 we
+     count the weight at BMI 25 plus 40% of the excess (the standard adjusted-
+     body-weight correction), then cap protein at 35% of calories so the split
+     stays something a person can actually eat.
+     PROTEIN_PER_KG was 1.8 until Nov 2026. The ISSN position stand on diets for
+     body-weight reduction puts 1.2–1.6 g/kg as right for the general population
+     (1.6–2.2 with resistance training); 1.8 sat above that, and once the top-up's
+     calories were counted it was out of reach on almost every fat-loss day.
+     1.6 is the top of the general range. ICMR-NIN's RDA is 0.83 g/kg. */
+  var PROTEIN_PER_KG=1.6;
   var refW=w;
   if(bmi>25){var idealW=25*Math.pow(h/100,2);refW=idealW+0.4*(w-idealW);}
-  var protein=Math.round(1.8*refW);
+  var protein=Math.round(PROTEIN_PER_KG*refW);
   protein=Math.min(protein,Math.round(target*0.35/4));
   protein=Math.max(protein,Math.round(1.2*refW));
   var fat=Math.round((target*0.25)/9);
@@ -765,23 +1000,14 @@ function generatePlan(){
   $('rBMI').textContent=bmi.toFixed(1);
   $('rHW').textContent=hwLo+'–'+hwHi+' kg';
   $('rWater').textContent=waterL.toFixed(2).replace(/\.?0+$/,'')+' L';
-  $('rNote').innerHTML="Estimated maintenance: <b>"+Math.round(tdee).toLocaleString()+" kcal</b>. BMI is a rough screen, not a diagnosis."+(floored?" We raised your target to a safe minimum of "+floor+" kcal — going lower isn't recommended.":"");
+  $('rNote').innerHTML="Estimated maintenance: <b>"+Math.round(tdee).toLocaleString()+" kcal</b>. BMI is a rough screen, not a diagnosis."+(floored?" We raised your target to "+floor+" kcal, the lowest this planner goes. For a lower target, talk to a doctor or registered dietitian.":"");
 
-  var day=buildDay(0,target,protein);
-  var host=$('mealPlan');host.innerHTML='';
-  var dayP=0;
-  day.meals.forEach(function(m,i){
-    var sk=Math.round(m[2].k*day.scale),sp=Math.round(m[2].p*day.scale);dayP+=sp;
-    host.innerHTML+='<div class="meal" style="animation-delay:'+(i*90)+'ms"><div class="ic">'+m[1]+'</div><div><div class="mt">'+esc(m[0])+' — '+esc(m[2].t)+'</div><div class="mi">'+esc(m[2].d)+'</div></div><div class="mk">'+sk+' kcal<br><span style="color:var(--p)">'+sp+'g P</span></div></div>';
-  });
-  var tu=topUp(protein-dayP,diet);
-  if(tu)host.innerHTML+='<div class="meal" style="animation-delay:400ms;border-color:rgba(90,162,255,.35)"><div class="ic" style="background:rgba(90,162,255,.14)">➕</div><div><div class="mt">Protein top-up</div><div class="mi">'+esc(topUpText(tu))+'</div></div><div class="mk" style="color:var(--p)">'+(dayP+tu.got)+'g P<br>total</div></div>';
-  $('mealHead').textContent='🍽️ Your day — '+REGIONS[region].n+(region==='pan'?'':' India')+' style';
-  var pct=Math.round(Math.abs(1-day.scale)*100);
-  $('portionNote').textContent=day.scale.toFixed(2)==='1.00'?'Portions shown hit your target as-is.':'Portions scaled ×'+day.scale.toFixed(2)+' to fit your '+target.toLocaleString()+' kcal target — adjust rice/roti up or down ~'+pct+'%.';
-
-  lastPlan={target:target,protein:protein,carbs:carbs,fat:fat,water:waterL,region:region,diet:diet,w:w};
+  /* A new region or food preference starts from the default dishes again. */
+  if(!lastPlan||lastPlan.region!==region||lastPlan.diet!==diet)swapOff=[0,0,0,0];
+  $('rPace').textContent=(goal==='lose'&&bmiChk<18.5)?'Your BMI is already under 18.5, so losing more weight is not advised. Try the Maintain or Build muscle goal, and check with a doctor if you are unsure.':(goal==='lose'&&!floored)?'On paper, 500 kcal a day below maintenance is roughly 0.4 to 0.5 kg a week. Real results vary and usually slow down, so judge it over 3 to 4 weeks, not days.':((goal==='gain'&&!floored)?'On paper, 300 kcal a day above maintenance is roughly 0.25 kg a week. Pair it with strength training.':'');
+  lastPlan={target:target,protein:protein,carbs:carbs,fat:fat,water:waterL,region:region,diet:diet,w:w,sw:swapOff.slice()};
   try{localStorage.setItem('dietai_plan',JSON.stringify(lastPlan));}catch(e){}
+  renderDayPlan();
   $('planResults').classList.add('show');
   $('planResults').scrollIntoView({behavior:'smooth',block:'nearest'});
   renderWater();
@@ -791,9 +1017,12 @@ function generatePlan(){
 function planText(){
   if(!lastPlan)return'';
   var day=buildDay(0,lastPlan.target,lastPlan.protein,lastPlan.region,lastPlan.diet);
-  var lines=['🥗 *My Diet AI plan* ('+REGIONS[lastPlan.region].n+', '+(lastPlan.diet==='veg'?'veg':lastPlan.diet==='egg'?'veg+egg':'non-veg')+')',
+  var lines=['*My Diet AI plan* ('+REGIONS[lastPlan.region].n+', '+(lastPlan.diet==='veg'?'veg':lastPlan.diet==='egg'?'veg+egg':'non-veg')+')',
    '🎯 '+lastPlan.target.toLocaleString()+' kcal · '+lastPlan.protein+'g protein · '+lastPlan.water+'L water',''];
   day.meals.forEach(function(m){lines.push(m[1]+' *'+m[0]+'*: '+m[2].t+' — '+m[2].d+' ('+Math.round(m[2].k*day.scale)+' kcal)');});
+  if(day.tu&&day.tu.combo.length)lines.push('➕ *Protein top-up*: '+day.tu.combo.join(' + ')+' ('+day.tu.kcal+' kcal)');
+  if(day.ex)lines.push('🥛 *Extra to reach your target*: '+day.ex.combo.join(' + ')+' ('+day.ex.kcal+' kcal)');
+  lines.push('📊 Day total: '+day.totK.toLocaleString()+' kcal · '+day.totP+'g protein');
   lines.push('','Get yours free → https://dietai.in/?utm_source=whatsapp');
   return lines.join('\n');
 }
@@ -801,6 +1030,59 @@ function sharePlan(){
   if(!lastPlan){toast('Generate a plan first!');return;}
   logEv('share_plan',{region:lastPlan.region});
   window.open('https://wa.me/?text='+encodeURIComponent(planText()),'_blank');
+}
+/* A picture travels further than text on WhatsApp and Instagram: the free Monday drawn
+   as a 1080x1350 card with the real numbers, shared through the phone's share sheet where
+   the browser supports sharing files, otherwise saved as a PNG. Nothing leaves the phone
+   unless the person shares it. */
+function planImage(){
+  var day=buildDay(0,lastPlan.target,lastPlan.protein,lastPlan.region,lastPlan.diet);
+  var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+  var x=c.getContext('2d'),F='system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+  x.fillStyle='#fff8ee';x.fillRect(0,0,W,H);
+  var g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#f08a1c');g.addColorStop(1,'#0d7a45');
+  x.fillStyle=g;x.fillRect(0,0,W,14);
+  function txt(t,px,y,col,weight,maxW){x.font=(weight||700)+' '+px+'px '+F;x.fillStyle=col||'#2b1a0c';
+    var words=String(t).split(' '),line='',lines=[];
+    words.forEach(function(w){var test=line?line+' '+w:w;if(x.measureText(test).width>(maxW||W-144)&&line){lines.push(line);line=w;}else line=test;});
+    if(line)lines.push(line);lines.slice(0,2).forEach(function(l,i){x.fillText(l,72,y+i*px*1.25);});return y+lines.slice(0,2).length*px*1.25;}
+  var y=txt('My Diet AI plan',64,124,'#2b1a0c',800);
+  y=txt(REGIONS[lastPlan.region].n+(lastPlan.region==='pan'?'':' India')+' · '+(lastPlan.diet==='veg'?'Vegetarian':lastPlan.diet==='egg'?'Veg + egg':'Non-vegetarian'),34,y+4,'#6a5644',600);
+  x.font='800 84px '+F;x.fillStyle='#0d7a45';x.fillText(lastPlan.target.toLocaleString()+' kcal',72,y+96);
+  y=txt(lastPlan.protein+' g protein · '+lastPlan.water+' L water a day',34,y+148,'#1b5fc0',700);
+  y+=26;x.fillStyle='rgba(74,44,10,.14)';x.fillRect(72,y,W-144,2);y+=24;
+  var rows=day.meals.map(function(m){return [m[0],m[2].t,Math.round(m[2].k*day.scale)];});
+  if(day.tu&&day.tu.kcal)rows.push(['Top-up',day.tu.combo.join(' + '),day.tu.kcal]);
+  if(day.ex)rows.push(['Extra',day.ex.combo.join(' + '),day.ex.kcal]);
+  /* rows share the space between the header and the day total, so 4 to 6 rows always fit */
+  var bottom=H-150-96,rowH=Math.min(128,Math.floor((bottom-y)/rows.length)),lab=Math.round(rowH*0.24),dish=Math.round(rowH*0.31);
+  function fit(t,px){x.font='700 '+px+'px '+F;if(x.measureText(t).width<=W-144)return t;
+    while(t.length>1&&x.measureText(t+'…').width>W-144)t=t.slice(0,-1);return t+'…';}
+  rows.forEach(function(r){
+    var by=y+lab+Math.round(rowH*0.12);
+    x.font='700 '+lab+'px '+F;x.fillStyle='#6a5644';x.fillText(r[0].toUpperCase(),72,by);
+    var k=r[2]+' kcal';x.fillStyle='#0d7a45';x.fillText(k,W-72-x.measureText(k).width,by);
+    var t=fit(r[1],dish);x.fillStyle='#2b1a0c';x.fillText(t,72,by+Math.round(dish*1.3));
+    y+=rowH;
+  });
+  x.fillStyle='rgba(74,44,10,.14)';x.fillRect(72,y+8,W-144,2);
+  x.font='800 38px '+F;x.fillStyle='#2b1a0c';x.fillText('Day total',72,y+64);
+  var tot=day.totK.toLocaleString()+' kcal · '+day.totP+' g protein';x.fillStyle='#0d7a45';x.fillText(tot,W-72-x.measureText(tot).width,y+64);
+  x.fillStyle='#0d7a45';x.fillRect(0,H-150,W,150);
+  x.font='800 46px '+F;x.fillStyle='#ffffff';x.fillText('Get yours free → dietai.in',72,H-60);
+  return new Promise(function(res,rej){c.toBlob(function(b){b?res(b):rej(new Error('no image'));},'image/png');});
+}
+function shareImage(){
+  if(!lastPlan){toast('Generate a plan first!');return;}
+  logEv('share_plan',{region:lastPlan.region,as:'image'});
+  planImage().then(function(blob){
+    var file;try{file=new File([blob],'dietai-plan.png',{type:'image/png'});}catch(e){file=null;}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      return navigator.share({files:[file],text:'My Diet AI plan — get yours free: https://dietai.in/?utm_source=image'}).catch(function(e){if(!e||e.name!=='AbortError')throw e;});
+    }
+    var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='dietai-plan.png';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1500);toast('Image saved — share it anywhere 📸');
+  }).catch(function(){toast('Could not make the image on this phone — try the WhatsApp button instead.');});
 }
 function sendToTracker(){
   if(lastPlan){$('targetCal').value=lastPlan.target;saveTarget();}
@@ -836,7 +1118,18 @@ function autofill(){
   if(fd){$('fCal').value=fd.k;$('fProt').value=fd.p;}
 }
 function saveTarget(){localStorage.setItem('dietai_target',$('targetCal').value||'');}
+/* "Today" was worked out once, when the page loaded. A phone keeps a tab open for days, so
+   yesterday's food and water carried on into today until the page was reloaded. Every
+   tracker action now checks the date first, and so does coming back to the tab. */
+function rollDay(){
+  var now=new Date().toLocaleDateString();
+  if(now===todayStr)return false;
+  todayStr=now;foods=[];waterN=0;
+  try{localStorage.setItem('dietai_day',todayStr);localStorage.setItem('dietai_foods','[]');saveWater();}catch(e){}
+  return true;
+}
 function addFood(){
+  rollDay();
   var n=$('fName').value.trim();
   var k=parseInt($('fCal').value,10)||0,p=parseInt($('fProt').value,10)||0;
   if(!n||k<=0){toast('Enter a food name and its calories.');return;}
@@ -849,6 +1142,7 @@ function addFood(){
 function delFood(id){foods=foods.filter(function(f){return f.id!==id;});localStorage.setItem('dietai_foods',JSON.stringify(foods));renderTracker();}
 function clearDay(){if(confirm("Clear all of today's entries?")){foods=[];localStorage.setItem('dietai_foods','[]');renderTracker();}}
 function renderTracker(){
+  rollDay();
   var totK=0,totP=0;foods.forEach(function(f){totK+=(+f.k||0);totP+=(+f.p||0);});
   var tgt=parseInt($('targetCal').value,10)||0;
   $('sCal').textContent=totK.toLocaleString();
@@ -861,7 +1155,7 @@ function renderTracker(){
   else{bar.style.width='0%';wrap.classList.remove('over');$('calBarLbl').textContent='Add a target to see your progress.';}
   var log=$('log');
   if(!foods.length){log.innerHTML='<div class="empty">No food logged yet today. Add your first item above 🍽️</div>';return;}
-  log.innerHTML=foods.map(function(f){return '<div class="log-item"><div><div class="nm">'+esc(f.n)+'</div><div class="meta">'+(+f.k||0)+' kcal · '+(+f.p||0)+'g protein</div></div><div class="k">'+(+f.k||0)+'</div><button class="del" onclick="delFood('+(+f.id||0)+')">×</button></div>';}).join('');
+  log.innerHTML=foods.map(function(f){return '<div class="log-item"><div><div class="nm">'+esc(f.n)+'</div><div class="meta">'+(+f.k||0)+' kcal · '+(+f.p||0)+'g protein</div></div><div class="k">'+(+f.k||0)+'</div><button class="del" aria-label="Remove '+esc(f.n)+'" onclick="delFood('+(+f.id||0)+')">×</button></div>';}).join('');
 }
 
 /* ---------- water (dietai_water) — defensive: accepts number or {date,n} ---------- */
@@ -883,7 +1177,7 @@ function renderWater(){
   host.innerHTML=html;
   $('waterLbl').textContent='— '+(waterN*0.25).toFixed(2).replace(/\.?0+$/,'')+' L of '+(g*0.25)+' L'+(waterN>=g?' ✅ done!':'');
 }
-function tapWater(i){waterN=(i<waterN)?i:i+1;saveWater();renderWater();}
+function tapWater(i){if(rollDay())renderTracker();waterN=(i<waterN)?i:i+1;saveWater();renderWater();}
 
 /* ---------- weight (dietai_weightlog) — defensive: accepts array of {d,w} or numbers ---------- */
 function loadWeights(){
@@ -896,6 +1190,7 @@ function loadWeights(){
 }
 var weights=loadWeights();
 function logWeight(){
+  rollDay(); /* a weight logged after midnight in an old tab belongs to the new day */
   var v=parseFloat($('wIn').value);
   if(!v||v<20||v>400){toast('Enter a weight between 20 and 400 kg.');return;}
   var last=weights[weights.length-1];
@@ -913,110 +1208,428 @@ function renderWeight(){
   ws.forEach(function(p){if(p.w<min)min=p.w;if(p.w>max)max=p.w;});
   if(max-min<1){var mid=(max+min)/2;min=mid-0.5;max=mid+0.5;}
   var pts=ws.map(function(p,i){var x=8+i*(284/Math.max(1,ws.length-1));var y=48-((p.w-min)/(max-min))*40;return x.toFixed(1)+','+y.toFixed(1);}).join(' ');
-  svg.innerHTML='<polyline points="'+pts+'" fill="none" stroke="#34e58c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  svg.innerHTML='<polyline points="'+pts+'" fill="none" stroke="#0d7a45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
   var first=ws[0].w,delta=(last.w-first).toFixed(1);
   $('wHint').textContent='Latest: '+last.w+' kg · '+(delta<=0?'':'+')+delta+' kg over last '+ws.length+' entries.';
 }
 
-/* ---------- premium (dietai_premium + ?premium=unlocked) ---------- */
-function isPremium(){try{return localStorage.getItem('dietai_premium')==='1';}catch(e){return false;}}
+/* ---------- premium: unlock only after the server confirms the payment ----------
+   History: the pack used to unlock from a URL — Razorpay's payment page sent buyers to
+   /?premium=unlocked and this script believed it. Anyone who typed that address got the
+   pack free, the "restore link" was that same universal URL, and the funnel counted a
+   sale every time the URL was opened.
+
+   Now: the Worker (worker/index.js, deployed as dietai-events) creates a Razorpay order,
+   Razorpay's own checkout opens on this page, and after paying the Worker checks
+   Razorpay's signature and the payment, then hands back a signed unlock token. Only that
+   token unlocks. A typed URL does nothing.
+
+   Honest limit: the 7-day plan is still built in the browser, so someone editing this
+   script in devtools could get round it. Closing that means building the plan on a
+   server — not worth it at ₹99. What is closed is the free link anyone could share.
+
+   UPI on a phone: paying usually means switching to GPay/PhonePe, and the phone may
+   kill this tab meanwhile. The order ID is saved before checkout opens, so when the
+   customer comes back the page asks the Worker whether that order got paid. */
+var PAY_API='https://dietai-events.sudhanshuxg.workers.dev';
+var RZP_JS='https://checkout.razorpay.com/v1/checkout.js';
+var UNLOCK_KEY='dietai_unlock',PENDING_KEY='dietai_pending_order';
+var RECHECK_MS=7*864e5;            /* re-confirm a saved unlock with the server once a week */
+var TOKEN_FMT=/^v1\.pay_[A-Za-z0-9]{6,40}\.\d{9,11}\.[a-f0-9]{64}$/;
+var PAY_LABEL='⚡ Unlock all 7 days — ₹99';
 function logEv(ev,meta){try{if(window.dietaiLog)window.dietaiLog(ev,meta);}catch(e){}}
-(function(){
-  try{
-    var q=new URLSearchParams(location.search);
-    if(q.get('premium')==='unlocked'){
-      var firstUnlock=localStorage.getItem('dietai_premium')!=='1';
-      /* Log the sale BEFORE replaceState wipes the query string. This is the
-         single event that tells us whether the product earns anything. */
-      try{if(window.dietaiLogOnce)window.dietaiLogOnce('premium_unlocked',{first:firstUnlock});}catch(e){}
-      localStorage.setItem('dietai_premium','1');
-      if(firstUnlock)localStorage.setItem('dietai_premium_at',new Date().toISOString());
-      if(history.replaceState)history.replaceState(null,'',location.pathname);
-      if(firstUnlock)setTimeout(function(){
-        toast('🎉 Premium unlocked. Build your week below.');
-        var p=$('premium');if(p)p.scrollIntoView({behavior:'smooth'});
-      },600);
-    }
-  }catch(e){}
-  if(isPremium()){
-    $('premLocked').style.display='none';$('premUnlocked').style.display='block';
-  }
-  var pay=$('payBtn');
-  if(pay){
-    if(!pay.getAttribute('href')||pay.getAttribute('href').indexOf('razorpay')<0){
-      pay.removeAttribute('href');
-      pay.onclick=function(e){e.preventDefault();toast('Payments not set up yet — check back soon!');};
-    }else{
-      /* The real CTA. The old tracker listened for #premiumBtn, which only ever
-         existed in the retired premium.js — so no CTA click was ever recorded. */
-      pay.addEventListener('click',function(){
-        logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?lastPlan.region:null});
-      });
-    }
-  }
-})();
-/* The pay button opens Razorpay in a new tab, and Razorpay redirects THAT tab
-   back unlocked. The tab the customer started in kept showing the ₹99 offer
-   with a live pay button — "did my payment fail?", a second payment, a refund
-   request. Unlock this tab as soon as another tab records the purchase. */
-function syncPremium(){
-  if(isPremium()&&$('premLocked').style.display!=='none'){
-    renderPremium();
-    toast('🎉 Payment received — your week is unlocked below.');
-    var p=$('premium');if(p)p.scrollIntoView({behavior:'smooth'});
-  }
+function readUnlock(){try{var u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||'null');return u&&typeof u.t==='string'&&TOKEN_FMT.test(u.t)?u:null;}catch(e){return null;}}
+/* Bridge, until the Razorpay keys are on the Worker: the Worker answers "payments off", so
+   the button sends buyers to the old Razorpay payment page (as the site did before this
+   update) and its /?premium=unlocked return link still unlocks. The moment /api/health says
+   payments are configured, this browser remembers it (PAY_ON_KEY), the old flag stops
+   counting and everything below runs the verified flow — no second deploy needed. */
+var OLD_PAY_PAGE='https://pages.razorpay.com/dietai-premium';
+var LEGACY_KEY='dietai_premium',PAY_ON_KEY='dietai_pay_on';
+function payKnownOn(){try{return localStorage.getItem(PAY_ON_KEY)==='1';}catch(e){return false;}}
+function legacyUnlocked(){try{return !payKnownOn()&&localStorage.getItem(LEGACY_KEY)==='1';}catch(e){return false;}}
+/* Resolves true (keys are on), false (keys are missing) or null (couldn't tell). */
+function payHealth(){
+  return fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    var on=!!(d&&d.payments&&d.payments.configured);
+    if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
+    return on;
+  }).catch(function(){return payKnownOn()?true:null;});
 }
-window.addEventListener('storage',function(e){if(e.key==='dietai_premium'&&e.newValue==='1')syncPremium();});
-window.addEventListener('focus',syncPremium);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)syncPremium();});
-/* Copy the restore link so a customer who clears their browser, or switches
-   phone, can get their purchase back. Without this, "yours forever" is a promise
-   the site cannot keep. */
+function isPremium(){return !!readUnlock()||legacyUnlocked();}
+function unlockPayId(){var u=readUnlock();return u?u.t.split('.')[1]:null;}
+function saveUnlock(token){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:token,v:Date.now()}));localStorage.removeItem(PENDING_KEY);}catch(e){}}
+function dropUnlock(){try{localStorage.removeItem(UNLOCK_KEY);}catch(e){}}
+function readPending(){try{var p=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');return p&&/^order_[A-Za-z0-9]{6,40}$/.test(p.id)?p:null;}catch(e){return null;}}
+function clearPending(){try{localStorage.removeItem(PENDING_KEY);}catch(e){}}
+/* The old flag unlocked from the URL alone. It stops counting once the keys are on. */
+if(payKnownOn()){try{localStorage.removeItem(LEGACY_KEY);}catch(e){}}
+
+/* POST JSON to the Worker. Resolves with the parsed body plus _status; rejects only on
+   a network failure or a 15-second timeout. */
+function payApi(path,body){
+  var ctl=window.AbortController?new AbortController():null,tm=null;
+  if(ctl)tm=setTimeout(function(){ctl.abort();},15000);
+  return fetch(PAY_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{}),cache:'no-store',signal:ctl?ctl.signal:undefined})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(tm)clearTimeout(tm);d=d&&typeof d==='object'?d:{};d._status=r.status;return d;});},
+          function(e){if(tm)clearTimeout(tm);throw e;});
+}
+function payMsg(html,kind){var s=$('payStatus');if(!s)return;if(!html){s.hidden=true;s.innerHTML='';return;}s.className='paystatus'+(kind?' '+kind:'');s.innerHTML=html;s.hidden=false;}
+function payBusy(on,label){var b=$('payBtn');if(!b)return;b.disabled=!!on;b.setAttribute('aria-busy',on?'true':'false');b.textContent=on?(label||'Opening secure checkout…'):PAY_LABEL;}
+function failText(er){
+  er=er||{};
+  if(er.reason==='payment_timed_out')return 'The payment request timed out before it was approved in your UPI app. <b>No money was taken.</b> Tap the button again and approve within a few minutes — or pick a different app.';
+  if(er.reason==='payment_cancelled')return 'The payment was cancelled. <b>No money was taken.</b> You can try again whenever you like.';
+  var d=er.description?esc(String(er.description).slice(0,160))+' ':'';
+  return 'That payment didn\'t go through. '+d+'<b>No money was taken.</b> Try again, or use another UPI app, card or netbanking.';
+}
+
+/* Razorpay's checkout script is fetched early — when the offer scrolls into view or the
+   finger lands on the button — so tapping "Unlock" opens checkout without a wait. */
+var rzpLoading=null;
+function loadRzp(){
+  if(window.Razorpay)return Promise.resolve();
+  if(rzpLoading)return rzpLoading;
+  rzpLoading=new Promise(function(res,rej){
+    var s=document.createElement('script');s.src=RZP_JS;s.async=true;
+    s.onload=function(){window.Razorpay?res():(rzpLoading=null,rej(new Error('checkout unavailable')));};
+    s.onerror=function(){rzpLoading=null;s.remove();rej(new Error('checkout unavailable'));};
+    document.head.appendChild(s);
+  });
+  return rzpLoading;
+}
+
+var checkoutOpen=false;
+function startCheckout(){
+  logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?lastPlan.region:null});
+  if(isPremium()){renderPremium();return;}
+  payMsg('');payBusy(true);
+  Promise.all([payApi('/pay/order',{region:lastPlan?lastPlan.region:region,diet:lastPlan?lastPlan.diet:diet}),loadRzp()]).then(function(r){
+    var o=r[0];
+    if(!o.order_id||!o.key_id)throw o;
+    try{localStorage.setItem(PENDING_KEY,JSON.stringify({id:o.order_id,at:Date.now()}));}catch(e){}
+    openCheckout(o);
+  }).catch(function(e){
+    payBusy(false);
+    var why=(e&&e.error)||(e&&e.message)||'network';
+    if(why==='payments_not_configured'&&!payKnownOn()){
+      logEv('checkout_opened',{via:'payment_page'});
+      payMsg('Taking you to Razorpay\'s secure payment page…','ok');
+      setTimeout(function(){location.href=OLD_PAY_PAGE;},150);
+      return;
+    }
+    logEv('checkout_error',{why:String(why).slice(0,40)});
+    payMsg(why==='payments_not_configured'
+      ?'Payments are being switched on right now — please try again in a few minutes.'
+      :'We couldn\'t open the secure checkout — check your internet connection and tap the button again. <b>Nothing was charged.</b>','err');
+  });
+}
+function openCheckout(o){
+  var settled=false;
+  var rz=new Razorpay({
+    key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency||'INR',
+    name:'Diet AI',description:'7-day plan + grocery list',image:'https://dietai.in/icon-192.png',
+    notes:{product:'dietai'},
+    theme:{color:'#ffb84d'},
+    retry:{enabled:true,max_count:4},
+    /* UPI first: almost every Indian buyer pays by UPI. Cards and netbanking stay below it. */
+    config:{display:{blocks:{upi:{name:'Pay with any UPI app',instruments:[{method:'upi'}]}},sequence:['block.upi'],preferences:{show_default_blocks:true}}},
+    /* ask before closing — a stray tap while waiting for the UPI app used to lose the sale */
+    modal:{confirm_close:true,escape:false,backdropclose:false,ondismiss:function(){
+      checkoutOpen=false;if(settled)return;payBusy(false);logEv('checkout_closed');
+      checkPending({reason:'closed'});
+    }},
+    handler:function(resp){settled=true;checkoutOpen=false;confirmPayment(o.order_id,resp,0);}
+  });
+  rz.on('payment.failed',function(r){
+    var er=(r&&r.error)||{};
+    logEv('payment_failed',{reason:String(er.reason||'').slice(0,40),step:String(er.step||'').slice(0,30),source:String(er.source||'').slice(0,20)});
+    payMsg(failText(er),'err');
+  });
+  logEv('checkout_opened');
+  checkoutOpen=true;payBusy(false);
+  rz.open();
+}
+function confirmPayment(orderId,resp,attempt){
+  payBusy(true,'Confirming your payment…');
+  payMsg('Payment received — confirming it with Razorpay…','ok');
+  payApi('/pay/verify',{order_id:orderId,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature}).then(function(d){
+    if(d.ok&&d.token){unlockNow(d.token,'checkout');return;}
+    if(d._status>=500&&attempt<3){setTimeout(function(){confirmPayment(orderId,resp,attempt+1);},1500*(attempt+1));return;}
+    payBusy(false);
+    checkPending({reason:'verify_failed',paymentId:resp.razorpay_payment_id});
+  },function(){
+    if(attempt<3){setTimeout(function(){confirmPayment(orderId,resp,attempt+1);},1500*(attempt+1));return;}
+    payBusy(false);
+    payMsg('Your payment went through, but we couldn\'t reach our server to confirm it. Keep this payment ID: <b>'+esc(resp.razorpay_payment_id)+'</b>. Reload the page in a minute — or enter it under “Already paid?” below.','err');
+  });
+}
+function unlockNow(token,via){
+  var first=!isPremium();
+  saveUnlock(token);
+  if(via==='checkout'||via==='recovery'){try{if(first&&window.dietaiLogOnce)window.dietaiLogOnce('premium_unlocked',{via:via});}catch(e){}}
+  else logEv('restore_used',{via:via});
+  payMsg('');payBusy(false);
+  renderPremium();
+  toast(via==='checkout'||via==='recovery'?'🎉 Payment confirmed — your week is unlocked below.':'✅ Purchase restored — your week is below.');
+  var p=$('premium');if(p)p.scrollIntoView({behavior:'smooth'});
+}
+
+/* Ask the Worker whether the saved order got paid. Used after checkout closes, after a
+   failed confirmation, and on every page load while an order is pending — the case where
+   the UPI app took over the phone and the browser dropped this tab. */
+var pendingPoll=null;
+function checkPending(opt){
+  opt=opt||{};
+  var pd=readPending();if(!pd||isPremium())return;
+  var age=Date.now()-(+pd.at||0);
+  if(age>36*3600e3){clearPending();return;}
+  if(!opt.quiet)payMsg('Checking your payment…','ok');
+  payApi('/pay/status',{order_id:pd.id}).then(function(d){
+    if(d.paid&&d.token){unlockNow(d.token,'recovery');return;}
+    var tries=opt.tries||0;
+    if(d.state==='created'&&age<15*60e3&&tries<24){
+      /* a UPI request is out and not answered yet — keep checking for about two minutes */
+      payMsg('Waiting for your UPI app to confirm… keep this page open. If you already approved it, this updates by itself.','ok');
+      clearTimeout(pendingPoll);
+      pendingPoll=setTimeout(function(){checkPending({quiet:true,tries:tries+1,reason:opt.reason});},5000);
+      return;
+    }
+    if(d.state==='failed'){clearPending();payMsg(failText({reason:d.reason,description:d.description}),'err');return;}
+    if(d._status===503){if(!opt.quiet)payMsg('Payments are being switched on right now — please try again in a few minutes.','warn');return;}
+    if(d._status>=400&&d._status!==404){if(!opt.quiet)payMsg('We couldn\'t check your payment just now. If money left your account, reload in a minute or use “Already paid?” with the payment ID from Razorpay\'s SMS or email.','warn');return;}
+    if(opt.reason==='verify_failed'){
+      payMsg('We couldn\'t confirm that payment yet. If money left your account, enter the payment ID <b>'+esc(opt.paymentId||'')+'</b> under “Already paid?” below, or reload in a minute.','err');
+      return;
+    }
+    clearPending();
+    if(opt.reason==='closed')payMsg('Checkout closed — <b>nothing was charged</b>. Tap the button whenever you\'re ready.','');
+    else if(!opt.quiet)payMsg('');
+  },function(){
+    if(!opt.quiet)payMsg('We couldn\'t reach our server to check your payment. It will check again when you come back to this page.','warn');
+  });
+}
+
+/* Restore on a new phone: by payment ID (from Razorpay's receipt) or with a restore link. */
+function restoreById(){
+  var inp=$('restoreId'),v=(inp.value||'').trim();
+  inp.removeAttribute('aria-invalid');
+  if(!/^pay_[A-Za-z0-9]{6,40}$/.test(v)){markField('restoreId','That doesn\'t look like a payment ID — it starts with pay_ and is in your Razorpay receipt.');return;}
+  var b=$('restoreBtn');b.disabled=true;b.textContent='Checking…';
+  payApi('/pay/restore',{payment_id:v}).then(function(d){
+    b.disabled=false;b.textContent='Restore';
+    if(d.ok&&d.token){unlockNow(d.token,'payment_id');return;}
+    payMsg(d.error==='refunded'?'That payment was refunded, so it can\'t unlock the pack.'
+      :d.error==='not_paid'?'That payment hasn\'t gone through (Razorpay says: '+esc(d.status||'pending')+'). If money left your account, banks usually return it within 5–7 working days.'
+      :d.error==='payments_not_configured'?'Restoring is being switched on right now — please try again in a few minutes.'
+      :d.error==='too_many_requests'?'Too many tries — please wait a few minutes and try again.'
+      :'We couldn\'t find a Diet AI payment with that ID. Check it against your Razorpay email or SMS.','err');
+  },function(){b.disabled=false;b.textContent='Restore';payMsg('Couldn\'t reach our server — check your connection and try again.','err');});
+}
 function copyRestore(){
-  var url='https://dietai.in/?premium=unlocked';
+  var u=readUnlock();if(!u&&!legacyUnlocked()){toast('Unlock the pack first.');return;}
+  var url=u?'https://dietai.in/?restore='+encodeURIComponent(u.t):'https://dietai.in/?premium=unlocked';
   function done(){toast('Restore link copied — send it to yourself on WhatsApp.');logEv('restore_copied');}
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){prompt('Copy your restore link:',url);});return;}
   }catch(e){}
   prompt('Copy your restore link:',url);
 }
+/* Re-confirm a saved unlock once a week. A rejected token (e.g. after the Razorpay key
+   was rotated) is re-issued from the payment ID inside it; only a payment Razorpay says
+   is refunded, unpaid or not ours locks the pack again. Offline: keep the unlock. */
+function recheckUnlock(){
+  var u=readUnlock();if(!u||Date.now()-(+u.v||0)<RECHECK_MS)return;
+  payApi('/pay/check',{token:u.t}).then(function(d){
+    if(d.ok){saveUnlock(u.t);return;}
+    if(d._status!==200)return;
+    payApi('/pay/restore',{payment_id:u.t.split('.')[1]}).then(function(r){
+      if(r.ok&&r.token){saveUnlock(r.token);return;}
+      if(r._status===404||r._status===410||r._status===402){dropUnlock();renderPremium();
+        toast('We couldn\'t confirm your purchase. If you paid, restore it with your payment ID.');}
+    },function(){});
+  },function(){});
+}
+
+/* Links that arrive with a query: ?restore=<token> (a customer's own restore link) and the
+   retired ?premium=unlocked (old payment-page redirect, old restore links, people who
+   found the trick). Both are removed from the address bar. */
+(function(){
+  var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
+  var t=q.get('restore'),legacy=q.get('premium')==='unlocked';
+  if(t!==null||legacy){
+    q.delete('restore');q.delete('premium');
+    var rest=q.toString();
+    try{if(history.replaceState)history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);}catch(e){}
+  }
+  if(t&&TOKEN_FMT.test(t)&&!isPremium()){
+    payMsg('Restoring your purchase…','ok');
+    payApi('/pay/check',{token:t}).then(function(d){
+      if(d.ok){unlockNow(t,'link');return;}
+      if(d._status===200){
+        payApi('/pay/restore',{payment_id:t.split('.')[1]}).then(function(r){
+          if(r.ok&&r.token)unlockNow(r.token,'link');
+          else payMsg('That restore link didn\'t check out. If you paid, enter your payment ID under “Already paid?” below.','err');
+        },function(){payMsg('Couldn\'t reach our server — open your restore link again when you\'re online.','warn');});
+        return;
+      }
+      payMsg('Couldn\'t restore right now — please open your restore link again in a few minutes.','warn');
+    },function(){payMsg('Couldn\'t reach our server — open your restore link again when you\'re online.','warn');});
+  }
+  if(legacy&&!isPremium()){
+    payHealth().then(function(on){
+      if(on===true){
+        logEv('legacy_unlock_link');
+        var rb=$('restoreBox');if(rb)rb.open=true;
+        payMsg('That old unlock link no longer works on its own. If you paid, enter the payment ID from your Razorpay receipt below and your pack comes straight back.','warn');
+        return;
+      }
+      try{localStorage.setItem(LEGACY_KEY,'1');}catch(e){}
+      try{if(window.dietaiLogOnce)window.dietaiLogOnce('premium_unlocked',{via:'payment_page'});}catch(e){}
+      payMsg('');payBusy(false);renderPremium();
+      toast('🎉 Your week is unlocked below.');
+      var p=$('premium');if(p)p.scrollIntoView({behavior:'smooth'});
+    });
+  }
+})();
+
+(function(){
+  var pay=$('payBtn');
+  if(pay){
+    pay.addEventListener('click',startCheckout);
+    ['pointerenter','touchstart','focus'].forEach(function(ev){pay.addEventListener(ev,function(){loadRzp().catch(function(){});},{passive:true,once:true});});
+  }
+  /* Since 27 Oct, 34 visitors from search built a plan and none clicked the ₹99 button
+     (D1, 14 Nov). The offer sat below the planner, under the tracker and WhatsApp buttons,
+     so most never reached it. This button sits right under their plan, and premium_seen
+     records whether the offer itself was ever on screen. */
+  var wc=$('weekCta');
+  if(wc)wc.addEventListener('click',function(e){
+    e.preventDefault();logEv('week_cta_click',{premium:isPremium()});
+    var p=$('premium');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  var premEl=$('premium');
+  if(premEl&&'IntersectionObserver' in window){
+    var seenIO=new IntersectionObserver(function(es){
+      if(!es[0].isIntersecting||!lastPlan||isPremium())return;
+      try{if(sessionStorage.getItem('dietai_seen'))return;sessionStorage.setItem('dietai_seen','1');}catch(e){}
+      seenIO.disconnect();logEv('premium_seen',{region:lastPlan.region});
+    },{threshold:0.35});
+    seenIO.observe(premEl);
+  }
+  var rb=$('restoreBtn');if(rb)rb.addEventListener('click',restoreById);
+  var ri=$('restoreId');if(ri)ri.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();restoreById();}});
+  var prem=$('premium');
+  if(prem&&'IntersectionObserver' in window&&!isPremium()){
+    var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();loadRzp().catch(function(){});}},{rootMargin:'200px'});
+    io.observe(prem);
+  }
+})();
+/* Another tab (a restore link, or the same site open twice) unlocking shows up here too. */
+function syncPremium(){
+  if(isPremium()&&$('premLocked').style.display!=='none'){
+    renderPremium();
+    toast('🎉 Your week is unlocked below.');
+    var p=$('premium');if(p)p.scrollIntoView({behavior:'smooth'});
+  }
+}
+window.addEventListener('storage',function(e){if(e.key===UNLOCK_KEY&&e.newValue)syncPremium();});
+window.addEventListener('focus',syncPremium);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  if(rollDay()){renderTracker();renderWater();}
+  syncPremium();
+  if(!checkoutOpen&&readPending()&&!isPremium())checkPending({quiet:true});
+});
 /* ---------- protein top-up ----------
-   Portions are scaled to hit the CALORIE target, which says nothing about
-   protein. A South-Indian veg day lands near 65g against a 147g target, so the
-   promise "every day hits your calories and protein" was not true — the single
-   most checkable claim in the paid pack. Rather than quietly drop the claim,
-   close the gap: work out the shortfall and name cheap Indian ways to fill it. */
-/* Greedy fill from cheap Indian sources, each capped at an amount a person will
-   actually eat in a day. 150g of dry soya closes the arithmetic and nobody eats
-   it, so the caps matter more than the maths. If the caps can't close the gap we
-   say so instead of pretending. */
+   Portions are scaled to the CALORIE target, which says nothing about protein. A
+   South-Indian veg day lands near 65g against a 147g target, so the plan names cheap
+   Indian ways to close the gap.
+
+   The top-up's own calories used to be left out. 200g of paneer is ~530 kcal and 60g of
+   soya ~210 kcal, yet day totals showed the meals alone: across 735 plan-days (7 regions
+   × 3 diets × 5 body types × 7 days) the real day ran a median ~670 kcal over target, up
+   to ~1,300 — more than the whole 500 kcal fat-loss deficit. Now the top-up is costed,
+   the meals shrink to make room for it (down to the usual 75% floor), and the top-up is
+   capped so the day stays within ~3% of the calorie target. Where that leaves protein
+   short, the day says so. Calories win that trade-off because the goal people pick is
+   usually fat loss. The protein target is 1.6 g/kg (see generatePlan). */
+/* Ordered by protein per calorie (soya ≈15g per 100 kcal, eggs ≈7.7, paneer ≈6.8,
+   curd ≈5.4), each capped at an amount a person will actually eat in a day. kcal:
+   soya chunks 345/100g (pack label), eggs 78 each, paneer 265/100g and curd ~65/100g —
+   the last three are the same figures as the tracker's food list. */
 var PBOOST=[
-  {n:'soya chunks',k:'soya',per:0.52,step:10,max:60,unit:'g',tag:'v'},
-  {n:'paneer',k:'paneer',per:0.18,step:25,max:200,unit:'g',tag:'v'},
-  {n:'boiled eggs',k:'egg',per:6,step:1,max:4,unit:'no',tag:'e'},
-  {n:'curd',k:'curd',per:0.035,step:50,max:400,unit:'g',tag:'v'}
+  {n:'soya chunks',k:'soya',per:0.52,kc:3.45,step:10,max:60,unit:'g',tag:'v'},
+  {n:'boiled eggs',k:'egg',per:6,kc:78,step:1,max:4,unit:'no',tag:'e'},
+  {n:'paneer',k:'paneer',per:0.18,kc:2.65,step:25,max:200,unit:'g',tag:'v'},
+  {n:'curd',k:'curd',per:0.035,kc:0.65,step:50,max:400,unit:'g',tag:'v'}
 ];
-function topUp(gapG,dietTag){
+/* budgetK: calories the top-up may use (omit for "whatever the gap needs"). */
+function topUp(gapG,dietTag,budgetK){
   if(!(gapG>8))return null;
   var allow=dietTag==='veg'?['v']:['v','e'];
-  var left=gapG,combo=[],items=[],got=0;
+  var left=gapG,room=budgetK==null?Infinity:Math.max(0,budgetK);
+  var combo=[],items=[],got=0,kcal=0,byCal=false;
   PBOOST.forEach(function(b){
     if(left<=4||allow.indexOf(b.tag)<0)return;
-    var amt=Math.min(b.max,Math.ceil((left/b.per)/b.step)*b.step);
+    var want=Math.min(b.max,Math.ceil((left/b.per)/b.step)*b.step);
+    var amt=Math.min(want,Math.floor((room/b.kc)/b.step)*b.step);
+    if(amt<want)byCal=true;
     if(amt<=0)return;
-    var gives=amt*b.per;
+    var gives=amt*b.per,cost=Math.round(amt*b.kc);
     combo.push(b.unit==='no'?amt+' '+b.n:amt+'g '+b.n);
-    items.push({k:b.k,amt:amt});
-    got+=gives;left-=gives;
+    items.push({k:b.k,amt:amt,kcal:cost});
+    got+=gives;left-=gives;kcal+=cost;room-=cost;
   });
-  return {gap:Math.round(gapG),combo:combo,items:items,got:Math.round(got),short:Math.max(0,Math.round(gapG-got))};
+  return {gap:Math.round(gapG),combo:combo,items:items,got:Math.round(got),kcal:kcal,short:Math.max(0,Math.round(gapG-got)),byCal:byCal};
 }
 function topUpText(t){
-  return t.combo.join(' + ')+' (+'+t.got+'g)'+(t.short>6?' — still ~'+t.short+'g short; that is the honest ceiling for these meals':'');
+  var s=t.combo.length?t.combo.join(' + ')+' (+'+t.got+'g protein, +'+t.kcal+' kcal)':'no room left in today\'s calories for a top-up';
+  if(t.short>8)s+=' — still ~'+t.short+'g short of your protein goal'+(t.byCal?'; more would take you over your calories':'; that is the honest ceiling for these meals');
+  return s;
 }
-function topUpHTML(gapG,dietTag){
-  var t=topUp(gapG,dietTag); if(!t)return'';
-  return '<div style="border-top:1px solid var(--line);padding-top:6px;margin-top:2px"><b style="color:var(--p)">➕ Protein top-up:</b> <span style="color:var(--muted)">'+esc(topUpText(t))+'</span></div>';
+/* Meals stop growing at 1.35x (past that, a portion is no longer the dish described), so a
+   high target -- muscle gain, or a tall, active man -- used to end 500-1,100 kcal short, with
+   only a note to "add a roti". The gap is now closed with everyday foods, using the tracker's
+   figures (Milk, toned (1 cup) 120 kcal / 8 g; Banana 105 / 1; Peanuts (30g) 170 / 7;
+   Roti 120 / 3), added one at a time in this order and counted like everything else.
+   gro: what one serving adds to the grocery list, in that item's unit (ml, count, g, g of atta). */
+var EXTRA=[
+  {k:'milk',one:'cup toned milk',many:'cups toned milk',kc:120,p:8,max:2,gro:200},
+  {k:'banana',one:'banana',many:'bananas',kc:105,p:1,max:2,gro:1},
+  {k:'peanuts',grams:30,kc:170,p:7,max:2,gro:30},
+  {k:'atta',one:'roti',many:'roti',kc:120,p:3,max:3,gro:45}
+];
+/* gapK: how far meals + top-up fall below the target. Only a gap the day would otherwise have
+   to apologise for (dayTotalHTML's threshold) gets an extra; it stops within 2% of the target
+   and never goes more than 3% over. */
+function extraFor(target,gapK){
+  if(!(gapK>Math.max(60,target*0.05)))return null;
+  var cnt={},kcal=0,got=0,ceil=gapK+Math.max(30,target*0.03),close=target*0.02,added=true;
+  while(added&&gapK-kcal>close){
+    added=false;
+    for(var i=0;i<EXTRA.length&&gapK-kcal>close;i++){
+      var e=EXTRA[i];
+      if((cnt[e.k]||0)>=e.max||kcal+e.kc>ceil)continue;
+      cnt[e.k]=(cnt[e.k]||0)+1;kcal+=e.kc;got+=e.p;added=true;
+    }
+  }
+  if(!kcal)return null;
+  var combo=[],items=[];
+  EXTRA.forEach(function(e){var n=cnt[e.k];if(!n)return;
+    combo.push(e.grams?(n*e.grams)+'g peanuts':n+' '+(n>1?e.many:e.one));
+    items.push({k:e.k,amt:n*e.gro,kcal:n*e.kc});});
+  return {combo:combo,items:items,kcal:kcal,got:got};
+}
+function extraText(x){return x.combo.join(' + ')+' (+'+x.kcal+' kcal, +'+x.got+'g protein)';}
+/* One line under a day: the real total, meals plus top-up plus any extra, against the target. */
+function dayTotalHTML(day){
+  var diff=day.totK-day.target,note='';
+  if(diff>Math.max(60,day.target*0.05))note='Even with the smallest portions we suggest, this day is ~'+diff+' kcal over your target. Skip part of the top-up if you\'d rather stay on target.';
+  else if(-diff>Math.max(60,day.target*0.05))note='This day comes to ~'+(-diff)+' kcal under your target — add a roti or a little rice to make it up.';
+  var inc=[];if(day.tu&&day.tu.kcal)inc.push('top-up');if(day.ex)inc.push('extra');
+  return '<div class="daytot"><span>Day total'+(inc.length?'<i>incl. '+inc.join(' + ')+'</i>':'')+'</span><span>'+day.totK.toLocaleString()+' kcal · '+day.totP+'g protein</span></div>'+
+    (note?'<p class="daynote">'+esc(note)+'</p>':'');
 }
 
 /* ---------- grocery engine ----------
@@ -1171,31 +1784,37 @@ function previewRows(day){
     return '<div class="pv-row"><div class="ic">'+m[1]+'</div><div class="tx"><div class="tt">'+esc(m[0])+' \u2014 '+esc(m[2].t)+'</div><div class="td">'+esc(m[2].d)+'</div></div><div class="kk">'+Math.round(m[2].k*day.scale)+' kcal<br>'+Math.round(m[2].p*day.scale)+'g P</div></div>';
   }).join('');
 }
+function extraRow(x){
+  return '<div class="pv-row" style="border-color:rgba(255,184,77,.35)"><div class="ic">🥛</div><div class="tx"><div class="tt">Extra to reach your target</div><div class="td">'+esc(x.combo.join(' + '))+'</div></div><div class="kk">'+x.kcal+' kcal<br>+'+x.got+'g P</div></div>';
+}
+function topUpRow(tu){
+  return '<div class="pv-row" style="border-color:rgba(90,162,255,.35)"><div class="ic">➕</div><div class="tx"><div class="tt">Protein top-up</div><div class="td">'+esc(topUpText(tu))+'</div></div><div class="kk" style="color:var(--p)">'+(tu.kcal?tu.kcal+' kcal<br>':'')+'+'+tu.got+'g P</div></div>';
+}
 function renderPremium(){
+  var wcta=$('weekCta');if(wcta)wcta.textContent=isPremium()?'📅 Open my 7-day plan + grocery list':'📅 See all 7 days + grocery list — Monday is free';
   if(isPremium()){
     $('premLocked').style.display='none';$('premUnlocked').style.display='block';
+    var pid=$('payIdShow');if(pid)pid.textContent=unlockPayId()||'—';
     if(lastPlan&&!lastWeek)buildWeek(true);
     return;
   }
+  $('premLocked').style.display='block';$('premUnlocked').style.display='none';
   var host=$('previewOut');if(!host)return;
   if(!lastPlan){
-    host.innerHTML='<div class="pv-empty">Fill in your age, height and weight above and hit <b>Get my plan</b> \u2014 your free Monday appears here.</div>';
+    host.innerHTML='<div class="pv-empty">Fill in your age, height and weight above and hit <b>Get my plan</b> — your free Monday appears here.</div>';
     return;
   }
   $('premRegion').textContent=REGIONS[lastPlan.region].n==='Pan-India'?"India's":REGIONS[lastPlan.region].n+" India's";
   var day=buildDay(0,lastPlan.target,lastPlan.protein,lastPlan.region,lastPlan.diet);
-  var pvP=0;day.meals.forEach(function(m){pvP+=Math.round(m[2].p*day.scale);});
-  var pvTu=topUp(lastPlan.protein-pvP,lastPlan.diet);
   var rest=['Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(function(dn,i){
     var d=buildDay(i+1,lastPlan.target,lastPlan.protein,lastPlan.region,lastPlan.diet);
-    return '<div>'+esc(dn)+' \u2014 '+esc(d.meals.map(function(m){return m[2].t;}).join(' \u00b7 '))+'</div>';
+    return '<div>'+esc(dn)+' — '+esc(d.meals.map(function(m){return m[2].t;}).join(' · '))+'</div>';
   }).join('');
   host.innerHTML=
-    '<div class="pv"><div class="pv-head"><span>\ud83c\udf05 Monday \u00b7 '+lastPlan.target.toLocaleString()+' kcal \u00b7 '+lastPlan.protein+'g protein</span><span class="free">FREE</span></div>'+
-    previewRows(day)+
-    (pvTu?'<div class="pv-row" style="border-color:rgba(90,162,255,.35)"><div class="ic">➕</div><div class="tx"><div class="tt">Protein top-up</div><div class="td">'+esc(topUpText(pvTu))+'</div></div><div class="kk" style="color:var(--p)">'+(pvP+pvTu.got)+'g P<br>total</div></div>':'')+
+    '<div class="pv"><div class="pv-head"><span>🌅 Monday · target '+lastPlan.target.toLocaleString()+' kcal · '+lastPlan.protein+'g protein</span><span class="free">FREE</span></div>'+
+    previewRows(day)+(day.tu?topUpRow(day.tu):'')+(day.ex?extraRow(day.ex):'')+dayTotalHTML(day)+
     '<div class="pv-locked"><div class="blur" aria-hidden="true">'+rest+'</div>'+
-    '<div class="cap"><div><b>\ud83d\udd12 Tuesday to Sunday</b><span>24 more meals, plus the grocery list to cook them</span></div></div></div></div>';
+    '<div class="cap"><div><b>🔒 Tuesday to Sunday</b><span>24 more meals, plus the grocery list to cook them</span></div></div></div></div>';
 }
 
 var lastWeek=null;
@@ -1206,31 +1825,36 @@ function buildWeek(quiet){
   var out='',bag={};lastWeek=[];
   days.forEach(function(dn,di){
     var day=buildDay(di,lastPlan.target,lastPlan.protein,lastPlan.region,lastPlan.diet);lastWeek.push({d:dn,day:day});
-    var dk=0,dp=0;
     var rows=day.meals.map(function(m){
       groAdd(bag,m[2].d,day.scale);
-      var k=Math.round(m[2].k*day.scale),p=Math.round(m[2].p*day.scale);dk+=k;dp+=p;
+      var k=Math.round(m[2].k*day.scale),p=Math.round(m[2].p*day.scale);
       return '<div>'+m[1]+' <b style="color:var(--ink)">'+esc(m[0])+':</b> '+esc(m[2].t)+' — '+esc(m[2].d)+' <span style="color:var(--g1)">('+k+' kcal / '+p+'g P)</span></div>';
     }).join('');
-    var tu=topUp(lastPlan.protein-dp,lastPlan.diet);
+    var tu=day.tu;
     if(tu){
-      rows+=topUpHTML(lastPlan.protein-dp,lastPlan.diet);
+      rows+='<div style="border-top:1px solid var(--line);padding-top:6px;margin-top:2px"><b style="color:var(--p)">➕ Protein top-up:</b> <span style="color:var(--muted)">'+esc(topUpText(tu))+'</span></div>';
       tu.items.forEach(function(it){bag[it.k]=(bag[it.k]||0)+it.amt;});
     }
-    var shownP=tu?dp+tu.got:dp;
-    out+='<details class="week-day"'+(di===0?' open':'')+'><summary>'+dn+'<span style="color:var(--g1);font-weight:800">'+dk+' kcal · '+shownP+'g P'+(tu?'*':'')+'</span></summary><div class="wd-body">'+rows+'</div></details>';
+    var ex=day.ex;
+    if(ex){
+      rows+='<div style="border-top:1px solid var(--line);padding-top:6px;margin-top:2px"><b style="color:var(--c)">🥛 Extra to reach your target:</b> <span style="color:var(--muted)">'+esc(extraText(ex))+'</span></div>';
+      ex.items.forEach(function(it){bag[it.k]=(bag[it.k]||0)+it.amt;});
+    }
+    rows+=dayTotalHTML(day);
+    out+='<details class="week-day"'+(di===0?' open':'')+'><summary>'+dn+'<span style="color:var(--g1);font-weight:800">'+day.totK.toLocaleString()+' kcal · '+day.totP+'g P</span></summary><div class="wd-body">'+rows+'</div></details>';
   });
+  lastGroBag=bag;
   out+='<div class="week-day" style="margin-top:14px"><div style="padding:14px"><b>🛒 Grocery list — the whole week, one trip</b>'+groRender(bag)+
-    '<p class="hint">Raw/uncooked quantities, already scaled to your portions. Round up to the nearest packet. <b>*</b> means the day reaches its protein target once you add that day\'s top-up.</p></div></div>';
-  $('printHead').innerHTML='<div class="ph-t">🥗 Diet AI — your 7-day plan</div><div class="ph-s">'+
+    '<p class="hint">Raw/uncooked quantities, already scaled to your portions, including each day\'s protein top-up and any extra. Round up to the nearest packet. Day totals include both.</p></div></div>';
+  $('printHead').innerHTML='<div class="ph-t">Diet AI — your 7-day plan</div><div class="ph-s">'+
     esc(REGIONS[lastPlan.region].n)+' · '+esc(lastPlan.diet==='veg'?'Vegetarian':lastPlan.diet==='egg'?'Veg + egg':'Non-vegetarian')+
-    ' · '+lastPlan.target.toLocaleString()+' kcal/day · '+lastPlan.protein+'g protein/day · '+lastPlan.water+'L water/day'+
-    '<br>Generated '+new Date().toLocaleDateString()+' · dietai.in · General nutrition estimates, not medical advice.</div>';
+    ' · target '+lastPlan.target.toLocaleString()+' kcal/day · '+lastPlan.protein+'g protein/day · '+lastPlan.water+'L water/day'+
+    '<br>Day totals include the protein top-up and any extra to reach your target. Generated '+new Date().toLocaleDateString()+' · dietai.in · General nutrition estimates, not medical advice.</div>';
   $('weekOut').innerHTML=out;
   $('weekActions').style.display='grid';
-  $('cheatSheet').innerHTML='<div class="week-day"><div style="padding:14px"><b>💪 Protein cheat-sheet — cheapest Indian sources</b>'+
-    [['Soya chunks (100g)','52g protein'],['Whole moong (100g)','24g'],['Chana (100g)','19g'],['Eggs (2)','12g'],['Toned milk (500ml)','16g'],['Peanuts (100g)','26g'],['Curd (200g)','7g'],['Paneer (100g)','18g'],['Chicken (100g)','27g'],['Masoor dal (100g)','25g']].map(function(r){return '<div style="padding:4px 0;border-top:1px solid var(--line)">'+r[0]+' — <b style="color:var(--g1)">'+r[1]+'</b></div>';}).join('')+
-    '<p class="hint">Protein per 100g of the dry/raw ingredient. Cheapest per gram of protein is usually soya, then dals, then eggs.</p></div></div>';
+  $('cheatSheet').innerHTML='<div class="week-day"><div style="padding:14px"><b>💪 Protein cheat-sheet — common Indian sources</b>'+
+    [['Soya chunks (100g dry)','52g protein'],['Whole moong (100g dry)','24g'],['Chana (100g dry)','19g'],['Eggs (2)','12g'],['Toned milk (500ml)','16g'],['Peanuts (100g)','26g'],['Curd (200g)','7g'],['Paneer (100g)','18g'],['Chicken breast (100g raw)','22g'],['Masoor dal (100g dry)','25g']].map(function(r){return '<div style="padding:4px 0;border-top:1px solid var(--line)">'+r[0]+' — <b style="color:var(--g1)">'+r[1]+'</b></div>';}).join('')+
+    '<p class="hint">Approximate protein in the amount shown — check pack labels. Prices vary by city, but soya and dals are usually the cheapest protein per rupee.</p></div></div>';
   if(!quiet){toast('Your week is ready 🎉');logEv('pack_opened',{region:lastPlan.region});}
 }
 /* Collapsed <details> print as collapsed, so a customer printing their pack would
@@ -1245,9 +1869,25 @@ function printPack(){
   window.print();
   setTimeout(restore,1500); /* Safari/iOS may not fire afterprint */
 }
+/* In many homes someone else does the shopping or the cooking: send them the week's list
+   as plain WhatsApp text, grouped like the list on screen. */
+var lastGroBag=null;
+function groceryText(bag){
+  var cats={},order=['Grains & flour','Pulses','Dairy & eggs','Meat & fish','Vegetables & fruit','Nuts & snacks','Ready-made','Pantry'];
+  Object.keys(bag).forEach(function(k){var it=GRO_CANON[k];if(!it)return;(cats[it.c]=cats[it.c]||[]).push('• '+it.n+' — '+groFmt(it,bag[k]));});
+  var lines=['🛒 *Grocery list for the week* (Diet AI · '+REGIONS[lastPlan.region].n+')',''];
+  order.forEach(function(c){if(!cats[c])return;lines.push('*'+c+'*');lines=lines.concat(cats[c]);lines.push('');});
+  lines.push('Raw quantities for 7 days. Made with https://dietai.in/?utm_source=grocery');
+  return lines.join('\n');
+}
+function shareGrocery(){
+  if(!lastWeek||!lastPlan||!lastGroBag){toast('Open your 7-day plan first!');return;}
+  logEv('share_week',{what:'grocery'});
+  window.open('https://wa.me/?text='+encodeURIComponent(groceryText(lastGroBag)),'_blank');
+}
 function shareWeek(){
   if(!lastWeek||!lastPlan){toast('Build your week first!');return;}
-  var lines=['🥗 *My 7-day Diet AI plan* ('+REGIONS[lastPlan.region].n+')','🎯 '+lastPlan.target.toLocaleString()+' kcal/day · '+lastPlan.protein+'g protein',''];
+  var lines=['*My 7-day Diet AI plan* ('+REGIONS[lastPlan.region].n+')','🎯 '+lastPlan.target.toLocaleString()+' kcal/day · '+lastPlan.protein+'g protein',''];
   lastWeek.forEach(function(w){lines.push('*'+w.d+'*: '+w.day.meals.map(function(m){return m[2].t;}).join(' · '));});
   lines.push('','Get yours → https://dietai.in/?utm_source=whatsapp');
   logEv('share_week');
@@ -1261,7 +1901,7 @@ function shareWeek(){
   setInterval(function(){i=(i+1)%dishes.length;el.style.opacity=0;
     setTimeout(function(){el.innerHTML=dishes[i];el.style.opacity=1;},250);},2600);
   el.style.transition='opacity .25s';
-  var chips=["🍛 Rajma-chawal — 520 kcal","🥥 Idli-sambar — 330 kcal","🐟 Macher jhol — 560 kcal","🌶️ Thepla + curd — 380 kcal","🍜 Veg thukpa — 430 kcal","🫓 Chole-rice — 545 kcal","💧 35 ml water / kg","💪 1.8 g protein / kg","🌾 Dal bafla — 560 kcal","🥗 Sprouts chaat — 250 kcal"];
+  var chips=["🍛 Rajma-chawal — 520 kcal","🥥 Idli-sambar — 330 kcal","🐟 Macher jhol — 560 kcal","🌶️ Thepla + curd — 380 kcal","🍜 Veg thukpa — 430 kcal","🫓 Chole-rice — 545 kcal","💧 35 ml water / kg","💪 Protein target per kg","🌾 Dal bafla — 560 kcal","🥗 Sprouts chaat — 250 kcal"];
   $('tickerRow').innerHTML=(chips.concat(chips)).map(function(c){return '<span class="chip">'+c+'</span>';}).join('');
 })();
 
@@ -1280,6 +1920,11 @@ $('targetCal').value=localStorage.getItem('dietai_target')||'';
 $('yr').textContent=new Date().getFullYear();
 $('premRegion').textContent=REGIONS[region].n==='Pan-India'?"India's":REGIONS[region].n+" India's";
 renderTracker();renderWater();renderWeight();renderPremium();
+/* a customer back from their UPI app, or a weekly re-check of a saved unlock */
+if(!isPremium()&&readPending())checkPending({quiet:true});
+recheckUnlock();
+/* An old payment-page unlock stops counting once the keys are on: ask once per visit. */
+if(legacyUnlocked())payHealth().then(function(on){if(on===true){renderPremium();}});
 window.addEventListener('pageshow',function(){}); // no-op; keeps bfcache happy
 
 /* ---------- PWA: service worker + install nudge ---------- */
@@ -1290,7 +1935,7 @@ var deferredInstall=null;
 window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();deferredInstall=e;
   var b=document.createElement('button');b.className='btn btn-ghost';b.textContent='📲 Install Diet AI on your phone';
-  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;padding:11px 18px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;padding:11px 18px;font-size:14px;box-shadow:0 10px 30px rgba(43,26,12,.28)';
   b.onclick=function(){b.remove();if(deferredInstall){deferredInstall.prompt();deferredInstall=null;}};
   document.body.appendChild(b);
   setTimeout(function(){if(b.parentNode)b.remove();},15000);
@@ -1298,80 +1943,6 @@ window.addEventListener('beforeinstallprompt',function(e){
 </script>
 
 <div id="tracker-sec" style="position:absolute"></div>
-<script>
-/* ---------- Cinematic 3D nutrition orb (progressive enhancement) ----------
-   Loads Three.js from CDN only on capable devices; site is 100% functional without it. */
-(function(){
-  try{
-    if(!window.WebGLRenderingContext)return;
-    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    if(navigator.deviceMemory&&navigator.deviceMemory<2)return;
-    if(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<4)return;
-    /* The orb is decoration that costs ~600KB. On Data Saver or a 2G/3G
-       connection that is somebody's actual money, so don't spend it. */
-    var conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-    if(conn&&(conn.saveData===true||/(^|-)(2g|3g)$/.test(conn.effectiveType||'')))return;
-    var s=document.createElement('script');
-    s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-    s.async=true;s.onload=initOrb;
-    document.head.appendChild(s);
-  }catch(e){}
-  function emojiTexture(ch){
-    var c=document.createElement('canvas');c.width=c.height=64;
-    var x=c.getContext('2d');x.font='48px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,34);
-    var t=new THREE.CanvasTexture(c);return t;
-  }
-  function initOrb(){
-    try{
-      var host=document.getElementById('orbWrap');if(!host||!window.THREE)return;
-      var W=host.clientWidth||window.innerWidth,H=host.clientHeight||560;
-      var renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:'low-power'});
-      renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
-      renderer.setSize(W,H);host.appendChild(renderer.domElement);
-      var scene=new THREE.Scene();
-      var cam=new THREE.PerspectiveCamera(50,W/H,.1,100);cam.position.z=7;
-      // particle sphere
-      var N=900,pos=new Float32Array(N*3);
-      for(var i=0;i<N;i++){
-        var th=Math.acos(2*Math.random()-1),ph=Math.random()*Math.PI*2,r=2.3+Math.random()*.12;
-        pos[i*3]=r*Math.sin(th)*Math.cos(ph);pos[i*3+1]=r*Math.cos(th);pos[i*3+2]=r*Math.sin(th)*Math.sin(ph);
-      }
-      var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-      var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0x34e58c,size:.035,transparent:true,opacity:.85}));
-      scene.add(pts);
-      // inner glow sphere
-      scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.9,24,24),
-        new THREE.MeshBasicMaterial({color:0x0ec47a,transparent:true,opacity:.05})));
-      // orbiting regional dishes
-      var dishes=['🫓','🥥','🐟','🌶️','🌾','🍜','🥗'],sprites=[];
-      dishes.forEach(function(ch,i){
-        var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTexture(ch),transparent:true}));
-        sp.scale.set(.55,.55,1);sp.userData={a:i/dishes.length*Math.PI*2,r:3.15+(i%2)*.35,v:.12+(i%3)*.03,y:(i%3-1)*.5};
-        sprites.push(sp);scene.add(sp);
-      });
-      var mx=0,my=0;
-      window.addEventListener('pointermove',function(e){mx=(e.clientX/window.innerWidth-.5);my=(e.clientY/window.innerHeight-.5);},{passive:true});
-      window.addEventListener('resize',function(){var w=host.clientWidth||window.innerWidth,h=host.clientHeight||560;
-        renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();},{passive:true});
-      var t0=null,visible=true;
-      if('IntersectionObserver' in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting;}).observe(host);}
-      function loop(t){
-        requestAnimationFrame(loop);
-        if(!visible)return;
-        if(!t0)t0=t;var s=(t-t0)/1000;
-        pts.rotation.y=s*.12;pts.rotation.x=Math.sin(s*.2)*.1+my*.3;
-        pts.rotation.z=mx*.15;
-        sprites.forEach(function(sp){var u=sp.userData,a=u.a+s*u.v;
-          sp.position.set(Math.cos(a)*u.r,u.y+Math.sin(s*.6+u.a)*.18,Math.sin(a)*u.r);});
-        cam.position.x=mx*.6;cam.position.y=-my*.4;cam.lookAt(0,0,0);
-        renderer.render(scene,cam);
-      }
-      requestAnimationFrame(loop);
-      host.classList.add('on');
-    }catch(e){/* orb is decorative — never break the app */}
-  }
-})();
-</script>
 <script>
 // anchor: #tracker-sec switches to tracker tab
 document.querySelectorAll('a[href="#tracker-sec"]').forEach(function(a){a.onclick=function(e){
