@@ -143,7 +143,8 @@ function say(x,lang){
   if(P.u==='spoon')return n+(q>1?' spoons ':' spoon ')+P.n;
   return n+' '+(q>1?P.ns:P.n);
 }
-function sayAll(ps,lang){return ps.map(function(x){return say(x,lang);}).join(', ');}
+/* tight: for the screen, where a number never stays alone at the end of a line */
+function sayAll(ps,lang,tight){return ps.map(function(x){var t=say(x,lang);return tight?t.replace(' ','\u00a0'):t;}).join(', ');}
 
 /* ---------- which dish on which day ---------- */
 function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)|0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
@@ -257,16 +258,23 @@ function swapCount(plan,i,s){var day=pickWeek(plan,Math.floor(i/7))[i%7];return 
 function sum(ps){var k=0,p=0;ps.forEach(function(x){k+=x.c.k*x.q;p+=x.c.p*x.q;});return {k:k,p:p};}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function rnd(q,step){return Math.max(step,Math.round(q/step)*step);}
-function sizeMeals(meals,M){
-  var all=[];meals.forEach(function(m){m.ps.forEach(function(x){all.push(x);});});
+/* lunch and dinner about a third of the day each, breakfast a quarter, the snack the rest: a dish that is light by nature
+   gets a little more, a heavy one a little less, and what was added for protein counts for the meal it is in */
+var SHARE=[.24,.32,.12,.32];
+function sizeMeals(meals,M,adds){
+  var all=[],B=0,A=[0,0,0,0];(adds||[]).forEach(function(a){A[a.slot]+=a.c.k*a.q;});
+  var base=meals.map(function(m){var k=0;m.ps.forEach(function(x){k+=x.c.k*x.b;});B+=k;return k;}),T=M+A[0]+A[1]+A[2]+A[3];
+  function aim(s){return SHARE[s]*T-A[s];}
+  meals.forEach(function(m,s){var even=base[s]*M/B,f=clamp(Math.pow(Math.max(aim(s),even*.4)/even,.7),.78,1.3);m.ps.forEach(function(x){x.s=s;x.w=SIDE[x.c.id]?x.b:x.b*f;all.push(x);});});
   var g=all.filter(function(x){return x.c.P.grain;}),o=all.filter(function(x){return !x.c.P.grain;});
-  function tot(a,f){var s=0;a.forEach(function(x){s+=x.c.k*(f?x.b:x.q);});return s;}
+  function tot(a,f){var s=0;a.forEach(function(x){s+=x.c.k*(f?x.w:x.q);});return s;}
+  function load(s){var k=0;meals[s].ps.forEach(function(x){k+=x.c.k*x.q;});return k/Math.max(60,aim(s));}
   var kG=tot(g,1),kO=tot(o,1),sG=1,sO=1;
   if(M<kG+kO){sG=(M-kO)/kG;if(sG<.62){sG=.62;sO=(M-.62*kG)/kO;if(sO<.78){sO=.78;sG=Math.max(.5,(M-.78*kO)/kG);}}}
   else{var r=M/(kG+kO);sG=Math.min(1.6,r+(r-1)*.25);sO=Math.min(1.4,(M-sG*kG)/kO);}
-  g.forEach(function(x){x.q=rnd(x.b*sG,x.c.P.step);});
-  o.forEach(function(x){x.q=SIDE[x.c.id]?x.b:rnd(x.b*sO,x.c.P.step);});
-  /* settle the rounding, roti and rice first */
+  g.forEach(function(x){x.q=rnd(clamp(x.w*sG,x.b*.5,x.b*1.8),x.c.P.step);});
+  o.forEach(function(x){x.q=SIDE[x.c.id]?x.b:rnd(clamp(x.w*sO,x.b*.6,x.b*1.5),x.c.P.step);});
+  /* settle the rounding, roti and rice first, and in the meal that is furthest from its share */
   var lo=M<1450?.6:.75;
   for(var i=0;i<30;i++){
     var diff=M-tot(all),best=null;if(Math.abs(diff)<22)break;
@@ -274,7 +282,7 @@ function sizeMeals(meals,M){
       L[0].forEach(function(x){
         if(SIDE[x.c.id])return;var st=x.c.P.step,q=x.q+(diff>0?st:-st),e=x.c.k*st;
         if(q<Math.max(st,x.b*L[1])-1e-6||q>x.b*L[2]+1e-6)return;
-        var after=Math.abs(Math.abs(diff)-e)+(L[0]===o?14:0);
+        var after=Math.abs(Math.abs(diff)-e)+(L[0]===o?14:0)+clamp((load(x.s)-1)*(diff>0?40:-40),-18,18);
         if(after<Math.abs(diff)-1&&(!best||after<best.after))best={x:x,q:q,after:after};
       });
     });
@@ -301,13 +309,15 @@ function buildDay(plan,i){
   var adds=[],B=boosters(D.tags,rule,i,plan.more);
   for(var round=0;round<7;round++){
     var kA=0;adds.forEach(function(a){kA+=a.c.k*a.q;});
-    sizeMeals(meals,T-kA);
+    sizeMeals(meals,T-kA,adds);
     var pM=0;meals.forEach(function(m){pM+=sum(m.ps).p;});
     var gap=PT-pM,room=Math.max(0,T*1.02-kMin(meals)),next=[];
     if(gap>6)B.forEach(function(b){
       if(gap<=3)return;var c=part(b.id,rule);if(!c||refused(c,plan.no))return;
       if(b.id==='soyachunks'&&meals.some(function(m){return m.ps.some(function(x){return x.c.raw.soya;});}))return;
-      var slot=null;b.slots.forEach(function(s){
+      /* into the lighter of the two meals it can go with */
+      var slot=null,at=function(s){var k=0;meals[s].ps.forEach(function(x){k+=x.c.k*x.q;});next.forEach(function(a){if(a.slot===s)k+=a.c.k*a.q;});return k/SHARE[s]*(s===b.slots[0]?1:1.08);};
+      b.slots.slice().sort(function(m,n){return at(m)-at(n);}).forEach(function(s){
         if(slot!==null)return;var with_=meals[s].ps.concat(next.filter(function(a){return a.slot===s;}));
         if(/^(paneerg|tofug)$/.test(b.id)&&with_.some(function(x){return x.c.raw.paneer||x.c.raw.tofu;}))return;
         if(/dahi|doodh/.test(b.id)&&with_.some(function(x){return x.c.raw.curd||x.c.raw.milk||x.c.raw.soycurd||x.c.raw.soymilk;}))return;
@@ -321,7 +331,7 @@ function buildDay(plan,i){
     var same=JSON.stringify(next.map(function(a){return [a.id,a.q];}))===JSON.stringify(adds.map(function(a){return [a.id,a.q];}));
     adds=next;if(same)break;
   }
-  var kA2=0;adds.forEach(function(a){kA2+=a.c.k*a.q;});sizeMeals(meals,T-kA2);
+  var kA2=0;adds.forEach(function(a){kA2+=a.c.k*a.q;});sizeMeals(meals,T-kA2,adds);
   function total(){var k=0,p=0;meals.forEach(function(m){var s=sum(m.ps);k+=s.k;p+=s.p;});adds.forEach(function(a){k+=a.c.k*a.q;p+=a.c.p*a.q;});return {k:k,p:p};}
   /* a very high target: everyday foods on top, because a portion can only grow so far */
   var t=total(),guard=0;

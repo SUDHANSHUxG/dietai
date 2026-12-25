@@ -75,10 +75,10 @@ function days(home, diet, rule, kcal, n, used, from) {
 const small = m => ctx.plateSVG(m.ps.concat(m.adds || []), { s: 1, label: m.t });
 const thumb = x => `<img src="${ctx.picUrl(ctx.picOf(ctx.mainOf(x.ps)), 1)}" alt="" width="46" height="46" loading="lazy" decoding="async">`;
 const dayTable = (d, cap) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">On the plate</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead><tbody>${
-  d.meals.map(m => `<tr><td class="pc">${small(m)}</td><td><b class="m">${esc(m.name.replace('Evening snack', 'Snack'))}</b> ${esc(m.t)}<small>${esc(F.sayAll(m.ps.concat(m.adds)))}</small></td><td class="n">${nf(m.k)}</td><td class="n">${m.p} g</td></tr>`).join('')
+  d.meals.map(m => `<tr><td class="pc">${small(m)}</td><td><b class="m">${esc(m.name.replace('Evening snack', 'Snack'))}</b> ${esc(m.t)}<small>${esc(F.sayAll(m.ps.concat(m.adds), 'en', 1))}</small></td><td class="n">${nf(m.k)}</td><td class="n">${m.p} g</td></tr>`).join('')
 }</tbody><tfoot><tr><th scope="row" colspan="2">The whole day</th><td class="n">${nf(d.totK)}</td><td class="n">${d.totP} g</td></tr></tfoot></table></div>`;
 const dishTable = (xs, cap, ids) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">Dish</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead><tbody>${
-  xs.map(x => `<tr${ids ? ` id="${x.id}"` : ''}><td class="th">${thumb(x)}</td><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span><small>${esc(F.sayAll(x.ps))}</small></td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`).join('')}</tbody></table></div>`;
+  xs.map(x => `<tr${ids ? ` id="${x.id}"` : ''}><td class="th">${thumb(x)}</td><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span><small>${esc(F.sayAll(x.ps, 'en', 1))}</small></td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`).join('')}</tbody></table></div>`;
 const ownDishes = (home, rule) => F.DISHES.filter(d => !d.vr && (F.REGIONS[home] ? d.st.length && F.REGION_OF[d.st[0]] === home : d.st[0] === home)).map(d => F.dish(d, rule || 'none')).filter(Boolean);
 const TAG = { v: 'veg', e: 'egg', n: 'non-veg' };
 
@@ -125,7 +125,7 @@ ${o.file ? '' : '<script src="/events.js"></script>\n'}<style>${CSS}</style>
 <div class="hero${o.fig ? '' : ' bare'}" data-m="1"><div class="wrap"><div class="hero-text"><p class="crumb"><a href="${w.home}">Diet AI</a> / ${esc(o.short || o.h1)}</p>
 <h1>${esc(o.h1)}</h1>
 <p class="lead">${esc(fill(o.lead))}</p>
-${act}</div>${o.fig ? `<figure><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: o.fig.t })}</div><figcaption><b>${esc(o.fig.t)}</b>${esc(F.sayAll(o.fig.ps.concat(o.fig.adds || [])))}</figcaption></figure>` : ''}</div></div>
+${act}</div>${o.fig ? `<figure><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: o.fig.t })}</div><figcaption><b>${esc(o.fig.t)}</b>${esc(F.sayAll(o.fig.ps.concat(o.fig.adds || []), 'en', 1))}</figcaption></figure>` : ''}</div></div>
 <div class="wrap g">
 ${o.body}
 ${faq.length ? `<h2>${w.q}</h2>\n${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join('\n')}` : ''}
@@ -244,7 +244,7 @@ ${tips([['Vegetables first', 'A katori of lauki sabzi is about [u laukik] kcal a
   const all = F.DISHES.filter(d => !d.vr).map(d => F.dish(d, 'none')), by = {}; all.forEach(x => { const k = x.st[0] || '-'; (by[k] = by[k] || []).push(x); });
   const order = ['-'].concat(Object.keys(F.STATES)).filter(k => by[k]);
   const basics = ['roti', 'paratha', 'bhakri', 'bajraroti', 'idli', 'dosa', 'rice', 'matta', 'khichdi', 'pulao', 'biryani', 'dal', 'rajmak', 'chole', 'sambar', 'rasam', 'kadhi', 'sabzi', 'laukik', 'bhindik', 'aloosabzi', 'palakpaneer', 'paneersabzi', 'dahi', 'chaas', 'doodh', 'kachumber', 'chutney', 'ghee1', 'gur'].map(id => { const c = F.part(id, 'none'); return { id: 'x-' + id, t: F.say({ c, q: 1 }).replace(/^./, m => m.toUpperCase()), hi: F.say({ c, q: 1 }, 'hi'), ps: [], pic: `<img src="${ctx.picUrl(ctx.picOf({ c, q: 1 }), 1)}" alt="" width="46" height="46" loading="lazy">`, k: c.k, p: c.p }; });
-  const row = x => `<tr id="${x.id}"><td class="th">${x.pic || thumb(x)}</td><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span>${x.ps.length ? `<small>${esc(F.sayAll(x.ps))}</small>` : ''}</td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`;
+  const row = x => `<tr id="${x.id}"><td class="th">${x.pic || thumb(x)}</td><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span>${x.ps.length ? `<small>${esc(F.sayAll(x.ps, 'en', 1))}</small>` : ''}</td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`;
   const head = '<thead><tr><th scope="col" colspan="2">Dish</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead>';
   page({ slug: 'indian-food-calorie-chart', h1: 'Indian food calorie chart', kind: 'need', name: 'Calorie chart', hi: 'खाने का कैलोरी चार्ट', title: `Indian Food Calorie Chart: ${all.length} Home Dishes by Plate`,
     desc: `Calories and protein for ${all.length} Indian home dishes from 31 states and territories, one plate each, in rotis, katoris and grams. Search by dish or state.`,

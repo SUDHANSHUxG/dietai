@@ -33,12 +33,12 @@
 <script src="/events.js"></script>
 <style>@font-face{font-family:Anek;src:url(/fonts/anek.woff2) format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:Anek;src:url(/fonts/anek-rupee.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+20B9}
-:root{color-scheme:light dark;--page:#F1F3F3;--card:#FFFFFF;--well:#E9ECED;--ink:#1D2023;--soft:#565E66;--line:#DDE2E4;--leaf:#0B6B3A;--leaf-d:#085530;--leaf-l:#DFF0E5;--on:#0B6B3A;--haldi:#F5B301;--haldi-l:#FFF0C2;--bad:#A8261C;--bad-l:#FBE5E2;--ring:#DFE4E6;
+:root{color-scheme:light dark;--page:#F1F3F3;--card:#FFFFFF;--well:#E9ECED;--ink:#1D2023;--soft:#565E66;--line:#DDE2E4;--leaf:#0B6B3A;--leaf-d:#085530;--leaf-l:#DFF0E5;--on:#0B6B3A;--haldi:#F5B301;--haldi-l:#FFF0C2;--bad:#A8261C;--bad-l:#FBE5E2;--ring:#DFE4E6;--veil:rgba(255,255,255,.74);
 --p:var(--ink);--g1:var(--leaf);--muted:var(--soft);--steel:var(--page);--plate:var(--card);--glass:rgba(255,255,255,.90);--barbg:rgba(255,255,255,.97);
 --lift:0 1px 1px rgba(29,32,35,.04),0 10px 30px -12px rgba(29,32,35,.16);
 --dawn:linear-gradient(180deg,#FFD9AE 0%,#FCE9D3 62%,#F8EEE1 100%);--noon:linear-gradient(180deg,#BFE0EF 0%,#DDEDF2 60%,#EAF2F3 100%);--dusk:linear-gradient(180deg,#FFBE8C 0%,#FCDCC0 62%,#F8E9DB 100%);--night:linear-gradient(180deg,#161D33 0%,#27304D 62%,#343E5E 100%);
 --font:Anek,'Noto Sans Devanagari','Noto Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root{--page:#0F1113;--card:#1B1E21;--well:#25292D;--ink:#F1F1ED;--soft:#A9B0B6;--line:#30363B;--leaf:#5CCB92;--leaf-d:#166B40;--leaf-l:#153527;--on:#1B7F4B;--haldi-l:#3B3110;--bad:#FF9C90;--bad-l:#3D1C18;--ring:#30363B;--glass:rgba(24,27,30,.90);--barbg:rgba(24,27,30,.97);
+@media (prefers-color-scheme:dark){:root{--page:#0F1113;--card:#1B1E21;--well:#25292D;--ink:#F1F1ED;--soft:#A9B0B6;--line:#30363B;--leaf:#5CCB92;--leaf-d:#166B40;--leaf-l:#153527;--on:#1B7F4B;--haldi-l:#3B3110;--bad:#FF9C90;--bad-l:#3D1C18;--ring:#30363B;--veil:rgba(27,30,33,.72);--glass:rgba(24,27,30,.90);--barbg:rgba(24,27,30,.97);
 --lift:none;--dawn:linear-gradient(180deg,#4A3420 0%,#2A2019 70%,#1B1713 100%);--noon:linear-gradient(180deg,#22404D 0%,#19272E 70%,#12181B 100%);--dusk:linear-gradient(180deg,#54301D 0%,#2E1F18 70%,#1C1613 100%);--night:linear-gradient(180deg,#141A2E 0%,#151B2B 70%,#121520 100%)}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -84,6 +84,7 @@ body:not(.home) .bar.stuck{position:fixed;background:var(--glass);-webkit-backdr
 .hero p.lead{font-size:20px;color:var(--sc2);margin:14px 0 20px;max-width:36ch}
 .hero .fine{margin-top:12px;color:var(--sc2);font-size:16px}
 .hero .link{color:var(--sc);display:block}
+.link.bad{color:var(--bad)}a.link{display:inline-block}
 .disc{position:relative}
 .disc::before{content:"";position:absolute;left:5%;right:1%;top:9%;bottom:-6%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,23,28,.5) 62%,rgba(20,23,28,.22) 80%,transparent)}
 .disc svg{position:relative}
@@ -123,8 +124,11 @@ body:not(.home) .bar.stuck{position:fixed;background:var(--glass);-webkit-backdr
 .faq details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 .oldpay .faq .pl{display:none}
 .faq .fa{padding:0 0 18px;color:var(--soft);max-width:64ch}
-.guides{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.guides a{padding:9px 16px;font-weight:550;font-size:16.5px;background:var(--card);border-radius:20px;text-decoration:none;color:var(--ink)}
+.dir{margin-top:14px}
+.dir ul{list-style:none;padding-bottom:14px}
+.dir a{display:block;padding:9px 0;font-size:17px;color:var(--soft);text-decoration:none}
+.dir a:hover{color:var(--ink);text-decoration:underline}
+@media (min-width:900px){.dir{display:grid;grid-template-columns:2.45fr 1.1fr 1.2fr 1.1fr;gap:0 26px;margin-top:22px}.dir details,.dir details:first-of-type{border:0}.dir summary{pointer-events:none;padding:0 0 8px}.dir summary::after{display:none}.dir details:first-child ul{columns:2;column-gap:26px}.dir a{padding:5px 0;font-size:16.5px}}
 footer{margin-top:60px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
 footer p{margin-top:8px;max-width:74ch}
 footer a{color:var(--ink)}
@@ -184,6 +188,7 @@ select{font-size:18px;font-weight:550;background-image:linear-gradient(45deg,tra
 input::placeholder{color:var(--soft);opacity:.6;font-weight:500}
 input:focus,select:focus{outline:0;box-shadow:inset 0 0 0 3px var(--on)}
 input[aria-invalid=true]{box-shadow:inset 0 0 0 3px var(--bad)}
+input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;border-radius:17px;background:var(--well)}
 .seg button{min-height:46px;border-radius:14px;font-weight:600;padding:4px 8px;line-height:1.15}
 .seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(20,23,26,.16)}
@@ -206,6 +211,7 @@ body.home .bar{position:absolute;left:0;right:0;background:none;z-index:12}
 body.home.on-today .bar .mark,body.home.on-today .bar a.lang{color:var(--sc,#1D2023)}
 body.home.on-today.dark-scene{--sc:#F6F3EC}
 body.home footer{margin-top:28px;padding-bottom:128px}
+body.home[data-tab=me] footer{margin-top:0;border:0}body.home[data-tab=me] footer .wrap{display:none} 
 .tabpage{display:none;margin:0 auto}
 .tabpage.on{display:block;animation:tab .24s ease-out}
 @keyframes tab{from{opacity:0}}
@@ -260,8 +266,8 @@ body.home footer{margin-top:28px;padding-bottom:128px}
 .week7 .full .pp::after{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D2023' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.4 3.4L17 9'/%3E%3C/svg%3E") center/66% no-repeat}
 .week7 .today{color:var(--ink)}
 .peekday{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 10px}
-.glasses{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
-.glasses button{width:36px;height:46px;padding:0}
+.glasses{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,38px));justify-content:space-between;gap:10px 4px;margin-top:12px}
+.glasses button{width:100%;height:48px;padding:0}
 .glasses svg{width:100%;height:100%}
 .glasses path.g{fill:var(--well);stroke:#9AA5AD}
 .glasses .on path.g{fill:#7CC0E8;stroke:#4C93BE}
@@ -368,7 +374,11 @@ details.more[open]>summary::after{content:"\2212"}
 .tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:4px 0 14px}
 .tiles button,.tiles .t{aspect-ratio:1;border-radius:27%;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:650;font-size:14.5px;color:var(--soft);padding:0;transition:transform .15s;overflow:hidden;position:relative}
 .tiles button:active{transform:scale(.92)}
-.tiles button.got{color:#fff;box-shadow:none;text-shadow:0 1px 3px rgba(0,0,0,.75);background-size:178%;background-position:center}
+.tiles button.got,.tiles button.wait{background-size:178%;background-position:center}
+.tiles button.got{color:#fff;box-shadow:none;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.tiles button.wait{color:var(--ink)}
+.tiles button.new{animation:land .6s .3s both}.tiles button.new::after{content:"";position:absolute;inset:0;background:var(--veil);animation:unveil .8s .3s both}
+@keyframes land{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}@keyframes unveil{to{opacity:0}}
 .tiles button.on{outline:3px solid var(--ink);outline-offset:2px}
 .sthead{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .sthead span{color:var(--soft);font-size:21px;font-weight:600}
@@ -484,13 +494,13 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
     <div class="hero-text">
       <div id="topNote" class="paystatus" role="status" aria-live="polite" hidden style="margin:0 0 16px"></div>
       <h1>Free Indian diet plan, from your own kitchen</h1>
-      <p class="lead">Choose your state and your family's food rules. See exactly what goes on your plate: 1½ roti, 1 katori dal, ¾ katori dahi.</p>
+      <p class="lead">Choose your state and your family's food rules. See exactly what goes on your plate: 1½ roti, 1 katori dal, ¾ katori dahi.</p>
       <button type="button" class="btn" data-start>Make my plan</button>
       <p class="fine">Free. No sign-up. Nobody will call you.</p>
       <button type="button" class="link" id="haveBtn" hidden>I already have a plan</button>
     </div>
     <div class="hero-plate disc" id="heroPlate"><svg class="plate" viewBox="0 0 360 360" role="img" aria-label="Gujarati thali"><g><image href="/food/thali.webp" x="-1" y="-1" width="362" height="362"/><g class="food"><image href="/food/roti.webp" x="18.4" y="157.8" width="164.3" height="164.3"/><g transform="rotate(67 117.4 232.2)"><image href="/food/roti.webp" x="35.3" y="150" width="164.3" height="164.3"/></g><image href="/food/rice.webp" x="190.3" y="175.3" width="121.5" height="121.5"/><image href="/food/salad.webp" x="143" y="252" width="76" height="76"/><image href="/food/dal.webp" x="35.8" y="35.8" width="152.3" height="152.3"/><image href="/food/lauki.webp" x="171.9" y="35.8" width="152.3" height="152.3"/></g><path class="shine" d="M58 112A140 140 0 0 1 128 50" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0"/></g></svg></div>
-    <div class="hero-cap" id="heroCap"><b>Gujarati thali, Gujarat</b><span>2 rotli, 1 katori Gujarati dal, 1 katori dudhi nu shaak (lauki), 1 katori kachumber salad, ½ katori rice</span></div>
+    <div class="hero-cap" id="heroCap"><b>Gujarati thali, Gujarat</b><span>2 rotli, 1 katori Gujarati dal, 1 katori dudhi nu shaak (lauki), 1 katori kachumber salad, ½ katori rice</span></div>
     <div class="shelf" id="heroPick" role="group" aria-label="States"></div>
   </div></section>
 
@@ -516,10 +526,10 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
     <div class="chat"><div class="msg demo" lang="hi"><b>आज का खाना</b>, एक व्यक्ति के लिए
 
 ☀️ <b>दोपहर का खाना</b>: दम आलू और रोटी
-1¼ कटोरी दम आलू, 2 रोटी, ¾ कटोरी दही
+1½ कटोरी दम आलू, 2 रोटी, 1 कटोरी दही
 
 🌙 <b>रात का खाना</b>: लोबिया और रोटी
-1½ कटोरी लोबिया, 2 रोटी, 1 कटोरी कचूमर सलाद, 75 ग्राम पनीर, 1 कटोरी दही
+1¼ कटोरी लोबिया, 1 रोटी, 1 कटोरी कचूमर सलाद, 75 ग्राम पनीर, 1 कटोरी दही
 
 ध्यान रखें: प्याज़ और लहसुन नहीं। हींग और टमाटर डालें।</div></div>
   </div></section>
@@ -567,44 +577,10 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
 
   <section class="sec"><div class="wrap">
     <h2>Plans by state, rule and need</h2>
-    <div class="guides"><a href="/31-kitchens-in-31-days/">31 kitchens in 31 days</a>
-<a href="/vegetarian-indian-diet-plan/">Vegetarian diet plan</a>
-<a href="/indian-diet-plan-for-weight-gain/">Weight gain diet plan</a>
-<a href="/indian-food-calorie-chart/">Calorie chart</a>
-<a href="/jain-diet-plan/">Jain diet plan</a>
-<a href="/no-onion-no-garlic-diet-plan/">No onion, no garlic plan</a>
-<a href="/navratri-vrat-diet-plan/">Vrat and Navratri plan</a>
-<a href="/halal-indian-diet-plan/">Halal Indian diet plan</a>
-<a href="/vegan-indian-diet-plan/">Vegan Indian diet plan</a>
-<a href="/bengali-diet-plan/">Bengali diet plan</a>
-<a href="/gujarati-diet-plan/">Gujarati diet plan</a>
-<a href="/maharashtrian-diet-plan/">Maharashtrian diet plan</a>
-<a href="/punjabi-diet-plan/">Punjabi diet plan</a>
-<a href="/rajasthani-diet-plan/">Rajasthani diet plan</a>
-<a href="/bihari-diet-plan/">Bihari diet plan</a>
-<a href="/uttar-pradesh-diet-plan/">UP diet plan</a>
-<a href="/tamil-nadu-diet-plan/">Tamil diet plan</a>
-<a href="/kerala-diet-plan/">Kerala diet plan</a>
-<a href="/karnataka-diet-plan/">Karnataka diet plan</a>
-<a href="/andhra-diet-plan/">Andhra diet plan</a>
-<a href="/telangana-diet-plan/">Telangana diet plan</a>
-<a href="/odia-diet-plan/">Odia diet plan</a>
-<a href="/assamese-diet-plan/">Assamese diet plan</a>
-<a href="/goan-diet-plan/">Goan diet plan</a>
-<a href="/kashmiri-diet-plan/">Kashmiri diet plan</a>
-<a href="/pahadi-diet-plan/">Pahadi diet plan</a>
-<a href="/madhya-pradesh-diet-plan/">MP diet plan</a>
-<a href="/indian-diet-plan-for-weight-loss/">Indian diet plan for weight loss</a>
-<a href="/north-indian-diet-plan/">North Indian diet plan</a>
-<a href="/south-indian-diet-plan/">South Indian diet plan</a>
-<a href="/east-indian-diet-plan/">East Indian diet plan</a>
-<a href="/west-indian-diet-plan/">West Indian diet plan</a>
-<a href="/central-indian-diet-plan/">Central Indian diet plan</a>
-<a href="/north-east-indian-diet-plan/">North-East Indian diet plan</a>
-<a href="/1200-calorie-indian-diet-plan/">1,200 calorie plan</a>
-<a href="/1500-calorie-indian-diet-plan/">1,500 calorie plan</a>
-<a href="/1800-calorie-indian-diet-plan/">1,800 calorie plan</a>
-<a href="/2000-calorie-indian-diet-plan/">2,000 calorie plan</a></div>
+    <div class="faq dir"><details open><summary>By state</summary><ul><li><a href="/andhra-diet-plan/">Andhra diet plan</a></li><li><a href="/assamese-diet-plan/">Assamese diet plan</a></li><li><a href="/bengali-diet-plan/">Bengali diet plan</a></li><li><a href="/bihari-diet-plan/">Bihari diet plan</a></li><li><a href="/goan-diet-plan/">Goan diet plan</a></li><li><a href="/gujarati-diet-plan/">Gujarati diet plan</a></li><li><a href="/karnataka-diet-plan/">Karnataka diet plan</a></li><li><a href="/kashmiri-diet-plan/">Kashmiri diet plan</a></li><li><a href="/kerala-diet-plan/">Kerala diet plan</a></li><li><a href="/maharashtrian-diet-plan/">Maharashtrian diet plan</a></li><li><a href="/madhya-pradesh-diet-plan/">MP diet plan</a></li><li><a href="/odia-diet-plan/">Odia diet plan</a></li><li><a href="/pahadi-diet-plan/">Pahadi diet plan</a></li><li><a href="/punjabi-diet-plan/">Punjabi diet plan</a></li><li><a href="/rajasthani-diet-plan/">Rajasthani diet plan</a></li><li><a href="/tamil-nadu-diet-plan/">Tamil diet plan</a></li><li><a href="/telangana-diet-plan/">Telangana diet plan</a></li><li><a href="/uttar-pradesh-diet-plan/">UP diet plan</a></li></ul></details>
+<details open><summary>By food rule</summary><ul><li><a href="/vegetarian-indian-diet-plan/">Vegetarian diet plan</a></li><li><a href="/vegan-indian-diet-plan/">Vegan Indian diet plan</a></li><li><a href="/jain-diet-plan/">Jain diet plan</a></li><li><a href="/no-onion-no-garlic-diet-plan/">No onion, no garlic plan</a></li><li><a href="/navratri-vrat-diet-plan/">Vrat and Navratri plan</a></li><li><a href="/halal-indian-diet-plan/">Halal Indian diet plan</a></li></ul></details>
+<details open><summary>By goal and calories</summary><ul><li><a href="/indian-diet-plan-for-weight-loss/">Indian diet plan for weight loss</a></li><li><a href="/indian-diet-plan-for-weight-gain/">Weight gain diet plan</a></li><li><a href="/1200-calorie-indian-diet-plan/">1,200 calorie plan</a></li><li><a href="/1500-calorie-indian-diet-plan/">1,500 calorie plan</a></li><li><a href="/1800-calorie-indian-diet-plan/">1,800 calorie plan</a></li><li><a href="/2000-calorie-indian-diet-plan/">2,000 calorie plan</a></li><li><a href="/indian-food-calorie-chart/">Calorie chart</a></li></ul></details>
+<details open><summary>By region</summary><ul><li><a href="/31-kitchens-in-31-days/">31 kitchens in 31 days</a></li><li><a href="/north-indian-diet-plan/">North Indian diet plan</a></li><li><a href="/south-indian-diet-plan/">South Indian diet plan</a></li><li><a href="/east-indian-diet-plan/">East Indian diet plan</a></li><li><a href="/west-indian-diet-plan/">West Indian diet plan</a></li><li><a href="/central-indian-diet-plan/">Central Indian diet plan</a></li><li><a href="/north-east-indian-diet-plan/">North-East Indian diet plan</a></li></ul></details></div>
   </div></section>
 </div>
 
@@ -726,7 +702,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
           <div class="seg" id="weekWho" role="group" hidden></div>
         </div>
         <div class="weekacts noprint" id="weekActions">
-          <button type="button" class="btn quiet" id="groShareBtn">Send the grocery list</button>
+          <button type="button" class="btn quiet" id="groShareBtn">Send grocery list</button>
           <button type="button" class="btn quiet" id="printBtn">Print or PDF</button>
         </div>
         <div id="printHead"></div>
@@ -738,7 +714,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
 
   <section class="tabpage" id="tabKitchens" aria-label="Kitchens"><div class="pad">
     <h2 id="kitHead"></h2>
-    <p class="small">Eat a dish from a state and it lands on your map. Tap a state to see its food.</p>
+    <p class="small">Eat a dish from a state and it fills with colour. Tap a state to see its food.</p>
     <div class="kitgrid"><div>
       <div class="tiles" id="kitTiles" style="margin-top:16px"></div>
       <button type="button" class="btn quiet wide" id="mapBtn">Share my map as a picture</button>
@@ -767,8 +743,8 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
         <div class="opts" id="nudge" style="margin-top:12px"><button type="button" data-h="8"><b>With my morning chai, at 8</b></button><button type="button" data-h="13"><b>Before lunch, at 1</b></button><button type="button" data-h="21"><b>After dinner, at 9</b></button></div>
         <button type="button" class="btn quiet wide" id="installBtn" hidden style="margin-top:10px">Put Diet AI on my home screen</button></div>
       <div class="card"><p class="small">General nutrition estimates, not medical advice. If you are pregnant, under 18 or managing an illness, ask a doctor or registered dietitian first.</p>
-        <p style="margin-top:10px"><a href="/policies/">Terms, privacy and refunds</a></p>
-        <button type="button" class="link" id="wipeBtn">Erase everything on this phone</button></div>
+        <a class="link" href="/policies/">Terms, privacy and refunds</a><br>
+        <button type="button" class="link bad" id="wipeBtn">Erase everything on this phone</button></div>
     </div>
   </div></section>
 
@@ -1116,7 +1092,7 @@ function renderAll(){if(!lastPlan)return;renderToday('pop');renderPremium();rend
 var curTab='today',DARK=window.matchMedia?matchMedia('(prefers-color-scheme:dark)'):{matches:false};
 function oncePerVisit(ev){try{if(sessionStorage.getItem('dietai_'+ev))return;sessionStorage.setItem('dietai_'+ev,'1');}catch(e){}logEv(ev);}
 function openTab(t){
-curTab=t;if(t!=='week'&&!checkoutOpen)forceOffer=gifting=false;[].forEach.call(document.querySelectorAll('.tabpage'),function(p){p.classList.toggle('on',p.id==='tab'+t.charAt(0).toUpperCase()+t.slice(1));});
+curTab=t;document.body.dataset.tab=t;if(t!=='week'&&!checkoutOpen)forceOffer=gifting=false;[].forEach.call(document.querySelectorAll('.tabpage'),function(p){p.classList.toggle('on',p.id==='tab'+t.charAt(0).toUpperCase()+t.slice(1));});
 [].forEach.call(document.querySelectorAll('.tabbar button'),function(b){var on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');});
 document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0);document.documentElement.style.scrollBehavior='';
 light();if(t==='today')toSlide(selSlot,true);
@@ -1225,7 +1201,7 @@ var s=selSlot+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0);if(s!==selSlot&&
 });
 function eat(s){
 var m=dayOf(TODAY).meals[s],st=stateFor(m,TODAY,s);eaten[TODAY]=eaten[TODAY]||{};eaten[TODAY][s]=m.id;save('dietai_eaten',eaten);
-var fresh=false;if(st&&!kit[st]){var col=mainOf(m.ps);kit[st]={d:m.id,i:TODAY,c:col?col.c.P.col:'y'};save('dietai_kitchens',kit);fresh=true;}
+var fresh=false;if(st&&!kit[st]){var col=mainOf(m.ps);kit[st]={d:m.id,i:TODAY,c:col?col.c.P.col:'y'};save('dietai_kitchens',kit);fresh=true;kitNew[st]=1;}
 buzz(14);logEv('meal_eaten',{n:Object.keys(eaten).length,fresh:fresh});
 toSlide(s);var svg=$('reel').children[s].querySelector('svg.plate');svg.classList.remove('pop');svg.classList.add('eaten');setTimeout(function(){svg.classList.add('sweep');},260);
 var b=$('ateBtn');b.textContent='Eaten';$('now').classList.add('done');$('meals4').children[s].classList.add('ate');
@@ -1242,8 +1218,8 @@ tidy();save('dietai_plan',lastPlan);buzz(6);
 if(!today)return;renderToday('pop');var b=$('swapBtn');if(b)b.focus({preventScroll:true});
 }
 function tidy(){['sw','put','from'].forEach(function(o){var m=lastPlan[o]||{};Object.keys(m).forEach(function(k){if(+k.split('-')[0]<TODAY-1)delete m[k];});lastPlan[o]=m;});}
-function plateRow(e,s){var m=e.d.meals[s];return '<li>'+plateOf(m)+'<div><b>'+esc(e.n)+'</b><span>'+esc(F.sayAll(all(m),LANG))+'</span></div></li>';}
-function potHtml(list,s){return '<div class="pot"><b>'+esc(('Cook in all, for '+list.length))+'</b><br>'+esc(F.sayAll(potOf(list,s),LANG))+'</div>';}
+function plateRow(e,s){var m=e.d.meals[s];return '<li>'+plateOf(m)+'<div><b>'+esc(e.n)+'</b><span>'+esc(F.sayAll(all(m),LANG,1))+'</span></div></li>';}
+function potHtml(list,s){return '<div class="pot"><b>'+esc(('Cook in all, for '+list.length))+'</b><br>'+esc(F.sayAll(potOf(list,s),LANG,1))+'</div>';}
 function renderFamToday(){
 var box=$('famToday');box.parentNode.classList.toggle('fam-on',famOn());
 if(famOn()){
@@ -1252,9 +1228,10 @@ box.innerHTML='<h3>'+esc(('Everybody\'s '+pickL(SHORT[selSlot]).toLowerCase()))+
 (plusPeople()>1||!plansOpen()?(plansOpen()?'':'<p class="small" style="margin-top:12px">'+'Free for now. Later this becomes part of Plus for families.'+'</p>')+'<button type="button" class="link" data-fam="edit">'+'Change who eats here'+'</button>':'<p class="small" style="margin-top:12px">'+esc('Free today, so you can see how it works. After that it is part of Plus for families.')+'</p><button type="button" class="link" data-fam="buy">'+'See the family plan'+'</button>');
 return;
 }
-var m=dayOf(TODAY).meals[selSlot],have=fam.p.length;
+var have=fam.p.length,days=[0,2,3].map(function(z){return dayFor(TODAY,{z:z}).meals;}),two=function(x){return F.sayAll(all(x).slice(0,2),LANG,1).replace(/ \([^)]*\)/g,'');},
+at=[selSlot,3,1,0,2].filter(function(s){var t=days.map(function(d){return two(d[s]);});return t[0]!==t[1]&&t[1]!==t[2];})[0];if(at===undefined)at=selSlot;
 box.innerHTML='<h3>'+'One pot, everybody\'s own plate'+'</h3><p class="small">'+esc(have?('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.'):'Who else eats at home? Add them and see how much goes on each plate, and how much to cook in all. '+(plansOpen()?'Today is free.':'Free for now.'))+'</p>'+
-'<div class="trio">'+[0,2,3].map(function(z){var x=dayFor(TODAY,{z:z}).meals[selSlot];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(z===0?'Child':z===2?'Usual':'Big plate')+'</b><span>'+esc(F.sayAll(all(x).slice(0,2),LANG).replace(/ \([^)]*\)/g,''))+'</span></div>';}).join('')+'</div>'+
+'<div class="trio">'+days.map(function(d,z){var x=d[at];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(['Child','Usual','Big plate'][z])+'</b><span>'+esc(two(x))+'</span></div>';}).join('')+'</div>'+
 '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?'See the family plan':'Add my family')+'</button>';
 }
 $('famToday').addEventListener('click',function(e){var b=e.target.closest('[data-fam]');if(b)famGo(b.dataset.fam);});
@@ -1301,7 +1278,7 @@ return o.join('\n');
 }
 function renderMsg(){
 [].forEach.call($('msgLang').children,function(b){var on=b.dataset.l===msgLang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-$('msg').innerHTML=esc(planText().replace(/\n+(अपनी थाली|Plan your own)[^\n]*$/,'')).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');$('msg').lang=msgLang;
+$('msg').innerHTML=esc(planText().replace(/\n+(अपनी थाली|Plan your own)[^\n]*$/,'').replace(/(^|, |: )([\d¼½¾]+) /gm,'$1$2\u00a0')).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');$('msg').lang=msgLang;
 }
 $('msgLang').onclick=function(e){var b=e.target.closest('button');if(!b)return;msgLang=b.dataset.l;save('dietai_msg',msgLang);renderMsg();};
 function sendWa(t){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}
@@ -1341,7 +1318,7 @@ function showOffer(){var o=$('offer');if(o.offsetParent)setTimeout(function(){o.
 function dayLines(d,ev,swap){
 return d.meals.map(function(m,s){
 var list=ev?potOf(ev,s):all(m),also='';if(ev)ev.forEach(function(e){var x=e.d.meals[s];if(x.id!==m.id&&!also)also=titleOf(x);});
-return '<div class="ln"><b>'+esc(pickL(SHORT[s]))+': '+esc(titleOf(m)+(also?', and '+also:''))+'</b><span>'+esc((ev?('For '+ev.length+': '):'')+F.sayAll(list,LANG))+(ev?'':' <small>'+nf(m.k)+' kcal'+'</small>')+'</span>'+(swap?'<button type="button" data-sw="'+d.i+'-'+s+'" aria-label="'+esc('Swap '+titleOf(m))+'">'+'Swap'+'</button>':'')+'</div>';}).join('')+
+return '<div class="ln"><b>'+esc(pickL(SHORT[s]))+': '+esc(titleOf(m)+(also?', and '+also:''))+'</b><span>'+esc((ev?('For '+ev.length+': '):'')+F.sayAll(list,LANG,1))+(ev?'':' <small>'+nf(m.k)+' kcal'+'</small>')+'</span>'+(swap?'<button type="button" data-sw="'+d.i+'-'+s+'" aria-label="'+esc('Swap '+titleOf(m))+'">'+'Swap'+'</button>':'')+'</div>';}).join('')+
 '<p class="sum">'+(ev?'Your own plate: ':'Your day: ')+nf(d.totK)+' kcal, '+d.totP+' g protein'+'</p>';
 }
 function weekBag(ds){return F.groceries(weekEv()?[].concat.apply([],ds.map(function(d){return everyone(d.i).map(function(e){return e.d;});})):ds);}
@@ -1382,7 +1359,7 @@ $('groShareBtn').onclick=shareGrocery;
 function printSheet(){
 var ds=lastWeek||weekDays(weekOff),ev=weekEv();
 $('printWeek').innerHTML='<table><thead><tr><td></td>'+SHORT.map(function(x){return '<th scope="col">'+esc(pickL(x))+'</th>';}).join('')+'</tr></thead><tbody>'+ds.map(function(d){var l=ev?everyone(d.i):null;
-return '<tr><th scope="row">'+esc(pickL(DOWL[d.i%7]))+'<span>'+dateText(d.i,1)+'</span></th>'+d.meals.map(function(m,s){return '<td>'+plateOf(m)+'<b>'+esc(titleOf(m))+'</b><span>'+esc(F.sayAll(ev?potOf(l,s):all(m),LANG))+'</span></td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+return '<tr><th scope="row">'+esc(pickL(DOWL[d.i%7]))+'<span>'+dateText(d.i,1)+'</span></th>'+d.meals.map(function(m,s){return '<td>'+plateOf(m)+'<b>'+esc(titleOf(m))+'</b><span>'+esc(F.sayAll(ev?potOf(l,s):all(m),LANG,1))+'</span></td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
 }
 function printPack(){
 printSheet();logEv('pack_printed');var u={};[].forEach.call($('printWeek').querySelectorAll('image'),function(x){u[x.getAttribute('href')]=1;});
@@ -1394,9 +1371,10 @@ var GRID={JK:[1,3],LA:[1,4],PB:[2,2],HP:[2,3],UK:[2,4],SK:[2,7],AR:[2,8],RJ:[3,1
 var OWN={PB:'ਪੰਜਾਬ',HR:'हरियाणा',DL:'दिल्ली',UP:'उत्तर प्रदेश',UK:'उत्तराखंड',HP:'हिमाचल प्रदेश',JK:'جموں و کشمیر',RJ:'राजस्थान',GJ:'ગુજરાત',MH:'महाराष्ट्र',GA:'गोंय',MP:'मध्य प्रदेश',CG:'छत्तीसगढ़',WB:'পশ্চিমবঙ্গ',BR:'बिहार',OD:'ଓଡ଼ିଶା',JH:'झारखंड',TN:'தமிழ்நாடு',KL:'കേരളം',KA:'ಕರ್ನಾಟಕ',AP:'ఆంధ్రప్రదేశ్',TS:'తెలంగాణ',AS:'অসম',SK:'सिक्किम',TR:'ত্রিপুরা'};
 function stHead(s){var o=OWN[s];return '<h3>'+esc(stateName(s))+'</h3>'+(o&&o!==stateName(s)?'<span lang="und">'+o+'</span>':'');}
 function dishById(id){return F.DISHES.filter(function(d){return d.id===id;})[0];}
+var kitNew={};
 function tiles(host,sel,pics,got,cb){
-host.innerHTML=Object.keys(GRID).map(function(s){var p=pics[s];
-return '<button type="button" data-st="'+s+'" style="grid-row:'+GRID[s][0]+';grid-column:'+GRID[s][1]+(p?';background-image:linear-gradient(rgba(0,0,0,.10),rgba(0,0,0,.34)),url('+picUrl(p,1)+')':'')+'" class="'+(p?'got ':'')+(sel===s?'on':'')+'" aria-pressed="'+(sel===s)+'" aria-label="'+esc(stateName(s))+(got&&got[s]?', '+'tasted':'')+'">'+s+'</button>';}).join('');
+host.innerHTML=Object.keys(GRID).map(function(s){var p=pics[s],on=p&&(!got||got[s]);
+return '<button type="button" data-st="'+s+'" style="grid-row:'+GRID[s][0]+';grid-column:'+GRID[s][1]+(p?';background-image:linear-gradient('+(on?'rgba(0,0,0,.10),rgba(0,0,0,.34)':'var(--veil),var(--veil)')+'),url('+picUrl(p,1)+')':'')+'" class="'+(on?'got ':p?'wait ':'')+(on&&got&&kitNew[s]&&curTab==='kitchens'?'new ':'')+(sel===s?'on':'')+'" aria-pressed="'+(sel===s)+'" aria-label="'+esc(stateName(s))+(got&&got[s]?', '+'tasted':'')+'">'+s+'</button>';}).join('');
 host.onclick=function(e){var b=e.target.closest('button');if(b)cb(b.dataset.st);};
 }
 function dishPic(id){var d=dishById(id),x=d&&F.dish(d,'none');if(!x)return null;var f=x.ps.filter(function(p){return !ALONG[p.c.id]&&!PLAIN[p.c.id]&&/bowl|mound/.test(KINDOF[picOf(p)]);})[0];return picOf(f||mainOf(x.ps));}
@@ -1407,14 +1385,21 @@ var out=[];F.DISHES.forEach(function(d){if(d.st.indexOf(s)<0)return;var x=F.dish
 return out.sort(function(a,b){return (a.st[0]===s?0:1)-(b.st[0]===s?0:1);});
 }
 function dishList(list,mine){
-return '<ul class="dishlist">'+list.map(function(x){var t=LANG==='hi'?x.hi:x.t,inner=plateSVG(x.ps,{label:t,s:1})+'<div><b>'+esc(t)+'</b><span>'+esc(F.sayAll(x.ps,LANG))+'</span></div>';
+return '<ul class="dishlist">'+list.map(function(x){var t=LANG==='hi'?x.hi:x.t,inner=plateSVG(x.ps,{label:t,s:1})+'<div><b>'+esc(t)+'</b><span>'+esc(F.sayAll(x.ps,LANG,1))+'</span></div>';
 return '<li>'+(mine?'<button type="button" data-dish="'+x.id+'">'+inner+'<i>'+icon('plus',20)+'</i></button>':'<div class="r">'+inner+'<span>'+nf(x.k)+' kcal'+'</span></div>')+'</li>';}).join('')+'</ul>';
 }
+var faceKey='',faces={};
+function homeFaces(){
+var p=lastPlan,k=[p.diet,p.rule,(p.no||[]).join()].join('|');if(k===faceKey)return faces;faceKey=k;faces={};
+FACE.split(' ').forEach(function(x){var q=x.split(':'),l=dishRows(q[0],true);if(l.length)faces[q[0]]=l.some(function(d){return d.ps.some(function(y){return picOf(y)===q[1];});})?q[1]:dishPic(l[0].id);});
+return faces;
+}
 function renderKitchens(){
-if(!lastPlan)return;var n=Object.keys(kit).length,pics={};Object.keys(kit).forEach(function(s){pics[s]=dishPic(kit[s].d)||'dal';});
+if(!lastPlan)return;var n=Object.keys(kit).length,pics=Object.assign({},homeFaces());Object.keys(kit).forEach(function(s){pics[s]=dishPic(kit[s].d)||'dal';});
 $('kitHead').textContent=n?(n+' of 31 kitchens'):'31 kitchens of India';
 if(!kitSel)kitSel=F.STATES[lastPlan.home]?lastPlan.home:'PB';
 tiles($('kitTiles'),kitSel,pics,kit,function(s){kitSel=s;buzz(5);renderKitchens();if(window.innerWidth<1000)$('kitState').scrollIntoView({block:'nearest',behavior:'smooth'});});
+if(curTab==='kitchens')kitNew={};
 $('mapBtn').hidden=!n;
 var l=dishRows(kitSel,true),g=kit[kitSel],gd=g&&dishById(g.d);
 $('kitState').innerHTML='<div class="sthead">'+stHead(kitSel)+'</div>'+(gd?'<p class="small">'+esc('First plate: '+(LANG==='hi'?gd.hi:gd.t)+', '+dateText(g.i,1))+'</p>':'<p class="small">'+esc(l.length?(l.length+(l.length===1?' dish that fits':' dishes that fit')+' your home. Tap one to eat it today.'):'No dish here fits your food rule yet.')+'</p>')+(l.length?dishList(l,true):'');
@@ -2046,7 +2031,7 @@ function waterGoal(){return lastPlan&&lastPlan.water?Math.round(lastPlan.water*4
 function renderWater(){
 var g=waterGoal(),h='';
 for(var i=0;i<g;i++){var on=i<waterN;h+='<button type="button" data-w="'+i+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+'Glass '+(i+1)+'"><svg viewBox="0 0 34 44"><path class="g" d="M5 6h24l-3 32H8z" stroke-width="2" stroke-linejoin="round"/>'+(on?'<path d="M7 13q5-4 10 0t10 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'')+'</svg></button>';}
-$('glasses').innerHTML=h;$('waterLbl').textContent=waterN+' of '+g+' glasses';
+$('glasses').style.setProperty('--n',g>8?Math.ceil(g/2):g);$('glasses').innerHTML=h;$('waterLbl').textContent=waterN+' of '+g+' glasses';
 }
 $('glasses').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(rollDay())renderAll();var i=+b.dataset.w;waterN=i<waterN?i:i+1;saveWater();buzz(6);renderWater();};
 function loadWeights(){var a=load('dietai_weightlog',[]),o=[];if(Array.isArray(a))a.forEach(function(x){if(typeof x==='number')o.push({d:'',w:x});else if(x&&(+x.w||+x.kg))o.push({d:x.d||x.date||'',w:+x.w||+x.kg});});return o;}
@@ -2101,7 +2086,7 @@ var m=dayOf(TODAY).meals[selSlot],st=stateFor(m,TODAY,selSlot),b=board(selSlot),
 return document.fonts.ready.then(function(){return drawPlate(x,all(m),540,512,860);}).then(function(){
 x.fillStyle=b.ink;x.font='700 70px '+FONT;var tl=lines(x,titleOf(m),952,2);tl.forEach(function(t){x.fillText(t,64,y);y+=74;});
 x.fillStyle=b.soft;x.font='500 37px '+FONT;y-=16;
-lines(x,(st?('From '+stateName(st)+'. '):'')+F.sayAll(all(m),LANG),952,tl.length>1?1:3).forEach(function(t){x.fillText(t,64,y);y+=46;});return brand(b);
+lines(x,(st?('From '+stateName(st)+'. '):'')+F.sayAll(all(m),LANG,1),952,tl.length>1?1:3).forEach(function(t){x.fillText(t,64,y);y+=46;});return brand(b);
 }).then(b.png);
 }
 function mapImage(){
@@ -2138,10 +2123,11 @@ function whenNear(els,fn){
 if(!('IntersectionObserver' in window)){[].forEach.call(els,fn);return;}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);fn(e.target);}});},{rootMargin:'300px'});[].forEach.call(els,function(e){io.observe(e);});
 }
+(function(){var q=window.matchMedia('(min-width:900px)'),set=function(){[].forEach.call(document.querySelectorAll('.dir details'),function(d){d.open=q.matches;});};set();if(q.addEventListener)q.addEventListener('change',set);})();
 whenNear(document.querySelectorAll('[data-plate]'),function(el){var d=dishById(el.dataset.plate),x=d&&(F.dish(d,el.dataset.pr||'none')||F.dish(d,'none'));if(x)el.innerHTML=plateSVG(x.ps,{s:1});});
 (function(){
 var box=$('heroPlate'),cap=$('heroCap'),h=new Date().getHours(),morning=h>=4&&h<11,order='GJ PB TN WB MH KL RJ UP KA AP TS BR OD HR DL MP AS HP UK JK CG JH GA LA SK ML MN NL MZ TR AR'.split(' '),i=0,stop=false;
-function paint(s){var x=stateDish(s,morning);box.innerHTML=plateSVG(x.ps,{label:LANG==='hi'?x.hi:x.t});cap.innerHTML='<b>'+esc((LANG==='hi'?x.hi:x.t)+', '+stateName(s))+'</b><span>'+esc(F.sayAll(x.ps,LANG))+'</span>';}
+function paint(s){var x=stateDish(s,morning);box.innerHTML=plateSVG(x.ps,{label:LANG==='hi'?x.hi:x.t});cap.innerHTML='<b>'+esc((LANG==='hi'?x.hi:x.t)+', '+stateName(s))+'</b><span>'+esc(F.sayAll(x.ps,LANG,1))+'</span>';}
 function pills(){[].forEach.call($('heroPick').children,function(b,n){var on=n===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on){var p=$('heroPick');p.scrollTo({left:b.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:'smooth'});}});}
 function show(n){
 i=n;pills();var x=stateDish(order[n],morning);

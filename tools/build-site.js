@@ -62,14 +62,24 @@ const hero=lang=>{
   const vm=require('vm'),c={F,LANG:lang};vm.createContext(c);vm.runInContext('function esc(s){return String(s).replace(/[&<>"]/g,function(c){return "&#"+c.charCodeAt(0)+";";});}'+rd('plate.js'),c);
   let b=null;['L','D'].forEach(t=>{if(!b)F.DISHES.forEach(d=>{if(d.st[0]!=='GJ'||!d.s.includes(t)||d.vr)return;const x=F.dish(d,'none');if(x.g==='v'&&(!b||x.ps.length>b.ps.length))b=x;});});
   const t=lang==='hi'?b.hi+', गुजरात':b.t+', Gujarat';c.ps=b.ps;c.t=lang==='hi'?b.hi:b.t;
-  return {plate:vm.runInContext('plateSVG(ps,{label:t})',c),cap:`<b>${esc(t)}</b><span>${esc(F.sayAll(b.ps,lang))}</span>`};
+  return {plate:vm.runInContext('plateSVG(ps,{label:t})',c),cap:`<b>${esc(t)}</b><span>${esc(F.sayAll(b.ps,lang,1))}</span>`};
 };
+/* every guide, grouped like the foot of a good shop: four closed lines on a phone, four open columns on a computer */
+const RULES=['vegetarian-indian-diet-plan','vegan-indian-diet-plan','jain-diet-plan','no-onion-no-garlic-diet-plan','navratri-vrat-diet-plan','halal-indian-diet-plan'],
+  NEEDS=['indian-diet-plan-for-weight-loss','indian-diet-plan-for-weight-gain','1200-calorie-indian-diet-plan','1500-calorie-indian-diet-plan','1800-calorie-indian-diet-plan','2000-calorie-indian-diet-plan','indian-food-calorie-chart'],
+  PARTS=['31-kitchens-in-31-days','north-indian-diet-plan','south-indian-diet-plan','east-indian-diet-plan','west-indian-diet-plan','central-indian-diet-plan','north-east-indian-diet-plan'];
+function directory(hi){
+  const name=g=>hi&&g.hi?g.hi:g.name,by=l=>l.map(s=>guides.find(g=>g.slug===s)).filter(Boolean),known=new Set([...RULES,...NEEDS,...PARTS]),
+    states=guides.filter(g=>!known.has(g.slug)).sort((a,b)=>name(a).localeCompare(name(b),hi?'hi':'en'));
+  return [[hi?'राज्य के हिसाब से':'By state',states],[hi?'खाने के नियम से':'By food rule',by(RULES)],[hi?'लक्ष्य और कैलोरी से':'By goal and calories',by(NEEDS)],[hi?'इलाके के हिसाब से':'By region',by(PARTS)]]
+    .map(([t,l])=>`<details open><summary>${t}</summary><ul>${l.map(g=>`<li><a href="/${hi&&g.hs?g.hs:g.slug}/">${esc(name(g))}</a></li>`).join('')}</ul></details>`).join('\n');
+}
 function page(lang){
   const hi=lang==='hi';let h=rd('page.html'),n=(h.match(/ data-hi="/g)||[]).length,done=0;
   const q=faq.map(f=>hi?[f[2],f[3],f[4]]:[f[0],f[1],f[4]]);
   h=h.replace('<!--FAQ-->',q.map(f=>`<details${f[2]?` class="${f[2]}"`:''}><summary>${esc(f[0])}</summary><div class="fa">${esc(f[1])}</div></details>`).join('\n'));
   h=h.replace('<!--DEMO-->',demo);const first=hero(lang);h=h.replace('id="heroPlate"></div>',()=>'id="heroPlate">'+first.plate+'</div>').replace('id="heroCap"></div>',()=>'id="heroCap">'+first.cap+'</div>');
-  h=h.replace('<!--GUIDES-->',guides.map(g=>`<a href="/${hi&&g.hs?g.hs:g.slug}/">${esc(hi&&g.hi?g.hi:g.name)}</a>`).join('\n'));
+  h=h.replace('<!--GUIDES-->',directory(hi));
   const url=hi?'https://dietai.in/hi/':'https://dietai.in/';
   const ld=[{'@context':'https://schema.org','@type':'WebApplication',name:'Diet AI',url,inLanguage:hi?'hi':'en-IN',applicationCategory:'HealthApplication',operatingSystem:'Any (runs in the browser)',isAccessibleForFree:true,
     description:hi?'भारत के 31 राज्यों और प्रदेशों के घर के खाने से मुफ़्त डाइट प्लान, जैन से नॉन-वेज तक, हर खाने की सही मात्रा के साथ।':'Free Indian diet planner: home dishes from 31 states and territories, food rules from Jain to non-veg, and exact portions for each person.',

@@ -80,7 +80,7 @@ function renderAcct(){
 function renderAsk(){
   var n=0;Object.keys(eaten).forEach(function(i){n+=count(i);});var k=Object.keys(kit).length,no=load('dietai_ask_no',0);
   var show=acctOn&&!ACCT&&!!lastPlan&&n>=3&&Date.now()-no>14*864e5;$('askBox').hidden=!show;if(!show)return;
-  $('askText').textContent=L(n+' plates and '+k+(k===1?' kitchen':' kitchens')+' are saved on this phone only.',n+' थालियाँ और '+k+' रसोई सिर्फ़ इसी फ़ोन पर सेव हैं।');acctPrime();
+  $('askText').textContent=L(n+' plates and '+k+(k===1?' kitchen':' kitchens')+' are saved on this phone only.',n+' थालियाँ और '+k+(k===1?' रसोई':' रसोइयाँ')+' सिर्फ़ इसी फ़ोन पर सेव हैं।');acctPrime();
 }
 $('acctBtn').onclick=$('askYes').onclick=acctNew;$('acctIn').onclick=$('haveBtn').onclick=acctOpen;$('acctOut').onclick=acctDelete;
 $('askNo').onclick=function(){save('dietai_ask_no',Date.now());renderAsk();};

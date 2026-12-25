@@ -624,6 +624,7 @@ async function section(title, fn) {
     ok(/New kitchen: Gujarat/.test(await page.textContent('#toast')), 'the first dish from a state opens that kitchen');
     await sleep(1400);
     ok(await page.evaluate(() => count(TODAY) === 1 && Object.keys(kit).join() === 'GJ' && document.querySelectorAll('#kitTiles .got').length === 1), 'the plate is marked eaten, and the map has one coloured square');
+    ok(await page.evaluate(() => { const w = [...document.querySelectorAll('#kitTiles .wait')], bad = /^(fish|ch(coco|curry|stew|thukpa)$|mutton|egg|prawn|jadoh|keema|haleem|kebab|omelette)/; return w.length === 30 && w.every((b) => /url\(/.test(b.style.backgroundImage)) && !Object.values(homeFaces()).some((f) => bad.test(f)); }), 'the other thirty kitchens wait in pale, with food this veg home eats');
     await page.reload({ waitUntil: 'networkidle' });
     ok(await page.evaluate(() => document.body.classList.contains('home') && count(TODAY) === 1), 'everything is still there after a reload');
     // swap, vrat, more protein
@@ -811,7 +812,7 @@ async function section(title, fn) {
     await sleep(200);
     ok(r.bad.length === 0, `${r.n} messages: every dish and amount, no calories, protein, weight or goal, and no English left in the Hindi ones`, r.bad.join('; '));
     ok(r.url.startsWith('https://wa.me/?text=') && r.url.includes('आज का खाना'), 'the button opens WhatsApp with the Hindi text');
-    ok(r.preview.split('\n').filter(Boolean).every((l) => r.url.replace(/\*/g, '').includes(l)), 'what is previewed is what is sent');
+    ok(r.preview.replace(/\u00a0/g, ' ').split('\n').filter(Boolean).every((l) => r.url.replace(/\*/g, '').includes(l)), 'what is previewed is what is sent');
     ok(sent.slice(before).some((e) => e.event === 'share_plan' && e.meta.as === 'kitchen'), 'the share is counted');
     await ctx.close();
   });
@@ -825,7 +826,8 @@ async function section(title, fn) {
     await page.evaluate(() => { swapMeal([0, 1, 2, 3].find((k) => !ate(TODAY, k))); openTab('week'); openTab('kitchens'); openTab('today'); });
     await sleep(400);
     const all = reqs.join('\n');
-    const leak = ['71.3', '71.7', 'MARKERFOOD', 'satvik', '"NL"', 'Nagaland', '"age"', '"weight"', '"height"', '163'].filter((x) => all.includes(x));
+    /* 163 cm counts as found only where it stands alone: a clock time or a random number can hold the same three digits */
+    const leak = ['71.3', '71.7', 'MARKERFOOD', 'satvik', '"NL"', 'Nagaland', '"age"', '"weight"', '"height"'].filter((x) => all.includes(x)).concat((all.match(/.{0,40}(?<![\w.-])163(?![\w.-]).{0,20}/g) || []).slice(0, 2));
     ok(leak.length === 0, 'state, food rule, age, height, weight and food log: found in no request', leak.join(', ') || reqs.length + ' requests read');
     await ctx.close();
   });
@@ -1033,12 +1035,15 @@ async function section(title, fn) {
     await page.goto(BASE + '/indian-food-calorie-chart/', { waitUntil: 'domcontentloaded' }); await page.fill('#q', 'rajma');
     ok(await page.evaluate(() => { const v = [...document.querySelectorAll('tbody tr')].filter((r) => r.getClientRects().length); return v.length >= 2 && v.every((r) => /rajma/i.test(r.textContent)); }), 'the calorie chart finds a dish');
     const front = await (await page.request.get(BASE + '/')).text(); ok(GUIDES.every((g) => front.includes(`href="/${g}/"`)), 'the first page links to every guide');
+    const dir = () => page.evaluate(() => [document.querySelectorAll('.dir details').length, document.querySelectorAll('.dir a').length, document.querySelectorAll('.dir details[open]').length].join());
+    await page.goto(BASE + '/'); const narrow = await dir(); await page.setViewportSize({ width: 1280, height: 900 }); await sleep(200); const wide = await dir(); await page.setViewportSize({ width: 390, height: 844 });
+    ok(narrow === '4,' + GUIDES.length + ',0' && wide === '4,' + GUIDES.length + ',4', 'the guides are four closed lines on a phone and four open columns on a computer', narrow + ' and ' + wide);
     await ctx.close();
   });
   await section('Text files, policies and search engines', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
     const get = async (u) => { const r = await page.request.get(BASE + u); return { s: r.status(), t: r.status() === 200 ? await r.text() : '' }; };
-    for (const u of ['/', '/hi/']) { await page.goto(BASE + u, { waitUntil: 'domcontentloaded' }); ok(await page.evaluate(() => { const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).find((x) => x['@type'] === 'FAQPage').mainEntity, vis = [...document.querySelectorAll('.faq details')].map((d) => [d.querySelector('summary').textContent, d.querySelector('.fa').textContent]); return ld.length === vis.length && ld.every((x, i) => x.name === vis[i][0] && x.acceptedAnswer.text === vis[i][1]); }), u + ' questions match the search markup word for word'); }
+    for (const u of ['/', '/hi/']) { await page.goto(BASE + u, { waitUntil: 'domcontentloaded' }); ok(await page.evaluate(() => { const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).find((x) => x['@type'] === 'FAQPage').mainEntity, vis = [...document.querySelectorAll('#faq details')].map((d) => [d.querySelector('summary').textContent, d.querySelector('.fa').textContent]); return ld.length === vis.length && ld.every((x, i) => x.name === vis[i][0] && x.acceptedAnswer.text === vis[i][1]); }), u + ' questions match the search markup word for word'); }
     const pol = await get('/policies/');
     ok(['terms', 'pricing', 'privacy', 'delivery', 'refunds'].every((id) => pol.t.includes(`id="${id}"`)) && Object.keys(PLANS).every((k) => pol.t.includes('₹' + PLANS[k].r.toLocaleString('en-IN'))) && /The ₹99 week pack/.test(pol.t) && /at least 24 hours before each renewal/.test(pol.t) && /Email us within 7 days of a payment, a renewal included, and you get that payment back in full\./.test(pol.t) && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(pol.t.replace(/@(font-face|media)/g, '')), '/policies/: all five parts, every price, how a renewal is stopped, the 7-day refund, no address printed');
     ok(/state, food rule, fasting days, the people you add/.test(pol.t) && /with its region, diet, goal and calorie target/.test(pol.t), '/policies/: says what stays on the phone and what is counted, as the privacy test above found it');
