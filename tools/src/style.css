@@ -231,8 +231,8 @@ details.more>summary{padding:16px 0;font-weight:650;font-size:19px;cursor:pointe
 .tabbar button{padding:8px 0 7px;font-size:14px;font-weight:600;color:var(--soft);line-height:1.1}
 .tabbar svg{display:block;margin:0 auto 3px;width:27px;height:27px}
 .tabbar button.on{color:var(--leaf)}
-.toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translate(-50%,-16px);background:var(--ink);color:#fff;border-radius:18px;padding:13px 20px;opacity:0;pointer-events:none;transition:.22s;z-index:60;max-width:min(92vw,460px);font-size:17px;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;top:calc(66px + env(safe-area-inset-top));transform:translateY(-16px);background:var(--ink);color:#fff;border-radius:18px;padding:13px 20px;opacity:0;pointer-events:none;transition:.22s;z-index:60;max-width:min(92vw,460px);font-size:17px;text-align:center}
+.toast.show{opacity:1;transform:none}
 
 /* what a tap does: the food goes, the steel shines */
 svg.plate .food{transform-origin:180px 180px;transition:opacity .3s,transform .34s cubic-bezier(.4,0,.6,1)}
