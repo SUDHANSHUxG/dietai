@@ -678,6 +678,11 @@ async function section(title, fn) {
     await page.evaluate(() => { $('wIn').value = '70.6'; $('wBtn').click(); }); const back2 = await page.evaluate(() => [lastPlan.goal, me.weight, lastPlan.target]); ok(back2[0] === 'lose' && back2[1] === 71 && back2[2] === t1[0], 'a typing slip put right the same day brings the plan back', back2.join());
     await sleep(200); ok(!/\b(70\.6|45|71)\b.*kg|"weight"|weightlog/.test(reqs.join('\n')), 'no weight is in any request'); await ctx.close();
   });
+  await section('Hindi amounts, the way they are said at home', async () => {
+    const G = require(path.join(ROOT, 'foods.js')), part = (id) => ({ c: G.part(id, 'none') }), say = (id, q) => G.say(Object.assign(part(id), { q }), 'hi');
+    const got = [say('chaas', 1), say('alooparatha', 3), say('alooparatha', 1.5), say('papad', 2), say('eggb', 2), say('roti', 2), say('kelaparatha', 2)], want = ['1 गिलास छाछ', '3 आलू पराठे', '1½ आलू पराठा', '2 भुने पापड़', '2 उबले अंडे', '2 रोटी', '2 कच्चे केले के पराठे'];
+    ok(got.join() === want.join(), 'the glass goes with the number, and a पराठा becomes पराठे from two on', got.join(', '));
+  });
   await section('The phone\'s Back button', async () => {
     ctx = await newCtx(); page = await newPage(ctx); await page.goto(BASE + '/policies/'); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     const at = () => page.evaluate(() => [$('planner').hidden ? 'closed' : stepNow, curTab, location.pathname].join(' ')), back = async () => { await page.goBack().catch(() => {}); await sleep(250); return at(); }, start = async () => { await page.tap('.hero [data-start]'); await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="PB"]'); await page.tap('#dietSeg [data-diet="veg"]'); await sleep(200); };

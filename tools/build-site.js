@@ -41,7 +41,7 @@ function oneLanguage(js,hi){
 // ---- foods.js -------------------------------------------------------------
 const foods="/* Diet AI: the food tables and the portion maths. Built by tools/build-site.js from tools/src. */\n(function(root){\n'use strict';\n"+
   ['foods-data-1.js','foods-data-2.js','foods-data-3.js','foods-data-4.js','foods-data-5.js','foods-engine.js'].map(f=>slim(rd(f))).join('')+
-  "var API={RAW:RAW,PARTS:PARTS,DISHES:DISHES,STATES:STATES,REGIONS:REGIONS,REGION_OF:REGION_OF,RULES:RULES,SLOTS:SLOTS,AISLES:AISLES,SIDE:SIDE,part:part,dish:dish,pool:pool,pickWeek:pickWeek,buildDay:buildDay,swapCount:swapCount,groceries:groceries,amount:amount,say:say,sayAll:sayAll,num:num,tagsFor:tagsFor,dwidal:dwidal,NEVER:NEVER,hasRefused:hasRefused,vratOk:vratOk};\n"+
+  "var API={RAW:RAW,PARTS:PARTS,DISHES:DISHES,STATES:STATES,REGIONS:REGIONS,REGION_OF:REGION_OF,RULES:RULES,SLOTS:SLOTS,AISLES:AISLES,SIDE:SIDE,part:part,dish:dish,pool:pool,pickWeek:pickWeek,buildDay:buildDay,swapCount:swapCount,groceries:groceries,amount:amount,say:say,bitsHi:bitsHi,sayAll:sayAll,num:num,tagsFor:tagsFor,dwidal:dwidal,NEVER:NEVER,hasRefused:hasRefused,vratOk:vratOk};\n"+
   "if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.FOOD=API;\n})(typeof window!=='undefined'?window:this);\n";
 wr('foods.js',foods);
 

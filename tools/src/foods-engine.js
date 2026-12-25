@@ -123,9 +123,20 @@ function nameOf(ps,lang){
 var FR={'0.25':'¼','0.5':'½','0.75':'¾'};
 function num(q){var w=Math.floor(q+1e-6),f=Math.round((q-w)*100)/100;if(f>=.99){w++;f=0;}return (w?String(w):'')+(FR[f]||(f?String(f).slice(1):''))||'0';}
 var UNIT_HI={katori:'कटोरी',spoon:'चम्मच',g:'ग्राम'};
+/* Hindi, as it is said at home: the glass or the plate goes with the number (1 गिलास छाछ), and from two on a पराठा becomes पराठे.
+   Returns the amount and the name, so that a list can set them apart. */
+var BOX_HI={'गिलास':'गिलास','प्लेट':'प्लेट','कप':'कप','बड़ा कटोरा':'बड़े कटोरे','टुकड़े':'टुकड़े'},MANY_HI=/(पराठा|थेपला|चीला|डोसा|कुलचा|खाखरा|केला|अंडा|रोटला|बाफला|ढोकला|पीठा|धुस्का|पापड़)$/;
+function bitsHi(x){
+  var P=x.c.P,n=num(x.q),nm=P.hi,m;
+  if(UNIT_HI[P.u])return [n+' '+UNIT_HI[P.u],nm];
+  if((m=/^(.*) \((गिलास|प्लेट|कप|बड़ा कटोरा|टुकड़े)\)$/.exec(nm)))return [n+' '+(x.q>=2?BOX_HI[m[2]]:m[2]==='टुकड़े'?'टुकड़ा':m[2]),m[1]];
+  var base=nm.replace(/ \(.*$/,'');
+  if(P.u!=='egg'&&x.q>=2&&MANY_HI.test(base))nm=base.replace(/ा$/,'े').replace(/ का (?=\S+$)/,' के ').replace(/ पका /,' पके ').replace(/^उबला /,'उबले ').replace(/^भुना /,'भुने ')+nm.slice(base.length);
+  return [n,nm];
+}
 function say(x,lang){
   var P=x.c.P,q=x.q,n=num(q);
-  if(lang==='hi')return n+' '+(UNIT_HI[P.u]?UNIT_HI[P.u]+' ':'')+P.hi;
+  if(lang==='hi')return bitsHi(x).join(' ');
   if(P.u==='egg')return n+'-egg '+P.n;
   if(P.u==='g')return n+' g '+P.n;
   if(P.u==='katori')return n+' katori '+P.n;

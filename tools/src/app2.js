@@ -73,7 +73,7 @@ function nextSlot(){
 /* the picture, then the amount, then the food, the way a recipe is read */
 function bits(x){
   var P=x.c.P,n=F.num(x.q);
-  if(LANG==='hi')return [P.u==='katori'?n+' कटोरी':P.u==='g'?n+' ग्राम':P.u==='spoon'?n+' चम्मच':n,P.hi];
+  if(LANG==='hi')return F.bitsHi(x);
   if(P.u==='g')return [n+' g',P.n];
   if(P.u==='katori')return [n+' katori',P.n];
   if(P.u==='spoon')return [n+(x.q>1?' spoons':' spoon'),P.n];
