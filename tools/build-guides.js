@@ -161,7 +161,7 @@ ${tips(t.tips)}
 ${dishTable(table, `${table.length} ${home === 'pan' ? 'everyday dishes' : 'dishes from ' + name}, one full plate each`)}`,
     faq: home === 'pan' ? [
       ['Can I lose weight eating rice and roti every day?', 'Yes, if the amounts fit your number. One roti is about [u roti] kcal and one katori of cooked rice about [u rice] kcal. The planner cuts these first and keeps dal, dahi, paneer, egg and fish close to a full serving.'],
-      ['How many calories should I eat to lose weight?', 'It depends on your age, height, weight and day. Diet AI estimates what you use with the Mifflin-St Jeor equation and goes about 500 kcal below it, or about 250 if your weight is already in the healthy range, and never under 1,200 for women or 1,500 for men.'],
+      ['How many calories should I eat to lose weight?', 'It depends on your age, height, weight and day. Diet AI estimates what you use with the Mifflin-St Jeor equation and goes about 500 kcal below it, or about 250 if your weight is already in the healthy range. It does not cut at all at the light end of that range or below it, and never goes under 1,200 for women or 1,500 for men.'],
       ['How much protein do I need?', 'The ICMR-NIN figure for a healthy adult is 0.83 g per kg of body weight a day. When you are losing fat the planner aims for about 1.2 g per kg, from dal, dahi, paneer, milk, chana, egg or fish.'],
       ['Which Indian dinner is light but filling?', 'Dal khichdi with dahi is a good one: [a Dal khichdi and dahi], about [k Dal khichdi and dahi] kcal and [p Dal khichdi and dahi] g of protein.']] : dataFaq(home, t.adj) });
 }
@@ -211,7 +211,7 @@ function who(kcal) {
     cta: ['Find my own number', `/?utm_source=cal-${k}#planner`], links: 1,
     fig: ds[0][2].meals[1], body: `<h2>Who gets ${nf(k)} kcal</h2>
 ${w.length ? `<p>People the planner sends to about this number:</p><ul class="tips">${w.map(e => `<li><b>${e.sex === 'male' ? 'Man' : 'Woman'}, ${e.age}, ${e.h} cm, ${e.w} kg</b><span>${ACT[e.act]}, ${e.goal === 'lose' ? 'to lose fat' : 'to stay the same weight'}: about ${nf(e.t)} kcal</span></li>`).join('')}</ul>` : ''}
-${k === 1200 ? '<p style="margin-top:12px">Diet AI does not plan under 1,200 kcal for women or 1,500 for men, and it does not make a fat-loss plan for anyone already underweight. If you are always hungry, tired or dizzy on 1,200, eat more and talk to a doctor.</p>' : ''}
+${k === 1200 ? '<p style="margin-top:12px">Diet AI does not plan under 1,200 kcal for women or 1,500 for men, and it does not cut calories for anyone whose weight is low, or at the light end of the healthy range, for their height. If you are always hungry, tired or dizzy on 1,200, eat more and talk to a doctor.</p>' : ''}
 <h2>Three days at ${nf(k)} kcal</h2>
 ${ds.map(([h, d, x], i) => dayTable(x, `Day ${i + 1}, ${h === 'GJ' ? 'Gujarati, veg' : h === 'TN' ? 'Tamil, veg' : 'Bengali, with fish, egg or meat'}`)).join('\n')}
 <h2>If you are still hungry</h2>
@@ -277,7 +277,7 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
     faq: [['Do I have to start on 1 January?', 'No. Open it on any day and cook that day\u2019s dish. When January is over, the app suggests the next kitchen you have not eaten from yet.'],
       ['We are vegetarian, or keep Jain food. Does it work for us?', 'Yes. Every one of the 31 days has a vegetarian dish, and each of them can be cooked without onion, garlic, potato or other roots. Choose your food rule once and the app changes the ingredients.'],
       ['What if I cannot get an ingredient?', 'Open that state in the Kitchens tab and pick another of its dishes. Any dish from the state counts for the day.'],
-      ['Is this a weight-loss diet?', 'Only if you want it to be. Everyone gets the same dish, and the amounts follow your own calories. The planner does not make a fat-loss plan for anyone who is underweight or under 18.']] });
+      ['Is this a weight-loss diet?', 'Only if you want it to be. Everyone gets the same dish, and the amounts follow your own calories. The planner does not cut calories for anyone whose weight is low, or at the light end of the healthy range, for their height, and it is not for anyone under 18.']] });
   page({ slug: HI, lang: 'hi', h1: '31 दिन, 31 रसोइयाँ', short: 'जनवरी का सफ़र', kind: 'tourhi', og: 'og-31-hi.jpg', alt,
     title: '31 दिन, 31 रसोइयाँ: हर राज्य का एक व्यंजन', desc: 'जनवरी में हर दिन एक नए राज्य का घर का खाना: 28 राज्य, दिल्ली, जम्मू-कश्मीर और लद्दाख। हर दिन एक शाकाहारी व्यंजन, जो जैन रसोई में भी बनता है। मुफ़्त।',
     lead: 'जनवरी में 31 दिन होते हैं। भारत के 28 राज्य, और दिल्ली, जम्मू-कश्मीर व लद्दाख मिलाकर 31 रसोइयाँ बनती हैं। हर दिन एक नई रसोई का घर का खाना बनाइए।',
@@ -290,7 +290,7 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
     faq: [['क्या 1 जनवरी से ही शुरू करना ज़रूरी है?', 'नहीं। किसी भी दिन खोलिए और उस दिन का व्यंजन बनाइए। जनवरी के बाद ऐप वह रसोई बताता है जहाँ का आपने अभी नहीं खाया।'],
       ['हम शाकाहारी हैं, या जैन खाना खाते हैं। क्या यह चलेगा?', 'हाँ। 31 में से हर दिन एक शाकाहारी व्यंजन है, और हर एक बिना प्याज़, लहसुन, आलू और ज़मीन के नीचे की सब्ज़ियों के बन सकता है। अपना नियम एक बार चुन लीजिए, सामग्री ऐप बदल देगा।'],
       ['कोई चीज़ न मिले तो?', '"रसोइयाँ" में वह राज्य खोलिए और उसका कोई और व्यंजन चुन लीजिए। उस राज्य का कोई भी व्यंजन उस दिन के लिए गिना जाएगा।'],
-      ['क्या यह वज़न घटाने की डाइट है?', 'आप चाहें तभी। व्यंजन सबके लिए एक है, मात्रा आपकी अपनी कैलोरी से बनती है। जिनका वज़न पहले से कम है या उम्र 18 से कम है, उनके लिए यह प्लानर वज़न घटाने का प्लान नहीं बनाता।']] });
+      ['क्या यह वज़न घटाने की डाइट है?', 'आप चाहें तभी। व्यंजन सबके लिए एक है, मात्रा आपकी अपनी कैलोरी से बनती है। जिनका वज़न कद के हिसाब से कम है या ठीक सीमा के हल्के सिरे पर है, उनके लिए यह प्लानर कैलोरी नहीं घटाता। 18 से कम उम्र वालों के लिए यह नहीं है।']] });
 }
 
 /* policies */
