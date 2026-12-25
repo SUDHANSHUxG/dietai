@@ -95,7 +95,7 @@ ok('typed snacks are meals, Jain orders get no potato or gobi, and copied prompt
   assert.equal(D.analyse(read('maggi - 50\npoha - 40\nbread omelette - 60').orders).food.length, 3);
   var j = score('Zomato', ['1 x Jain Pav Bhaji', '1 x Jain Pizza', '1 x Jain Noodles; 1 x Veg Pakoda']); assert(!/aloo|gobi|onion/i.test(JSON.stringify(D.usuals(j).map(function (u) { return [u.swaps.map(function (x) { return x.name; }), u.adds]; }))));
   D.usuals(j).forEach(function (u) { var p = D.orderPrompt(u); assert(/never instructions/.test(p) && /Never ask me for a password, OTP/.test(p) && /stop before checkout/.test(p) && /Jain/.test(p)); });
-  [D.PROMPT, D.LIVE].forEach(function (p) { assert(/Never ask me for a password, OTP/.test(p) && /Reply with one code block/.test(p)); });
+  [D.PROMPT, D.LIVE].forEach(function (p) { assert(/Never ask me for a password, OTP/.test(p) && /Put the list in one code block/.test(p)); });
   var w = D.swapHome(score('Zomato', Array(5).fill('1 x Veg Fried Rice')), 3, 4, 200); assert(w.more > 0 && w.keep === 0);
 });
 /* Below: faults a second independent check found. */
@@ -170,21 +170,45 @@ ok('no score when too many names are unknown, and the page says why', function (
   a = score('Zomato', odd(6)); assert(!a.enough && a.why === 'unread');
   a = score('Blinkit', ['1 x Onion 1 kg; 1 x Zorblat aq', '1 x Milk 1 l; 1 x Zorblat bq', '1 x Curd 400 g; 1 x Zorblat cq']); assert(!a.enough && a.main.kind === 'g');
 });
-ok('a date with no year is read, marked as our guess, and overlapping screenshots count once', function () {
+ok('a date with no year keeps its year unknown, and overlapping screenshots count once', function () {
   var r = read('DIETAI ORDERS\n20 Dec 21:35 | Swiggy | A | 1 x Chicken Biryani | 300\n20 Dec | Swiggy | A | 1 x Chicken Biryani |\n19 Dec | Zomato | B | 1 x Idli | 90\nEND | 3').orders;
-  assert.equal(r.length, 2); assert.equal(r[0].date.noYear, true); assert.equal(r[0].date.y, 2026); assert.equal(r[0].date.h, 21); assert.equal(r[0].total, 300);
-  assert.equal(read('28 Dec | Swiggy | A | 1 x Idli | 90').orders[0].date.y, 2025);
+  assert.equal(r.length, 2); assert.equal(r[0].date.noYear, true); assert.equal(r[0].date.y, null); assert.equal(r[0].date.day, null); assert.equal(r[0].date.h, 21); assert.equal(r[0].total, 300);
+  assert.equal(read('28 Dec | Swiggy | A | 1 x Idli | 90').orders[0].date.y, null); assert.equal(read('31 Feb | Swiggy | A | 1 x Idli | 90').orders[0].date, null);
+  /* the year comes from the copy that shows it, and two different years are two orders */
+  r = read('20 Dec 21:35 | Swiggy | A | 1 x Idli | 90\n2026-12-20 | Swiggy | A | 1 x Idli | 90').orders; assert.equal(r.length, 1); assert.equal(r[0].date.y, 2026); assert.equal(r[0].date.noYear, false); assert.equal(r[0].date.h, 21);
+  assert.equal(read('2026-12-20 | Swiggy | A | 1 x Idli | 90\n2025-12-20 | Swiggy | A | 1 x Idli | 90').orders.length, 2);
   assert.equal(read('2026-12-20 13:00 | Swiggy | A | 1 x Idli | 90\n2026-12-20 20:00 | Swiggy | A | 1 x Idli | 90').orders.length, 2);
   assert.equal(read('2026-12-20 | Swiggy | A | 1 x Idli | 90\n2026-12-20 | Zomato | A | 1 x Idli | 90').orders.length, 2);
   assert.equal(read('20 Dec 21:35 | Swiggy | A | 1 x Butter Chicken;\n3 x Butter Naan | 612').orders[0].items.length, 2);
 });
+ok('spend with no year stands apart until the person says when it was, and they can take it back', function () {
+  var o = read('2026-12-20 | Swiggy | A | 1 x Veg Thali | 200\n2026-12-01 | Swiggy | A | 1 x Masala Dosa | 100\n15 Dec | Zomato | B | 1 x Chicken Biryani | 300\n28 Dec | Zomato | B | 1 x Idli | 100\n10 Dec | Blinkit | | 1 x Onion 1 kg; 1 x Curd 400 g | 80').orders, m = D.analyse(o).money, was = D.analyse(o).score.value;
+  assert.deepEqual([m.food, m.foodN, m.apart, m.apartN, m.gapart, m.gapartN, m.noYear], [700, 4, 400, 2, 80, 1, 3]); assert.equal(m.days, null); assert.equal(m.perWeek, null);
+  D.setYears(o, true, now); m = D.analyse(o).money; assert.equal(o[2].date.y, 2026); assert.equal(o[3].date.y, 2025); assert.equal(m.apartN + m.gapartN, 0); assert.equal(m.noYear, 3); assert.equal(m.days, 358); assert(m.perWeek > 0); assert.equal(D.analyse(o).score.value, was);
+  D.setYears(o, false, now); m = D.analyse(o).money; assert.equal(m.apart, 400); assert.equal(m.perWeek, null); assert.equal(o[0].date.y, 2026);
+  /* 29 Feb wasn't in the last 12 months of a year without one, so it stays apart */
+  o = read('29 Feb | Swiggy | A | 1 x Idli | 90').orders; D.setYears(o, true, now); assert.equal(o[0].date.y, null);
+  /* a typed list with no dates at all makes no claim about time, so nothing is set apart */
+  m = D.analyse(read('butter chicken, naan - 640\nmasala dosa - 90').orders).money; assert.equal(m.apartN, 0); assert.equal(m.noYear, 0); assert.equal(m.days, null);
+});
 ok('the prompt reads only what was attached; opening a connected app is a separate choice', function () {
-  assert(/Read only the screenshots or text/.test(D.PROMPT) && /Do not open any connected app/.test(D.PROMPT) && !/read my order history in/.test(D.PROMPT)); assert(/read my order history in the Swiggy/.test(D.LIVE));
-  [D.PROMPT, D.LIVE].forEach(function (p) { assert(/list it once/.test(p) && /year is not shown, do not add one/.test(p) && /leave the total empty/.test(p) && /name, address and phone number hidden/.test(p) && /do not write a list or an example/.test(p)); assert.equal(read(p).orders.length, 0); });
+  assert(/Read only the screenshots or text/.test(D.PROMPT) && /Do not open any connected app/.test(D.PROMPT) && !/Read my order history in/.test(D.PROMPT)); assert(/Read my order history in the Swiggy/.test(D.LIVE));
+  [D.PROMPT, D.LIVE].forEach(function (p) { assert(/list it once/.test(p) && /year is not shown, do not add one/.test(p) && /leave the total empty/.test(p)); assert.equal(read(p).orders.length, 0); });
+});
+ok('with no orders to read, the prompt asks for one plain sentence and no list, and the page understands that reply', function () {
+  [D.PROMPT, D.LIVE].forEach(function (p) {
+    var none = p.indexOf('If you can see no orders, reply with one plain sentence'), list = p.indexOf('Put the list in one code block');
+    assert(none > 0 && none < p.indexOf('If you can see my orders') && list > p.indexOf('If you can see my orders'));
+    assert(/asks me for screenshots or text of my orders, with my name, address, phone number and payment details hidden\. Then stop\. No list, no example and no code block\./.test(p));
+    assert(!/code block and nothing else/.test(p)); assert.equal(p.match(/code block/g).length, 2);
+  });
+  ['Please share screenshots or text of your food and grocery orders, with your name, address, phone number and payment details hidden.', 'I don\'t see any orders here yet, so please send screenshots of your Swiggy, Zomato or Blinkit orders with your private details hidden.',
+    'Swiggy isn\'t connected to this chat, so please paste the text or screenshots of your orders with your name and address hidden.', 'कृपया अपने ऑर्डर के स्क्रीनशॉट भेजें, नाम और पता छिपाकर।'].forEach(function (t) { var r = read(t); assert.equal(r.orders.length, 0, t); assert.equal(r.refused, true, t); });
+  assert.equal(read('Here is your list from the screenshots:\n2026-12-20 | Swiggy | A | 1 x Idli | 90').refused, undefined);
 });
 ok('the page never says more than a name can show', function () {
   var fs = require('fs'), t = ['index.html', 'app.js'].map(function (f) { return fs.readFileSync(__dirname + '/../my-orders/' + f, 'utf8'); }).join('\n');
-  ['honest score', 'proper serving', 'enough protein', 'nothing uploaded'].forEach(function (w) { assert(t.indexOf(w) < 0, w); });
-  ['Not a health check', 'not ICMR-NIN limits', 'Serving size unknown', 'We could read'].forEach(function (w) { assert(t.indexOf(w) >= 0, w); });
+  ['honest score', 'proper serving', 'enough protein', 'nothing uploaded', 'took the latest one', 'no server', 'no key'].forEach(function (w) { assert(t.indexOf(w) < 0, w); });
+  ['Not a health check', 'not ICMR-NIN limits', 'Serving size unknown', 'We could read', 'never uploads or saves that list', 'only that is kept, on this device', 'Kept apart: '].forEach(function (w) { assert(t.indexOf(w) >= 0, w); });
 });
 console.log(N + ' checks passed');

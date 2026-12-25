@@ -1,5 +1,6 @@
-/* The order score page. Everything here runs on the visitor's own device: nothing pasted is
-   sent, logged or stored. Pasted text reaches the page only through textContent. */
+/* The order score page. The scoring runs on the visitor's own device and uses no AI service. The
+   pasted order list is never sent, logged or stored. The score, or a challenge, is kept in this
+   browser only when the person taps to keep it. Pasted text reaches the page only through textContent. */
 (function () {
   'use strict';
   var D = window.DietOrders, $ = function (id) { return document.getElementById(id); };
@@ -69,13 +70,13 @@
       var r = D.parse(text, { now: new Date() });
       if (!r.orders.length) {
         $('res').hidden = true;
-        say(/Reply with one code block/.test(text) ? 'That\'s our prompt, not the answer. Paste it into your AI app first, then bring its reply back here.'
+        say(/list my recent food and grocery orders so I can check them in DietAI/i.test(text) ? 'That\'s our prompt, not the answer. Paste it into your AI app first, then bring its reply back here.'
           : r.cancelled ? 'Those orders were all cancelled, so there is nothing to score.'
-          : r.refused ? 'Your AI app said it can\'t see your orders. Attach screenshots of your order pages there and send the prompt again, then paste its new answer here.'
+          : r.refused ? 'Your AI app couldn\'t see any orders. Attach screenshots of your order pages there and send the prompt again, then paste its new answer here.'
           : 'We couldn\'t find any orders in that. If your AI app said it can\'t see them, attach screenshots of your order pages there and send the prompt again.');
         return;
       }
-      S.orders = r.orders; S.res = r; S.sample = sample; S.k = null; S.pick = 0; S.thali = null; S.people = sample ? 2 : null; S.diet = null; S.fix = false; S.list = false; S.fresh = true;
+      S.orders = r.orders; S.res = r; S.sample = sample; S.k = null; S.pick = 0; S.thali = null; S.people = sample ? 2 : null; S.diet = null; S.year = null; S.fix = false; S.list = false; S.fresh = true;
       draw();
       $('res').hidden = false;
       $('score').focus({ preventScroll: true });
@@ -346,17 +347,35 @@
   }
   function again(id, fn) { return function (v) { fn(v); var b = document.activeElement, i = b && b.parentNode ? Array.prototype.indexOf.call(b.parentNode.children, b) : -1, g = b && b.parentNode && b.parentNode.getAttribute('aria-label'); drawMoney(); drawCook(); if (g) { var q = $(id).querySelector('[aria-label="' + g + '"]'); if (q && q.children[i]) q.children[i].focus({ preventScroll: true }); } }; }
 
+  /* Dates that came without a year: their spend stands apart until the person says when they were. */
+  function yearBox(m) {
+    var yes = S.year === 'y' && !m.apartN && !m.gapartN, n = m.noYear, ask = n === 1 ? 'Was it in the last 12 months?' : 'Were they all in the last 12 months?', sums = [];
+    if (m.apartN) sums.push(rs(m.apart) + ' on ' + plural(m.apartN, 'food order'));
+    if (m.gapartN) sums.push(rs(m.gapart) + ' on ' + plural(m.gapartN, 'grocery order'));
+    return el('div', { 'class': 'apart', id: 'years' }, [
+      el('p', {}, yes ? [(n === 1 ? 'One date' : n + ' dates') + ' came without a year. You said ' + (n === 1 ? 'it was' : 'they were all') + ' in the last 12 months, so ' + (n === 1 ? 'that order counts' : 'those orders count') + ' above.']
+        : [el('b', { text: 'Kept apart: ' + sums.join(' and ') + '.' }), ' ' + (n === 1 ? 'The date doesn\'t show' : 'The dates don\'t show') + ' a year, so ' + (n === 1 ? 'this isn\'t' : 'these aren\'t') + ' in any weekly or monthly figure.']),
+      el('p', { 'class': 'lab', text: ask }), seg(ask, [['y', n === 1 ? 'Yes' : 'Yes, all'], ['n', 'No or not sure']], S.year, function (v) {
+        S.year = v; D.setYears(S.orders, v === 'y', new Date()); draw();
+        var b = $('years') && $('years').querySelector('[aria-pressed=true]'); if (b) b.focus({ preventScroll: true });
+      })]);
+  }
+
   function drawMoney() {
     var a = S.a, m = a.money, box = $('money');
     box.hidden = !(m.foodN || m.groc);
     if (box.hidden) return;
     var kids = [el('h2', { id: 'h-mo', text: 'What it costs you' })];
-    if (!m.foodN) { fill(box, kids.concat([el('p', { style: 'margin-top:8px', text: rs(m.groc) + ' on ' + plural(m.grocN, 'grocery order') + '.' })])); return; }
-    var figs = [[rs(m.food), 'on ' + plural(m.foodN, 'food order') + (m.days && m.foodN === a.foodOrders.length ? ' in ' + m.days + ' days' : '')], [rs(m.avg), 'an order, on average']];
-    if (m.perWeek) figs.push(['~' + rs(m.perWeek), 'a week at this pace']); else if (m.groc) figs.push([rs(m.groc), 'on ' + plural(m.grocN, 'grocery order')]);
+    /* what is left once orders with an unknown year are set aside; those get a box of their own */
+    var fn = m.foodN - m.apartN, gn = m.grocN - m.gapartN, yr = m.noYear ? yearBox(m) : null;
+    if (!m.foodN) { fill(box, kids.concat([gn ? el('p', { style: 'margin-top:8px', text: rs(m.groc - m.gapart) + ' on ' + plural(gn, 'grocery order') + '.' }) : null, yr])); return; }
+    var figs = [];
+    if (fn) figs.push([rs(m.food - m.apart), 'on ' + plural(fn, 'food order') + (m.days && m.foodN === a.foodOrders.length ? ' in ' + m.days + ' days' : '')]);
+    figs.push([rs(m.avg), 'a food order, on average']);
+    if (m.perWeek) figs.push(['~' + rs(m.perWeek), 'a week at this pace']); else if (gn) figs.push([rs(m.groc - m.gapart), 'on ' + plural(gn, 'grocery order')]);
     kids.push(el('div', { 'class': 'figs', style: 'grid-template-columns:repeat(' + figs.length + ',minmax(0,1fr))' }, figs.map(function (f) { return el('div', {}, [el('b', { text: f[0] }), el('span', { text: f[1] })]); })));
+    if (yr) kids.push(yr);
     kids.push(el('p', { 'class': 'lab', text: 'How many people does one order feed?' }), seg('How many people does one order feed?', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], S.people, again('money', function (v) { S.people = v; })));
-    if (m.noYear && m.days) kids.push(el('p', { 'class': 'small', style: 'margin-top:8px', text: 'Some dates came without a year, so we took the latest one.' }));
     if (!S.people) { fill(box, kids.concat([el('p', { 'class': 'small', style: 'margin-top:10px', text: 'Tap a number to see what you pay per person, and what the same money buys as home food.' })])); return; }
     kids.push(el('p', { 'class': 'lab', text: 'Compare with a home thali' }), seg('Compare with a home thali', [['veg', 'Veg thali'], ['nonveg', 'Chicken thali']], S.thali, again('money', function (v) { S.thali = v; })));
     var rate = D.THALI[S.thali], per = m.avg / S.people, top = Math.max(per, rate), times = Math.floor(m.avg / (rate * S.people));
@@ -424,7 +443,7 @@
     if (r.cut) bits.push('only the first ' + S.orders.length + ' orders were used');
     if (r.claimed && r.claimed !== r.orders.length + r.cancelled + r.dupes) bits.push('your AI app said ' + r.claimed + ', so check that nothing is missing');
     var det = el('details', { on: { toggle: function () { S.list = this.open; } } }, [el('summary', { text: 'Check the list' }), el('div', {}, [el('ul', { 'class': 'list', style: 'border-top:0;margin-top:0' }, S.orders.map(function (o, i) {
-      var head = [o.date ? day(o.date) : null, o.app || null, o.place && o.place !== o.app ? o.place : null, o.total ? rs(o.total) : null].filter(Boolean).join(' · ');
+      var head = [o.date ? day(o.date) + (o.date.y == null ? ', year not shown' : '') : null, o.app || null, o.place && o.place !== o.app ? o.place : null, o.total ? rs(o.total) : null].filter(Boolean).join(' · ');
       return el('li', {}, [el('div', {}, [el('div', { text: o.items.map(function (it) { return (it.qty > 1 ? it.qty + ' x ' : '') + it.name; }).join(', ') }), head ? el('small', { text: head }) : null]),
         el('button', { 'class': 'x', type: 'button', 'aria-label': 'Remove order ' + (i + 1), title: 'Remove', text: '×', on: { click: function () { S.orders.splice(i, 1); if (!S.orders.length) { $('res').hidden = true; toInput(); return; } S.list = true; draw(); toast('Removed'); } } })]);
     }))])]);

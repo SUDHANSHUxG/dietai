@@ -401,6 +401,23 @@
   var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
   var MONS = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
 
+  /* The person says whether the dates without a year are all from the last 12 months. Yes gives each
+     one the year that makes that true. Anything else leaves the year unknown. */
+  function setYears(orders, yes, now) {
+    now = now || new Date();
+    var top = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) + 864e5;
+    orders.forEach(function (o) {
+      var t = o.date, y = now.getFullYear(), u;
+      if (!t || !t.noYear) return;
+      t.y = t.day = null;
+      if (!yes) return;
+      if (Date.UTC(y, t.m - 1, t.d) > top) y--;
+      u = new Date(Date.UTC(y, t.m - 1, t.d));
+      if (u.getUTCMonth() === t.m - 1) { t.y = y; t.day = Math.round(u.getTime() / 864e5); }
+    });
+    return orders;
+  }
+
   function parseDate(s, now) {
     s = String(s || '').toLowerCase();
     if (s.length > 400) s = s.slice(0, 400);
@@ -413,12 +430,11 @@
     rest = s.replace(x[0], ' ');
     if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
     var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    var noYear = y == null;                                  /* our own guess, marked as one: the latest such day */
-    if (noYear) { y = now.getFullYear(); if (Date.UTC(y, m - 1, d) > today + 864e5) y--; }
-    var u = new Date(Date.UTC(y, m - 1, d));
+    /* no year on the date: it stays unknown, never guessed. Only the person can say (see setYears) */
+    var noYear = y == null, u = new Date(Date.UTC(noYear ? 2024 : y, m - 1, d));
     if (u.getUTCMonth() !== m - 1) return null;
-    if (u.getTime() > today + 864e5 || y < now.getFullYear() - 10) return null;
-    var out = { y: y, m: m, d: d, h: null, mi: null, day: Math.round(u.getTime() / 864e5), noYear: noYear };
+    if (!noYear && (u.getTime() > today + 864e5 || y < now.getFullYear() - 10)) return null;
+    var out = { y: y, m: m, d: d, h: null, mi: null, day: noYear ? null : Math.round(u.getTime() / 864e5), noYear: noYear };
     var t = /(?:^|\D)(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(am|pm|a\.m|p\.m)?/.exec(rest) || /(?:^|\D)(\d{1,2})()\s*(am|pm)\b/.exec(rest);
     if (t) {
       var h = +t[1], mi = t[2] ? +t[2] : 0, ap = t[3] ? t[3].charAt(0) : '';
@@ -700,8 +716,11 @@
         var fr = fromFree(rest, now); list = fr.orders; res.perLine = fr.perLine; res.how = 'free';
         /* "I can't access your Swiggy account..." is an answer, not an order */
         if (REFUSED.test(text.slice(0, 4000).replace(/[’‘]/g, "'")) && !list.some(function (o) { return o.total != null || o.date; })) { list = []; res.refused = true; }
+        /* or it asks for screenshots, as our prompt tells it to when it can see no orders */
+        else if (/screen ?-?shot|स्क्रीन ?शॉट/i.test(text) && !list.some(function (o) { return o.items.length; })) res.refused = true;
       }
     }
+    var join = function (x, y) { if (x.h == null) { x.h = y.h; x.mi = y.mi; } if (x.y == null && y.y != null) { x.y = y.y; x.day = y.day; x.noYear = false; } };
     var same = {}, fits = function (x, y) { return x == null || x === '' || y == null || y === '' || x === y; };
     for (i = 0; i < list.length; i++) {
       var ord = list[i], old = null, k;
@@ -709,9 +728,9 @@
       if (!ord.items.length) continue;
       if (ord.date) {
         /* two screenshots can overlap: the same day and dishes, with nothing that disagrees, is one order */
-        k = ord.date.day + '~' + ord.items.map(function (x) { return x.name.toLowerCase() + x.qty; }).sort().join('|');
-        old = (same[k] || []).filter(function (o) { return fits(o.date.h, ord.date.h) && fits(o.date.mi, ord.date.mi) && fits(o.total, ord.total) && fits(o.app, ord.app || ord.appText); })[0];
-        if (old) { res.dupes++; if (old.date.h == null) old.date = ord.date; if (old.total == null) old.total = ord.total; if (!old.place) old.place = ord.place; if (!old.app && ord.app) { old.app = ord.app; old.grocery = ord.grocery; } continue; }
+        k = ord.date.m + '-' + ord.date.d + '~' + ord.items.map(function (x) { return x.name.toLowerCase() + x.qty; }).sort().join('|');
+        old = (same[k] || []).filter(function (o) { return fits(o.date.y, ord.date.y) && fits(o.date.h, ord.date.h) && fits(o.date.mi, ord.date.mi) && fits(o.total, ord.total) && fits(o.app, ord.app || ord.appText); })[0];
+        if (old) { res.dupes++; join(old.date, ord.date); if (old.total == null) old.total = ord.total; if (!old.place) old.place = ord.place; if (!old.app && ord.app) { old.app = ord.app; old.grocery = ord.grocery; } continue; }
       }
       if (res.orders.length < MAX_ORDERS) {
         old = { date: ord.date, app: ord.app || ord.appText || '', grocery: ord.grocery, place: ord.place, items: ord.items, total: ord.total };
@@ -922,10 +941,17 @@
     return best;
   }
 
+  /* Spend on a date with no year is kept apart until the person says the year: it could be from any
+     year, so it is in no weekly or monthly figure. The average price of an order needs no date. */
+  function loose(o) { return !!o.date && o.date.y == null; }
   function money(foodO, grocO) {
-    var m = { food: 0, foodN: 0, groc: 0, grocN: 0, avg: null, days: null, perWeek: null, noYear: false }, i, lo = Infinity, hi = -Infinity, dated = 0;
-    for (i = 0; i < foodO.length; i++) { if (foodO[i].total) { m.food += foodO[i].total; m.foodN++; } if (foodO[i].date) { dated++; if (foodO[i].date.noYear) m.noYear = true; lo = Math.min(lo, foodO[i].date.day); hi = Math.max(hi, foodO[i].date.day); } }
-    for (i = 0; i < grocO.length; i++) if (grocO[i].total) { m.groc += grocO[i].total; m.grocN++; }
+    var m = { food: 0, foodN: 0, groc: 0, grocN: 0, apart: 0, apartN: 0, gapart: 0, gapartN: 0, avg: null, days: null, perWeek: null, noYear: 0 }, i, t, lo = Infinity, hi = -Infinity, dated = 0;
+    for (i = 0; i < foodO.length; i++) {
+      t = foodO[i].date;
+      if (foodO[i].total) { m.food += foodO[i].total; m.foodN++; if (loose(foodO[i])) { m.apart += foodO[i].total; m.apartN++; } if (t && t.noYear) m.noYear++; }
+      if (t && t.y != null) { dated++; lo = Math.min(lo, t.day); hi = Math.max(hi, t.day); }
+    }
+    for (i = 0; i < grocO.length; i++) if (grocO[i].total) { m.groc += grocO[i].total; m.grocN++; if (loose(grocO[i])) { m.gapart += grocO[i].total; m.gapartN++; } if (grocO[i].date && grocO[i].date.noYear) m.noYear++; }
     if (m.foodN) m.avg = m.food / m.foodN;
     if (dated >= 3 && dated === foodO.length && hi - lo >= 13) { m.days = hi - lo + 1; if (m.foodN === foodO.length) m.perWeek = m.food / m.days * 7; }
     return m;
@@ -1130,17 +1156,17 @@
   }
 
   /* Two versions of one prompt. The first reads only what the person attached. The second opens a
-     connected app, and the person has to pick it. */
+     connected app, and the person has to pick it. Both start with what to do when there is nothing to
+     read, so no rule further down can be taken as "answer with a list anyway". */
   function ask(live) {
     return 'Please list my recent food and grocery orders so I can check them in DietAI, an Indian diet planner.\n\n' +
-      'Where to look:\n' +
-      (live ? '- I want you to read my order history in the Swiggy, Instamart, Zomato or Zepto app connected to this chat. Go back as far as it lets you, up to 60 orders. Only read. Do not add to a cart, reorder or place anything.\n' +
-          '- If I also attached screenshots or pasted orders, read those too.\n' +
-          '- If no such app is connected and I attached nothing, do not write a list or an example. Say so, and ask me for screenshots of my order pages with my name, address and phone number hidden.\n'
-        : '- Read only the screenshots or text of my orders that I put in this chat. Do not open any connected app or look anywhere else.\n' +
-          '- If I put none here, do not write a list or an example. Just ask me for screenshots of my order pages, with my name, address and phone number hidden.\n') +
+      'First, look for my orders:\n' +
+      (live ? '- Read my order history in the Swiggy, Instamart, Zomato or Zepto app connected to this chat. Go back as far as it lets you, up to 60 orders. Only read. Do not add to a cart, reorder or place anything.\n' +
+          '- If I also attached screenshots or pasted orders, read those too.\n'
+        : '- Read only the screenshots or text of my orders that I put in this chat. Do not open any connected app or look anywhere else.\n') +
+      '- If you can see no orders, reply with one plain sentence that ' + (live ? 'says so and ' : '') + 'asks me for screenshots or text of my orders, with my name, address, phone number and payment details hidden. Then stop. No list, no example and no code block.\n' +
       '- Never ask me for a password, OTP or card number.\n\n' +
-      'Rules:\n' +
+      'If you can see my orders, follow these rules:\n' +
       '- Only list orders you can really see. Never guess, fill a gap or make up an example. If something is not shown, leave that space empty.\n' +
       '- If the same order shows up twice, for example on two screenshots, list it once.\n' +
       '- If the year is not shown, do not add one. Write the date like 20 Dec. If the time is not shown, write only the date.\n' +
@@ -1148,7 +1174,7 @@
       '- Keep an order that was partly refunded. Write what I paid in the end only if you can see it. If you cannot, leave the total empty.\n' +
       '- Leave out my name, address, phone number, payment details and order numbers.\n' +
       '- Copy each dish or product name as it is written, in English letters, with how many.\n\n' +
-      'Reply with one code block and nothing else. One order on each line, newest first, in this shape:\n\n' +
+      'Put the list in one code block, with nothing before or after it. One order on each line, newest first, in this shape:\n\n' +
       'DIETAI ORDERS\n' +
       'YYYY-MM-DD HH:MM | app | restaurant or store | 1 x item one; 2 x item two | total paid in rupees\n' +
       'END | number of orders listed\n\n' +
@@ -1173,6 +1199,6 @@
 
   return {
     parse: parse, classify: classify, plate: plate, analyse: analyse, swapHome: swapHome, foodType: foodType, usuals: usuals, basket: basket,
-    orderPrompt: orderPrompt, basketPrompt: basketPrompt, parseDate: parseDate, PROMPT: PROMPT, LIVE: LIVE, NEED: { meals: MINMEALS, baskets: MINBASKETS, items: MINITEMS }, SAMPLE: SAMPLE, THALI: THALI, PARTS: PARTS, TAGS: TAGS
+    orderPrompt: orderPrompt, basketPrompt: basketPrompt, parseDate: parseDate, setYears: setYears, PROMPT: PROMPT, LIVE: LIVE, NEED: { meals: MINMEALS, baskets: MINBASKETS, items: MINITEMS }, SAMPLE: SAMPLE, THALI: THALI, PARTS: PARTS, TAGS: TAGS
   };
 });

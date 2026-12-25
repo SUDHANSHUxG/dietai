@@ -102,6 +102,8 @@ textarea::placeholder{color:#8a7765}
 .figs div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
 .figs b{display:block;white-space:nowrap;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .figs span{font-size:12.5px;color:var(--muted);line-height:1.3;display:block}
+.apart{margin-top:12px;border:1.5px dashed rgba(180,83,10,.45);background:#fff8e9;border-radius:14px;padding:12px 14px;font-size:15px}
+.apart .lab{margin-top:10px}
 .lab{display:block;font-size:14.5px;font-weight:700;margin:18px 0 6px}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;font:inherit;font-weight:700;font-size:15px;min-height:44px;border:1.5px solid var(--line2);background:var(--soft);color:var(--ink);border-radius:12px;cursor:pointer;padding:6px 8px}
@@ -144,7 +146,7 @@ footer p+p{margin-top:8px}
 <main class="wrap">
   <h1>What do your food orders really say?</h1>
   <p class="lede">Bring in your Swiggy, Zomato, Blinkit, Zepto, Bistro or Swish orders. Get a score, see what you spend, and get a better next order.</p>
-  <p class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7a45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>The order list you paste is read on this device. DietAI doesn't upload it, save it or ask for any app's password.</span></p>
+  <p class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7a45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>The order list you paste is read on this device. DietAI never uploads or saves that list, and never asks for an app's password. If you tap to save your score or start a challenge, only that is kept, on this device.</span></p>
 
   <div id="last" class="banner" hidden></div>
 
@@ -206,7 +208,7 @@ footer p+p{margin-top:8px}
 
     <div class="acts" id="acts"></div>
     <p class="small" id="plannote"></p>
-    <p class="small" id="savenote" style="margin-top:8px" hidden>Saving keeps only the date, the score and whether it was for meals or groceries, on this device. A challenge keeps only which habit, how many you've ticked, and whether you eat veg, egg or non-veg. Your orders are never saved.</p>
+    <p class="small" id="savenote" style="margin-top:8px" hidden>Saving keeps only the date, the score and whether it was for meals or groceries, on this device. A challenge keeps only which habit, how many you've ticked, and whether you eat veg, egg or non-veg. The order list itself is never saved.</p>
 
     <details>
       <summary>How the score works, and what it can't see</summary>
