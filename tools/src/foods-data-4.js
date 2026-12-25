@@ -138,7 +138,7 @@ Fish in banana leaf, dal, bhaat|केले के पत्ते में �
 Eromba, dal, rice|एरोम्बा, दाल, चावल|MN|LD|rice 1.25,eromba 1,dal 1.25
 Pumaloi and chicken curry|पुमालोई और चिकन करी|ML|D|pumaloi 1.5,chcurry 150,kachumber .5
 Bekang, rice, greens|बेकांग, चावल, साग|MZ|LD|rice 1.25,bekang 1.5,xaak 1
-Chhangban and kurtai|छंगबान और कुर्ताई|MZ|S|chhangban 1
+Chhangban and kurtai|छंगबान और कुर्ताई|MZ|S|chhangban 1,gur 1
 Rosep aon, dal, rice|रोसेप आओन, दाल, चावल|NL|LD|rice 1.25,dal 1.25,rosep 1
 Gudok, dal, rice|गुदोक, दाल, चावल|TR|LD|rice 1.25,dal 1.25,gudok 1
 Awan bangwi and dahi|अवान बांगवी और दही|TR|BS|awan 1,dahi .75

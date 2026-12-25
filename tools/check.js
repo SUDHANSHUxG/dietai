@@ -645,6 +645,35 @@ async function section(title, fn) {
     ok(await p3.evaluate(() => !lastPlan && /didn't open/.test($('toast').textContent)), 'a broken link is refused with a plain message'); await c3.close();
     await ctx.close();
   });
+  await section('31 kitchens in 31 days', async () => {
+    const F = require('../foods.js'), TOUR = require('./src/tour.js'), hits = [], combos = [['veg', 'none'], ['veg', 'jain'], ['veg', 'satvik'], ['veg', 'vegan'], ['egg', 'none'], ['egg', 'satvik'], ['egg', 'halal'], ['egg', 'sikh'], ['nonveg', 'none'], ['nonveg', 'satvik'], ['nonveg', 'halal'], ['nonveg', 'sikh']];
+    ok(TOUR.length === 31 && new Set(TOUR.map((t) => t[0])).size === 31 && TOUR.every((t) => F.STATES[t[0]] && [t[1], t[2]].filter(Boolean).every((n) => F.DISHES.some((d) => d.t === n && d.st.includes(t[0])))), 'one state a day, and every dish is cooked in the state it stands for');
+    combos.forEach(([diet, rule]) => TOUR.forEach((t) => { const tags = F.tagsFor(diet, false); if (!F.DISHES.some((d) => { if (!d.st.includes(t[0])) return false; const x = F.dish(d, rule); return x && tags.includes(x.g); })) hits.push([diet, rule, t[0]].join()); }));
+    ok(hits.length === 0, 'every diet and food rule has a dish on each of the 31 days', hits.slice(0, 3).join(' ') || combos.length + ' kinds of home');
+    const at = async (when, url, o) => { const c = await newCtx(), p = await newPage(c); await p.clock.install({ time: new Date(when) }); await p.goto(BASE + url, { waitUntil: 'networkidle' }); if (o) await p.evaluate((x) => { lastPlan = Object.assign({ v: 3, ck: 1, home: 'PB', diet: 'veg', rule: 'none', vd: [], goal: 'maintain', target: 1900, protein: 60, pmin: 50, water: 10, sw: {}, put: {}, vr: {} }, x); save('dietai_plan', lastPlan); }, o); if (o) await p.reload({ waitUntil: 'networkidle' }); return [c, p]; };
+    [ctx, page] = await at('2027-01-30T08:00:00+05:30', '/', { diet: 'nonveg' });
+    const j = await page.evaluate(() => { const o = { shown: !$('tourToday').hidden, text: $('tourToday').innerText }; $('tourToday').querySelector('[data-tour]').click(); const s = selSlot; o.on = dayOf(TODAY).meals[s].t; o.from = $('now').querySelector('.from').textContent; eat(s); o.kit = Object.keys(kit); renderTour(); o.after = $('tourToday').innerText; return o; });
+    ok(j.shown && /Day 30: Sikkim/.test(j.text) && j.on === 'Chicken thukpa' && /Sikkim/.test(j.from), 'on 30 January the Today page offers Sikkim, and one tap puts the dish on the plate', j.on + ', ' + j.from);
+    ok(j.kit.join() === 'SK' && /Eaten\. Sikkim is on your map\./.test(j.after), 'a dish two states share fills the square of the state it was picked for', j.kit.join());
+    await ctx.close();
+    [ctx, page] = await at('2027-02-10T08:00:00+05:30', '/', { rule: 'jain' });
+    const f = await page.evaluate(() => { kit = { KL: { d: 'x', i: TODAY - 9, c: 'g' } }; renderAll(); return { hidden: $('tourToday').hidden, box: $('tourBox').innerText }; });
+    ok(f.hidden && /Your next kitchen/.test(f.box) && /Rajasthan/.test(f.box), 'after January it moves to the Kitchens page and offers the next state not eaten from', f.box.split('\n')[2] || f.box);
+    await page.evaluate(() => { lastPlan.rule = 'none'; lastPlan.vr = {}; lastPlan.vr[TODAY] = 1; renderAll(); openTab('kitchens'); $('tourBox').querySelector('[data-tour]').click(); });
+    ok(await page.evaluate(() => dayOf(TODAY).vrat === true && !Object.keys(lastPlan.put).length && /vrat/.test($('toast').textContent)), 'on a vrat day nothing else is put on the plate, and it says why');
+    await ctx.close();
+    for (const [u, day, st] of [['/31-kitchens-in-31-days/', 'January', 'Gujarat'], ['/hi/31-din-31-rasoi/', 'जनवरी', 'गुजरात']]) {
+      [ctx, page] = await at('2027-01-04T12:30:00+05:30', u);
+      const g = await page.evaluate(() => ({ n: document.querySelectorAll('.tour li').length, d4: document.getElementById('d4').innerText, w: document.documentElement.scrollWidth, wa: document.querySelectorAll('.act a')[1].href, og: document.querySelector('meta[property="og:image"]').content, lang: document.documentElement.lang }));
+      ok(g.n === 31 && g.d4.includes('4 ' + day) && g.d4.includes(st) && g.w <= 390 && /^https:\/\/wa\.me\/\?text=/.test(g.wa) && decodeURIComponent(g.wa).includes('https://dietai.in' + u) && (await page.request.get(BASE + new URL(g.og).pathname)).status() === 200, u + ': 31 days, the family invitation carries its own link, the preview picture exists', g.lang);
+      await page.tap('.act .btn'); await page.waitForLoadState('networkidle');
+      await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="PB"]'); await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#goalSeg [data-goal="maintain"]'); await page.tap('#sexSeg [data-sex="female"]');
+      await page.fill('#age', '41'); await page.fill('#weight', '60'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3'); await page.tap('#makeBtn'); await page.clock.runFor(4000);
+      const k = await page.evaluate(() => ({ put: Object.values(lastPlan.put).includes('gujarati-thali'), from: Object.values(lastPlan.from || {}).join(), url: location.href, today: document.getElementById('tabToday').classList.contains('on') }));
+      ok(k.put && k.from === 'GJ' && k.today && !/tour=1/.test(k.url), u + ': its button makes the plan and the day\u2019s dish is on the plate', k.from);
+      await ctx.close();
+    }
+  });
   await section('Accounts: one touch, no password, and a box the server cannot open', async () => {
     const passkey = async (pg) => { const c = await pg.context().newCDPSession(pg); await c.send('WebAuthn.enable'); const { authenticatorId } = await c.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } }); return { c, id: authenticatorId }; };
     ctx = await newCtx(); page = await newPage(ctx);
@@ -807,7 +836,7 @@ async function section(title, fn) {
     ok(/^# Diet AI\n/.test(l.t) && open && /not medical advice/i.test(l.t) && /₹99/.test(l.t), '/llms.txt: every page it lists opens', links.length + ' links');
     const rb = await get('/robots.txt'); ok(/Disallow: \/\*\?restore=/.test(rb.t) && /Sitemap: https:\/\/dietai\.in\/sitemap\.xml/.test(rb.t), 'robots.txt keeps restore links out of search and points to the sitemap');
     ok((await get('/googlea16ee8de3adc33ae.html')).t.trim() === 'google-site-verification: googlea16ee8de3adc33ae.html', 'Google verification file served');
-    const site = ['index.html', 'hi/index.html', 'foods.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'manifest.json', 'og-v3.png', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'icon-192.png', 'CNAME', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', '2cae93f145dcf1d71723273726fad40a.txt'];
+    const site = ['index.html', 'hi/index.html', 'foods.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'manifest.json', 'og-v3.png', 'og-31.png', 'og-31-hi.png', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'icon-192.png', 'CNAME', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', '2cae93f145dcf1d71723273726fad40a.txt'];
     const cfg = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8'), ex = ((cfg.match(/^exclude:\n((?:[ \t]+-[^\n]*\n?)+)/m) || [])[1] || '').split('\n').map((x) => x.replace(/^\s*-\s*/, '').trim()).filter(Boolean);
     ok(site.every((f) => fs.existsSync(path.join(ROOT, f)) && !ex.includes(f.split('/')[0])) && ['REVENUE-NOTES.md', 'README.md', 'worker', 'tools'].every((x) => ex.includes(x)), 'every file the site needs is published, and the notes, tools and Worker source are not');
     const gz = require('zlib').gzipSync; const size = ['index.html', 'foods.js', 'events.js'].reduce((s, f) => s + gz(fs.readFileSync(path.join(ROOT, f))).length, 0) + fs.statSync(path.join(ROOT, 'fonts/anek.woff2')).size;

@@ -1,19 +1,7 @@
 /* Diet AI: the food tables and the portion maths. Built by tools/build-site.js from tools/src. */
 (function(root){
 'use strict';
-/* Diet AI food table. Everything the planner says about food comes from here:
-   RAW    raw ingredients, per 100 g (or per piece where the unit says so)
-   PARTS  what a cook puts on the plate (1 roti, 1 katori dal), written as raw grams
-   DISHES the meals, written as parts, with the state they come from
-   Calories, protein, portions, the grocery list, the food rules and the Hindi message are all
-   worked out from these three tables, so they can't disagree with each other.
-   Values: rounded from standard food tables (IFCT 2017 / USDA) and pack labels; recipes are
-   ordinary home amounts. 1 katori = a small steel bowl, about 150 ml. Estimates, not lab results. */
 
-/* id | English | Hindi | aisle | kcal | protein | flags | unit
-   aisle: g grains, p pulses, d dairy and eggs, m meat and fish, v vegetables and fruit, n nuts and sweet, o oil
-   flags: O onion or garlic, R grows as a root, J kept out of Jain kitchens for another reason,
-          U pulse, W raw curd or milk, D dairy, M meat or fish, E egg, G wheat */
 var RAW_T = `
 rice|Rice|चावल|g|356|7.9|
 redrice|Red or matta rice|लाल चावल|g|354|9.2|
@@ -103,6 +91,7 @@ coconut|Fresh coconut|ताज़ा नारियल|v|409|3.8|
 cocomilk|Coconut milk (thin)|नारियल का दूध|v|100|1|
 peanuts|Peanuts|मूँगफली|n|565|25|
 almonds|Almonds|बादाम|n|609|18.4|
+apricot|Dried apricots|सूखी ख़ुबानी|n|241|3.4|
 til|Til|तिल|n|508|21.7|
 poppy|Poppy seed|खसखस|n|536|18|J
 makhana|Makhana|मखाना|n|350|9.7|
@@ -110,10 +99,6 @@ jaggery|Jaggery|गुड़|n|370|0.5|
 sugar|Sugar|चीनी|n|398|0|
 oil|Cooking oil|खाने का तेल|o|900|0||ml
 `;
-
-/* id | English (singular/plural) | Hindi | unit | step | raw amounts | options | colour on the thali
-   unit: pc, katori, glass, g, bowl, plate, spoon. Options: grain = the part we cut or add first;
-   jain=x, satvik=x, vegan=x = the part used instead under that food rule, 0 = no such dish. */
 var PARTS_T = `
 roti|roti|रोटी|pc|.5|atta 32,oil .5|grain|t
 paratha|paratha|पराठा|pc|.5|atta 40,oil 5|grain|t
@@ -174,7 +159,7 @@ vegmomo|steamed veg momo/steamed veg momos|वेज मोमो|pc|1|maida 10,
 panmomo|steamed paneer momo/steamed paneer momos|पनीर मोमो|pc|1|maida 10,paneer 7,capsicum 6,oil .4|grain vegan=vegmomo|w
 chmomo|steamed chicken momo/steamed chicken momos|चिकन मोमो|pc|1|maida 10,chicken 10,onion 4,oil .4|grain|w
 rice|rice|चावल|katori|.25|rice 45|grain|w
-matta|matta rice|मट्टा चावल|katori|.25|redrice 45|grain|r
+matta|matta rice|मट्टा चावल|katori|.25|redrice 45|grain|k
 jeerarice|jeera rice|जीरा राइस|katori|.25|rice 45,ghee 2.5|grain|w
 stickyrice|sticky rice|चिपचिपा चावल|katori|.25|rice 48|grain|w
 curdrice|curd rice|दही-चावल|katori|.25|rice 34,curd 70,oil 2|grain vegan=0|w
@@ -195,7 +180,7 @@ sawhchiar|chicken sawhchiar|चिकन सॉह्छियार|katori|.25|
 jadoh|chicken jadoh|चिकन जादोह|katori|.25|rice 40,chicken 40,onion 10,oil 4|grain|o
 pakhala|pakhala bhaat|पखाला भात|katori|.25|rice 38,curd 15|grain jain=0 vegan=rice|w
 chura|chura (flattened rice)|चूड़ा|katori|.25|poha 32|grain|w
-kanji|rice kanji|चावल की कांजी|katori|.25|redrice 24|grain|r
+kanji|rice kanji|चावल की कांजी|katori|.25|redrice 24|grain|k
 zan|zan (millet porridge)|ज़ान|katori|.25|ragi 36|grain|b
 sabukhichdi|sabudana khichdi|साबूदाना खिचड़ी|katori|.25|sabudana 38,peanuts 12,potato 20,oil 4|grain jain=0|w
 pohaplate|plate of poha/plates of poha|पोहा (प्लेट)|pc|.25|poha 50,peanuts 6,onion 20,potato 15,oil 5|grain|y
@@ -335,7 +320,7 @@ chtikka|chicken tikka|चिकन टिक्का|g|10|chicken 100,curd 20,o
 chstew|chicken stew in coconut milk|नारियल दूध का चिकन स्टू|g|10|chicken 100,potato 20,cocomilk 45,oil 3||w
 mutcurry|mutton curry|मटन करी|g|10|mutton 100,onion 35,curd 15,oil 6||r
 haleem|haleem|हलीम|katori|.25|dalia 13,chanadal 10,mutton 50,ghee 4||b
-kebab|grilled kebab/grilled kebabs|सींक कबाब|pc|1|mutton 40,onion 6,oil 1.5||b
+kebab|seekh kebab/seekh kebabs|सींक कबाब|pc|1|mutton 40,onion 6,oil 1.5||b
 fishcurry|fish curry|मछली की करी|g|10|fish 100,tomato 20,onion 12,oil 5||o
 fishcoco|coconut fish curry|नारियल वाली मछली|g|10|fish 100,coconut 10,onion 10,oil 4||o
 fishmustard|mustard fish curry|सरसों वाली मछली|g|10|fish 100,til 4,oil 5||y
@@ -373,6 +358,7 @@ almond|almond/almonds|बादाम|pc|2|almonds 1.2||b
 bananaf|banana/bananas|केला|pc|.5|banana 1||y
 steamban|steamed nendran banana/steamed nendran bananas|भाप में पका केला|pc|.5|banana 1.4||y
 fruitf|apple, guava or orange/apples, guavas or oranges|फल (सेब, अमरूद या संतरा)|pc|.5|fruit 130||r
+apricotd|dried apricot/dried apricots|सूखी ख़ुबानी|pc|1|apricot 8||o
 fruitbowl|cut fruit|कटे फल|katori|.5|fruit 120||r
 chikki|peanut chikki|मूँगफली की चिक्की|pc|1|peanuts 10,jaggery 9||b
 jhalmuri|jhalmuri|झालमुड़ी|katori|.5|murmura 12,peanuts 4,kalachana 5,onion 6,oil 1.2||t
@@ -384,7 +370,6 @@ soyachunks|soya chunks (weighed dry)|सोया चंक्स (सूखे 
 paneerg|paneer|पनीर|g|25|paneer 100|vegan=tofug|w
 tofug|tofu|टोफू|g|25|tofu 100||w
 `;
-/* Title | Hindi | states (first = where it is from, - = everywhere) | meals: B L D S | parts */
 var DISHES_T = `
 Dal, roti, sabzi, dahi|दाल, रोटी, सब्ज़ी, दही|-|LD|roti 2,dal 1,sabzi 1,dahi .75
 Rice, dal, bhindi|दाल-चावल और भिंडी|-|LD|rice 1.25,dal 1.25,bhindik 1,kachumber .5
@@ -431,7 +416,7 @@ Tandoori chicken and roti|तंदूरी चिकन और रोटी|PB
 Pan-fried fish and roti, Amritsar style|अमृतसरी तवा मछली और रोटी|PB|LD|fishfry 150,roti 2,kachumber 1,greenchutney 1
 Chole kulche|छोले कुलचे|DL,PB|L|chole 1.25,kulcha 1.5,kachumber 1
 Moong chilla with paneer|पनीर वाला मूँग चीला|DL|BD|moongchilla 2,paneerg 50,greenchutney 1
-Chicken kebabs and roti|कबाब और रोटी|DL,UP|D|kebab 3,roti 2,kachumber 1,greenchutney 1
+Seekh kebabs and roti|सींक कबाब और रोटी|DL,UP|D|kebab 3,roti 2,kachumber 1,greenchutney 1
 Delhi fruit chaat|दिल्ली की फ्रूट चाट|DL|S|fruitbowl 1.5,rchanag 10
 Bajra khichdi and dahi|बाजरे की खिचड़ी और दही|HR,RJ|LD|bajrakhichdi 2,dahi 1
 Green chana sabzi and roti|हरे चने की सब्ज़ी और रोटी|HR|LD|cholia 1.5,roti 2.5,kachumber .5
@@ -464,10 +449,10 @@ Dum aloo and roti|दम आलू और रोटी|JK|LD|dumaloo 1.25,roti 2
 Kahwa and almonds|कहवा और बादाम|JK|S|kahwa 1,almond 14
 Roti, dahi, almonds|रोटी, दही और बादाम|JK,HP|B|roti 2,dahi 1,almond 6
 Skyu|स्क्यू|LA|LD|skyu 1.75,dahi .75
-Khambir, dahi and apricot|खंबीर, दही और फल|LA|B|khambir 1.25,dahi 1,fruitf .5
+Khambir, dahi and apricots|खंबीर, दही और ख़ुबानी|LA|B|khambir 1.25,dahi 1,apricotd 3
 Thukpa with paneer|पनीर वाला थुकपा|LA,SK|LD|thukpa 1.5,paneerg 50
 Buckwheat pancake and dahi|कुट्टू का चीला और दही|LA,AR|BD|khura 2,dahi 1
-Apricots and almonds|फल और बादाम|LA|S|fruitbowl 1,almond 12
+Apricots and almonds|ख़ुबानी और बादाम|LA|S|apricotd 5,almond 12
 Dal baati (light)|दाल बाटी (हल्की)|RJ|L|panchmel 1.25,baati 1.5,kachumber 1,ghee1 .5
 Gatte ki sabzi and roti|गट्टे की सब्ज़ी और रोटी|RJ|LD|gatte 1.25,roti 2,kachumber 1
 Ker sangri and bajra roti|केर सांगरी और बाजरे की रोटी|RJ|LD|kersangrik 1,bajraroti 2,chaas 1
@@ -485,7 +470,7 @@ Steamed muthiya and dahi|मुठिया और दही|GJ|BS|muthiya 4,dah
 Gujarati thali|गुजराती थाली|GJ|L|roti 2,khattidal 1,laukik 1,kachumber 1,rice .5
 Dal dhokli|दाल ढोकली|GJ|D|daldhokli 2.5,kachumber 1,peanutsg 10
 Sev tameta and bajra rotla|सेव टमेटा और बाजरे का रोटला|GJ|LD|sevtameta 1.25,bajraroti 1.5,chaas 1
-Baingan olo and rotla|बैंगन का ओलो और रोटला|GJ|D|bharta 1.25,bajraroti 2,chaas 1
+Ringan no olo and rotla|रींगण का ओलो और रोटला|GJ|D|bharta 1.25,bajraroti 2,chaas 1
 Khichdi and kadhi|खिचड़ी और कढ़ी|GJ|D|khichdi 1.75,kadhi 1.25
 Undhiyu and roti|उंधियू और रोटी|GJ|L|undhiyu 1.25,roti 2,chaas 1
 Khakhra and peanuts|खाखरा और मूँगफली|GJ|S|khakhra 2,peanutsg 10
@@ -555,7 +540,7 @@ Rohu in mustard and bhaat|सरसों वाली रोहू और भ�
 Egg curry, bhaat, saag|अंडा करी, भात, साग|BR,OD,AS|LD|eggcurry 2,rice 1.5,xaak .5
 Roasted makhana|भुने मखाने|BR|S|makhanak 1.5,chaas 1
 Dalma and rice|दालमा और भात|OD|LD|dalma 1.75,rice 1.5,xaak .5
-Pakhala, saag, badi chura|पखाला, साग और बड़ी|OD|L|pakhala 2,xaak 1,chanab .75,dahi .5
+Pakhala, saag, dahi|पखाल, साग, दही|OD|L|pakhala 2,xaak 1,chanab .75,dahi .5
 Chakuli pitha and ghuguni|चकुली पीठा और घुगनी|OD|B|chakuli 2,ghugni .75
 Santula and roti|संतुला और रोटी|OD|D|santula 1.25,roti 2.5,moongdalk 1
 Machha besara and bhaat|माछ बेसर और भात|OD|LD|fishmustard 150,rice 1.5,santula .5
@@ -666,8 +651,6 @@ Chakhwi and rice|चखवी और चावल|TR|LD|chakhwi 1.5,rice 1.75,mo
 Bangui rice, dal, greens|बांगुई चावल, दाल, साग|TR|LD|stickyrice 1.5,masoordal 1.25,xaak 1
 Tripuri fish curry and rice|त्रिपुरा की मछली करी और चावल|TR|D|fishcurry 150,rice 1.5
 `;
-/* More of the traditional table, and food for vrat (fasting) days.
-   V in the state column: only served on a vrat day. */
 RAW_T += `
 tapioca|Tapioca (kappa)|कप्पा (टैपिओका)|v|160|1|R
 shakarkand|Sweet potato|शकरकंद|v|110|1.3|R
@@ -806,7 +789,7 @@ Fish in banana leaf, dal, bhaat|केले के पत्ते में �
 Eromba, dal, rice|एरोम्बा, दाल, चावल|MN|LD|rice 1.25,eromba 1,dal 1.25
 Pumaloi and chicken curry|पुमालोई और चिकन करी|ML|D|pumaloi 1.5,chcurry 150,kachumber .5
 Bekang, rice, greens|बेकांग, चावल, साग|MZ|LD|rice 1.25,bekang 1.5,xaak 1
-Chhangban and kurtai|छंगबान और कुर्ताई|MZ|S|chhangban 1
+Chhangban and kurtai|छंगबान और कुर्ताई|MZ|S|chhangban 1,gur 1
 Rosep aon, dal, rice|रोसेप आओन, दाल, चावल|NL|LD|rice 1.25,dal 1.25,rosep 1
 Gudok, dal, rice|गुदोक, दाल, चावल|TR|LD|rice 1.25,dal 1.25,gudok 1
 Awan bangwi and dahi|अवान बांगवी और दही|TR|BS|awan 1,dahi .75
@@ -825,318 +808,519 @@ Fruit, dahi, almonds|फल, दही, बादाम|V|BS|fruitbowl 1,dahi 1,
 Milk, banana, peanuts|दूध, केला, मूँगफली|V|B|doodh 1,bananaf 1,peanutsg 15
 Sweet potato chaat|शकरकंद चाट|V|S|shakchaat 1,peanutsg 10
 `;
-/* ---------- parse the tables ---------- */
+var WORDS_T=`
+S|roti|chapati|चपाती
+S|dahi|curd|दही
+S|soydahi|soy or peanut curd|सोया या मूँगफली का दही
+S|chaas|glass of buttermilk/glasses of buttermilk|छाछ (गिलास)
+S|xaak|greens|साग
+S|raita|cucumber raita|खीरे का रायता
+S|kachumber|cucumber and tomato salad|खीरा-टमाटर सलाद
+S|gur|jaggery|गुड़
+TN|muddapappu|paruppu (plain toor dal)|परुप्पु (सादी अरहर दाल)
+KL|poriyal|thoran (vegetables with coconut)|तोरन (नारियल वाली सब्ज़ी)
+KA|poriyal|palya (vegetables with coconut)|पल्या (नारियल वाली सब्ज़ी)
+KA|bhakri|jolada rotti|ज्वार की रोटी
+KA|payar|hesaru kaalu (green gram)|हेसरु कालु (मूँग)
+KA|ennegayi|ennegayi (stuffed brinjal)|एन्नेगायी (भरवाँ बैंगन)
+AP|ennegayi|gutti vankaya (stuffed brinjal)|गुत्ती वंकाया (भरवाँ बैंगन)
+TS|bhakri|jonna rotte|ज्वार की रोटी
+TS|bajraroti|sajja rotte|बाजरे की रोटी
+GJ|roti|rotli|रोटली
+GJ|bajraroti|bajra rotla|बाजरे का रोटला
+GJ|laukik|dudhi nu shaak (lauki)|दूधी (लौकी) का शाक
+GJ|khattidal|Gujarati dal|गुजराती दाल
+GJ|bharta|ringan no olo (roasted brinjal)|रींगण का ओलो (बैंगन का भरता)
+MH|chaas|glass of taak/glasses of taak|ताक (गिलास)
+MH|ennegayi|bharli vangi (stuffed brinjal)|भरली वांगी
+WB|dahi|doi (curd)|दोई (दही)
+AS|dahi|doi (curd)|दोई (दही)
+AS|chura|chira (flattened rice)|चिरा
+OD|chura|chuda (flattened rice)|चूड़ा
+BR|chaas|glass of mattha/glasses of mattha|मट्ठा (गिलास)
+BR|dal|arhar dal|अरहर दाल
+UP|dal|arhar dal|अरहर दाल
+CG|chaas|glass of mattha/glasses of mattha|मट्ठा (गिलास)
+CG|xaak|bhaji (greens)|भाजी (साग)
+JH|mandua|madua roti|मडुआ रोटी
+MN|chamthong|kangshoi (vegetable stew)|कांगशोई
+`;
+var NAMES_T=`
+Tandoori chicken and roti|chtikka|tandoori chicken|तंदूरी चिकन
+Delhi fruit chaat|fruitbowl|fruit chaat|फ्रूट चाट
+Besan roti and chaas|missiroti|besan roti|बेसन की रोटी
+Matar ghugni|ghugni|matar ghugni|मटर घुगनी
+Lucknowi biryani and raita|biryani|Lucknowi chicken biryani|लखनवी चिकन बिरयानी
+Trout, rice and greens|fishgrill|grilled trout|ग्रिल्ड ट्राउट
+Rogan josh and rice|mutcurry|rogan josh (mutton)|रोगन जोश (मटन)
+Laal maas and bajra roti|mutcurry|laal maas (mutton)|लाल मांस (मटन)
+Varan bhaat and bhaji|dal|varan (plain dal)|वरण (सादी दाल)
+Varan bhaat and bhaji|beansk|bhaji (beans)|भाजी (बीन्स)
+Masala bhaat and koshimbir|raita|koshimbir (cucumber and curd)|कोशिंबीर (खीरा-दही)
+Amti bhaat and koshimbir|raita|koshimbir (cucumber and curd)|कोशिंबीर (खीरा-दही)
+Kolhapuri chicken and bhakri|chcoco|Kolhapuri chicken|कोल्हापुरी चिकन
+Anda rassa and bhakri|eggcurry|rassa|अंडों का रस्सा
+Akuri and toast, Parsi style|eggbhurji|akuri (soft scramble)|अंडों की अकूरी
+Chicken xacuti and rice|chcoco|chicken xacuti (coconut curry)|चिकन शाकुटी (नारियल वाली करी)
+Goan fish curry and rice|fishcoco|Goan fish curry|गोवा की मछली करी
+Bhopali chicken and roti|chcurry|Bhopali chicken|भोपाली चिकन
+Rice chila and tomato chutney|tamchokha|tomato chutney|टमाटर की चटनी
+Angakar roti, tomato chutney, dahi|tamchokha|tomato chutney|टमाटर की चटनी
+Village chicken curry and rice|chjhol|chicken curry|चिकन करी
+Macher jhol and bhaat|fishcurry|macher jhol (thin fish curry)|माछेर झोल (मछली की पतली करी)
+Dim'er jhol and bhaat|eggcurry|jhol|अंडों का झोल
+Egg tadka dal and roti|dal|tadka dal|तड़का दाल
+Kosha mangsho and roti|mutcurry|kosha mangsho (mutton)|कोशा मांग्शो (मटन)
+Shorshe maach and bhaat|fishmustard|shorshe maach (fish in mustard)|शोर्षे माछ (सरसों वाली मछली)
+Bhaat, dal, bhujia|aloosabzi|aloo bhujia|आलू भुजिया
+Champaran mutton and roti|mutcurry|Champaran mutton|चंपारण मटन
+Rohu in mustard and bhaat|fishmustard|rohu in mustard|सरसों वाली रोहू
+Chakuli pitha and ghuguni|ghugni|ghuguni (dried-pea curry)|घुगुनी (मटर की करी)
+Machha besara and bhaat|fishmustard|machha besara (fish in mustard)|माछ बेसर (सरसों वाली मछली)
+Mudhi mansa|mudhi|mudhi (puffed rice)|मूढ़ी
+Mudhi mansa|mutcurry|mansa (mutton curry)|मटन करी
+Kambu koozh|koozh|glass of kambu koozh (bajra and curd)/glasses of kambu koozh (bajra and curd)|कंबु कूळ (गिलास)
+Chettinad chicken and rice|chcoco|Chettinad chicken|चेट्टिनाड चिकन
+Egg podimas and chapati|eggbhurji|podimas|अंडों का पोडिमास
+Meen kuzhambu and rice|fishcurry|meen kuzhambu (fish curry)|मीन कुळम्बु (मछली करी)
+Meen moilee and rice|fishcoco|meen moilee (fish in coconut milk)|मीन मोइली (नारियल दूध में मछली)
+Kappa and meen curry|fishcurry|meen curry (fish)|मीन करी (मछली)
+Mangalore fish curry and rice|fishcoco|Mangalore fish curry|मंगलुरु मछली करी
+Udupi saaru, rice, palya|sambar|Udupi saaru (thin sambar)|उडुपी सारु (पतला सांभर)
+Gongura pappu and rice|pappu|gongura pappu (dal with sorrel leaves)|गोंगूरा पप्पू (खट्टे साग वाली दाल)
+Chepala pulusu and rice|fishcurry|chepala pulusu (fish curry)|चेपला पुलुसु (मछली करी)
+Andhra chicken curry and rice|chcurry|Andhra chicken curry|आंध्रा चिकन करी
+Royyala iguru and rice|prawncurry|royyala iguru (prawns)|रोय्यला इगुरु (झींगा)
+Kodi guddu pulusu and rice|eggcurry|pulusu|अंडों का पुलुसु
+Ragi sangati and natu kodi pulusu|chcurry|natu kodi pulusu (country chicken curry)|नाटु कोडि पुलुसु (देसी मुर्गे की करी)
+Bagara rice and dalcha|jeerarice|bagara rice (spiced rice)|बगारा राइस (मसाले वाला चावल)
+Hyderabadi biryani and raita|biryani|Hyderabadi chicken biryani|हैदराबादी चिकन बिरयानी
+Hyderabadi egg biryani and raita|jeerarice|biryani rice|बिरयानी वाला चावल
+Sajja rotte and natu kodi|chcoco|natu kodi curry (country chicken)|नाटु कोडि करी (देसी मुर्गा)
+Tomato pappu and rice|khattidal|tomato pappu (tomato dal)|टमाटर पप्पू (टमाटर वाली दाल)
+Telangana atukulu|pohaplate|plate of atukulu (poha)/plates of atukulu (poha)|अटुकुलु (प्लेट)
+Assam chicken curry and bhaat|chjhol|Assam chicken curry|असमिया चिकन करी
+Fish in banana leaf, dal, bhaat|fishgrill|fish in banana leaf|केले के पत्ते में मछली
+Nga thongba and rice|fishcurry|nga thongba (fish curry)|ङा थोंगबा (मछली करी)
+Naga fish and rice|tenga|Naga fish curry|नागा मछली करी
+Churpi ningro and rice|churpi|churpi ningro (cheese and fern greens)|छुरपी निंग्रो (पनीर और साग)
+Bangui rice, dal, greens|stickyrice|bangui rice (sticky rice)|बांगुई चावल (चिपचिपा चावल)
+Tripuri fish curry and rice|fishcurry|Tripuri fish curry|त्रिपुरी मछली करी
+Pineapple|fruitbowl|pineapple|अनानास
+Chhangban and kurtai|gur|kurtai (jaggery)|कुर्ताई (गुड़)
+`;
+var GLOSS_T=`
+mudde|soft ragi ball|रागी का मुलायम गोला
+litti|sattu-stuffed, roasted|
+baati|baked wheat ball|
+bafla|boiled, then baked wheat ball|
+siddu|steamed stuffed bread|भाप में पकी भरवाँ रोटी
+luchi|small puri|छोटी पूरी
+adai|mixed dal dosa|मिली दाल का डोसा
+pesarattu|green moong dosa|साबुत मूँग का डोसा
+akkiroti|rice-flour roti|चावल के आटे की रोटी
+thalipeeth|multigrain roti|मिले आटे की रोटी
+dibba|thick urad and rice pancake|उड़द-चावल का मोटा चीला
+sarvapindi|crisp rice-flour roti|चावल के आटे की करारी रोटी
+chakuli|rice and urad pancake|चावल-उड़द का चीला
+dhuska|rice and chana dal bread|
+putharo|steamed rice bread|भाप में पकी चावल की रोटी
+fara|steamed rice rolls|
+muthiya|lauki dumplings|लौकी वाले
+handvo|savoury rice and dal cake|दाल-चावल का नमकीन केक
+khandvi|rolled besan and curd|बेसन-दही के रोल
+bafauri|steamed chana dal balls|
+kothimbir|coriander cakes|हरे धनिये की वड़ी
+tehri|spiced vegetable rice|
+masalabhaat|spiced vegetable rice|मसाले और सब्ज़ी वाला चावल
+bisibele|sambar rice|सांभर वाला चावल
+pakhala|rice in water and curd|दही-पानी वाला चावल
+pantabhaat|rice soaked overnight|रात भर भीगा चावल
+borebaasi|rice soaked overnight|
+komalsaul|soft rice, soaked, not cooked|भिगोया हुआ मुलायम चावल
+skyu|wheat pasta in vegetable stew|
+thukpa|noodle soup|
+chthukpa|noodle soup|
+dalma|dal with vegetables|सब्ज़ियों वाली दाल
+ghugni|dried-pea curry|
+misal|spicy sprouts curry|अंकुरित दाल की तीखी करी
+dubkikadhi|kadhi with urad dumplings|
+pithla|soft besan curry|बेसन की करी
+zunka|dry besan bhaji|सूखा बेसन
+gatte|besan dumplings in curd|
+mangodi|moong dal dumplings|
+kafuli|thick spinach curry|
+chainsoo|roasted urad dal|
+churkani|black bhatt beans|
+cholar|chana dal with coconut|नारियल वाली चना दाल
+tungrymbai|fermented soybean|ख़मीर उठी सोयाबीन
+kinema|fermented soybean|ख़मीर उठी सोयाबीन
+axone|fermented soybean|ख़मीर उठी सोयाबीन
+bekang|fermented soybean|ख़मीर उठी सोयाबीन
+chanaros|chickpea curry with coconut|नारियल वाले चने
+moonggathi|sprouted moong with coconut|नारियल वाली अंकुरित मूँग
+dhokar|lentil cakes in gravy|दाल के टुकड़ों की करी
+sundal|chickpeas with coconut|नारियल वाले चने
+kosambari|moong dal salad|मूँग दाल का सलाद
+chhanar|paneer in gravy|पनीर की करी
+sevtameta|tomato curry with sev|
+kersangrik|desert beans and berries|
+santula|light vegetable stew|हल्की मिली-जुली सब्ज़ी
+shukto|mixed vegetables, slightly bitter|हल्की कड़वी मिली-जुली सब्ज़ी
+posto|ridge gourd with poppy seed|तोरई और खसखस
+labra|mixed vegetables|मिली-जुली सब्ज़ी
+mocha|banana flower|केले के फूल की सब्ज़ी
+poriyal|vegetables with coconut|नारियल वाली सब्ज़ी
+avial|vegetables in coconut and curd|नारियल-दही वाली सब्ज़ी
+erissery|pumpkin and beans with coconut|नारियल वाला कद्दू-लोबिया
+olan|ash gourd in coconut milk|नारियल दूध में पेठा
+kootu|vegetables with moong dal|मूँग दाल वाली सब्ज़ी
+masiyal|mashed greens|घुटा हुआ साग
+soppu|thin curry of greens and dal|साग और दाल की पतली करी
+sagu|vegetables in coconut gravy|नारियल वाली सब्ज़ी
+khatkhate|vegetables with coconut|नारियल वाली मिली-जुली सब्ज़ी
+khar|raw papaya|कच्चे पपीते की सब्ज़ी
+pitika|mashed potato|आलू का भरता
+bhorta|mashed potato|
+tengadal|sour dal with elephant apple|खट्टे औ टेंगा वाली दाल
+hinkejvu|colocasia, cabbage and beans|अरबी, पत्तागोभी और बीन्स
+gundruk|fermented greens|ख़मीर उठे साग का
+chakhwi|bamboo shoot, jackfruit, papaya|बाँस की कोंपल, कटहल, पपीता
+singju|cabbage and peas|पत्तागोभी और मटर
+nadru|lotus stem in curd|दही में कमल ककड़ी
+haleem|mutton, wheat and dal|मटन, गेहूँ और दाल
+doimaach|fish in curd|दही वाली मछली
+chhenapoda|baked chhena cake|
+girda|Kashmiri bread|कश्मीरी रोटी
+nunchai|salted milk tea|
+gahatparatha|kulthi dal stuffed|
+bhattjaula|rice with black bhatt beans|
+gutke|spiced potatoes|
+sepubadi|urad dumplings with spinach|
+paba|barley and pea bread|जौ और मटर की रोटी
+kadhibari|kadhi with besan dumplings|
+alooposto|potato with poppy seed|आलू और खसखस
+biulirdal|urad dal|उड़द दाल
+chingri|prawns in coconut milk|नारियल दूध में झींगा
+ghanta|mixed vegetables|मिली-जुली सब्ज़ी
+kurthidal|horse gram|
+ghavan|rice-flour pancake|चावल के आटे का चीला
+amboli|rice and urad pancake|चावल-उड़द का चीला
+amti|sweet-sour dal|खट्टी-मीठी दाल
+patra|besan and leaf rolls|
+fadakhichdi|broken wheat and moong|दलिया और मूँग की
+vagharelirotli|rotli pieces in spiced chaas|
+tonak|black-eyed peas with coconut|नारियल वाला लोबिया
+angakar|rice-flour roti|
+vadacurry|lentil dumplings in gravy|दाल वड़े की करी
+usili|beans with crumbled dal|बीन्स और दाल
+kuzhambu|tamarind curry|इमली की करी
+pathiri|thin rice roti|चावल की पतली रोटी
+pulissery|curd curry with coconut|नारियल वाली कढ़ी
+elaada|rice parcel with coconut and jaggery|नारियल-गुड़ भरा पीठा
+vangibath|brinjal rice|बैंगन वाला चावल
+sangati|soft ragi ball|रागी का मुलायम गोला
+muddapappu|plain toor dal|सादी अरहर दाल
+pachipulusu|tamarind rasam, not cooked|कच्ची इमली का रसम
+ragijava|ragi and curd drink|
+koozh|bajra and curd drink|
+raab|warm bajra drink|
+donne|chicken|चिकन
+tilpitha|rice roll with til and jaggery|तिल-गुड़ भरा पीठा
+eromba|mashed vegetables with dried fish|सूखी मछली वाली मसली सब्ज़ी
+pumaloi|steamed rice flour|भाप में पका चावल का आटा
+chhangban|sticky rice cake|चिपचिपे चावल की टिक्की
+rosep|vegetables with bamboo shoot|बाँस की कोंपल वाली सब्ज़ी
+gudok|vegetables with bamboo shoot and dried fish|बाँस की कोंपल और सूखी मछली
+awan|sticky rice cake|चिपचिपे चावल की टिक्की
+dhindo|soft maize porridge|मक्के का गाढ़ा दलिया
+`;
 var RAW={},PARTS={},DISHES=[];
 function rows(t){return t.split('\n').filter(function(l){return l.trim();}).map(function(l){return l.split('|');});}
 rows(RAW_T).forEach(function(r){RAW[r[0]]={id:r[0],n:r[1],hi:r[2],c:r[3],k:+r[4],p:+r[5],f:r[6]||'',u:r[7]||'g'};});
 rows(PARTS_T).forEach(function(r){
-  var nm=r[1].split('/'),o={};
-  (r[6]||'').split(' ').forEach(function(x){if(!x)return;var i=x.indexOf('=');if(i<0)o[x]=1;else o[x.slice(0,i)]=x.slice(i+1);});
-  PARTS[r[0]]={id:r[0],n:nm[0],ns:nm[1]||nm[0],hi:r[2],u:r[3],step:+r[4],
-    raw:r[5].split(',').map(function(x){var a=x.split(' ');return [a[0],+a[1]];}),
-    grain:!!o.grain,jain:o.jain,satvik:o.satvik,vegan:o.vegan,col:r[7]||'t'};
+var nm=r[1].split('/'),o={};
+(r[6]||'').split(' ').forEach(function(x){if(!x)return;var i=x.indexOf('=');if(i<0)o[x]=1;else o[x.slice(0,i)]=x.slice(i+1);});
+PARTS[r[0]]={id:r[0],n:nm[0],ns:nm[1]||nm[0],hi:r[2],u:r[3],step:+r[4],
+raw:r[5].split(',').map(function(x){var a=x.split(' ');return [a[0],+a[1]];}),
+grain:!!o.grain,jain:o.jain,satvik:o.satvik,vegan:o.vegan,col:r[7]||'t'};
 });
+rows(GLOSS_T).forEach(function(r){var P=PARTS[r[0]];if(!P)throw new Error('no part '+r[0]);P.n+=' ('+r[1]+')';P.ns+=' ('+r[1]+')';if(r[2])P.hi+=' ('+r[2]+')';});
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 rows(DISHES_T).forEach(function(r){
-  DISHES.push({id:slug(r[0]),t:r[0],hi:r[1],st:r[2]==='-'||r[2]==='V'?[]:r[2].split(','),vr:r[2]==='V',s:r[3],
-    parts:r[4].split(',').map(function(x){var a=x.trim().split(' ');return [a[0],+a[1]];})});
+DISHES.push({id:slug(r[0]),t:r[0],hi:r[1],st:r[2]==='-'||r[2]==='V'?[]:r[2].split(','),vr:r[2]==='V',s:r[3],
+parts:r[4].split(',').map(function(x){var a=x.trim().split(' ');return [a[0],+a[1]];})});
 });
-
+var WORDS={},NAMES={};
+function wordRow(to,r){var n=r[2].split('/');(to[r[0]]=to[r[0]]||{})[r[1]]=[n[0],n[1]||n[0],r[3]];}
+rows(WORDS_T).forEach(function(r){(r[0]==='S'?['TN','KL','KA','AP','TS','south']:[r[0]]).forEach(function(s){wordRow(WORDS,[s,r[1],r[2],r[3]]);});});
+rows(NAMES_T).forEach(function(r){r[0]=slug(r[0]);wordRow(NAMES,r);});
+function renamed(c,w){
+if(!w)return c;var P={},o={},k;for(k in c.P)P[k]=c.P[k];P.n=w[0];P.ns=w[1];P.hi=w[2];for(k in c)o[k]=c[k];o.P=P;return o;
+}
+function inHome(c,home){return renamed(c,WORDS[home]&&WORDS[home][c.id]);}
 var STATES={PB:'Punjab',HR:'Haryana',DL:'Delhi',UP:'Uttar Pradesh',UK:'Uttarakhand',HP:'Himachal Pradesh',JK:'Jammu and Kashmir',LA:'Ladakh',RJ:'Rajasthan',
-  GJ:'Gujarat',MH:'Maharashtra',GA:'Goa',MP:'Madhya Pradesh',CG:'Chhattisgarh',WB:'West Bengal',BR:'Bihar',OD:'Odisha',JH:'Jharkhand',
-  TN:'Tamil Nadu',KL:'Kerala',KA:'Karnataka',AP:'Andhra Pradesh',TS:'Telangana',
-  AS:'Assam',AR:'Arunachal Pradesh',MN:'Manipur',ML:'Meghalaya',MZ:'Mizoram',NL:'Nagaland',SK:'Sikkim',TR:'Tripura'};
+GJ:'Gujarat',MH:'Maharashtra',GA:'Goa',MP:'Madhya Pradesh',CG:'Chhattisgarh',WB:'West Bengal',BR:'Bihar',OD:'Odisha',JH:'Jharkhand',
+TN:'Tamil Nadu',KL:'Kerala',KA:'Karnataka',AP:'Andhra Pradesh',TS:'Telangana',
+AS:'Assam',AR:'Arunachal Pradesh',MN:'Manipur',ML:'Meghalaya',MZ:'Mizoram',NL:'Nagaland',SK:'Sikkim',TR:'Tripura'};
 var REGIONS={
-  north:{n:'North',st:['PB','RJ','UP','DL','HR','JK','HP','UK','LA'],f:'paratha, rajma, saag'},
-  south:{n:'South',st:['TN','KL','KA','AP','TS'],f:'idli, sambar, fish curry'},
-  east:{n:'East',st:['WB','BR','OD','JH'],f:'macher jhol, litti, dalma'},
-  west:{n:'West',st:['MH','GJ','GA'],f:'thepla, bhakri, usal'},
-  central:{n:'Central',st:['MP','CG'],f:'poha, dal bafla, fara'},
-  northeast:{n:'North-East',st:['AS','SK','MN','ML','NL','MZ','TR','AR'],f:'tenga, thukpa, galho'},
-  pan:{n:'All India',st:[],f:'a bit of everywhere'}
+north:{n:'North',st:['PB','RJ','UP','DL','HR','JK','HP','UK','LA'],f:'paratha, rajma, saag'},
+south:{n:'South',st:['TN','KL','KA','AP','TS'],f:'idli, sambar, fish curry'},
+east:{n:'East',st:['WB','BR','OD','JH'],f:'macher jhol, litti, dalma'},
+west:{n:'West',st:['MH','GJ','GA'],f:'thepla, bhakri, usal'},
+central:{n:'Central',st:['MP','CG'],f:'poha, dal bafla, fara'},
+northeast:{n:'North-East',st:['AS','SK','MN','ML','NL','MZ','TR','AR'],f:'tenga, thukpa, galho'},
+pan:{n:'All India',st:[],f:'a bit of everywhere'}
 };
 var REGION_OF={};Object.keys(REGIONS).forEach(function(r){REGIONS[r].st.forEach(function(s){REGION_OF[s]=r;});});
-
-/* ---------- food rules ----------
-   What a home does not cook. Jain: no onion, garlic, roots, eggs, meat, brinjal, mushroom, sprouts,
-   yeast, and no raw curd in the same meal as pulses (dwidal). Raw banana stands in for potato.
-   Practice differs from family to family, so every dish can still be swapped. */
 var RULES={
-  none:{n:'No special rules',s:'Everything your diet allows'},
-  jain:{n:'Jain',s:'No onion, garlic, potato or other roots',veg:1},
-  satvik:{n:'No onion or garlic',s:'Vaishnav, Swaminarayan and satvik homes'},
-  halal:{n:'Halal',s:'Halal chicken, mutton and fish',meat:1},
-  sikh:{n:'No halal (kutha) meat',s:'For Sikh homes that keep this',meat:1},
-  vegan:{n:'Vegan',s:'No milk, curd, paneer or ghee',veg:1},
-  /* a fasting day, not an everyday rule: chosen for one day at a time */
-  vrat:{n:'Vrat food',s:'No grain, dal, onion or garlic',veg:1,day:1}
+none:{n:'No special rules',s:'Everything your diet allows'},
+jain:{n:'Jain',s:'No onion, garlic, potato or other roots',veg:1},
+satvik:{n:'No onion or garlic',s:'Vaishnav, Swaminarayan and satvik homes'},
+halal:{n:'Halal',s:'Halal chicken, mutton and fish',meat:1},
+sikh:{n:'No halal (kutha) meat',s:'For Sikh homes that keep this',meat:1},
+vegan:{n:'Vegan',s:'No milk, curd, paneer or ghee',veg:1},
+vrat:{n:'Vrat food',s:'No grain, dal, onion or garlic',veg:1,day:1}
 };
 var VRAT_OK={};'kuttu jhangora sabudana rajgira potato arbi shakarkand pumpkin lauki rawbanana tomato cucumber papaya milk curd paneer ghee oil peanuts almonds makhana coconut banana fruit jaggery sugar greens'.split(' ').forEach(function(x){VRAT_OK[x]=1;});
 var VEGAN_RAW={ghee:'oil',curd:'soycurd',milk:'soymilk',paneer:'tofu'};
 var DROP={jain:/[ORJ]/,satvik:/O/,vrat:/O/};
 var cache={};
-/* The part as this home would make it: what it weighs, its calories and protein, or null. */
 function part(id,rule){
-  rule=rule||'none';var key=id+'/'+rule;if(key in cache)return cache[key];
-  var P=PARTS[id],hops=0;if(!P)throw new Error('no part '+id);
-  while(hops++<5){
-    var alt=rule==='jain'?P.jain:rule==='satvik'?P.satvik:rule==='vegan'?P.vegan:undefined;
-    if(alt===undefined)break;
-    if(alt==='0')return cache[key]=null;
-    P=PARTS[alt];
-  }
-  var raw={},k=0,p=0,k0=0,f='',div=P.u==='g'?100:1;
-  P.raw.forEach(function(x){
-    var R=RAW[x[0]],a=x[1];if(!R)throw new Error('no raw '+x[0]+' in '+id);
-    var per=R.u==='pc'?1:100;k0+=R.k*a/per;
-    if(DROP[rule]&&DROP[rule].test(R.f))return;
-    if(rule==='vrat'&&!VRAT_OK[R.id]){k0=1e9;return;}
-    if(rule==='vegan'&&VEGAN_RAW[x[0]]){R=RAW[VEGAN_RAW[x[0]]];}
-    raw[R.id]=(raw[R.id]||0)+a/div;k+=R.k*a/per;p+=R.p*a/per;f+=R.f;
-  });
-  if(k<k0*0.55)return cache[key]=null; /* the main thing in it is not cooked in this home */
-  return cache[key]={id:P.id,P:P,k:k/div,p:p/div,raw:raw,f:f,swapped:P.id!==id};
+rule=rule||'none';var key=id+'/'+rule;if(key in cache)return cache[key];
+var P=PARTS[id],hops=0;if(!P)throw new Error('no part '+id);
+while(hops++<5){
+var alt=rule==='jain'?P.jain:rule==='satvik'?P.satvik:rule==='vegan'?P.vegan:undefined;
+if(alt===undefined)break;
+if(alt==='0')return cache[key]=null;
+P=PARTS[alt];
+}
+var raw={},k=0,p=0,k0=0,f='',div=P.u==='g'?100:1;
+P.raw.forEach(function(x){
+var R=RAW[x[0]],a=x[1];if(!R)throw new Error('no raw '+x[0]+' in '+id);
+var per=R.u==='pc'?1:100;k0+=R.k*a/per;
+if(DROP[rule]&&DROP[rule].test(R.f))return;
+if(rule==='vrat'&&!VRAT_OK[R.id]){k0=1e9;return;}
+if(rule==='vegan'&&VEGAN_RAW[x[0]]){R=RAW[VEGAN_RAW[x[0]]];}
+raw[R.id]=(raw[R.id]||0)+a/div;k+=R.k*a/per;p+=R.p*a/per;f+=R.f;
+});
+if(k<k0*0.55)return cache[key]=null;
+return cache[key]={id:P.id,P:P,k:k/div,p:p/div,raw:raw,f:f,swapped:P.id!==id};
 }
 var CURD_FOR_JAIN={dahi:['paneerg',40],raita:['kachumber',1],laukiraita:['kachumber',1],chaas:['nimbupani',1],lassi:['doodh',1]};
-/* curd that is not cooked: a Jain home does not serve it in the same meal as dal, besan or soya */
 var RAWCURD={dahi:1,raita:1,laukiraita:1,chaas:1,lassi:1,curdrice:1,koozh:1,ragijava:1,mishtidoi:1};
 function dwidal(ps){return ps.some(function(x){return RAWCURD[x.c.id];})&&ps.some(function(x){return /U/.test(x.c.f)&&!RAWCURD[x.c.id];});}
 var SIDE={kachumber:1,chutney:1,greenchutney:1,papad:1,ghee1:1,gur:1,nimbupani:1};
 var dishCache={};
-/* A dish under a food rule: its parts, its own name if something changed, veg / egg / non-veg. */
 function dish(d,rule){
-  rule=rule||'none';var key=d.id+'/'+rule;if(key in dishCache)return dishCache[key];
-  var ps=[],changed=false;
-  for(var i=0;i<d.parts.length;i++){
-    var c=part(d.parts[i][0],rule);if(!c)return dishCache[key]=null;
-    if(c.swapped)changed=true;
-    ps.push({c:c,q:d.parts[i][1]});
-  }
-  if(rule==='jain'&&ps.some(function(x){return CURD_FOR_JAIN[x.c.id];})&&ps.some(function(x){return /U/.test(x.c.f)&&!CURD_FOR_JAIN[x.c.id];})){
-    ps=ps.map(function(x){var s=CURD_FOR_JAIN[x.c.id];if(!s)return x;changed=true;return {c:part(s[0],rule),q:s[0]==='paneerg'?Math.round(s[1]*x.q/25)*25:s[1]*x.q};})
-      .filter(function(x){return x.q>0;});
-  }
-  var seen={},merged=[];ps.forEach(function(x){if(seen[x.c.id])seen[x.c.id].q+=x.q;else{seen[x.c.id]=x;merged.push(x);}});ps=merged;
-  var f=ps.map(function(x){return x.c.f;}).join('');
-  var g=/M/.test(f)?'n':/E/.test(f)?'e':'v',k=0,p=0;ps.forEach(function(x){k+=x.c.k*x.q;p+=x.c.p*x.q;});
-  var o={id:d.id,d:d,t:d.t,hi:d.hi,st:d.st,s:d.s,g:g,ps:ps,k:Math.round(k),p:Math.round(p*10)/10};
-  if(changed){o.t=nameOf(ps,'en');o.hi=nameOf(ps,'hi');}
-  if(d.id==='kanda-poha'&&DROP[rule]){o.t=rule==='satvik'?'Batata poha':'Poha and boiled chana';o.hi=rule==='satvik'?'बटाटा पोहा':'पोहा और उबला चना';}
-  return dishCache[key]=o;
+rule=rule||'none';var key=d.id+'/'+rule;if(key in dishCache)return dishCache[key];
+var ps=[],changed=false;
+for(var i=0;i<d.parts.length;i++){
+var c=part(d.parts[i][0],rule);if(!c)return dishCache[key]=null;
+if(c.swapped)changed=true;
+var own=!c.swapped&&NAMES[d.id]&&NAMES[d.id][d.parts[i][0]];
+ps.push({c:own?renamed(c,own):inHome(c,d.st[0]),q:d.parts[i][1]});
 }
+if(rule==='jain'&&ps.some(function(x){return CURD_FOR_JAIN[x.c.id];})&&ps.some(function(x){return /U/.test(x.c.f)&&!CURD_FOR_JAIN[x.c.id];})){
+ps=ps.map(function(x){var s=CURD_FOR_JAIN[x.c.id];if(!s)return x;changed=true;return {c:inHome(part(s[0],rule),d.st[0]),q:s[0]==='paneerg'?Math.round(s[1]*x.q/25)*25:s[1]*x.q};})
+.filter(function(x){return x.q>0;});
+}
+var seen={},merged=[];ps.forEach(function(x){if(seen[x.c.id])seen[x.c.id].q+=x.q;else{seen[x.c.id]=x;merged.push(x);}});ps=merged;
+var f=ps.map(function(x){return x.c.f;}).join('');
+var g=/M/.test(f)?'n':/E/.test(f)?'e':'v',k=0,p=0;ps.forEach(function(x){k+=x.c.k*x.q;p+=x.c.p*x.q;});
+var o={id:d.id,d:d,t:d.t,hi:d.hi,st:d.st,s:d.s,g:g,ps:ps,k:Math.round(k),p:Math.round(p*10)/10};
+if(changed){o.t=nameOf(ps,'en');o.hi=nameOf(ps,'hi');}
+if(d.id==='kanda-poha'&&DROP[rule]){o.t=rule==='satvik'?'Batata poha':'Poha and boiled chana';o.hi=rule==='satvik'?'बटाटा पोहा':'पोहा और उबला चना';}
+return dishCache[key]=o;
+}
+var SOUTHERN=[[/\broti\b/g,'chapati'],[/\bdahi\b/g,'curd'],[/^Dahi\b/,'Curd'],[/\bchaas\b/g,'buttermilk'],[/रोटी/g,'चपाती']];
+function homeTitle(s,home){if((REGIONS[home]?home:REGION_OF[home])==='south')SOUTHERN.forEach(function(r){s=s.replace(r[0],r[1]);});return s;}
 function nameOf(ps,lang){
-  var m=ps.filter(function(x){return !SIDE[x.c.id];});if(!m.length)m=ps;
-  var n=m.map(function(x){var P=x.c.P;if(P.u==='egg')return lang==='hi'?P.hi.replace('अंडों','अंडा'):'egg '+P.n;return lang==='hi'?P.hi.replace(/ \((प्लेट|गिलास|कप|बड़ा कटोरा|अंडे)\)/,''):P.ns.replace(/^(plates?|glasses|bowls?|cups?|pieces?|slices?) of /,'').replace(/ \(.*\)/,'');});
-  var s=n.length<2?n[0]:n.slice(0,-1).join(', ')+(lang==='hi'?' और ':' and ')+n[n.length-1];
-  return s.charAt(0).toUpperCase()+s.slice(1);
+var m=ps.filter(function(x){return !SIDE[x.c.id];});if(!m.length)m=ps;
+var n=m.map(function(x){var P=x.c.P;if(P.u==='egg')return lang==='hi'?P.hi.replace('अंडों','अंडा'):'egg '+P.n;return lang==='hi'?P.hi.replace(/ \([^)]*\)/g,''):(x.q>1?P.ns:P.n).replace(/^(plates?|glass(es)?|bowls?|cups?|pieces?|slices?) of /,'').replace(/ \(.*\)/,'');});
+var s=n.length<2?n[0]:n.slice(0,-1).join(', ')+(lang==='hi'?' और ':' and ')+n[n.length-1];
+return s.charAt(0).toUpperCase()+s.slice(1);
 }
-
-/* ---------- amounts, the way a cook says them ---------- */
 var FR={'0.25':'¼','0.5':'½','0.75':'¾'};
 function num(q){var w=Math.floor(q+1e-6),f=Math.round((q-w)*100)/100;if(f>=.99){w++;f=0;}return (w?String(w):'')+(FR[f]||(f?String(f).slice(1):''))||'0';}
 var UNIT_HI={katori:'कटोरी',spoon:'चम्मच',g:'ग्राम'};
 function say(x,lang){
-  var P=x.c.P,q=x.q,n=num(q);
-  if(lang==='hi')return n+' '+(UNIT_HI[P.u]?UNIT_HI[P.u]+' ':'')+P.hi;
-  if(P.u==='egg')return n+'-egg '+P.n;
-  if(P.u==='g')return n+' g '+P.n;
-  if(P.u==='katori')return n+' katori '+P.n;
-  if(P.u==='spoon')return n+(q>1?' spoons ':' spoon ')+P.n;
-  return n+' '+(q>1?P.ns:P.n);
+var P=x.c.P,q=x.q,n=num(q);
+if(lang==='hi')return n+' '+(UNIT_HI[P.u]?UNIT_HI[P.u]+' ':'')+P.hi;
+if(P.u==='egg')return n+'-egg '+P.n;
+if(P.u==='g')return n+' g '+P.n;
+if(P.u==='katori')return n+' katori '+P.n;
+if(P.u==='spoon')return n+(q>1?' spoons ':' spoon ')+P.n;
+return n+' '+(q>1?P.ns:P.n);
 }
 function sayAll(ps,lang){return ps.map(function(x){return say(x,lang);}).join(', ');}
-
-/* ---------- which dish on which day ---------- */
 function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)|0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function shuffle(a,seed){a=a.slice();var r=rng(seed);for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 var SLOTS=[['Breakfast','B','नाश्ता'],['Lunch','L','दोपहर का खाना'],['Evening snack','S','शाम का नाश्ता'],['Dinner','D','रात का खाना']];
 function tagsFor(diet,meatFree){return meatFree||diet==='veg'?'v':diet==='egg'?'ve':'ven';}
-/* All dishes one home could be given for a meal, own state first, then the region, then everyday food. */
 function pool(home,slot,tags,rule){
-  var reg=REGIONS[home]?home:REGION_OF[home],own=[],near=[],any=[];
-  DISHES.forEach(function(d){
-    if(d.s.indexOf(slot)<0||(d.vr&&rule!=='vrat'))return;var x=dish(d,rule);if(!x||tags.indexOf(x.g)<0)return;
-    if(!d.st.length)any.push(x);
-    else if(home==='pan'||d.st.indexOf(home)>=0||(home===reg&&d.st.some(function(s){return REGION_OF[s]===reg;})))own.push(x);
-    else if(d.st.some(function(s){return REGION_OF[s]===reg;}))near.push(x);
-  });
-  return {own:own,near:near,any:any};
+var reg=REGIONS[home]?home:REGION_OF[home],own=[],near=[],any=[];
+DISHES.forEach(function(d){
+if(d.s.indexOf(slot)<0||(d.vr&&rule!=='vrat'))return;var x=dish(d,rule);if(!x||tags.indexOf(x.g)<0)return;
+if(!d.st.length)any.push(x);
+else if(home==='pan'||d.st.indexOf(home)>=0||(home===reg&&d.st.some(function(s){return REGION_OF[s]===reg;})))own.push(x);
+else if(d.st.some(function(s){return REGION_OF[s]===reg;}))near.push(x);
+});
+return {own:own,near:near,any:any};
 }
 var weekCache={};
-/* A week is chosen as a whole, so no main dish comes twice in it. w counts weeks from a fixed Monday. */
 function pickWeek(plan,w,alone){
-  var lean=plan.target<1700,key=[plan.home,plan.diet,plan.rule,(plan.vd||[]).join(''),lean?1:0,w,alone?'a':''].join('/');if(weekCache[key])return weekCache[key];
-  var used={},out=[],nMain=7;
-  /* what was served in the last days of the week before does not come straight back */
-  if(!alone)pickWeek(plan,w-1,true).slice(3).forEach(function(d){d.dishes.forEach(function(c){used[c.x.id]=.5;});});
-  if(plan.diet!=='veg'){var MP=pool(plan.home,'D',plan.diet==='egg'?'e':'en',plan.rule);nMain=Math.min(plan.diet==='egg'?4:6,MP.own.length+MP.near.length+MP.any.length);}
-  for(var d=0;d<7;d++){
-    var free=plan.diet!=='veg'&&(plan.vd||[]).indexOf(d)>=0,tags=tagsFor(plan.diet,free),day=[],mains={};
-    var withMeat=tags.length>1&&(d*nMain)%7<nMain?((w*7+d)%2?'D':'L'):'';
-    ['B','L','S','D'].forEach(function(slot){
-      var tg=tags;if((slot==='L'||slot==='D')&&tags.length>1)tg=slot===withMeat?tags.replace('v',''):'v';
-      var P=pool(plan.home,slot,tg,plan.rule);
-      if(tg!=='v'&&P.own.length+P.near.length+P.any.length<1)P=pool(plan.home,slot,tags,plan.rule);
-      var seed=hash(plan.home+slot+tg+plan.rule);
-      /* Lunch comes from the home state for as long as there are dishes; dinner takes turns with the
-         neighbours and everyday food. A different order every week. */
-      var o=shuffle(P.own,seed+w*7919),n=shuffle(P.near,seed+w*104729),a=shuffle(P.any,seed+w*1299709),oth=[],mix=[],k=0,few=P.own.length<8?o.map(function(x){return x.id;}):[];
-      /* outside the north, everyday roti-sabzi is further from home than a neighbour's rice and dal */
-      var near=REGION_OF[plan.home]==='north'||plan.home==='north'||plan.home==='pan'?1:3;
-      while(n.length||a.length){for(k=0;k<near&&n.length;k++)oth.push(n.shift());if(a.length)oth.push(a.shift());}
-      if(slot==='L')mix=o.concat(oth);
-      else while(o.length||oth.length){if(o.length)mix.push(o.shift());if(slot==='B'&&o.length)mix.push(o.shift());if(oth.length)mix.push(oth.shift());}
-      var pickOne=function(strict){
-        var best=null,seen=0;
-        for(var i=0;i<mix.length;i++){var x=mix[i],m=x.ps[0].c.id;
-          if(strict>0&&used[x.id]&&!(used[x.id]<1&&few.indexOf(x.id)>=0))continue;
-          if(strict>1&&(mains[m]||(slot!=='S'&&x.p<(slot==='B'?6:10))))continue;
-          if(!lean||slot==='S')return x;
-          /* on a small calorie target, the dish with more protein for its calories out of the next three */
-          var v=x.p/x.k;if(!best||v>best.v)best={x:x,v:v};if(++seen>=3)break;
-        }
-        return best&&best.x;
-      };
-      /* a small list has to come round again: then the dish served longest ago, never one already on this day */
-      var least=function(){var b=null;mix.forEach(function(x){if(day.some(function(c){return c.x.id===x.id;}))return;if(!b||(used[x.id]||0)<(used[b.id]||0))b=x;});return b||mix[0];};
-      var got=pickOne(2)||pickOne(1)||least();
-      if(!got)throw new Error('nothing for '+key+' '+slot);
-      used[got.id]=(used[got.id]||0)+1;got.ps.forEach(function(x){if(!SIDE[x.c.id]&&!x.c.P.grain)mains[x.c.id]=1;});mains[got.ps[0].c.id]=1;
-      day.push({slot:slot,x:got,mix:mix});
-    });
-    out.push({dishes:day,free:free,tags:tags});
-  }
-  return weekCache[key]=out;
+var lean=plan.target<1700,key=[plan.home,plan.diet,plan.rule,(plan.vd||[]).join(''),lean?1:0,w,alone?'a':''].join('/');if(weekCache[key])return weekCache[key];
+var used={},out=[],nMain=7;
+if(!alone)pickWeek(plan,w-1,true).slice(3).forEach(function(d){d.dishes.forEach(function(c){used[c.x.id]=.5;});});
+if(plan.diet!=='veg'){var MP=pool(plan.home,'D',plan.diet==='egg'?'e':'en',plan.rule);nMain=Math.min(plan.diet==='egg'?4:6,MP.own.length+MP.near.length+MP.any.length);}
+for(var d=0;d<7;d++){
+var free=plan.diet!=='veg'&&(plan.vd||[]).indexOf(d)>=0,tags=tagsFor(plan.diet,free),day=[],mains={};
+var withMeat=tags.length>1&&(d*nMain)%7<nMain?((w*7+d)%2?'D':'L'):'';
+['B','L','S','D'].forEach(function(slot){
+var tg=tags;if((slot==='L'||slot==='D')&&tags.length>1)tg=slot===withMeat?tags.replace('v',''):'v';
+var P=pool(plan.home,slot,tg,plan.rule);
+if(tg!=='v'&&P.own.length+P.near.length+P.any.length<1)P=pool(plan.home,slot,tags,plan.rule);
+var seed=hash(plan.home+slot+tg+plan.rule);
+var o=shuffle(P.own,seed+w*7919),n=shuffle(P.near,seed+w*104729),a=shuffle(P.any,seed+w*1299709),oth=[],mix=[],k=0,few=P.own.length<8?o.map(function(x){return x.id;}):[];
+var near=REGION_OF[plan.home]==='north'||plan.home==='north'||plan.home==='pan'?1:3;
+while(n.length||a.length){for(k=0;k<near&&n.length;k++)oth.push(n.shift());if(a.length)oth.push(a.shift());}
+if(slot==='L')mix=o.concat(oth);
+else while(o.length||oth.length){if(o.length)mix.push(o.shift());if(slot==='B'&&o.length)mix.push(o.shift());if(oth.length)mix.push(oth.shift());}
+var pickOne=function(strict){
+var best=null,seen=0;
+for(var i=0;i<mix.length;i++){var x=mix[i],m=x.ps[0].c.id;
+if(strict>0&&used[x.id]&&!(used[x.id]<1&&few.indexOf(x.id)>=0))continue;
+if(strict>1&&(mains[m]||(slot!=='S'&&x.p<(slot==='B'?6:10))))continue;
+if(!lean||slot==='S')return x;
+var v=x.p/x.k;if(!best||v>best.v)best={x:x,v:v};if(++seen>=3)break;
 }
-/* "Swap": the next dish for that meal that is not already on this day. */
+return best&&best.x;
+};
+var least=function(){var b=null;mix.forEach(function(x){if(day.some(function(c){return c.x.id===x.id;}))return;if(!b||(used[x.id]||0)<(used[b.id]||0))b=x;});return b||mix[0];};
+var got=pickOne(2)||pickOne(1)||least();
+if(!got)throw new Error('nothing for '+key+' '+slot);
+used[got.id]=(used[got.id]||0)+1;got.ps.forEach(function(x){if(!SIDE[x.c.id]&&!x.c.P.grain)mains[x.c.id]=1;});mains[got.ps[0].c.id]=1;
+day.push({slot:slot,x:got,mix:mix});
+});
+out.push({dishes:day,free:free,tags:tags});
+}
+return weekCache[key]=out;
+}
 function withSwaps(plan,day,i){
-  var sw=plan.sw||{},put=plan.put||{};
-  return day.dishes.map(function(c,s){
-    var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y)return y;
-    var n=sw[i+'-'+s]|0;if(!n)return c.x;
-    var others=c.mix.filter(function(x){return x.id!==c.x.id&&!day.dishes.some(function(o){return o!==c&&o.x.id===x.id;});});
-    n=n%(others.length+1);return n?others[n-1]:c.x;
-  });
+var sw=plan.sw||{},put=plan.put||{};
+return day.dishes.map(function(c,s){
+var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y)return y;
+var n=sw[i+'-'+s]|0;if(!n)return c.x;
+var others=c.mix.filter(function(x){return x.id!==c.x.id&&!day.dishes.some(function(o){return o!==c&&o.x.id===x.id;});});
+n=n%(others.length+1);return n?others[n-1]:c.x;
+});
 }
 function swapCount(plan,i,s){var day=pickWeek(plan,Math.floor(i/7))[i%7];return day.dishes[s].mix.length;}
-
-/* ---------- portions ----------
-   Cutting calories starts with the roti and rice; dal, paneer, egg and fish stay close to a full
-   serving, so protein holds up. Every amount is rounded to what a kitchen can measure (half a roti,
-   a quarter katori) and the day total is the sum of those rounded amounts, not of a formula. */
 function sum(ps){var k=0,p=0;ps.forEach(function(x){k+=x.c.k*x.q;p+=x.c.p*x.q;});return {k:k,p:p};}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function rnd(q,step){return Math.max(step,Math.round(q/step)*step);}
 function sizeMeals(meals,M){
-  var all=[];meals.forEach(function(m){m.ps.forEach(function(x){all.push(x);});});
-  var g=all.filter(function(x){return x.c.P.grain;}),o=all.filter(function(x){return !x.c.P.grain;});
-  function tot(a,f){var s=0;a.forEach(function(x){s+=x.c.k*(f?x.b:x.q);});return s;}
-  var kG=tot(g,1),kO=tot(o,1),sG=1,sO=1;
-  if(M<kG+kO){sG=(M-kO)/kG;if(sG<.62){sG=.62;sO=(M-.62*kG)/kO;if(sO<.78){sO=.78;sG=Math.max(.5,(M-.78*kO)/kG);}}}
-  else{var r=M/(kG+kO);sG=Math.min(1.6,r+(r-1)*.25);sO=Math.min(1.4,(M-sG*kG)/kO);}
-  g.forEach(function(x){x.q=rnd(x.b*sG,x.c.P.step);});
-  o.forEach(function(x){x.q=SIDE[x.c.id]?x.b:rnd(x.b*sO,x.c.P.step);});
-  /* settle the rounding, roti and rice first */
-  var lo=M<1450?.6:.75;
-  for(var i=0;i<30;i++){
-    var diff=M-tot(all),best=null;if(Math.abs(diff)<22)break;
-    [[g,.5,1.8],[o,lo,1.5]].forEach(function(L){
-      L[0].forEach(function(x){
-        if(SIDE[x.c.id])return;var st=x.c.P.step,q=x.q+(diff>0?st:-st),e=x.c.k*st;
-        if(q<Math.max(st,x.b*L[1])-1e-6||q>x.b*L[2]+1e-6)return;
-        var after=Math.abs(Math.abs(diff)-e)+(L[0]===o?14:0);
-        if(after<Math.abs(diff)-1&&(!best||after<best.after))best={x:x,q:q,after:after};
-      });
-    });
-    if(!best)break;best.x.q=best.q;
-  }
+var all=[];meals.forEach(function(m){m.ps.forEach(function(x){all.push(x);});});
+var g=all.filter(function(x){return x.c.P.grain;}),o=all.filter(function(x){return !x.c.P.grain;});
+function tot(a,f){var s=0;a.forEach(function(x){s+=x.c.k*(f?x.b:x.q);});return s;}
+var kG=tot(g,1),kO=tot(o,1),sG=1,sO=1;
+if(M<kG+kO){sG=(M-kO)/kG;if(sG<.62){sG=.62;sO=(M-.62*kG)/kO;if(sO<.78){sO=.78;sG=Math.max(.5,(M-.78*kO)/kG);}}}
+else{var r=M/(kG+kO);sG=Math.min(1.6,r+(r-1)*.25);sO=Math.min(1.4,(M-sG*kG)/kO);}
+g.forEach(function(x){x.q=rnd(x.b*sG,x.c.P.step);});
+o.forEach(function(x){x.q=SIDE[x.c.id]?x.b:rnd(x.b*sO,x.c.P.step);});
+var lo=M<1450?.6:.75;
+for(var i=0;i<30;i++){
+var diff=M-tot(all),best=null;if(Math.abs(diff)<22)break;
+[[g,.5,1.8],[o,lo,1.5]].forEach(function(L){
+L[0].forEach(function(x){
+if(SIDE[x.c.id])return;var st=x.c.P.step,q=x.q+(diff>0?st:-st),e=x.c.k*st;
+if(q<Math.max(st,x.b*L[1])-1e-6||q>x.b*L[2]+1e-6)return;
+var after=Math.abs(Math.abs(diff)-e)+(L[0]===o?14:0);
+if(after<Math.abs(diff)-1&&(!best||after<best.after))best={x:x,q:q,after:after};
+});
+});
+if(!best)break;best.x.q=best.q;
 }
-/* Protein that is still missing, added to a meal instead of listed as a supplement. Ordinary food takes
-   turns: dahi, milk, paneer, roasted chana. Soya only comes in when more protein is asked for, or when a
-   day would otherwise fall under the daily minimum. */
+}
 function boosters(tags,rule,i,more){
-  var b=[],v=rule==='vegan',t=((i%3)+3)%3,milk={id:v?'soydoodh':'doodh',slots:[0,2],max:1,step:.5},dahi={id:v?'soydahi':'dahi',slots:[1,3],max:1,step:.5},
-    pan={id:v?'tofug':'paneerg',slots:[3,1],max:v?125:75,step:25},soya={id:'soyachunks',slots:[1,3],max:more?50:40,step:10},chana={id:'rchanag',slots:[2],max:30,step:10};
-  if(tags.indexOf('e')>=0)b.push({id:'eggb',slots:[0,2],max:3,step:1});
-  if(t===0)b.push(dahi,pan,milk);else if(t===1)b.push(pan,milk,chana,dahi);else b.push(dahi,pan,chana,milk);
-  if(more)b.unshift(soya);
-  return b;
+var b=[],v=rule==='vegan',t=((i%3)+3)%3,milk={id:v?'soydoodh':'doodh',slots:[0,2],max:1,step:.5},dahi={id:v?'soydahi':'dahi',slots:[1,3],max:1,step:.5},
+pan={id:v?'tofug':'paneerg',slots:[3,1],max:v?125:75,step:25},soya={id:'soyachunks',slots:[1,3],max:more?50:40,step:10},chana={id:'rchanag',slots:[2],max:30,step:10};
+if(tags.indexOf('e')>=0)b.push({id:'eggb',slots:[0,2],max:3,step:1});
+if(t===0)b.push(dahi,pan,milk);else if(t===1)b.push(pan,milk,chana,dahi);else b.push(dahi,pan,chana,milk);
+if(more)b.unshift(soya);
+return b;
 }
 var EXTRAS=[{id:'doodh',slot:0,max:2,step:1},{id:'bananaf',slot:2,max:2,step:1},{id:'peanutsg',slot:2,max:60,step:15},{id:'roti',slot:3,max:4,step:1}];
 function buildDay(plan,i){
-  if(plan.vr&&plan.vr[i]){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
-  var W=pickWeek(plan,Math.floor(i/7)),D=W[((i%7)+7)%7],T=plan.target,PT=plan.protein,rule=plan.rule||'none';
-  var picked=withSwaps(plan,D,i);
-  var meals=picked.map(function(x,s){return {slot:s,x:x,ps:x.ps.map(function(y){return {c:y.c,b:y.q,q:y.q};}),adds:[]};});
-  var adds=[],B=boosters(D.tags,rule,i,plan.more);
-  for(var round=0;round<7;round++){
-    var kA=0;adds.forEach(function(a){kA+=a.c.k*a.q;});
-    sizeMeals(meals,T-kA);
-    var pM=0;meals.forEach(function(m){pM+=sum(m.ps).p;});
-    var gap=PT-pM,room=Math.max(0,T*1.02-kMin(meals)),next=[];
-    if(gap>6)B.forEach(function(b){
-      if(gap<=3)return;var c=part(b.id,rule);if(!c)return;
-      if(b.id==='soyachunks'&&meals.some(function(m){return m.ps.some(function(x){return x.c.raw.soya;});}))return;
-      var slot=null;b.slots.forEach(function(s){
-        if(slot!==null)return;var with_=meals[s].ps.concat(next.filter(function(a){return a.slot===s;}));
-        if(/^(paneerg|tofug)$/.test(b.id)&&with_.some(function(x){return x.c.raw.paneer||x.c.raw.tofu;}))return;
-        if(/dahi|doodh/.test(b.id)&&with_.some(function(x){return x.c.raw.curd||x.c.raw.milk||x.c.raw.soycurd||x.c.raw.soymilk;}))return;
-        if(rule==='jain'&&dwidal(with_.concat([{c:c}])))return;
-        slot=s;});
-      if(slot===null)return;
-      var q=Math.min(b.max,Math.ceil(gap/c.p/b.step-.2)*b.step,Math.floor(room/c.k/b.step)*b.step);
-      if(!(q>0)||(b.id==='soyachunks'&&q<20))return;
-      next.push({id:b.id,c:c,q:q,slot:slot});gap-=q*c.p;room-=q*c.k;
-    });
-    var same=JSON.stringify(next.map(function(a){return [a.id,a.q];}))===JSON.stringify(adds.map(function(a){return [a.id,a.q];}));
-    adds=next;if(same)break;
-  }
-  var kA2=0;adds.forEach(function(a){kA2+=a.c.k*a.q;});sizeMeals(meals,T-kA2);
-  function total(){var k=0,p=0;meals.forEach(function(m){var s=sum(m.ps);k+=s.k;p+=s.p;});adds.forEach(function(a){k+=a.c.k*a.q;p+=a.c.p*a.q;});return {k:k,p:p};}
-  /* a very high target: everyday foods on top, because a portion can only grow so far */
-  var t=total(),guard=0;
-  while(T-t.k>Math.max(60,T*.03)&&guard++<12){
-    var did=false;
-    for(var e=0;e<EXTRAS.length;e++){
-      var E=EXTRAS[e],id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
-      if(!c2||T-t.k<c2.k*E.step*.6)continue;
-      if(have&&have.q>=E.max)continue;
-      if(have)have.q+=E.step;else adds.push({id:id,c:c2,q:E.step,slot:E.slot,ex:1});
-      did=true;t=total();if(T-t.k<=Math.max(60,T*.03))break;
-    }
-    if(!did)break;
-  }
-  /* a spoonful of rice next to a roti is nobody's lunch: it becomes half a roti */
-  meals.forEach(function(m){var gr=m.ps.filter(function(x){return x.c.P.grain;});if(gr.length<2)return;gr.forEach(function(x){
-    if(x.c.P.u!=='katori'||x.q>.25)return;var y=gr.filter(function(z){return z!==x&&z.c.P.u==='pc';})[0];if(!y)return;y.q+=y.c.P.step;x.q=0;});m.ps=m.ps.filter(function(x){return x.q>0;});});
-  adds.forEach(function(a){
-    var same=meals[a.slot].ps.filter(function(x){return x.c.id===a.c.id;})[0];
-    if(same)same.q+=a.q;else meals[a.slot].adds.push(a);
-  });
-  var out={i:i,target:T,protein:PT,free:D.free,meals:meals.map(function(m){
-    var s=sum(m.ps.concat(m.adds)),nm=SLOTS[m.slot][0];
-    return {slot:m.slot,name:nm,hiName:SLOTS[m.slot][2],id:m.x.id,t:m.x.t,hi:m.x.hi,g:m.x.g,st:m.x.st,ps:m.ps,adds:m.adds,k:Math.round(s.k),p:Math.round(s.p)};
-  })};
-  out.totK=out.meals.reduce(function(s,m){return s+m.k;},0);out.totP=out.meals.reduce(function(s,m){return s+m.p;},0);
-  out.off=out.totK-T;out.low=!!plan.pmin&&out.totP<plan.pmin;
-  /* below the daily minimum (0.83 g per kg, the ICMR-NIN figure): build the day again with soya allowed */
-  if(out.low&&!plan.more){var again={};for(var y in plan)again[y]=plan[y];again.more=1;var o2=buildDay(again,i);if(o2.totP>out.totP)return o2;}
-  return out;
+if(plan.vr&&plan.vr[i]){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
+var W=pickWeek(plan,Math.floor(i/7)),D=W[((i%7)+7)%7],T=plan.target,PT=plan.protein,rule=plan.rule||'none';
+var picked=withSwaps(plan,D,i);
+var meals=picked.map(function(x,s){return {slot:s,x:x,ps:x.ps.map(function(y){return {c:x.st.length?y.c:inHome(y.c,plan.home),b:y.q,q:y.q};}),adds:[]};});
+var adds=[],B=boosters(D.tags,rule,i,plan.more);
+for(var round=0;round<7;round++){
+var kA=0;adds.forEach(function(a){kA+=a.c.k*a.q;});
+sizeMeals(meals,T-kA);
+var pM=0;meals.forEach(function(m){pM+=sum(m.ps).p;});
+var gap=PT-pM,room=Math.max(0,T*1.02-kMin(meals)),next=[];
+if(gap>6)B.forEach(function(b){
+if(gap<=3)return;var c=part(b.id,rule);if(!c)return;
+if(b.id==='soyachunks'&&meals.some(function(m){return m.ps.some(function(x){return x.c.raw.soya;});}))return;
+var slot=null;b.slots.forEach(function(s){
+if(slot!==null)return;var with_=meals[s].ps.concat(next.filter(function(a){return a.slot===s;}));
+if(/^(paneerg|tofug)$/.test(b.id)&&with_.some(function(x){return x.c.raw.paneer||x.c.raw.tofu;}))return;
+if(/dahi|doodh/.test(b.id)&&with_.some(function(x){return x.c.raw.curd||x.c.raw.milk||x.c.raw.soycurd||x.c.raw.soymilk;}))return;
+if(rule==='jain'&&dwidal(with_.concat([{c:c}])))return;
+slot=s;});
+if(slot===null)return;
+var q=Math.min(b.max,Math.ceil(gap/c.p/b.step-.2)*b.step,Math.floor(room/c.k/b.step)*b.step);
+if(!(q>0)||(b.id==='soyachunks'&&q<20))return;
+next.push({id:b.id,c:inHome(c,plan.home),q:q,slot:slot});gap-=q*c.p;room-=q*c.k;
+});
+var same=JSON.stringify(next.map(function(a){return [a.id,a.q];}))===JSON.stringify(adds.map(function(a){return [a.id,a.q];}));
+adds=next;if(same)break;
+}
+var kA2=0;adds.forEach(function(a){kA2+=a.c.k*a.q;});sizeMeals(meals,T-kA2);
+function total(){var k=0,p=0;meals.forEach(function(m){var s=sum(m.ps);k+=s.k;p+=s.p;});adds.forEach(function(a){k+=a.c.k*a.q;p+=a.c.p*a.q;});return {k:k,p:p};}
+var t=total(),guard=0;
+while(T-t.k>Math.max(60,T*.03)&&guard++<12){
+var did=false;
+for(var e=0;e<EXTRAS.length;e++){
+var E=EXTRAS[e],id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
+if(!c2||T-t.k<c2.k*E.step*.6)continue;
+if(have&&have.q>=E.max)continue;
+if(have)have.q+=E.step;else adds.push({id:id,c:inHome(c2,plan.home),q:E.step,slot:E.slot,ex:1});
+did=true;t=total();if(T-t.k<=Math.max(60,T*.03))break;
+}
+if(!did)break;
+}
+meals.forEach(function(m){var gr=m.ps.filter(function(x){return x.c.P.grain;});if(gr.length<2)return;gr.forEach(function(x){
+if(x.c.P.u!=='katori'||x.q>.25)return;var y=gr.filter(function(z){return z!==x&&z.c.P.u==='pc';})[0];if(!y)return;y.q+=y.c.P.step;x.q=0;});m.ps=m.ps.filter(function(x){return x.q>0;});});
+adds.forEach(function(a){
+var same=meals[a.slot].ps.filter(function(x){return x.c.id===a.c.id;})[0];
+if(same)same.q+=a.q;else meals[a.slot].adds.push(a);
+});
+var out={i:i,target:T,protein:PT,free:D.free,meals:meals.map(function(m){
+var s=sum(m.ps.concat(m.adds)),nm=SLOTS[m.slot][0];
+return {slot:m.slot,name:nm,hiName:SLOTS[m.slot][2],id:m.x.id,t:m.x.st.length?m.x.t:homeTitle(m.x.t,plan.home),hi:m.x.st.length?m.x.hi:homeTitle(m.x.hi,plan.home),g:m.x.g,st:m.x.st,ps:m.ps,adds:m.adds,k:Math.round(s.k),p:Math.round(s.p)};
+})};
+out.totK=out.meals.reduce(function(s,m){return s+m.k;},0);out.totP=out.meals.reduce(function(s,m){return s+m.p;},0);
+out.off=out.totK-T;out.low=!!plan.pmin&&out.totP<plan.pmin;
+if(out.low&&!plan.more){var again={};for(var y in plan)again[y]=plan[y];again.more=1;var o2=buildDay(again,i);if(o2.totP>out.totP)return o2;}
+return out;
 }
 function kMin(meals){var k=0;meals.forEach(function(m){m.ps.forEach(function(x){k+=x.c.k*x.b*(x.c.P.grain?.55:SIDE[x.c.id]?1:.85);});});return k;}
-
-/* ---------- groceries: the raw amounts of everything on the plates ---------- */
 function groceries(days){
-  var bag={};days.forEach(function(d){d.meals.forEach(function(m){m.ps.concat(m.adds).forEach(function(x){for(var r in x.c.raw)bag[r]=(bag[r]||0)+x.c.raw[r]*x.q;});});});
-  return bag;
+var bag={};days.forEach(function(d){d.meals.forEach(function(m){m.ps.concat(m.adds).forEach(function(x){for(var r in x.c.raw)bag[r]=(bag[r]||0)+x.c.raw[r]*x.q;});});});
+return bag;
 }
 var AISLES=[['g','Grains and flour','अनाज और आटा'],['p','Dal and pulses','दालें'],['d','Dairy and eggs','दूध, दही, अंडे'],['m','Meat and fish','मांस और मछली'],['v','Vegetables and fruit','सब्ज़ी और फल'],['n','Nuts and sweet','मेवे और मीठा'],['o','Oil and ghee','तेल और घी']];
 function amount(id,q){
-  var R=RAW[id];if(R.u==='pc')return Math.max(1,Math.ceil(q-.05))+'';
-  var u=R.u==='ml'?['ml','L']:['g','kg'];
-  if(q>=950)return (Math.ceil(q/100)/10)+' '+u[1];
-  return (q<50?Math.max(5,Math.ceil(q/5)*5):Math.ceil(q/25)*25)+' '+u[0];
+var R=RAW[id];if(R.u==='pc')return Math.max(1,Math.ceil(q-.05))+'';
+var u=R.u==='ml'?['ml','L']:['g','kg'];
+if(q>=950)return (Math.ceil(q/100)/10)+' '+u[1];
+return (q<50?Math.max(5,Math.ceil(q/5)*5):Math.ceil(q/25)*25)+' '+u[0];
 }
 var API={RAW:RAW,PARTS:PARTS,DISHES:DISHES,STATES:STATES,REGIONS:REGIONS,REGION_OF:REGION_OF,RULES:RULES,SLOTS:SLOTS,AISLES:AISLES,SIDE:SIDE,part:part,dish:dish,pool:pool,pickWeek:pickWeek,buildDay:buildDay,swapCount:swapCount,groceries:groceries,amount:amount,say:say,sayAll:sayAll,num:num,tagsFor:tagsFor,dwidal:dwidal};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.FOOD=API;

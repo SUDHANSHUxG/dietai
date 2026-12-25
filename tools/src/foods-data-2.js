@@ -120,7 +120,7 @@ chtikka|chicken tikka|चिकन टिक्का|g|10|chicken 100,curd 20,o
 chstew|chicken stew in coconut milk|नारियल दूध का चिकन स्टू|g|10|chicken 100,potato 20,cocomilk 45,oil 3||w
 mutcurry|mutton curry|मटन करी|g|10|mutton 100,onion 35,curd 15,oil 6||r
 haleem|haleem|हलीम|katori|.25|dalia 13,chanadal 10,mutton 50,ghee 4||b
-kebab|grilled kebab/grilled kebabs|सींक कबाब|pc|1|mutton 40,onion 6,oil 1.5||b
+kebab|seekh kebab/seekh kebabs|सींक कबाब|pc|1|mutton 40,onion 6,oil 1.5||b
 fishcurry|fish curry|मछली की करी|g|10|fish 100,tomato 20,onion 12,oil 5||o
 fishcoco|coconut fish curry|नारियल वाली मछली|g|10|fish 100,coconut 10,onion 10,oil 4||o
 fishmustard|mustard fish curry|सरसों वाली मछली|g|10|fish 100,til 4,oil 5||y
@@ -158,6 +158,7 @@ almond|almond/almonds|बादाम|pc|2|almonds 1.2||b
 bananaf|banana/bananas|केला|pc|.5|banana 1||y
 steamban|steamed nendran banana/steamed nendran bananas|भाप में पका केला|pc|.5|banana 1.4||y
 fruitf|apple, guava or orange/apples, guavas or oranges|फल (सेब, अमरूद या संतरा)|pc|.5|fruit 130||r
+apricotd|dried apricot/dried apricots|सूखी ख़ुबानी|pc|1|apricot 8||o
 fruitbowl|cut fruit|कटे फल|katori|.5|fruit 120||r
 chikki|peanut chikki|मूँगफली की चिक्की|pc|1|peanuts 10,jaggery 9||b
 jhalmuri|jhalmuri|झालमुड़ी|katori|.5|murmura 12,peanuts 4,kalachana 5,onion 6,oil 1.2||t

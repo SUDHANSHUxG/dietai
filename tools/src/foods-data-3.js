@@ -45,7 +45,7 @@ Tandoori chicken and roti|तंदूरी चिकन और रोटी|PB
 Pan-fried fish and roti, Amritsar style|अमृतसरी तवा मछली और रोटी|PB|LD|fishfry 150,roti 2,kachumber 1,greenchutney 1
 Chole kulche|छोले कुलचे|DL,PB|L|chole 1.25,kulcha 1.5,kachumber 1
 Moong chilla with paneer|पनीर वाला मूँग चीला|DL|BD|moongchilla 2,paneerg 50,greenchutney 1
-Chicken kebabs and roti|कबाब और रोटी|DL,UP|D|kebab 3,roti 2,kachumber 1,greenchutney 1
+Seekh kebabs and roti|सींक कबाब और रोटी|DL,UP|D|kebab 3,roti 2,kachumber 1,greenchutney 1
 Delhi fruit chaat|दिल्ली की फ्रूट चाट|DL|S|fruitbowl 1.5,rchanag 10
 Bajra khichdi and dahi|बाजरे की खिचड़ी और दही|HR,RJ|LD|bajrakhichdi 2,dahi 1
 Green chana sabzi and roti|हरे चने की सब्ज़ी और रोटी|HR|LD|cholia 1.5,roti 2.5,kachumber .5
@@ -78,10 +78,10 @@ Dum aloo and roti|दम आलू और रोटी|JK|LD|dumaloo 1.25,roti 2
 Kahwa and almonds|कहवा और बादाम|JK|S|kahwa 1,almond 14
 Roti, dahi, almonds|रोटी, दही और बादाम|JK,HP|B|roti 2,dahi 1,almond 6
 Skyu|स्क्यू|LA|LD|skyu 1.75,dahi .75
-Khambir, dahi and apricot|खंबीर, दही और फल|LA|B|khambir 1.25,dahi 1,fruitf .5
+Khambir, dahi and apricots|खंबीर, दही और ख़ुबानी|LA|B|khambir 1.25,dahi 1,apricotd 3
 Thukpa with paneer|पनीर वाला थुकपा|LA,SK|LD|thukpa 1.5,paneerg 50
 Buckwheat pancake and dahi|कुट्टू का चीला और दही|LA,AR|BD|khura 2,dahi 1
-Apricots and almonds|फल और बादाम|LA|S|fruitbowl 1,almond 12
+Apricots and almonds|ख़ुबानी और बादाम|LA|S|apricotd 5,almond 12
 Dal baati (light)|दाल बाटी (हल्की)|RJ|L|panchmel 1.25,baati 1.5,kachumber 1,ghee1 .5
 Gatte ki sabzi and roti|गट्टे की सब्ज़ी और रोटी|RJ|LD|gatte 1.25,roti 2,kachumber 1
 Ker sangri and bajra roti|केर सांगरी और बाजरे की रोटी|RJ|LD|kersangrik 1,bajraroti 2,chaas 1
@@ -99,7 +99,7 @@ Steamed muthiya and dahi|मुठिया और दही|GJ|BS|muthiya 4,dah
 Gujarati thali|गुजराती थाली|GJ|L|roti 2,khattidal 1,laukik 1,kachumber 1,rice .5
 Dal dhokli|दाल ढोकली|GJ|D|daldhokli 2.5,kachumber 1,peanutsg 10
 Sev tameta and bajra rotla|सेव टमेटा और बाजरे का रोटला|GJ|LD|sevtameta 1.25,bajraroti 1.5,chaas 1
-Baingan olo and rotla|बैंगन का ओलो और रोटला|GJ|D|bharta 1.25,bajraroti 2,chaas 1
+Ringan no olo and rotla|रींगण का ओलो और रोटला|GJ|D|bharta 1.25,bajraroti 2,chaas 1
 Khichdi and kadhi|खिचड़ी और कढ़ी|GJ|D|khichdi 1.75,kadhi 1.25
 Undhiyu and roti|उंधियू और रोटी|GJ|L|undhiyu 1.25,roti 2,chaas 1
 Khakhra and peanuts|खाखरा और मूँगफली|GJ|S|khakhra 2,peanutsg 10
@@ -169,7 +169,7 @@ Rohu in mustard and bhaat|सरसों वाली रोहू और भ�
 Egg curry, bhaat, saag|अंडा करी, भात, साग|BR,OD,AS|LD|eggcurry 2,rice 1.5,xaak .5
 Roasted makhana|भुने मखाने|BR|S|makhanak 1.5,chaas 1
 Dalma and rice|दालमा और भात|OD|LD|dalma 1.75,rice 1.5,xaak .5
-Pakhala, saag, badi chura|पखाला, साग और बड़ी|OD|L|pakhala 2,xaak 1,chanab .75,dahi .5
+Pakhala, saag, dahi|पखाल, साग, दही|OD|L|pakhala 2,xaak 1,chanab .75,dahi .5
 Chakuli pitha and ghuguni|चकुली पीठा और घुगनी|OD|B|chakuli 2,ghugni .75
 Santula and roti|संतुला और रोटी|OD|D|santula 1.25,roti 2.5,moongdalk 1
 Machha besara and bhaat|माछ बेसर और भात|OD|LD|fishmustard 150,rice 1.5,santula .5

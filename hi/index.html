@@ -232,6 +232,9 @@ details.more>summary{padding:16px 0;font-weight:650;font-size:19px;cursor:pointe
 .dishlist b{font-weight:650;display:block;line-height:1.2}
 .dishlist span{color:var(--soft);font-size:16px;line-height:1.25;display:block}
 .dishlist i{font-style:normal;color:var(--leaf);font-weight:650;font-size:16px}
+.stop{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;margin-top:8px}
+.stop b{display:block;font-weight:650;font-size:19px;line-height:1.2;margin:1px 0 9px}
+.tour{margin:14px 0 4px}
 .rows{list-style:none;border-top:1.5px solid var(--line);margin:12px 0}
 .rows li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1.5px solid var(--line)}
 .rows li b{font-weight:650;text-align:right}
@@ -349,7 +352,8 @@ h2{font-size:20px}h3{font-size:15px}.gro{break-before:page}.gro-row{padding:2px 
 
   <section class="sec"><div class="wrap">
     <h2>राज्य और ज़रूरत के हिसाब से प्लान (अंग्रेज़ी में)</h2>
-    <div class="guides"><a href="/vegetarian-indian-diet-plan/">शाकाहारी डाइट प्लान</a>
+    <div class="guides"><a href="/hi/31-din-31-rasoi/">31 दिन, 31 रसोइयाँ</a>
+<a href="/vegetarian-indian-diet-plan/">शाकाहारी डाइट प्लान</a>
 <a href="/indian-diet-plan-for-weight-gain/">वज़न बढ़ाने का डाइट प्लान</a>
 <a href="/indian-food-calorie-chart/">खाने का कैलोरी चार्ट</a>
 <a href="/jain-diet-plan/">जैन डाइट प्लान</a>
@@ -453,6 +457,7 @@ h2{font-size:20px}h3{font-size:15px}.gro{break-before:page}.gro-row{padding:2px 
       <button type="button" class="btn wide" id="kitchenBtn">WhatsApp पर भेजें</button>
     </div>
     <div class="line"><h3 id="weekHead"></h3><div class="week7" id="week7"></div><p class="small" id="weekNote" style="margin-top:10px"></p></div>
+    <div class="line" id="tourToday" hidden></div>
     <div class="line" id="askBox" hidden><h3>इन्हें संभालकर रखें?</h3><p class="small" id="askText"></p><p class="small">चेहरे या उँगली से एक बार छूना है। न पासवर्ड, न ईमेल, न नंबर।</p>
       <div class="askacts"><button type="button" class="btn sm" id="askYes">सेव करें</button><button type="button" class="link" id="askNo">अभी नहीं</button></div></div>
     <div class="line" id="tomorrow"></div>
@@ -506,6 +511,7 @@ h2{font-size:20px}h3{font-size:15px}.gro{break-before:page}.gro-row{padding:2px 
   <section class="tabpage" id="tabKitchens" aria-label="Kitchens">
     <h2 id="kitHead"></h2>
     <p class="small" style="margin-top:6px">किसी राज्य का एक व्यंजन खाइए, उसका खाना रंग जाता है। राज्य को छूकर उसके व्यंजन देखिए।</p>
+    <div class="tour" id="tourBox"></div>
     <div class="tiles" id="kitTiles"></div>
     <button type="button" class="btn quiet wide" id="mapBtn" style="margin-top:12px">अपना नक्शा तस्वीर में भेजें</button>
     <div id="kitState"></div>
@@ -544,8 +550,7 @@ h2{font-size:20px}h3{font-size:15px}.gro{break-before:page}.gro-row{padding:2px 
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/foods.js?v=12"></script>
-<script>/* Diet AI. No build step on the phone, no framework, nothing uploaded that you type. */
-var F=window.FOOD;
+<script>var F=window.FOOD;
 var LANG=/^hi/.test(document.documentElement.lang)?'hi':'en';
 function L(en,hi){return LANG==='hi'?hi:en;}
 function $(id){return document.getElementById(id);}
@@ -569,588 +574,579 @@ var DOW=[['Mon','सोम'],['Tue','मंगल'],['Wed','बुध'],['Thu','
 var DOWL=[['Monday','सोमवार'],['Tuesday','मंगलवार'],['Wednesday','बुधवार'],['Thursday','गुरुवार'],['Friday','शुक्रवार'],['Saturday','शनिवार'],['Sunday','रविवार']];
 var MON=[['January','जनवरी'],['February','फ़रवरी'],['March','मार्च'],['April','अप्रैल'],['May','मई'],['June','जून'],['July','जुलाई'],['August','अगस्त'],['September','सितंबर'],['October','अक्टूबर'],['November','नवंबर'],['December','दिसंबर']];
 function pickL(a){return a[LANG==='hi'?1:0];}
-/* Days are counted from a Monday, so i%7 is the weekday (0 = Monday) in this phone's own time. */
 var EPOCH=Date.UTC(1970,0,5);
 function dayIdx(d){d=d||new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5);}
 function idxDate(i){return new Date(EPOCH+i*864e5);}
 function dateText(i,short){var d=idxDate(i);return short?d.getUTCDate()+' '+pickL(MON[d.getUTCMonth()]).slice(0,LANG==='hi'?9:3):pickL(DOWL[i%7])+', '+d.getUTCDate()+' '+pickL(MON[d.getUTCMonth()]);}
 var TODAY=dayIdx();
-
-/* ---------- what is saved on this phone ---------- */
 function regionOf(p){return F.REGIONS[p.home]?p.home:F.REGION_OF[p.home];}
 var lastPlan=load('dietai_plan',null);
-/* Plans saved before 25 Dec 2026 hold no goal or height, so a fat-loss plan made for somebody already
-   underweight can't be told from the rest: they are dropped (ck marks a checked one). Checked plans from
-   the last version are kept and carried over: same target, same region, no food rule. */
 var oldPlan=false;
 if(lastPlan&&lastPlan.ck!==1){dropPlan();oldPlan=true;}
 else if(lastPlan&&!lastPlan.v){lastPlan={v:3,ck:1,home:F.REGIONS[lastPlan.region]?lastPlan.region:'pan',diet:/^(veg|egg|nonveg)$/.test(lastPlan.diet)?lastPlan.diet:'veg',rule:'none',vd:[],goal:lastPlan.goal||null,target:+lastPlan.target||1800,protein:+lastPlan.protein||80,water:+lastPlan.water||2.5,sw:{},put:{},vr:{}};save('dietai_plan',lastPlan);}
 if(lastPlan&&(!(F.REGIONS[lastPlan.home]||F.STATES[lastPlan.home])||!F.RULES[lastPlan.rule]||!(lastPlan.target>=1000&&lastPlan.target<=9000))){lastPlan=null;}
 function dropPlan(){
-  try{if(lastPlan&&localStorage.getItem('dietai_target')===String(lastPlan.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');}catch(e){}
-  lastPlan=null;
+try{if(lastPlan&&localStorage.getItem('dietai_target')===String(lastPlan.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');}catch(e){}
+lastPlan=null;
 }
 var eaten=load('dietai_eaten',{}),kit=load('dietai_kitchens',{}),me=load('dietai_me',{});
 Object.keys(eaten).forEach(function(k){if(+k<TODAY-60)delete eaten[k];});
-
-/* ---------- the questions ---------- */
 var form={home:null,diet:null,rule:null,vd:[],goal:null,sex:me.sex||null};
 if(lastPlan){form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=(lastPlan.vd||[]).slice();form.goal=lastPlan.goal;}
-var given={};
-/* Guides link here as /?state=KL&rule=jain#planner, already answered. Unknown values are ignored. */
+var given={},wantTour=0;
 (function(){
-  var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
-  var s=(q.get('state')||'').toUpperCase(),r=q.get('region'),d=q.get('diet'),g=q.get('goal'),u=q.get('rule');
-  if(F.STATES[s]){form.home=s;given.home=given.state=1;}else if(r&&F.REGIONS[r]){form.home=r;given.home=1;if(r==='pan')given.state=1;}
-  if(/^(veg|egg|nonveg)$/.test(d||'')){form.diet=d;given.diet=1;}
-  if(/^(lose|maintain|gain)$/.test(g||'')){form.goal=g;given.goal=1;}
-  if(u&&F.RULES[u])presetRule(u);
+var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
+var s=(q.get('state')||'').toUpperCase(),r=q.get('region'),d=q.get('diet'),g=q.get('goal'),u=q.get('rule');
+if(F.STATES[s]){form.home=s;given.home=given.state=1;}else if(r&&F.REGIONS[r]){form.home=r;given.home=1;if(r==='pan')given.state=1;}
+if(/^(veg|egg|nonveg)$/.test(d||'')){form.diet=d;given.diet=1;}
+if(/^(lose|maintain|gain)$/.test(g||'')){form.goal=g;given.goal=1;}
+if(u&&F.RULES[u])presetRule(u);
+if(q.get('tour')==='1')wantTour=1;
 })();
 function presetRule(u){
-  if(u==='vrat'){form.vrat=1;if(form.diet==='veg'&&(form.rule==='jain'||form.rule==='vegan'))form.rule='none';return;}
-  if(u==='days'){form.diet='nonveg';form.rule='none';form.vd=[1];given.diet=1;return;}
-  form.rule=u;given.rule=1;
-  if(F.RULES[u].veg){form.diet='veg';given.diet=1;form.vd=[];}
-  else if(F.RULES[u].meat){form.diet='nonveg';given.diet=1;given.rule=0;}
+if(u==='vrat'){form.vrat=1;if(form.diet==='veg'&&(form.rule==='jain'||form.rule==='vegan'))form.rule='none';return;}
+if(u==='days'){form.diet='nonveg';form.rule='none';form.vd=[1];given.diet=1;return;}
+form.rule=u;given.rule=1;
+if(F.RULES[u].veg){form.diet='veg';given.diet=1;form.vd=[];}
+else if(F.RULES[u].meat){form.diet='nonveg';given.diet=1;given.rule=0;}
 }
 var STEPS=['home','state','diet','rule','goal','body'],stepNow='home',stepBackTo=[];
 function nextStep(from){
-  for(var i=STEPS.indexOf(from)+1;i<STEPS.length;i++){var s=STEPS[i];
-    if(s==='state'&&(form.home==='pan'||given.state))continue;
-    if(given[s]&&s!=='body')continue;return s;}
-  return 'body';
+for(var i=STEPS.indexOf(from)+1;i<STEPS.length;i++){var s=STEPS[i];
+if(s==='state'&&(form.home==='pan'||given.state))continue;
+if(given[s]&&s!=='body')continue;return s;}
+return 'body';
 }
 function showStep(s,back){
-  stepNow=s;var box=$('planner');box.classList.toggle('rev',!!back);
-  [].forEach.call(document.querySelectorAll('.step'),function(el){el.hidden=el.dataset.step!==s;});
-  if(s==='state')drawStates();if(s==='rule')drawRules();
-  $('steps').scrollTop=0;
-  var pc=Math.round((STEPS.indexOf(s)+1)/(STEPS.length+.4)*100);$('prog').firstElementChild.style.width=pc+'%';$('prog').setAttribute('aria-valuenow',pc);
-  var h=document.querySelector('.step[data-step="'+s+'"] h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none';}
+stepNow=s;var box=$('planner');box.classList.toggle('rev',!!back);
+[].forEach.call(document.querySelectorAll('.step'),function(el){el.hidden=el.dataset.step!==s;});
+if(s==='state')drawStates();if(s==='rule')drawRules();
+$('steps').scrollTop=0;
+var pc=Math.round((STEPS.indexOf(s)+1)/(STEPS.length+.4)*100);$('prog').firstElementChild.style.width=pc+'%';$('prog').setAttribute('aria-valuenow',pc);
+var h=document.querySelector('.step[data-step="'+s+'"] h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none';}
 }
 function go(from){stepBackTo.push(from);showStep(nextStep(from));}
 function openSetup(opt){
-  opt=opt||{};stepBackTo=[];$('planner').hidden=false;document.body.style.overflow='hidden';
-  if(lastPlan&&!opt.keep)given={};
-  $('lowStop').hidden=true;drawHome();markOn();
-  showStep(nextStep('')||'home');
+opt=opt||{};stepBackTo=[];$('planner').hidden=false;document.body.style.overflow='hidden';
+if(lastPlan&&!opt.keep)given={};
+$('lowStop').hidden=true;drawHome();markOn();
+showStep(nextStep('')||'home');
 }
 function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;}
 function optBtn(attr,val,on,b,d,pre){return '<button type="button" data-'+attr+'="'+val+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'">'+(pre||'')+'<span><b>'+esc(b)+'</b>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'</span></button>';}
 function drawHome(){
-  var cur=form.home&&(F.REGIONS[form.home]?form.home:F.REGION_OF[form.home]);
-  $('regionSeg').innerHTML=['north','south','east','west','central','northeast','pan'].map(function(r){
-    var R=F.REGIONS[r],names=r==='pan'?L('Mixed kitchens, or you moved cities','मिली-जुली रसोई, या शहर बदला है'):R.st.map(stateName).slice(0,4).join(', ')+(R.st.length>4?L(' and more',' और भी'):'');
-    return optBtn('region',r,cur===r,regionName(r),names);}).join('');
+var cur=form.home&&(F.REGIONS[form.home]?form.home:F.REGION_OF[form.home]);
+$('regionSeg').innerHTML=['north','south','east','west','central','northeast','pan'].map(function(r){
+var R=F.REGIONS[r],names=r==='pan'?L('Mixed kitchens, or you moved cities','मिली-जुली रसोई, या शहर बदला है'):R.st.map(stateName).slice(0,4).join(', ')+(R.st.length>4?L(' and more',' और भी'):'');
+return optBtn('region',r,cur===r,regionName(r),names);}).join('');
 }
 function drawStates(){
-  var r=F.REGIONS[form.home]?form.home:F.REGION_OF[form.home];
-  $('stateSeg').className='opts two';
-  $('stateSeg').innerHTML=F.REGIONS[r].st.map(function(s){return optBtn('state',s,form.home===s,stateName(s));}).join('')+optBtn('state',r,false,L('All of it','सब मिलाकर'));
+var r=F.REGIONS[form.home]?form.home:F.REGION_OF[form.home];
+$('stateSeg').className='opts two';
+$('stateSeg').innerHTML=F.REGIONS[r].st.map(function(s){return optBtn('state',s,form.home===s,stateName(s));}).join('')+optBtn('state',r,false,L('All of it','सब मिलाकर'));
 }
 function drawRules(){
-  var list=form.diet==='veg'?['none','jain','satvik','vegan']:form.diet==='egg'?['none','satvik']:['none','satvik','halal','sikh'];
-  if(list.indexOf(form.rule)<0)form.rule='none';
-  $('ruleSeg').innerHTML=list.map(function(r){return optBtn('rule',r,form.rule===r,ruleName(r),L(F.RULES[r].s,RULE_HI[r][1]));}).join('');
-  $('dayBlock').hidden=form.diet==='veg';
-  $('daySeg').innerHTML=DOW.map(function(d,i){var on=form.vd.indexOf(i)>=0;return '<button type="button" data-d="'+i+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+pickL(DOWL[i])+'">'+pickL(d)+'</button>';}).join('');
+var list=form.diet==='veg'?['none','jain','satvik','vegan']:form.diet==='egg'?['none','satvik']:['none','satvik','halal','sikh'];
+if(list.indexOf(form.rule)<0)form.rule='none';
+$('ruleSeg').innerHTML=list.map(function(r){return optBtn('rule',r,form.rule===r,ruleName(r),L(F.RULES[r].s,RULE_HI[r][1]));}).join('');
+$('dayBlock').hidden=form.diet==='veg';
+$('daySeg').innerHTML=DOW.map(function(d,i){var on=form.vd.indexOf(i)>=0;return '<button type="button" data-d="'+i+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+pickL(DOWL[i])+'">'+pickL(d)+'</button>';}).join('');
 }
 function markOn(){
-  [['dietSeg','diet'],['goalSeg','goal'],['sexSeg','sex']].forEach(function(x){[].forEach.call($(x[0]).children,function(b){var on=form[x[1]]===b.dataset[x[1]];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});});
+[['dietSeg','diet'],['goalSeg','goal'],['sexSeg','sex']].forEach(function(x){[].forEach.call($(x[0]).children,function(b){var on=form[x[1]]===b.dataset[x[1]];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});});
 }
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('button');if(!b)return;var d=b.dataset;
-  if('start' in d){given={};if(d.rule)presetRule(d.rule);if(d.home){form.home=d.home;given.home=given.state=1;}openSetup({keep:1});return;}
-  if(b.closest('#regionSeg')){form.home=d.region;delete given.state;buzz(6);drawHome();go('home');}
-  else if(b.closest('#stateSeg')){form.home=d.state;buzz(6);go('state');}
-  else if(b.closest('#dietSeg')){form.diet=d.diet;if(form.diet==='veg')form.vd=[];buzz(6);markOn();go('diet');}
-  else if(b.closest('#ruleSeg')){form.rule=d.rule;buzz(6);drawRules();if(form.diet==='veg')go('rule');}
-  else if(b.closest('#daySeg')){var n=+d.d,at=form.vd.indexOf(n);if(at>=0)form.vd.splice(at,1);else if(form.vd.length<6)form.vd.push(n);form.vd.sort();buzz(6);drawRules();}
-  else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=true;buzz(6);markOn();go('goal');}
-  else if(b.closest('#sexSeg')){form.sex=d.sex;markOn();}
+var b=e.target.closest&&e.target.closest('button');if(!b)return;var d=b.dataset;
+if('start' in d){given={};if(d.rule)presetRule(d.rule);if(d.home){form.home=d.home;given.home=given.state=1;}openSetup({keep:1});return;}
+if(b.closest('#regionSeg')){form.home=d.region;delete given.state;buzz(6);drawHome();go('home');}
+else if(b.closest('#stateSeg')){form.home=d.state;buzz(6);go('state');}
+else if(b.closest('#dietSeg')){form.diet=d.diet;if(form.diet==='veg')form.vd=[];buzz(6);markOn();go('diet');}
+else if(b.closest('#ruleSeg')){form.rule=d.rule;buzz(6);drawRules();if(form.diet==='veg')go('rule');}
+else if(b.closest('#daySeg')){var n=+d.d,at=form.vd.indexOf(n);if(at>=0)form.vd.splice(at,1);else if(form.vd.length<6)form.vd.push(n);form.vd.sort();buzz(6);drawRules();}
+else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=true;buzz(6);markOn();go('goal');}
+else if(b.closest('#sexSeg')){form.sex=d.sex;markOn();}
 });
 $('ruleNext').onclick=function(){go('rule');};
 $('stepBack').onclick=function(){if(stepBackTo.length)showStep(stepBackTo.pop(),true);else closeSetup();};
 $('stepClose').onclick=closeSetup;
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('planner').hidden)closeSetup();});
-
-/* Height in feet and inches first: most people here know "5 ft 7", not "170 cm". */
 var hUnit=load('dietai_hunit2','ft');
 function setHUnit(u,keep){
-  if(!keep&&u!==hUnit){
-    if(u==='cm'){var c=ftInToCm();if(c)$('height').value=c;}
-    else{var cm=parseFloat($('height').value);if(cm){var tot=Math.round(cm/2.54);$('hFt').value=Math.floor(tot/12);$('hIn').value=tot%12;}}
-  }
-  hUnit=u;save('dietai_hunit2',u);$('height').hidden=u!=='cm';$('ftin').hidden=u!=='ft';
-  [['uFt','ft'],['uCm','cm']].forEach(function(x){$(x[0]).classList.toggle('on',u===x[1]);$(x[0]).setAttribute('aria-pressed',u===x[1]);});
+if(!keep&&u!==hUnit){
+if(u==='cm'){var c=ftInToCm();if(c)$('height').value=c;}
+else{var cm=parseFloat($('height').value);if(cm){var tot=Math.round(cm/2.54);$('hFt').value=Math.floor(tot/12);$('hIn').value=tot%12;}}
+}
+hUnit=u;save('dietai_hunit2',u);$('height').hidden=u!=='cm';$('ftin').hidden=u!=='ft';
+[['uFt','ft'],['uCm','cm']].forEach(function(x){$(x[0]).classList.toggle('on',u===x[1]);$(x[0]).setAttribute('aria-pressed',u===x[1]);});
 }
 function ftInToCm(){var f=parseFloat($('hFt').value)||0,i=parseFloat($('hIn').value)||0;return f?Math.round(f*30.48+i*2.54):0;}
 $('uFt').onclick=function(){setHUnit('ft');};$('uCm').onclick=function(){setHUnit('cm');};setHUnit(hUnit,true);
 if(me.age)$('age').value=me.age;if(me.weight)$('weight').value=me.weight;if(me.act)$('activity').value=me.act;
 if(me.height){$('height').value=me.height;var tIn=Math.round(me.height/2.54);$('hFt').value=Math.floor(tIn/12);$('hIn').value=tIn%12;}
-
-/* Adult formulas only; no fat-loss plan below BMI 18.5 (the WHO and Indian cut-off for underweight).
-   That check comes before any sum, clears whatever was on screen or saved, and shows no number. */
 var MIN_AGE=18,MIN_LOSS_BMI=18.5,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
 function fieldOk(id,v,lo,hi,msg){if(!(v>=lo&&v<=hi)){markField(id,msg);return false;}return true;}
 function readBody(){
-  ['age','height','weight','hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
-  if(!form.sex){toast(L('Choose female or male. The formula needs it.','महिला या पुरुष चुनिए। फ़ॉर्मूले को इसकी ज़रूरत है।'));return null;}
-  var age=parseFloat($('age').value),w=parseFloat($('weight').value);
-  if(!fieldOk('age',age,MIN_AGE,100,age<MIN_AGE?L("These formulas are for adults. If you're under 18, please ask a doctor or dietitian, because growing bodies need different amounts.",'ये फ़ॉर्मूले बड़ों के लिए हैं। अगर आप 18 से कम हैं, तो डॉक्टर या डाइटीशियन से पूछिए।'):L('Enter an age from 18 to 100.','18 से 100 के बीच उम्र लिखिए।')))return null;
-  if(!fieldOk('weight',w,30,300,L('Weight looks off. Enter it in kilograms, like 68.','वज़न ठीक नहीं लग रहा। किलो में लिखिए, जैसे 68।')))return null;
-  if(hUnit==='ft'){
-    var fs=$('hFt').value.trim(),is=$('hIn').value.trim(),fv=Number(fs),iv=is===''?0:Number(is);
-    /* "5.7" is how many people write 5 ft 7; as 5.7 feet it would be 174 cm, not 170. Ask, don't guess. */
-    if(fs===''||fv%1!==0||fv<3||fv>7){markField('hFt',L('Put feet in the first box and inches in the second, like 5 and 7.','पहले खाने में फ़ुट और दूसरे में इंच लिखिए, जैसे 5 और 7।'));return null;}
-    if(iv%1!==0||iv<0||iv>11){markField('hIn',L('Inches go from 0 to 11.','इंच 0 से 11 के बीच होते हैं।'));return null;}
-    $('height').value=ftInToCm();
-  }
-  var h=parseFloat($('height').value);
-  if(!fieldOk(hUnit==='ft'?'hFt':'height',h,120,230,L('Height looks off. Please check it.','कद ठीक नहीं लग रहा। फिर से देखिए।')))return null;
-  var bmi=w/Math.pow(h/100,2);
-  if(bmi<12||bmi>80){markField('weight',L("Those height and weight numbers don't fit together. Please check both.",'कद और वज़न आपस में मेल नहीं खाते। दोनों फिर से देखिए।'));return null;}
-  return {age:age,h:h,w:w,bmi:bmi,act:parseFloat($('activity').value)||1.375};
+['age','height','weight','hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
+if(!form.sex){toast(L('Choose female or male. The formula needs it.','महिला या पुरुष चुनिए। फ़ॉर्मूले को इसकी ज़रूरत है।'));return null;}
+var age=parseFloat($('age').value),w=parseFloat($('weight').value);
+if(!fieldOk('age',age,MIN_AGE,100,age<MIN_AGE?L("These formulas are for adults. If you're under 18, please ask a doctor or dietitian, because growing bodies need different amounts.",'ये फ़ॉर्मूले बड़ों के लिए हैं। अगर आप 18 से कम हैं, तो डॉक्टर या डाइटीशियन से पूछिए।'):L('Enter an age from 18 to 100.','18 से 100 के बीच उम्र लिखिए।')))return null;
+if(!fieldOk('weight',w,30,300,L('Weight looks off. Enter it in kilograms, like 68.','वज़न ठीक नहीं लग रहा। किलो में लिखिए, जैसे 68।')))return null;
+if(hUnit==='ft'){
+var fs=$('hFt').value.trim(),is=$('hIn').value.trim(),fv=Number(fs),iv=is===''?0:Number(is);
+if(fs===''||fv%1!==0||fv<3||fv>7){markField('hFt',L('Put feet in the first box and inches in the second, like 5 and 7.','पहले खाने में फ़ुट और दूसरे में इंच लिखिए, जैसे 5 और 7।'));return null;}
+if(iv%1!==0||iv<0||iv>11){markField('hIn',L('Inches go from 0 to 11.','इंच 0 से 11 के बीच होते हैं।'));return null;}
+$('height').value=ftInToCm();
 }
-/* Mifflin-St Jeor, then 500 below or 300 above. Protein aims for 1.2 g per kg when losing fat, 1 when
-   steady and 1.6 when building (or when more is asked for), on adjusted weight above BMI 25 and never over
-   35% of calories. No day is planned under 0.83 g per kg, the ICMR-NIN figure for adults, if food can do it. */
+var h=parseFloat($('height').value);
+if(!fieldOk(hUnit==='ft'?'hFt':'height',h,120,230,L('Height looks off. Please check it.','कद ठीक नहीं लग रहा। फिर से देखिए।')))return null;
+var bmi=w/Math.pow(h/100,2);
+if(bmi<12||bmi>80){markField('weight',L("Those height and weight numbers don't fit together. Please check both.",'कद और वज़न आपस में मेल नहीं खाते। दोनों फिर से देखिए।'));return null;}
+return {age:age,h:h,w:w,bmi:bmi,act:parseFloat($('activity').value)||1.375};
+}
 function work(b,goal,sex,more){
-  var bmr=10*b.w+6.25*b.h-5*b.age+(sex==='male'?5:-161),tdee=bmr*b.act,t=goal==='lose'?tdee-500:goal==='gain'?tdee+300:tdee;
-  var floor=sex==='male'?1500:1200,floored=t<floor;if(floored)t=floor;t=Math.round(t/10)*10;
-  var ref=b.w;if(b.bmi>25){var ideal=25*Math.pow(b.h/100,2);ref=ideal+.4*(b.w-ideal);}
-  var p=Math.min(Math.round((more?PROTEIN_MORE:PROTEIN[goal]||1)*ref),Math.round(t*.35/4));
-  return {target:t,protein:p,pmore:Math.min(Math.round(PROTEIN_MORE*ref),Math.round(t*.35/4)),pmin:Math.round(PROTEIN_MIN*ref),tdee:Math.round(tdee),floored:floored,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
+var bmr=10*b.w+6.25*b.h-5*b.age+(sex==='male'?5:-161),tdee=bmr*b.act,t=goal==='lose'?tdee-500:goal==='gain'?tdee+300:tdee;
+var floor=sex==='male'?1500:1200,floored=t<floor;if(floored)t=floor;t=Math.round(t/10)*10;
+var ref=b.w;if(b.bmi>25){var ideal=25*Math.pow(b.h/100,2);ref=ideal+.4*(b.w-ideal);}
+var p=Math.min(Math.round((more?PROTEIN_MORE:PROTEIN[goal]||1)*ref),Math.round(t*.35/4));
+return {target:t,protein:p,pmore:Math.min(Math.round(PROTEIN_MORE*ref),Math.round(t*.35/4)),pmin:Math.round(PROTEIN_MIN*ref),tdee:Math.round(tdee),floored:floored,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
 }
 function generatePlan(quick){
-  var b=readBody();if(!b)return false;
-  if(form.goal==='lose'&&b.bmi<MIN_LOSS_BMI){stopLowWeight();return false;}
-  $('lowStop').hidden=true;
-  var more=lastPlan&&lastPlan.more&&form.goal!=='gain'?1:0,r=work(b,form.goal||'maintain',form.sex,more);
-  me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);
-  lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,sw:{},put:{},vr:{}};
-  if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
-  homeFirst();lastPlan.at=Date.now();
-  save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}
-  /* The state and the food rule are not counted: a food rule can say what someone believes. */
-  logEv('plan_generated',{region:regionOf(lastPlan),diet:lastPlan.diet,goal:lastPlan.goal,target:r.target});
-  if(quick===true){enter();return true;}
-  making();return true;
+var b=readBody();if(!b)return false;
+if(form.goal==='lose'&&b.bmi<MIN_LOSS_BMI){stopLowWeight();return false;}
+$('lowStop').hidden=true;
+var more=lastPlan&&lastPlan.more&&form.goal!=='gain'?1:0,r=work(b,form.goal||'maintain',form.sex,more);
+me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);
+lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,sw:{},put:{},vr:{}};
+if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
+homeFirst();lastPlan.at=Date.now();
+save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}
+logEv('plan_generated',{region:regionOf(lastPlan),diet:lastPlan.diet,goal:lastPlan.goal,target:r.target});
+if(quick===true){enter();return true;}
+making();return true;
 }
-/* The first plates somebody sees are from their own state, whatever day of the week they start on. */
 function homeFirst(){
-  var h=lastPlan.home;if(!F.STATES[h]||lastPlan.vr[TODAY])return;
-  var d=F.buildDay(lastPlan,TODAY),on={};d.meals.forEach(function(m){on[m.id]=1;});
-  [[nextSlot()],[1],[3]].forEach(function(x){
-    var s=x[0],m=d.meals[s];if(m.st.indexOf(h)>=0||lastPlan.put[TODAY+'-'+s])return;
-    var tags=F.tagsFor(lastPlan.diet,d.free),c=F.DISHES.filter(function(q){if(q.st[0]!==h||q.s.indexOf(F.SLOTS[s][1])<0||on[q.id])return false;var y=F.dish(q,lastPlan.rule);return y&&tags.indexOf(y.g)>=0;})[0];
-    if(c){lastPlan.put[TODAY+'-'+s]=c.id;on[c.id]=1;}
-  });
+var h=lastPlan.home;if(!F.STATES[h]||lastPlan.vr[TODAY])return;
+var d=F.buildDay(lastPlan,TODAY),on={};d.meals.forEach(function(m){on[m.id]=1;});
+[[nextSlot()],[1],[3]].forEach(function(x){
+var s=x[0],m=d.meals[s];if(m.st.indexOf(h)>=0||lastPlan.put[TODAY+'-'+s])return;
+var tags=F.tagsFor(lastPlan.diet,d.free),c=F.DISHES.filter(function(q){if(q.st[0]!==h||q.s.indexOf(F.SLOTS[s][1])<0||on[q.id])return false;var y=F.dish(q,lastPlan.rule);return y&&tags.indexOf(y.g)>=0;})[0];
+if(c){lastPlan.put[TODAY+'-'+s]=c.id;on[c.id]=1;}
+});
 }
-/* one fasting day at a time; Jain, vegan, halal and Sikh homes keep their fasts by other rules */
 function canVrat(){return lastPlan&&/^(none|satvik)$/.test(lastPlan.rule);}
 function stopLowWeight(){
-  dropPlan();document.body.classList.remove('home');
-  var b=$('lowStop');b.hidden=false;b.focus({preventScroll:true});b.scrollIntoView({behavior:'smooth',block:'center'});
+dropPlan();document.body.classList.remove('home');
+var b=$('lowStop');b.hidden=false;b.focus({preventScroll:true});b.scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('lowSteady').onclick=function(){form.goal='maintain';generatePlan();};
 $('lowGain').onclick=function(){form.goal='gain';generatePlan();};
 $('makeBtn').onclick=function(){generatePlan();};
-/* A second to show what is really happening: these are the steps the plan just went through. */
 function making(){
-  var p=lastPlan,li=[L('Dishes from ','व्यंजन: ')+homeName(p.home)];
-  if(p.rule==='jain')li.push(L('Onion, garlic and roots left out','प्याज़, लहसुन और जड़ वाली सब्ज़ियाँ हटाईं'));
-  else if(p.rule==='satvik')li.push(L('Onion and garlic left out','प्याज़ और लहसुन हटाए'));
-  else if(p.rule==='vegan')li.push(L('Milk, curd and ghee left out','दूध, दही और घी हटाए'));
-  else if(p.rule==='halal')li.push(L('Halal meat only','सिर्फ़ हलाल मांस'));
-  else if(p.rule==='sikh')li.push(L('No halal meat','हलाल मांस नहीं'));
-  if(p.vd.length)li.push(L('Veg on ','शाकाहारी: ')+p.vd.map(function(d){return pickL(DOWL[d]);}).join(', '));
-  li.push(L('Portions cut to ','मात्रा ')+nf(p.target)+L(' kcal',' कैलोरी के हिसाब से'));
-  var m=$('making');m.hidden=false;
-  var d=F.buildDay(p,TODAY).meals[1];m.querySelector('.pl').innerHTML=plateSVG(d.ps,{cls:'pop'});
-  m.querySelector('ul').innerHTML=li.map(function(t,i){return '<li style="animation-delay:'+(i*.32)+'s">'+esc(t)+'</li>';}).join('');
-  setTimeout(enter,li.length*320+420);
+var p=lastPlan,li=[L('Dishes from ','व्यंजन: ')+homeName(p.home)];
+if(p.rule==='jain')li.push(L('Onion, garlic and roots left out','प्याज़, लहसुन और जड़ वाली सब्ज़ियाँ हटाईं'));
+else if(p.rule==='satvik')li.push(L('Onion and garlic left out','प्याज़ और लहसुन हटाए'));
+else if(p.rule==='vegan')li.push(L('Milk, curd and ghee left out','दूध, दही और घी हटाए'));
+else if(p.rule==='halal')li.push(L('Halal meat only','सिर्फ़ हलाल मांस'));
+else if(p.rule==='sikh')li.push(L('No halal meat','हलाल मांस नहीं'));
+if(p.vd.length)li.push(L('Veg on ','शाकाहारी: ')+p.vd.map(function(d){return pickL(DOWL[d]);}).join(', '));
+li.push(L('Portions cut to ','मात्रा ')+nf(p.target)+L(' kcal',' कैलोरी के हिसाब से'));
+var m=$('making');m.hidden=false;
+var d=F.buildDay(p,TODAY).meals[1];m.querySelector('.pl').innerHTML=plateSVG(d.ps,{cls:'pop'});
+m.querySelector('ul').innerHTML=li.map(function(t,i){return '<li style="animation-delay:'+(i*.32)+'s">'+esc(t)+'</li>';}).join('');
+setTimeout(enter,li.length*320+420);
 }
 
-/* ---------- the app ---------- */
+var TOUR=[['KL','Kanji and payar',''],['RJ','Panchmel dal and roti','Laal maas and bajra roti'],['WB','Chhanar dalna and rice','Macher jhol and bhaat'],['GJ','Gujarati thali',''],['KA','Ragi mudde and soppu saaru','Mangalore fish curry and rice'],['HP','Chana madra and rice','Trout, rice and greens'],['AP','Gongura pappu and rice','Andhra chicken curry and rice'],['MP','Kadhi-chawal','Bhopali chicken and roti'],['NL','Veg galho','Chicken galho'],['MH','Pithla bhakri','Kolhapuri chicken and bhakri'],['UK','Mandua roti and bhatt ki churkani',''],['OD','Dalma and rice','Machha besara and bhaat'],['GA','Khatkhate and rice','Goan fish curry and rice'],['PB','Makki roti and sarson saag','Tandoori chicken and roti'],['TN','Ven pongal and sambar','Meen kuzhambu and rice'],['AS','Ou tenga dal and rice','Masor tenga and bhaat'],['UP','Urad dal khichdi, dahi, papad','Lucknowi biryani and raita'],['CG','Dubki kadhi and rice','Village chicken curry and rice'],['LA','Skyu',''],['JH','Madua roti, kurthi dal, saag',''],['TS','Jonna rotte and pappu','Hyderabadi biryani and raita'],['MN','Kangshoi and rice','Eromba, dal, rice'],['HR','Bajra khichdi and dahi',''],['BR','Litti-chokha','Champaran mutton and roti'],['ML','Dai nei iong and rice','Chicken jadoh and salad'],['DL','Chole kulche','Seekh kebabs and roti'],['TR','Chakhwi and rice','Gudok, dal, rice'],['JK','Haak and rice with dahi','Rogan josh and rice'],['MZ','Bai and rice','Chicken sawhchiar'],['SK','Kinema curry and rice','Chicken thukpa'],['AR','Zan, greens and dal','Ngatok and rice']];
+if(typeof module!=='undefined'&&module.exports)module.exports=TOUR;
+
 function logEv(ev,meta){try{if(window.dietaiLog)window.dietaiLog(ev,meta);}catch(e){}}
 var ICON=['🌅','☀️','🍵','🌙'],SHORT=[['Breakfast','नाश्ता'],['Lunch','दोपहर'],['Snack','शाम'],['Dinner','रात']];
 var dayCache={};
 function dayOf(i){var k=i+JSON.stringify(lastPlan);if(!dayCache[k]){dayCache={};dayCache[k]=F.buildDay(lastPlan,i);}return dayCache[k];}
 function enter(){
-  closeSetup();document.body.classList.add('home');selSlot=null;
-  payMsg('');renderAll();accountTouch();openTab(afterPlan||'today');afterPlan=null;window.scrollTo(0,0);
+closeSetup();document.body.classList.add('home');selSlot=null;
+payMsg('');renderAll();accountTouch();openTab(afterPlan||'today');afterPlan=null;window.scrollTo(0,0);tourLink();
 }
-function renderAll(){if(!lastPlan)return;renderToday('pop');renderPremium();renderKitchens();renderMe();}
+function renderAll(){if(!lastPlan)return;renderToday('pop');renderPremium();renderKitchens();renderTour();renderMe();}
 var curTab='today';
 function oncePerVisit(ev){try{if(sessionStorage.getItem('dietai_'+ev))return;sessionStorage.setItem('dietai_'+ev,'1');}catch(e){}logEv(ev);}
 function openTab(t){
-  curTab=t;[].forEach.call(document.querySelectorAll('.tabpage'),function(p){p.classList.toggle('on',p.id==='tab'+t.charAt(0).toUpperCase()+t.slice(1));});
-  [].forEach.call(document.querySelectorAll('.tabbar button'),function(b){var on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');});
-  window.scrollTo(0,0);if(t==='week'){renderPremium();if(isPremium())oncePerVisit('pack_opened');}if(t==='kitchens')renderKitchens();if(t==='me')renderMe();
+curTab=t;[].forEach.call(document.querySelectorAll('.tabpage'),function(p){p.classList.toggle('on',p.id==='tab'+t.charAt(0).toUpperCase()+t.slice(1));});
+[].forEach.call(document.querySelectorAll('.tabbar button'),function(b){var on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');});
+window.scrollTo(0,0);if(t==='week'){renderPremium();if(isPremium())oncePerVisit('pack_opened');}if(t==='kitchens')renderKitchens();if(t==='me')renderMe();
 }
 [].forEach.call(document.querySelectorAll('.tabbar button'),function(b){b.onclick=function(){buzz(6);openTab(b.dataset.tab);};});
-
-/* which meal is next, by the clock and by what is already eaten */
 var selSlot=null;
 function ate(i,s){return eaten[i]&&eaten[i][s];}
 function nextSlot(){
-  var h=new Date().getHours()+new Date().getMinutes()/60,s=h<10.75?0:h<15.75?1:h<18.75?2:3;
-  for(var k=s;k<4;k++)if(!ate(TODAY,k))return k;return s;
+var h=new Date().getHours()+new Date().getMinutes()/60,s=h<10.75?0:h<15.75?1:h<18.75?2:3;
+for(var k=s;k<4;k++)if(!ate(TODAY,k))return k;return s;
 }
-/* amount on the left, food on the right, the way a recipe is read */
 function bits(x){
-  var P=x.c.P,n=F.num(x.q);
-  if(LANG==='hi')return [P.u==='katori'?n+' कटोरी':P.u==='g'?n+' ग्राम':P.u==='spoon'?n+' चम्मच':n,P.u==='egg'?P.hi:P.hi];
-  if(P.u==='g')return [n+' g',P.n];
-  if(P.u==='katori')return [n+' katori',P.n];
-  if(P.u==='spoon')return [n+(x.q>1?' spoons':' spoon'),P.n];
-  if(P.u==='egg')return [n+(x.q>1?' eggs':' egg'),L('as ','')+P.n];
-  return [n,x.q>1?P.ns:P.n];
+var P=x.c.P,n=F.num(x.q);
+if(LANG==='hi')return [P.u==='katori'?n+' कटोरी':P.u==='g'?n+' ग्राम':P.u==='spoon'?n+' चम्मच':n,P.u==='egg'?P.hi:P.hi];
+if(P.u==='g')return [n+' g',P.n];
+if(P.u==='katori')return [n+' katori',P.n];
+if(P.u==='spoon')return [n+(x.q>1?' spoons':' spoon'),P.n];
+if(P.u==='egg')return [n+(x.q>1?' eggs':' egg'),L('as ','')+P.n];
+return [n,x.q>1?P.ns:P.n];
 }
 var WHY={soyachunks:['for protein; cook into the dal or sabzi','प्रोटीन के लिए, दाल या सब्ज़ी में पकाएँ']};
 function amounts(m){
-  return '<ul class="amounts">'+m.ps.map(function(x){var b=bits(x);return '<li><b>'+esc(b[0])+'</b><span>'+esc(b[1])+'</span></li>';}).join('')+
-    m.adds.map(function(x){var b=bits(x),w=[x.ex?L('to reach your calories','कैलोरी पूरी करने के लिए'):pickL(WHY[x.c.id]||['for protein','प्रोटीन के लिए'])];return '<li class="add"><b>'+esc(b[0])+'</b><span>'+esc(b[1])+'<small>'+esc(w[0])+'</small></span></li>';}).join('')+'</ul>';
+return '<ul class="amounts">'+m.ps.map(function(x){var b=bits(x);return '<li><b>'+esc(b[0])+'</b><span>'+esc(b[1])+'</span></li>';}).join('')+
+m.adds.map(function(x){var b=bits(x),w=[x.ex?L('to reach your calories','कैलोरी पूरी करने के लिए'):pickL(WHY[x.c.id]||['for protein','प्रोटीन के लिए'])];return '<li class="add"><b>'+esc(b[0])+'</b><span>'+esc(b[1])+'<small>'+esc(w[0])+'</small></span></li>';}).join('')+'</ul>';
 }
-function stateFor(m){if(!m.st.length)return null;if(m.st.indexOf(lastPlan.home)>=0)return lastPlan.home;return m.st[0];}
+function stateFor(m,i,s){
+if(!m.st.length)return null;var k=i+'-'+s,f=(lastPlan.from||{})[k];
+if(f&&(lastPlan.put||{})[k]===m.id&&m.st.indexOf(f)>=0)return f;
+return m.st.indexOf(lastPlan.home)>=0?lastPlan.home:m.st[0];
+}
 function plateOf(m,cls,done){return plateSVG(m.ps.concat(m.adds),{cls:cls||'',eaten:done,label:titleOf(m)});}
 function titleOf(m){return LANG==='hi'?m.hi:m.t;}
 function renderToday(anim){
-  if(!lastPlan)return;var d=dayOf(TODAY);if(selSlot===null)selSlot=nextSlot();
-  $('when').textContent=dateText(TODAY);
-  $('meals4').innerHTML=d.meals.map(function(m,s){return '<button type="button" data-s="'+s+'" class="'+(s===selSlot?'on':'')+'" aria-pressed="'+(s===selSlot)+'">'+plateOf(m,'',ate(TODAY,s))+esc(pickL(SHORT[s]))+'</button>';}).join('');
-  var m=d.meals[selSlot],st=stateFor(m),done=!!ate(TODAY,selSlot);
-  $('now').className='now'+(done?' done':'');
-  $('now').innerHTML='<div class="pl">'+plateOf(m,anim||'',done)+'</div><h2>'+esc(titleOf(m))+'</h2>'+
-    '<p class="from">'+(st?esc(L('From ','')+stateName(st)+L('',' से'))+(kit[st]||done||st===lastPlan.home?'':' <em>'+L('new kitchen for you','आपके लिए नई रसोई')+'</em>'):esc(d.vrat?L('Vrat food','व्रत का खाना'):L('Everyday home food','रोज़ का घर का खाना')))+(selSlot===3&&lastPlan.rule==='jain'?', '+L('before sunset if you keep chauvihar','चौविहार रखते हैं तो सूर्यास्त से पहले'):'')+'</p>'+
-    amounts(m)+'<div class="acts"><button type="button" class="btn ate" id="ateBtn">'+(done?L('Eaten. Undo','खा लिया। वापस करें'):L('I ate this','मैंने यह खाया'))+'</button>'+(done?'':'<button type="button" class="btn quiet" id="swapBtn">'+L('Swap','बदलें')+'</button>')+'<button type="button" class="btn quiet" id="picBtn" aria-label="'+L('Share as a picture','तस्वीर भेजें')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.500M7.500 8L12 3.500 16.500 8M5 13v5.500A2 2 0 0 0 7 20.500h10a2 2 0 0 0 2-2V13"/></svg></button></div>'+
-    '<p class="kc" id="portionNote">'+nf(m.k)+L(' kcal, ',' कैलोरी, ')+m.p+L(' g protein. 1 katori is a small steel bowl, about 150 ml.',' ग्राम प्रोटीन। 1 कटोरी यानी करीब 150 मिली।')+'</p>'+
-    (d.low&&!d.vrat?'<p class="kc">'+L('Protein is a little low today. A glass of milk or a handful of roasted chana makes it up.','आज प्रोटीन थोड़ा कम है। एक गिलास दूध या मुट्ठी भर भुने चने से पूरा हो जाएगा।')+'</p>':'')+
-    (d.vrat?'<p class="vrat">'+L('Vrat plate today: no grain, dal, onion or garlic. ','आज व्रत की थाली: अनाज, दाल, प्याज़, लहसुन नहीं। ')+'<button type="button" class="link" id="vratBtn">'+L('Back to my usual plate','रोज़ की थाली पर लौटें')+'</button></p>':canVrat()?'<button type="button" class="link" id="vratBtn">'+L('Keeping a vrat today?','आज व्रत है?')+'</button>':'');
-  $('ateBtn').onclick=function(){done?unEat(selSlot):eat(selSlot);};
-  if($('swapBtn'))$('swapBtn').onclick=function(){swapMeal(selSlot);};
-  $('picBtn').onclick=shareImage;
-  if($('vratBtn'))$('vratBtn').onclick=function(){var v=lastPlan.vr=lastPlan.vr||{};if(v[TODAY])delete v[TODAY];else v[TODAY]=1;Object.keys(v).forEach(function(k){if(+k<TODAY-1)delete v[k];});if(eaten[TODAY]&&!count(TODAY))delete eaten[TODAY];save('dietai_plan',lastPlan);buzz(8);renderAll();window.scrollTo(0,0);};
-  renderMsg();renderWeek7();renderTomorrow();renderWater();renderTracker();
+if(!lastPlan)return;var d=dayOf(TODAY);if(selSlot===null)selSlot=nextSlot();
+$('when').textContent=dateText(TODAY);
+$('meals4').innerHTML=d.meals.map(function(m,s){return '<button type="button" data-s="'+s+'" class="'+(s===selSlot?'on':'')+'" aria-pressed="'+(s===selSlot)+'">'+plateOf(m,'',ate(TODAY,s))+esc(pickL(SHORT[s]))+'</button>';}).join('');
+var m=d.meals[selSlot],st=stateFor(m,TODAY,selSlot),done=!!ate(TODAY,selSlot);
+$('now').className='now'+(done?' done':'');
+$('now').innerHTML='<div class="pl">'+plateOf(m,anim||'',done)+'</div><h2>'+esc(titleOf(m))+'</h2>'+
+'<p class="from">'+(st?esc(L('From ','')+stateName(st)+L('',' से'))+(kit[st]||done||st===lastPlan.home?'':' <em>'+L('new kitchen for you','आपके लिए नई रसोई')+'</em>'):esc(d.vrat?L('Vrat food','व्रत का खाना'):L('Everyday home food','रोज़ का घर का खाना')))+(selSlot===3&&lastPlan.rule==='jain'?', '+L('before sunset if you keep chauvihar','चौविहार रखते हैं तो सूर्यास्त से पहले'):'')+'</p>'+
+amounts(m)+'<div class="acts"><button type="button" class="btn ate" id="ateBtn">'+(done?L('Eaten. Undo','खा लिया। वापस करें'):L('I ate this','मैंने यह खाया'))+'</button>'+(done?'':'<button type="button" class="btn quiet" id="swapBtn">'+L('Swap','बदलें')+'</button>')+'<button type="button" class="btn quiet" id="picBtn" aria-label="'+L('Share as a picture','तस्वीर भेजें')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.500M7.500 8L12 3.500 16.500 8M5 13v5.500A2 2 0 0 0 7 20.500h10a2 2 0 0 0 2-2V13"/></svg></button></div>'+
+'<p class="kc" id="portionNote">'+nf(m.k)+L(' kcal, ',' कैलोरी, ')+m.p+L(' g protein. 1 katori is a small steel bowl, about 150 ml.',' ग्राम प्रोटीन। 1 कटोरी यानी करीब 150 मिली।')+'</p>'+
+(d.low&&!d.vrat?'<p class="kc">'+L('Protein is a little low today. A glass of milk or a handful of roasted chana makes it up.','आज प्रोटीन थोड़ा कम है। एक गिलास दूध या मुट्ठी भर भुने चने से पूरा हो जाएगा।')+'</p>':'')+
+(d.vrat?'<p class="vrat">'+L('Vrat plate today: no grain, dal, onion or garlic. ','आज व्रत की थाली: अनाज, दाल, प्याज़, लहसुन नहीं। ')+'<button type="button" class="link" id="vratBtn">'+L('Back to my usual plate','रोज़ की थाली पर लौटें')+'</button></p>':canVrat()?'<button type="button" class="link" id="vratBtn">'+L('Keeping a vrat today?','आज व्रत है?')+'</button>':'');
+$('ateBtn').onclick=function(){done?unEat(selSlot):eat(selSlot);};
+if($('swapBtn'))$('swapBtn').onclick=function(){swapMeal(selSlot);};
+$('picBtn').onclick=shareImage;
+if($('vratBtn'))$('vratBtn').onclick=function(){var v=lastPlan.vr=lastPlan.vr||{};if(v[TODAY])delete v[TODAY];else v[TODAY]=1;Object.keys(v).forEach(function(k){if(+k<TODAY-1)delete v[k];});if(eaten[TODAY]&&!count(TODAY))delete eaten[TODAY];save('dietai_plan',lastPlan);buzz(8);renderAll();window.scrollTo(0,0);};
+renderMsg();renderWeek7();renderTomorrow();renderWater();renderTracker();
 }
 $('meals4').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;selSlot=+b.dataset.s;buzz(5);renderToday('pop');});
-/* "I ate this": the food leaves the plate and the steel shines. The reward is for eating the meal,
-   never for eating less, and nothing here is lost by missing a day. */
 function eat(s){
-  var m=dayOf(TODAY).meals[s],st=stateFor(m);eaten[TODAY]=eaten[TODAY]||{};eaten[TODAY][s]=m.id;save('dietai_eaten',eaten);
-  var fresh=false;if(st&&!kit[st]){var col=m.ps.filter(function(x){return !F.SIDE[x.c.id]&&!x.c.P.grain;})[0]||m.ps[0];kit[st]={d:m.id,i:TODAY,c:col?col.c.P.col:'y'};save('dietai_kitchens',kit);fresh=true;}
-  buzz(14);logEv('meal_eaten',{n:Object.keys(eaten).length,fresh:fresh});
-  var svg=$('now').querySelector('svg.plate');svg.classList.remove('pop');svg.classList.add('eaten');setTimeout(function(){svg.classList.add('sweep');},260);
-  var b=$('ateBtn');b.textContent=L('Eaten','खा लिया');$('now').classList.add('done');
-  var n=count(TODAY),all=n===4;
-  toast(all?L('Four clean plates. Day complete.','चारों थाली साफ़। दिन पूरा।'):fresh?L('New kitchen: ','नई रसोई: ')+stateName(st)+L('. That makes '+Object.keys(kit).length+' of 31.','। 31 में से '+Object.keys(kit).length+'।'):L('Clean plate.','थाली साफ़।'));
-  accountTouch();
-  setTimeout(function(){if(!all){var nx=null;for(var k=0;k<4;k++){var j=(s+1+k)%4;if(!ate(TODAY,j)){nx=j;break;}}if(nx!==null&&selSlot===s)selSlot=nx;}renderToday(all?'':'pop');renderKitchens();},1250);
+var m=dayOf(TODAY).meals[s],st=stateFor(m,TODAY,s);eaten[TODAY]=eaten[TODAY]||{};eaten[TODAY][s]=m.id;save('dietai_eaten',eaten);
+var fresh=false;if(st&&!kit[st]){var col=m.ps.filter(function(x){return !F.SIDE[x.c.id]&&!x.c.P.grain;})[0]||m.ps[0];kit[st]={d:m.id,i:TODAY,c:col?col.c.P.col:'y'};save('dietai_kitchens',kit);fresh=true;}
+buzz(14);logEv('meal_eaten',{n:Object.keys(eaten).length,fresh:fresh});
+var svg=$('now').querySelector('svg.plate');svg.classList.remove('pop');svg.classList.add('eaten');setTimeout(function(){svg.classList.add('sweep');},260);
+var b=$('ateBtn');b.textContent=L('Eaten','खा लिया');$('now').classList.add('done');
+var n=count(TODAY),all=n===4;
+toast(all?L('Four clean plates. Day complete.','चारों थाली साफ़। दिन पूरा।'):fresh?L('New kitchen: ','नई रसोई: ')+stateName(st)+L('. That makes '+Object.keys(kit).length+' of 31.','। 31 में से '+Object.keys(kit).length+'।'):L('Clean plate.','थाली साफ़।'));
+accountTouch();
+setTimeout(function(){if(!all){var nx=null;for(var k=0;k<4;k++){var j=(s+1+k)%4;if(!ate(TODAY,j)){nx=j;break;}}if(nx!==null&&selSlot===s)selSlot=nx;}renderToday(all?'':'pop');renderKitchens();renderTour();},1250);
 }
-function unEat(s){if(eaten[TODAY])delete eaten[TODAY][s];save('dietai_eaten',eaten);renderToday('pop');}
+function unEat(s){if(eaten[TODAY])delete eaten[TODAY][s];save('dietai_eaten',eaten);renderToday('pop');renderTour();}
 function count(i){return eaten[i]?Object.keys(eaten[i]).length:0;}
 function swapMeal(s){
-  var k=TODAY+'-'+s;lastPlan.put=lastPlan.put||{};lastPlan.sw=lastPlan.sw||{};delete lastPlan.put[k];lastPlan.sw[k]=(lastPlan.sw[k]|0)+1;
-  tidy();save('dietai_plan',lastPlan);buzz(6);renderToday('pop');
-  var b=$('swapBtn');if(b)b.focus({preventScroll:true});
+var k=TODAY+'-'+s;lastPlan.put=lastPlan.put||{};lastPlan.sw=lastPlan.sw||{};delete lastPlan.put[k];lastPlan.sw[k]=(lastPlan.sw[k]|0)+1;
+tidy();save('dietai_plan',lastPlan);buzz(6);renderToday('pop');
+var b=$('swapBtn');if(b)b.focus({preventScroll:true});
 }
-function tidy(){['sw','put'].forEach(function(o){var m=lastPlan[o]||{};Object.keys(m).forEach(function(k){if(+k.split('-')[0]<TODAY-1)delete m[k];});lastPlan[o]=m;});}
-
-/* ---------- the message to the kitchen ----------
-   In many homes one person plans and another cooks. Final amounts for each dish, anything added put with
-   the meal it belongs to, the home's food rule, and no calories, weight or goal. */
+function tidy(){['sw','put','from'].forEach(function(o){var m=lastPlan[o]||{};Object.keys(m).forEach(function(k){if(+k.split('-')[0]<TODAY-1)delete m[k];});lastPlan[o]=m;});}
 var msgLang=load('dietai_msg',LANG);
 var RULE_LINE={jain:['No onion, garlic, potato or other roots. Use hing and tomato.','प्याज़, लहसुन, आलू या ज़मीन के नीचे की कोई सब्ज़ी नहीं। हींग और टमाटर डालें।'],satvik:['No onion or garlic. Use hing and tomato.','प्याज़ और लहसुन नहीं। हींग और टमाटर डालें।'],halal:['Halal meat only.','सिर्फ़ हलाल मांस।'],sikh:['No halal meat, please.','हलाल मांस नहीं।'],vegan:['No milk, curd, paneer or ghee.','दूध, दही, पनीर या घी नहीं।'],vrat:['Vrat today: no grain, dal, onion or garlic. Use sendha namak.','आज व्रत है: अनाज, दाल, प्याज़, लहसुन नहीं। सेंधा नमक डालें।']};
 var SLOT_HI=['नाश्ता','दोपहर का खाना','शाम का नाश्ता','रात का खाना'];
 function planText(lang,i){
-  if(!lastPlan)return'';lang=lang||msgLang;i=i===undefined?TODAY:i;var hi=lang==='hi',d=dayOf(i),o=[];
-  o.push(i===TODAY?(hi?'*आज का खाना*, एक व्यक्ति के लिए':"*Today's food*, for one person"):'*'+(hi?DOWL[i%7][1]+' का खाना*, एक व्यक्ति के लिए':DOWL[i%7][0]+"'s food*, for one person"),'');
-  d.meals.forEach(function(m,s){
-    o.push(ICON[s]+' *'+(hi?SLOT_HI[s]:F.SLOTS[s][0])+'*'+(s===3&&lastPlan.rule==='jain'?(hi?' (सूर्यास्त से पहले)':' (before sunset)'):'')+': '+(hi?m.hi:m.t));
-    o.push(F.sayAll(m.ps.concat(m.adds),lang),'');
-  });
-  var r=d.vrat?RULE_LINE.vrat:RULE_LINE[lastPlan.rule];if(r&&!(!d.vrat&&F.RULES[lastPlan.rule].meat&&!d.meals.some(function(m){return m.g==='n';})))o.push((hi?'ध्यान रखें: ':'Please note: ')+r[hi?1:0],'');
-  o.push(hi?'1 कटोरी = करीब 150 मिली':'1 katori = about 150 ml','',(hi?'अपनी थाली मुफ़्त में बनाएँ: https://dietai.in/hi/':'Plan your own plate, free: https://dietai.in/')+'?utm_source=kitchen');
-  return o.join('\n');
+if(!lastPlan)return'';lang=lang||msgLang;i=i===undefined?TODAY:i;var hi=lang==='hi',d=dayOf(i),o=[];
+o.push(i===TODAY?(hi?'*आज का खाना*, एक व्यक्ति के लिए':"*Today's food*, for one person"):'*'+(hi?DOWL[i%7][1]+' का खाना*, एक व्यक्ति के लिए':DOWL[i%7][0]+"'s food*, for one person"),'');
+d.meals.forEach(function(m,s){
+o.push(ICON[s]+' *'+(hi?SLOT_HI[s]:F.SLOTS[s][0])+'*'+(s===3&&lastPlan.rule==='jain'?(hi?' (सूर्यास्त से पहले)':' (before sunset)'):'')+': '+(hi?m.hi:m.t));
+o.push(F.sayAll(m.ps.concat(m.adds),lang),'');
+});
+var r=d.vrat?RULE_LINE.vrat:RULE_LINE[lastPlan.rule];if(r&&!(!d.vrat&&F.RULES[lastPlan.rule].meat&&!d.meals.some(function(m){return m.g==='n';})))o.push((hi?'ध्यान रखें: ':'Please note: ')+r[hi?1:0],'');
+o.push(hi?'1 कटोरी = करीब 150 मिली':'1 katori = about 150 ml','',(hi?'अपनी थाली मुफ़्त में बनाएँ: https://dietai.in/hi/':'Plan your own plate, free: https://dietai.in/')+'?utm_source=kitchen');
+return o.join('\n');
 }
 function renderMsg(){
-  [].forEach.call($('msgLang').children,function(b){var on=b.dataset.l===msgLang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-  $('msg').textContent=planText().replace(/\*/g,'').replace(/\n+(अपनी थाली|Plan your own)[^\n]*$/,'');
+[].forEach.call($('msgLang').children,function(b){var on=b.dataset.l===msgLang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+$('msg').textContent=planText().replace(/\*/g,'').replace(/\n+(अपनी थाली|Plan your own)[^\n]*$/,'');
 }
 $('msgLang').onclick=function(e){var b=e.target.closest('button');if(!b)return;msgLang=b.dataset.l;save('dietai_msg',msgLang);renderMsg();};
 function sharePlan(){if(!lastPlan)return;logEv('share_plan',{region:regionOf(lastPlan),as:'kitchen',l:msgLang});window.open('https://wa.me/?text='+encodeURIComponent(planText()),'_blank');}
 $('kitchenBtn').onclick=sharePlan;
-
-/* ---------- this week, tomorrow ---------- */
 function renderWeek7(){
-  var mon=TODAY-TODAY%7,h='',days=0;
-  for(var i=mon;i<mon+7;i++){var n=count(i);h+='<div class="'+(n===4?'full ':'')+(i===TODAY?'today':'')+'"><div class="pp" style="--f:'+n*25+'"></div>'+esc(pickL(DOW[i%7]))+'</div>';}
-  for(i=TODAY-6;i<=TODAY;i++)if(count(i))days++;
-  $('weekHead').textContent=L('This week','यह हफ़्ता');$('week7').innerHTML=h;
-  $('weekNote').textContent=!days?L('Tap "I ate this" after a meal and the week starts to fill.','खाने के बाद "मैंने यह खाया" दबाइए, हफ़्ता भरने लगेगा।'):Object.keys(eaten).filter(function(i){return count(i);}).length===1&&count(TODAY)?L('Day one. A new plate opens tomorrow morning.','पहला दिन। कल सुबह नई थाली खुलेगी।'):days===7?L('Seven days running. Your kitchen has a rhythm now.','लगातार सात दिन। अब यह आपकी आदत है।'):L('You showed up on '+days+' of the last 7 days. A missed day changes nothing, so just carry on.','पिछले 7 दिनों में '+days+' दिन आप आए। एक दिन छूटने से कुछ नहीं बिगड़ता, बस आगे बढ़िए।');
+var mon=TODAY-TODAY%7,h='',days=0;
+for(var i=mon;i<mon+7;i++){var n=count(i);h+='<div class="'+(n===4?'full ':'')+(i===TODAY?'today':'')+'"><div class="pp" style="--f:'+n*25+'"></div>'+esc(pickL(DOW[i%7]))+'</div>';}
+for(i=TODAY-6;i<=TODAY;i++)if(count(i))days++;
+$('weekHead').textContent=L('This week','यह हफ़्ता');$('week7').innerHTML=h;
+$('weekNote').textContent=!days?L('Tap "I ate this" after a meal and the week starts to fill.','खाने के बाद "मैंने यह खाया" दबाइए, हफ़्ता भरने लगेगा।'):Object.keys(eaten).filter(function(i){return count(i);}).length===1&&count(TODAY)?L('Day one. A new plate opens tomorrow morning.','पहला दिन। कल सुबह नई थाली खुलेगी।'):days===7?L('Seven days running. Your kitchen has a rhythm now.','लगातार सात दिन। अब यह आपकी आदत है।'):L('You showed up on '+days+' of the last 7 days. A missed day changes nothing, so just carry on.','पिछले 7 दिनों में '+days+' दिन आप आए। एक दिन छूटने से कुछ नहीं बिगड़ता, बस आगे बढ़िए।');
 }
 function renderTomorrow(){
-  var d=dayOf2(TODAY+1),m=null;
-  [3,1,0,2].forEach(function(s){var x=d.meals[s],st=stateFor(x);if(!m&&st&&!kit[st])m=x;});m=m||d.meals[3];var st=stateFor(m);
-  var show=isPremium();
-  $('tomorrow').innerHTML='<h3>'+L('Tomorrow','कल')+'</h3><p class="small" style="margin:4px 0 8px">'+esc(show?d.meals.map(titleOf).join(', '):st?L('Something from '+stateName(st)+' is on your plate tomorrow. It opens in the morning.','कल आपकी थाली में '+stateName(st)+' का कुछ है। सुबह खुलेगा।'):L('A new plate opens in the morning.','सुबह नई थाली खुलेगी।'))+'</p><button type="button" class="link" id="weekCta">'+(show?L('Open my week','मेरा हफ़्ता खोलें'):L('See all seven days and the grocery list','सातों दिन और किराने की लिस्ट देखें'))+'</button>';
-  $('weekCta').onclick=function(){logEv('week_cta_click',{premium:isPremium()});openTab('week');};
+var d=dayOf2(TODAY+1),m=null;
+[3,1,0,2].forEach(function(s){var x=d.meals[s],st=stateFor(x);if(!m&&st&&!kit[st])m=x;});m=m||d.meals[3];var st=stateFor(m);
+var show=isPremium();
+$('tomorrow').innerHTML='<h3>'+L('Tomorrow','कल')+'</h3><p class="small" style="margin:4px 0 8px">'+esc(show?d.meals.map(titleOf).join(', '):st?L('Something from '+stateName(st)+' is on your plate tomorrow. It opens in the morning.','कल आपकी थाली में '+stateName(st)+' का कुछ है। सुबह खुलेगा।'):L('A new plate opens in the morning.','सुबह नई थाली खुलेगी।'))+'</p><button type="button" class="link" id="weekCta">'+(show?L('Open my week','मेरा हफ़्ता खोलें'):L('See all seven days and the grocery list','सातों दिन और किराने की लिस्ट देखें'))+'</button>';
+$('weekCta').onclick=function(){logEv('week_cta_click',{premium:isPremium()});openTab('week');};
 }
 function dayOf2(i){return F.buildDay(lastPlan,i);}
-
-/* ---------- the week pack ---------- */
 var weekOff=0,lastWeek=null;
 function weekDays(off){var a=[];for(var i=0;i<7;i++)a.push(dayOf2(TODAY+off*7+i));return a;}
 function minis(d){return '<div class="minis">'+d.meals.map(function(m){return plateOf(m);}).join('')+'</div>';}
 function dayLines(d){return d.meals.map(function(m,s){return '<div class="ln"><b>'+esc(pickL(SHORT[s]))+': '+esc(titleOf(m))+'</b><br>'+esc(F.sayAll(m.ps.concat(m.adds),LANG))+' <span>('+nf(m.k)+L(' kcal',' कैलोरी')+')</span></div>';}).join('')+'<div class="ln"><span>'+L('Day: ','दिन: ')+nf(d.totK)+L(' kcal, ',' कैलोरी, ')+d.totP+L(' g protein',' ग्राम प्रोटीन')+'</span></div>';}
 function relDay(i){return i===TODAY?L('Today','आज'):i===TODAY+1?L('Tomorrow','कल'):pickL(DOWL[i%7]);}
 function renderPremium(){
-  if(!lastPlan)return;var on=isPremium();
-  $('premLocked').style.display=on?'none':'block';$('premUnlocked').style.display=on?'block':'none';
-  if(on){var pid=$('payIdShow');if(pid)pid.textContent=unlockPayId()||'pay_';buildWeek();return;}
-  $('weekTitle').textContent=L('Your next seven days','आपके अगले सात दिन');
-  $('payBtn').textContent=PAY_LABEL;
-  $('previewOut').innerHTML=weekDays(0).map(function(d,n){
-    if(!n)return '<details class="daycard" open><summary><h3>'+L('Today','आज')+'<span>'+dateText(d.i,1)+'</span></h3><b>'+L('Free','मुफ़्त')+'</b>'+minis(d)+'</summary>'+dayLines(d)+'</details>';
-    var from=[];d.meals.forEach(function(m){var s=stateFor(m);if(s&&from.indexOf(stateName(s))<0)from.push(stateName(s));});
-    return '<div class="daycard locked"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3><div aria-hidden="true">'+minis(d)+'</div><p class="small">'+esc((from.length?L('From ','')+from.slice(0,3).join(', ')+L('',' से'):L('Everyday home food','रोज़ का घर का खाना'))+(d.vrat?L(', vrat plate',', व्रत की थाली'):d.free?L(', no non-veg this day',', इस दिन नॉन-वेज नहीं'):''))+'</p></div>';
-  }).join('');
+if(!lastPlan)return;var on=isPremium();
+$('premLocked').style.display=on?'none':'block';$('premUnlocked').style.display=on?'block':'none';
+if(on){var pid=$('payIdShow');if(pid)pid.textContent=unlockPayId()||'pay_';buildWeek();return;}
+$('weekTitle').textContent=L('Your next seven days','आपके अगले सात दिन');
+$('payBtn').textContent=PAY_LABEL;
+$('previewOut').innerHTML=weekDays(0).map(function(d,n){
+if(!n)return '<details class="daycard" open><summary><h3>'+L('Today','आज')+'<span>'+dateText(d.i,1)+'</span></h3><b>'+L('Free','मुफ़्त')+'</b>'+minis(d)+'</summary>'+dayLines(d)+'</details>';
+var from=[];d.meals.forEach(function(m,k){var s=stateFor(m,d.i,k);if(s&&from.indexOf(stateName(s))<0)from.push(stateName(s));});
+return '<div class="daycard locked"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3><div aria-hidden="true">'+minis(d)+'</div><p class="small">'+esc((from.length?L('From ','')+from.slice(0,3).join(', ')+L('',' से'):L('Everyday home food','रोज़ का घर का खाना'))+(d.vrat?L(', vrat plate',', व्रत की थाली'):d.free?L(', no non-veg this day',', इस दिन नॉन-वेज नहीं'):''))+'</p></div>';
+}).join('');
 }
 function buildWeek(){
-  var ds=weekDays(weekOff),bag=F.groceries(ds);lastWeek=ds;
-  $('weekTitle2').textContent=L('Your week','आपका हफ़्ता');
-  $('printHead').innerHTML='<b>Diet AI</b>: '+esc(homeName(lastPlan.home)+', '+dietName(lastPlan.diet)+(lastPlan.rule!=='none'?', '+ruleName(lastPlan.rule):''))+', '+nf(lastPlan.target)+L(' kcal a day. ',' कैलोरी रोज़। ')+dateText(ds[0].i,1)+' '+L('to','से')+' '+dateText(ds[6].i,1)+'. dietai.in. '+L('General nutrition estimates, not medical advice.','सामान्य अनुमान, डॉक्टर की सलाह नहीं।');
-  $('weekOut').innerHTML=ds.map(function(d,n){return '<details class="daycard"'+(n===0?' open':'')+'><summary><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3>'+minis(d)+'</summary>'+dayLines(d)+'<button type="button" class="link noprint" data-send="'+d.i+'">'+L('Send this day to the kitchen','यह दिन रसोई को भेजें')+'</button></details>';}).join('')+
-    '<div class="gro"><h3>'+L('Grocery list for these seven days','इन सात दिनों की किराने की लिस्ट')+'</h3><p class="small">'+L('For one person, raw weights. Tick what you already have.','एक व्यक्ति के लिए, कच्चा वज़न। जो घर में है उस पर टिक करें।')+'</p><div class="grocols">'+groRender(bag,ds[0].i)+'</div></div>';
+var ds=weekDays(weekOff),bag=F.groceries(ds);lastWeek=ds;
+$('weekTitle2').textContent=L('Your week','आपका हफ़्ता');
+$('printHead').innerHTML='<b>Diet AI</b>: '+esc(homeName(lastPlan.home)+', '+dietName(lastPlan.diet)+(lastPlan.rule!=='none'?', '+ruleName(lastPlan.rule):''))+', '+nf(lastPlan.target)+L(' kcal a day. ',' कैलोरी रोज़। ')+dateText(ds[0].i,1)+' '+L('to','से')+' '+dateText(ds[6].i,1)+'. dietai.in. '+L('General nutrition estimates, not medical advice.','सामान्य अनुमान, डॉक्टर की सलाह नहीं।');
+$('weekOut').innerHTML=ds.map(function(d,n){return '<details class="daycard"'+(n===0?' open':'')+'><summary><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3>'+minis(d)+'</summary>'+dayLines(d)+'<button type="button" class="link noprint" data-send="'+d.i+'">'+L('Send this day to the kitchen','यह दिन रसोई को भेजें')+'</button></details>';}).join('')+
+'<div class="gro"><h3>'+L('Grocery list for these seven days','इन सात दिनों की किराने की लिस्ट')+'</h3><p class="small">'+L('For one person, raw weights. Tick what you already have.','एक व्यक्ति के लिए, कच्चा वज़न। जो घर में है उस पर टिक करें।')+'</p><div class="grocols">'+groRender(bag,ds[0].i)+'</div></div>';
 }
 function groList(bag){return F.AISLES.map(function(a){/* the heading names only what this home buys */if(a[0]==='d'&&!bag.egg)a=bag.milk||bag.curd||bag.paneer?['d','Milk, dahi, paneer','दूध, दही, पनीर']:['d','Tofu and soy milk','टोफू और सोया दूध'];if(a[0]==='o'&&!bag.ghee)a=['o','Oil','तेल'];return {n:LANG==='hi'?a[2]:a[1],hi:a[2],en:a[1],items:Object.keys(bag).filter(function(k){return F.RAW[k].c===a[0];}).sort(function(x,y){return bag[y]*F.RAW[y].k-bag[x]*F.RAW[x].k;}).map(function(k){return {k:k,n:F.RAW[k].n,hi:F.RAW[k].hi,q:F.amount(k,bag[k])};})};}).filter(function(a){return a.items.length;});}
 var MEAT_NOTE={halal:['halal','हलाल'],sikh:['not halal','हलाल नहीं']};
 function groName(it,lang){var n=lang==='hi'?it.hi:it.n,z=MEAT_NOTE[lastPlan.rule];return z&&/^(chicken|mutton)$/.test(it.k)?n+' ('+z[lang==='hi'?1:0]+')':n;}
 function groRender(bag,start){
-  var have=load('dietai_have',{});if(have.at!==start)have={at:start,k:{}};
-  return groList(bag).map(function(a){return '<div class="gro-cat">'+esc(a.n)+'</div>'+a.items.map(function(it){return '<label class="gro-row" style="margin:0;font-weight:400"><input type="checkbox" data-g="'+it.k+'"'+(have.k[it.k]?' checked':'')+'><span>'+esc(groName(it,LANG))+'</span><b>'+it.q+'</b></label>';}).join('');}).join('');
+var have=load('dietai_have',{});if(have.at!==start)have={at:start,k:{}};
+return groList(bag).map(function(a){return '<div class="gro-cat">'+esc(a.n)+'</div>'+a.items.map(function(it){return '<label class="gro-row" style="margin:0;font-weight:400"><input type="checkbox" data-g="'+it.k+'"'+(have.k[it.k]?' checked':'')+'><span>'+esc(groName(it,LANG))+'</span><b>'+it.q+'</b></label>';}).join('');}).join('');
 }
 $('weekOut').addEventListener('change',function(e){var g=e.target.dataset&&e.target.dataset.g;if(!g||!lastWeek)return;var at=lastWeek[0].i,have=load('dietai_have',{});if(have.at!==at)have={at:at,k:{}};if(e.target.checked)have.k[g]=1;else delete have.k[g];save('dietai_have',have);buzz(6);});
 $('weekOut').addEventListener('click',function(e){var b=e.target.closest('[data-send]');if(!b)return;logEv('share_plan',{region:regionOf(lastPlan),as:'kitchen',l:msgLang});window.open('https://wa.me/?text='+encodeURIComponent(planText(msgLang,+b.dataset.send)),'_blank');});
 $('whichWeek').onclick=function(e){var b=e.target.closest('button');if(!b)return;weekOff=+b.dataset.w;[].forEach.call($('whichWeek').children,function(x){x.classList.toggle('on',x===b);});buildWeek();};
 function groceryText(lang){
-  var hi=lang==='hi',have=load('dietai_have',{}),bag=F.groceries(lastWeek),o=[hi?'🛒 *7 दिन की किराने की लिस्ट*, एक व्यक्ति':'🛒 *Groceries for 7 days*, one person',''];
-  groList(bag).forEach(function(a){var it=a.items.filter(function(x){return !(have.at===lastWeek[0].i&&have.k[x.k]);});if(!it.length)return;o.push('*'+(hi?a.hi:a.en)+'*');it.forEach(function(x){o.push('• '+groName(x,lang)+': '+x.q);});o.push('');});
-  o.push((hi?'dietai.in से बनी: ':'Made with ')+'https://dietai.in/?utm_source=grocery');return o.join('\n');
+var hi=lang==='hi',have=load('dietai_have',{}),bag=F.groceries(lastWeek),o=[hi?'🛒 *7 दिन की किराने की लिस्ट*, एक व्यक्ति':'🛒 *Groceries for 7 days*, one person',''];
+groList(bag).forEach(function(a){var it=a.items.filter(function(x){return !(have.at===lastWeek[0].i&&have.k[x.k]);});if(!it.length)return;o.push('*'+(hi?a.hi:a.en)+'*');it.forEach(function(x){o.push('• '+groName(x,lang)+': '+x.q);});o.push('');});
+o.push((hi?'dietai.in से बनी: ':'Made with ')+'https://dietai.in/?utm_source=grocery');return o.join('\n');
 }
 function shareGrocery(){if(!lastWeek)return;logEv('share_week',{what:'grocery'});window.open('https://wa.me/?text='+encodeURIComponent(groceryText(msgLang)),'_blank');}
 $('groShareBtn').onclick=shareGrocery;
-/* Collapsed days print collapsed, so open them all, print, and put them back. */
 function printPack(){
-  var ds=[].slice.call(document.querySelectorAll('#weekOut details')),was=ds.map(function(d){return d.open;});ds.forEach(function(d){d.open=true;});
-  function back(){ds.forEach(function(d,i){d.open=was[i];});window.removeEventListener('afterprint',back);}
-  window.addEventListener('afterprint',back);logEv('pack_printed');window.print();setTimeout(back,1500);
+var ds=[].slice.call(document.querySelectorAll('#weekOut details')),was=ds.map(function(d){return d.open;});ds.forEach(function(d){d.open=true;});
+function back(){ds.forEach(function(d,i){d.open=was[i];});window.removeEventListener('afterprint',back);}
+window.addEventListener('afterprint',back);logEv('pack_printed');window.print();setTimeout(back,1500);
 }
 $('printBtn').onclick=printPack;$('copyRestoreBtn').onclick=function(){copyRestore();};
-
-/* ---------- kitchens of India ---------- */
 var GRID={JK:[1,3],LA:[1,4],PB:[2,2],HP:[2,3],UK:[2,4],SK:[2,7],AR:[2,8],RJ:[3,1],HR:[3,2],DL:[3,3],UP:[3,4],BR:[3,5],AS:[3,7],NL:[3,8],GJ:[4,1],MP:[4,2],CG:[4,3],JH:[4,4],WB:[4,5],ML:[4,7],MN:[4,8],MH:[5,2],TS:[5,3],OD:[5,4],TR:[5,7],MZ:[5,8],GA:[6,1],KA:[6,2],AP:[6,3],KL:[7,2],TN:[7,3]};
 function tiles(host,sel,got,cb){
-  host.innerHTML=Object.keys(GRID).map(function(s){var g=got&&got[s],c=g?FOODCOL[g.c]||FOODCOL.y:null,light=g&&/[wyt]/.test(g.c);
-    return '<button type="button" data-st="'+s+'" style="grid-row:'+GRID[s][0]+';grid-column:'+GRID[s][1]+(c?';background:'+(light?c[0]:c[1])+(light?';color:#22262A':''):'')+'" class="'+(g?'got ':'')+(sel===s?'on':'')+'" aria-label="'+esc(stateName(s))+(g?', '+L('tasted','खाया'):'')+'">'+s+'</button>';}).join('');
-  host.onclick=function(e){var b=e.target.closest('button');if(b)cb(b.dataset.st);};
+host.innerHTML=Object.keys(GRID).map(function(s){var g=got&&got[s],c=g?FOODCOL[g.c]||FOODCOL.y:null,light=g&&/[wytk]/.test(g.c);
+return '<button type="button" data-st="'+s+'" style="grid-row:'+GRID[s][0]+';grid-column:'+GRID[s][1]+(c?';background:'+(light?c[0]:c[1])+(light?';color:#22262A':''):'')+'" class="'+(g?'got ':'')+(sel===s?'on':'')+'" aria-label="'+esc(stateName(s))+(g?', '+L('tasted','खाया'):'')+'">'+s+'</button>';}).join('');
+host.onclick=function(e){var b=e.target.closest('button');if(b)cb(b.dataset.st);};
 }
 var kitSel=null,landSel=null;
 function dishRows(s,mine){
-  var out=[];F.DISHES.forEach(function(d){if(d.st.indexOf(s)<0)return;var x=F.dish(d,mine?lastPlan.rule:'none');if(!x)return;if(mine&&F.tagsFor(lastPlan.diet).indexOf(x.g)<0)return;out.push(x);});
-  return out.sort(function(a,b){return (a.st[0]===s?0:1)-(b.st[0]===s?0:1);});
+var out=[];F.DISHES.forEach(function(d){if(d.st.indexOf(s)<0)return;var x=F.dish(d,mine?lastPlan.rule:'none');if(!x)return;if(mine&&F.tagsFor(lastPlan.diet).indexOf(x.g)<0)return;out.push(x);});
+return out.sort(function(a,b){return (a.st[0]===s?0:1)-(b.st[0]===s?0:1);});
 }
 function dishList(list,mine){
-  return '<ul class="dishlist">'+list.map(function(x){var t=LANG==='hi'?x.hi:x.t,inner=plateSVG(x.ps,{label:t})+'<div><b>'+esc(t)+'</b><span>'+esc(F.sayAll(x.ps,LANG))+'</span></div>';
-    return '<li>'+(mine?'<button type="button" data-dish="'+x.id+'">'+inner+'<i>'+L('Eat today','आज खाएँ')+'</i></button>':'<div class="r">'+inner+'<span>'+nf(x.k)+L(' kcal',' कैलोरी')+'</span></div>')+'</li>';}).join('')+'</ul>';
+return '<ul class="dishlist">'+list.map(function(x){var t=LANG==='hi'?x.hi:x.t,inner=plateSVG(x.ps,{label:t})+'<div><b>'+esc(t)+'</b><span>'+esc(F.sayAll(x.ps,LANG))+'</span></div>';
+return '<li>'+(mine?'<button type="button" data-dish="'+x.id+'">'+inner+'<i>'+L('Eat today','आज खाएँ')+'</i></button>':'<div class="r">'+inner+'<span>'+nf(x.k)+L(' kcal',' कैलोरी')+'</span></div>')+'</li>';}).join('')+'</ul>';
 }
 function renderKitchens(){
-  if(!lastPlan)return;var n=Object.keys(kit).length;
-  $('kitHead').textContent=n?L(n+' of 31 kitchens','31 में से '+n+' रसोई'):L('31 kitchens of India','भारत की 31 रसोइयाँ');
-  if(!kitSel)kitSel=F.STATES[lastPlan.home]?lastPlan.home:'PB';
-  tiles($('kitTiles'),kitSel,kit,function(s){kitSel=s;buzz(5);renderKitchens();});
-  var l=dishRows(kitSel,true),g=kit[kitSel],gd=g&&F.DISHES.filter(function(d){return d.id===g.d;})[0];
-  $('kitState').innerHTML='<h3 style="margin-top:16px">'+esc(stateName(kitSel))+'</h3>'+(gd?'<p class="small">'+esc(L('First plate: ','पहली थाली: ')+(LANG==='hi'?gd.hi:gd.t)+', '+dateText(g.i,1))+'</p>':'')+(l.length?dishList(l,true):'<p class="small">'+L('No dish here fits your food rule yet.','आपके नियम के हिसाब से यहाँ अभी कोई व्यंजन नहीं है।')+'</p>');
+if(!lastPlan)return;var n=Object.keys(kit).length;
+$('kitHead').textContent=n?L(n+' of 31 kitchens','31 में से '+n+' रसोई'):L('31 kitchens of India','भारत की 31 रसोइयाँ');
+if(!kitSel)kitSel=F.STATES[lastPlan.home]?lastPlan.home:'PB';
+tiles($('kitTiles'),kitSel,kit,function(s){kitSel=s;buzz(5);renderKitchens();});
+var l=dishRows(kitSel,true),g=kit[kitSel],gd=g&&F.DISHES.filter(function(d){return d.id===g.d;})[0];
+$('kitState').innerHTML='<h3 style="margin-top:16px">'+esc(stateName(kitSel))+'</h3>'+(gd?'<p class="small">'+esc(L('First plate: ','पहली थाली: ')+(LANG==='hi'?gd.hi:gd.t)+', '+dateText(g.i,1))+'</p>':'')+(l.length?dishList(l,true):'<p class="small">'+L('No dish here fits your food rule yet.','आपके नियम के हिसाब से यहाँ अभी कोई व्यंजन नहीं है।')+'</p>');
 }
-$('kitState').addEventListener('click',function(e){
-  var b=e.target.closest('[data-dish]');if(!b)return;var d=F.DISHES.filter(function(x){return x.id===b.dataset.dish;})[0];
-  var order=[nextSlot(),3,1,2,0],s=null;order.forEach(function(k){if(s===null&&!ate(TODAY,k)&&d.s.indexOf(F.SLOTS[k][1])>=0)s=k;});
-  if(s===null)s=['B','L','S','D'].indexOf(d.s[0]);
-  lastPlan.put=lastPlan.put||{};lastPlan.put[TODAY+'-'+s]=d.id;tidy();save('dietai_plan',lastPlan);selSlot=s;buzz(10);
-  renderToday('pop');openTab('today');toast(L('On today\'s plate, sized for you.','आज की थाली में, आपकी मात्रा के साथ।'));
-});
+$('kitState').addEventListener('click',function(e){var b=e.target.closest('[data-dish]');if(b)putToday(b.dataset.dish,kitSel);});
+function putToday(id,st){
+var d=F.DISHES.filter(function(x){return x.id===id;})[0];
+if(lastPlan.vr&&lastPlan.vr[TODAY]&&!F.dish(d,'vrat')){toast(L('Today is your vrat. Pick this one tomorrow.','आज आपका व्रत है। इसे कल चुनिए।'));return;}
+var order=[nextSlot(),3,1,2,0],s=null;order.forEach(function(k){if(s===null&&!ate(TODAY,k)&&d.s.indexOf(F.SLOTS[k][1])>=0)s=k;});
+order.forEach(function(k){if(s===null&&!ate(TODAY,k))s=k;});
+if(s===null){toast(L('All four plates are eaten today. Try this one tomorrow.','आज की चारों थालियाँ हो चुकीं। इसे कल खाइए।'));return;}
+lastPlan.put=lastPlan.put||{};lastPlan.put[TODAY+'-'+s]=d.id;lastPlan.from=lastPlan.from||{};if(st)lastPlan.from[TODAY+'-'+s]=st;tidy();save('dietai_plan',lastPlan);selSlot=s;buzz(10);
+renderToday('pop');openTab('today');toast(L('On today\'s plate, sized for you.','आज की थाली में, आपकी मात्रा के साथ।'));
+}
 function landTiles(){
-  tiles($('landTiles'),landSel,null,function(s){landSel=landSel===s?null:s;landTiles();});
-  $('landState').innerHTML=landSel?'<h3 style="margin-top:14px">'+esc(stateName(landSel))+'</h3>'+dishList(dishRows(landSel).slice(0,7))+'<button type="button" class="btn" style="margin-top:14px" data-start data-home="'+landSel+'">'+esc(L('Make my '+stateName(landSel)+' plan',stateName(landSel)+' का प्लान बनाएँ'))+'</button>':'';
+tiles($('landTiles'),landSel,null,function(s){landSel=landSel===s?null:s;landTiles();});
+$('landState').innerHTML=landSel?'<h3 style="margin-top:14px">'+esc(stateName(landSel))+'</h3>'+dishList(dishRows(landSel).slice(0,7))+'<button type="button" class="btn" style="margin-top:14px" data-start data-home="'+landSel+'">'+esc(L('Make my '+stateName(landSel)+' plan',stateName(landSel)+' का प्लान बनाएँ'))+'</button>':'';
 }
-
-/* ---------- you ---------- */
+function dishByTitle(t){return F.DISHES.filter(function(d){return d.t===t;})[0];}
+function tourAt(k){
+var t=TOUR[k],free=lastPlan.vd&&lastPlan.vd.indexOf(TODAY%7)>=0,tags=F.tagsFor(lastPlan.diet,free),out=null;
+[lastPlan.diet==='veg'||free?'':t[2],t[1]].forEach(function(n){if(out||!n)return;var x=F.dish(dishByTitle(n),lastPlan.rule);if(x&&tags.indexOf(x.g)>=0)out=x;});
+return {st:t[0],x:out||dishRows(t[0],true)[0]||null,day:k+1};
+}
+function tourNow(){
+var d=idxDate(TODAY),jan=d.getUTCMonth()===0;
+if(jan)return Object.assign({jan:true},tourAt(d.getUTCDate()-1));
+for(var k=0;k<TOUR.length;k++)if(!kit[TOUR[k][0]]){var t=tourAt(k);if(t.x)return t;}
+return null;
+}
+function eatenFrom(st){
+var e=eaten[TODAY]||{},hit=null;dayOf(TODAY).meals.forEach(function(m,s){if(e[s]&&stateFor(m,TODAY,s)===st)hit=m;});return hit;
+}
+function tourLink(){
+if(!wantTour||!lastPlan)return;wantTour=0;
+try{history.replaceState(null,'',location.pathname+(location.search.replace(/([?&])tour=1(&|$)/,'$1').replace(/[?&]$/,'')));}catch(e){}
+var t=tourNow();if(t&&t.x&&!eatenFrom(t.st))putToday(t.x.id,t.st);
+}
+function tourHtml(t){
+var hit=t.jan?eatenFrom(t.st):null,done=!!hit,name=titleOf(hit||t.x),head=t.jan?L('31 kitchens in 31 days','31 दिन, 31 रसोइयाँ'):L('Your next kitchen','आपकी अगली रसोई'),
+sub=(t.jan?L('Day ','दिन ')+t.day+': ':'')+stateName(t.st);
+return '<h3>'+esc(head)+'</h3><div class="stop"><div>'+plateSVG((hit||t.x).ps,{label:name,eaten:done})+'</div><div><p class="small">'+esc(sub)+'</p><b>'+esc(name)+'</b>'+
+(done?'<p class="small">'+esc(L('Eaten. '+stateName(t.st)+' is on your map.','खा लिया। '+stateName(t.st)+' अब आपके नक्शे पर है।'))+'</p>':'<button type="button" class="btn sm" data-tour="'+t.x.id+'" data-st="'+t.st+'">'+L('Put it on my plate','मेरी थाली में रखें')+'</button>')+'</div></div>';
+}
+function renderTour(){
+var t=lastPlan?tourNow():null;if(t&&!t.x)t=null;
+$('tourBox').innerHTML=t?tourHtml(t)+'<a class="link" href="'+L('/31-kitchens-in-31-days/','/hi/31-din-31-rasoi/')+'">'+L('See all 31 dishes','पूरे 31 व्यंजन देखें')+'</a>':lastPlan&&Object.keys(kit).length>=31?'<h3>'+L('All 31 kitchens. Few people can say that.','पूरी 31 रसोइयाँ। ऐसा कम ही लोग कह सकते हैं।')+'</h3>':'';
+if(t&&t.jan&&lastPlan.vr&&lastPlan.vr[TODAY])t=null;
+$('tourToday').hidden=!(t&&t.jan);if(t&&t.jan)$('tourToday').innerHTML=tourHtml(t);
+}
+['tourBox','tourToday'].forEach(function(id){$(id).addEventListener('click',function(e){var b=e.target.closest('[data-tour]');if(b)putToday(b.dataset.tour,b.dataset.st);});});
 function renderMe(){
-  if(!lastPlan)return;var p=lastPlan,r=[[L('Home food','घर का खाना'),homeName(p.home)],[L('You eat','आप खाते हैं'),dietName(p.diet)]];
-  if(p.rule!=='none')r.push([L('Food rule','नियम'),ruleName(p.rule)]);
-  if((p.vd||[]).length)r.push([L('No non-veg on','इन दिनों नॉन-वेज नहीं'),p.vd.map(function(d){return pickL(DOW[d]);}).join(', ')]);
-  if(p.goal)r.push([L('Goal','लक्ष्य'),goalName(p.goal)]);
-  r.push([L('Each day','हर दिन'),nf(p.target)+L(' kcal',' कैलोरी')]);
-  /* what the plates really hold, not a goal they may miss */
-  r.push([L('Protein','प्रोटीन'),L('about ','करीब ')+Math.round(weekDays(0).reduce(function(s,d){return s+d.totP;},0)/7)+L(' g a day',' ग्राम रोज़')]);
-  if(p.tdee)r.push([L('To stay the same weight','वज़न वही रखने के लिए'),L('about ','करीब ')+nf(p.tdee)+L(' kcal',' कैलोरी')]);
-  $('meRows').innerHTML=r.map(function(x){return '<li><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></li>';}).join('')+(p.floored?'<li><span class="small">'+L('This is the lowest this planner goes. For less, talk to a doctor or dietitian.','यह प्लानर इससे नीचे नहीं जाता। कम चाहिए तो डॉक्टर या डाइटीशियन से बात कीजिए।')+'</span></li>':'');
-  $('moreBox').hidden=p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?L('Back to the usual amount','पहले जितना ही रखें'):L('Give me more protein','ज़्यादा प्रोटीन दें');
-  $('moreText').textContent=p.more?L('Soya, paneer, eggs or dahi are added on most days.','ज़्यादातर दिन सोया, पनीर, अंडा या दही जोड़ा जाता है।'):L('For when you train, or stay hungry. Adds soya, paneer, eggs or dahi on most days, inside the same calories.','कसरत करते हों या भूख बनी रहती हो तो। उतनी ही कैलोरी में सोया, पनीर, अंडा या दही जुड़ जाता है।');
-  renderWeight();
+if(!lastPlan)return;var p=lastPlan,r=[[L('Home food','घर का खाना'),homeName(p.home)],[L('You eat','आप खाते हैं'),dietName(p.diet)]];
+if(p.rule!=='none')r.push([L('Food rule','नियम'),ruleName(p.rule)]);
+if((p.vd||[]).length)r.push([L('No non-veg on','इन दिनों नॉन-वेज नहीं'),p.vd.map(function(d){return pickL(DOW[d]);}).join(', ')]);
+if(p.goal)r.push([L('Goal','लक्ष्य'),goalName(p.goal)]);
+r.push([L('Each day','हर दिन'),nf(p.target)+L(' kcal',' कैलोरी')]);
+r.push([L('Protein','प्रोटीन'),L('about ','करीब ')+Math.round(weekDays(0).reduce(function(s,d){return s+d.totP;},0)/7)+L(' g a day',' ग्राम रोज़')]);
+if(p.tdee)r.push([L('To stay the same weight','वज़न वही रखने के लिए'),L('about ','करीब ')+nf(p.tdee)+L(' kcal',' कैलोरी')]);
+$('meRows').innerHTML=r.map(function(x){return '<li><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></li>';}).join('')+(p.floored?'<li><span class="small">'+L('This is the lowest this planner goes. For less, talk to a doctor or dietitian.','यह प्लानर इससे नीचे नहीं जाता। कम चाहिए तो डॉक्टर या डाइटीशियन से बात कीजिए।')+'</span></li>':'');
+$('moreBox').hidden=p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?L('Back to the usual amount','पहले जितना ही रखें'):L('Give me more protein','ज़्यादा प्रोटीन दें');
+$('moreText').textContent=p.more?L('Soya, paneer, eggs or dahi are added on most days.','ज़्यादातर दिन सोया, पनीर, अंडा या दही जोड़ा जाता है।'):L('For when you train, or stay hungry. Adds soya, paneer, eggs or dahi on most days, inside the same calories.','कसरत करते हों या भूख बनी रहती हो तो। उतनी ही कैलोरी में सोया, पनीर, अंडा या दही जुड़ जाता है।');
+renderWeight();
 }
 $('moreBtn').onclick=function(){
-  var p=lastPlan;p.more=p.more?0:1;if(!p.pusual)p.pusual=p.protein;p.protein=p.more?p.pmore:p.pusual;p.at=Date.now();save('dietai_plan',p);buzz(8);renderAll();accountTouch();
-  toast(p.more?L('More protein from the next plate.','अगली थाली से ज़्यादा प्रोटीन।'):L('Back to the usual plates.','पहले जैसी थालियाँ।'));
+var p=lastPlan;p.more=p.more?0:1;if(!p.pusual)p.pusual=p.protein;p.protein=p.more?p.pmore:p.pusual;p.at=Date.now();save('dietai_plan',p);buzz(8);renderAll();accountTouch();
+toast(p.more?L('More protein from the next plate.','अगली थाली से ज़्यादा प्रोटीन।'):L('Back to the usual plates.','पहले जैसी थालियाँ।'));
 };
 $('wipeBtn').onclick=function(){
-  if(!confirm(L('Erase your plan, plates and logs from this phone? A paid week stays, because it is tied to your payment ID.','इस फ़ोन से आपका प्लान, थालियाँ और लॉग मिटा दें? ख़रीदा हुआ पैक रहेगा, क्योंकि वह आपके Payment ID से जुड़ा है।')))return;
-  try{Object.keys(localStorage).forEach(function(k){if(/^dietai_/.test(k)&&!/^dietai_(unlock|premium|pay_on|pending_order|ev_|src)/.test(k))localStorage.removeItem(k);});}catch(e){}
-  location.href=location.pathname;
+if(!confirm(L('Erase your plan, plates and logs from this phone? A paid week stays, because it is tied to your payment ID.','इस फ़ोन से आपका प्लान, थालियाँ और लॉग मिटा दें? ख़रीदा हुआ पैक रहेगा, क्योंकि वह आपके Payment ID से जुड़ा है।')))return;
+try{Object.keys(localStorage).forEach(function(k){if(/^dietai_/.test(k)&&!/^dietai_(unlock|premium|pay_on|pending_order|ev_|src)/.test(k))localStorage.removeItem(k);});}catch(e){}
+location.href=location.pathname;
 };
-/* a link that carries the plan to another phone; it sits after the #, which browsers never send to a server */
 function packPlan(){var p=lastPlan;return {h:p.home,d:p.diet,r:p.rule,v:p.vd,g:p.goal,t:p.target,p:p.pusual||p.protein,o:p.more?1:0,w:p.water,m:p.pmin,x:p.pmore,k:Object.keys(kit).map(function(s){return [s,kit[s].d,kit[s].i,kit[s].c];})};}
 function unpackPlan(o){
-  if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1000&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
-  lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||0,pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
-  (o.k||[]).forEach(function(k){if(F.STATES[k[0]]&&!kit[k[0]])kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowp]$/.test(k[3])?k[3]:'y'};});
-  if(lastPlan.more)lastPlan.protein=lastPlan.pmore;
-  save('dietai_plan',lastPlan);save('dietai_kitchens',kit);form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=lastPlan.vd.slice();form.goal=lastPlan.goal;return true;
+if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1000&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
+lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||0,pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
+(o.k||[]).forEach(function(k){if(F.STATES[k[0]]&&!kit[k[0]])kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowpk]$/.test(k[3])?k[3]:'y'};});
+if(lastPlan.more)lastPlan.protein=lastPlan.pmore;
+save('dietai_plan',lastPlan);save('dietai_kitchens',kit);form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=lastPlan.vd.slice();form.goal=lastPlan.goal;return true;
 }
 function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function unb64(s){return decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));}
 $('moveBtn').onclick=function(){
-  var url='https://dietai.in'+(LANG==='hi'?'/hi/':'/')+'#plan='+b64(JSON.stringify(packPlan())),t=L('My Diet AI plan. Open this on my other phone: ','मेरा Diet AI प्लान। इसे मेरे दूसरे फ़ोन पर खोलें: ')+url;
-  if(navigator.share){navigator.share({text:t}).catch(function(){});return;}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast(L('Link copied.','लिंक कॉपी हो गया।'));},function(){prompt('',url);});return;}
-  prompt('',url);
+var url='https://dietai.in'+(LANG==='hi'?'/hi/':'/')+'#plan='+b64(JSON.stringify(packPlan())),t=L('My Diet AI plan. Open this on my other phone: ','मेरा Diet AI प्लान। इसे मेरे दूसरे फ़ोन पर खोलें: ')+url;
+if(navigator.share){navigator.share({text:t}).catch(function(){});return;}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast(L('Link copied.','लिंक कॉपी हो गया।'));},function(){prompt('',url);});return;}
+prompt('',url);
 };
 (function(){
-  var m=/^#plan=([A-Za-z0-9_-]{20,6000})$/.exec(location.hash);if(!m)return;
-  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-  var o=null;try{o=JSON.parse(unb64(m[1]));}catch(e){}
-  if(lastPlan&&!confirm(L('Replace the plan on this phone with the one in the link?','इस फ़ोन के प्लान की जगह लिंक वाला प्लान रखें?')))return;
-  if(!unpackPlan(o))toast(L("That link didn't open. Copy it again from your other phone.",'लिंक नहीं खुला। दूसरे फ़ोन से फिर कॉपी कीजिए।'));
+var m=/^#plan=([A-Za-z0-9_-]{20,6000})$/.exec(location.hash);if(!m)return;
+try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+var o=null;try{o=JSON.parse(unb64(m[1]));}catch(e){}
+if(lastPlan&&!confirm(L('Replace the plan on this phone with the one in the link?','इस फ़ोन के प्लान की जगह लिंक वाला प्लान रखें?')))return;
+if(!unpackPlan(o))toast(L("That link didn't open. Copy it again from your other phone.",'लिंक नहीं खुला। दूसरे फ़ोन से फिर कॉपी कीजिए।'));
 })();
 
-/* ---------- the steel plate ----------
-   Draws exactly what is on the plate, from the same rounded amounts the text gives: one and a
-   half roti is one round and one half round. Colour on the page comes from the food only. */
-var FOODCOL={t:['#EBCB92','#C99A55'],b:['#A9764A','#744A2A'],y:['#FFD35C','#E0A016'],g:['#79B356','#3F7A34'],r:['#CF5A3C','#93301F'],o:['#F3A24B','#CB6A1C'],w:['#FFFFFF','#E7E2D5'],p:['#8D5A83','#57304F']};
+var FOODCOL={t:['#EBCB92','#C99A55'],b:['#A9764A','#744A2A'],y:['#FFD35C','#E0A016'],g:['#79B356','#3F7A34'],r:['#CF5A3C','#93301F'],o:['#F3A24B','#CB6A1C'],w:['#FFFFFF','#E7E2D5'],p:['#8D5A83','#57304F'],k:['#E6BFA8','#BF8A70']};
 var KIND={};
 'roti paratha missiroti bajraroti bhakri makkiroti mandua panparatha tofparatha alooparatha kelaparatha sattuparatha thepla dudhithepla khakhra kulcha khura appam dosa setdosa adai pesarattu neerdosa akkiroti chilka cgchila besanchilla moongchilla thalipeeth dibba sarvapindi chakuli dhuska khambir luchi methiparatha gobhiparatha girda gahatparatha ghavan amboli angakar pathiri ragirotti kutturoti rajgiraroti'.split(' ').forEach(function(k){KIND[k]='disc';});
 'mudde litti baati bafla siddu dalpitha idli puttu idiyappam putharo paba sangati chhangban awan elaada'.split(' ').forEach(function(k){KIND[k]='ball';});
 'dhokla handvo khandvi bafauri kothimbir paniyaram vegmomo panmomo chmomo muthiya fara kebab chikki chhenapoda eggb toast pavroti patra tilpitha'.split(' ').forEach(function(k){KIND[k]='piece';});
 'pohaplate indoripoha chirer upma jhalmuri makhanak churamatar vagharelirotli samakupma'.split(' ').forEach(function(k){KIND[k]='mound';});
-'skyu thukpa chthukpa daliamilk daliaveg oatsmilk oatssoy redporridge'.split(' ').forEach(function(k){KIND[k]='big';});
+'kanji pantabhaat skyu thukpa chthukpa daliamilk daliaveg oatsmilk oatssoy redporridge'.split(' ').forEach(function(k){KIND[k]='big';});
 'chaas lassi nimbupani solkadhi doodh soydoodh sattudrink koozh kahwa raab ragijava nunchai'.split(' ').forEach(function(k){KIND[k]='glass';});
 'bananaf steamban fruitf'.split(' ').forEach(function(k){KIND[k]='fruit';});
-'almond rchanag peanutsg'.split(' ').forEach(function(k){KIND[k]='nut';});
+'almond rchanag peanutsg apricotd'.split(' ').forEach(function(k){KIND[k]='nut';});
 'chutney greenchutney ghee1 gur'.split(' ').forEach(function(k){KIND[k]='dab';});
 KIND.kachumber='salad';KIND.papad='papad';KIND.chtikka=KIND.fishfry=KIND.fishgrill='chunk';KIND.soyachunks=KIND.paneerg=KIND.tofug='cubes';KIND.mishtidoi='kat';
 function kindOf(x){var P=x.c.P;return KIND[P.id]||(P.u==='katori'&&P.grain?'mound':P.u==='egg'?(P.id==='eggomelette'||P.id==='eggbhurji'?'mound':'kat'):'kat');}
 function r1(n){return Math.round(n*10)/10;}
 function dots(cx,cy,r,n,size,col,seed){var o='',s=seed||7;for(var i=0;i<n;i++){var a=i*2.39996+s,d=Math.sqrt((i+.5)/n)*r*(.9+.1*Math.sin(i*7+s));o+='<circle cx="'+r1(cx+Math.cos(a)*d)+'" cy="'+r1(cy+Math.sin(a)*d*.94)+'" r="'+size+'"/>';}return '<g fill="'+col+'">'+o+'</g>';}
 function katori(x,y,r,c,k,q){
-  var f=FOODCOL[c.P.col]||FOODCOL.y,ri=r*.8,id=c.P.id,o='<circle cx="'+x+'" cy="'+(y+3)+'" r="'+r+'" fill="#7F8B93" opacity=".35"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#gRim)"/><circle cx="'+x+'" cy="'+y+'" r="'+r1(r*.88)+'" fill="#8E9AA2"/>';
-  o+='<circle cx="'+x+'" cy="'+y+'" r="'+r1(ri)+'" fill="'+f[1]+'"/><circle cx="'+r1(x-ri*.07)+'" cy="'+r1(y-ri*.09)+'" r="'+r1(ri*.9)+'" fill="'+f[0]+'"/>';
-  if(k==='egg'){var n=Math.min(4,Math.round(q));for(var i=0;i<n;i++){var ex=x+(n>1?(i%2?1:-1)*ri*.36:0),ey=y+(n>2?(i<2?-1:1)*ri*.36:0);o+='<ellipse cx="'+r1(ex)+'" cy="'+r1(ey)+'" rx="'+r1(ri*.36)+'" ry="'+r1(ri*.28)+'" fill="#FFFDF6"/><circle cx="'+r1(ex)+'" cy="'+r1(ey)+'" r="'+r1(ri*.15)+'" fill="#F5B301"/>';}return o;}
-  if(/paneer|tofu|chaman|chhanar|bhurji/.test(id))o+=cubes(x,y,ri*.62,6,'#FFFDF3','#E9DFC4');
-  else if(/^(ch|mut|kori)/.test(id)&&c.P.u==='g')o+=chunks(x,y,ri*.58,5,'#B4633A','#8A4525');
-  else if(/^(fish|tenga|doimaach|ngatok)/.test(id))o+=chunks(x,y,ri*.5,3,'#F0D9BE','#C9A27A',1);
-  else if(/^(prawncurry|chingri)$/.test(id))o+=chunks(x,y,ri*.55,5,'#F7B79C','#E07F5C');
-  else if(/rajma/.test(id))o+=dots(x,y,ri*.7,15,3.6,'#6E2418',11);
-  else if(/chole|chana|kadala|ghugni|lobia|usal|payar|madra|sundal|cholia|misal|gathi|ros|churkani|ooti|sprout/.test(id))o+=dots(x,y,ri*.7,16,3.3,shade(f[1]),17);
-  else if(/dahi|raita|curd|yakhni/.test(id))o+='<path d="M'+r1(x-ri*.5)+' '+y+'q'+r1(ri*.25)+' '+r1(-ri*.3)+' '+r1(ri*.5)+' 0t'+r1(ri*.5)+' 0" fill="none" stroke="#DAD4C4" stroke-width="3" stroke-linecap="round"/>'+(id==='raita'?dots(x,y,ri*.6,6,2.6,'#79B356',5):'');
-  else if(f===FOODCOL.g)o+=dots(x,y,ri*.72,14,3,'#2F6429',23)+dots(x,y,ri*.6,5,2.4,'#F6C65B',29);
-  else o+=dots(x,y,ri*.6,4,2.6,'#C2410C',3)+dots(x,y,ri*.66,5,2.2,'#3F7A34',31);
-  return o+'<path d="M'+r1(x-r*.7)+' '+r1(y-r*.62)+'A'+r1(r*.94)+' '+r1(r*.94)+' 0 0 1 '+r1(x+r*.12)+' '+r1(y-r*.92)+'" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>';
+var f=FOODCOL[c.P.col]||FOODCOL.y,ri=r*.8,id=c.P.id,o='<circle cx="'+x+'" cy="'+(y+3)+'" r="'+r+'" fill="#7F8B93" opacity=".35"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#gRim)"/><circle cx="'+x+'" cy="'+y+'" r="'+r1(r*.88)+'" fill="#8E9AA2"/>';
+o+='<circle cx="'+x+'" cy="'+y+'" r="'+r1(ri)+'" fill="'+f[1]+'"/><circle cx="'+r1(x-ri*.07)+'" cy="'+r1(y-ri*.09)+'" r="'+r1(ri*.9)+'" fill="'+f[0]+'"/>';
+if(k==='egg'){var n=Math.min(4,Math.round(q));for(var i=0;i<n;i++){var ex=x+(n>1?(i%2?1:-1)*ri*.36:0),ey=y+(n>2?(i<2?-1:1)*ri*.36:0);o+='<ellipse cx="'+r1(ex)+'" cy="'+r1(ey)+'" rx="'+r1(ri*.36)+'" ry="'+r1(ri*.28)+'" fill="#FFFDF6"/><circle cx="'+r1(ex)+'" cy="'+r1(ey)+'" r="'+r1(ri*.15)+'" fill="#F5B301"/>';}return o;}
+if(/paneer|tofu|chaman|chhanar|bhurji/.test(id))o+=cubes(x,y,ri*.62,6,'#FFFDF3','#E9DFC4');
+else if(/^(ch|mut|kori)/.test(id)&&c.P.u==='g')o+=chunks(x,y,ri*.58,5,'#B4633A','#8A4525');
+else if(/^(fish|tenga|doimaach|ngatok)/.test(id))o+=chunks(x,y,ri*.5,3,'#F0D9BE','#C9A27A',1);
+else if(/^(prawncurry|chingri)$/.test(id))o+=chunks(x,y,ri*.55,5,'#F7B79C','#E07F5C');
+else if(/rajma/.test(id))o+=dots(x,y,ri*.7,15,3.6,'#6E2418',11);
+else if(/chole|chana|kadala|ghugni|lobia|usal|payar|madra|sundal|cholia|misal|gathi|ros|churkani|ooti|sprout/.test(id))o+=dots(x,y,ri*.7,16,3.3,shade(f[1]),17);
+else if(/dahi|raita|curd|yakhni/.test(id))o+='<path d="M'+r1(x-ri*.5)+' '+y+'q'+r1(ri*.25)+' '+r1(-ri*.3)+' '+r1(ri*.5)+' 0t'+r1(ri*.5)+' 0" fill="none" stroke="#DAD4C4" stroke-width="3" stroke-linecap="round"/>'+(id==='raita'?dots(x,y,ri*.6,6,2.6,'#79B356',5):'');
+else if(/^(kanji|pantabhaat|pakhala|boreb)/.test(id))o+='';
+else if(f===FOODCOL.g)o+=dots(x,y,ri*.72,14,3,'#2F6429',23)+dots(x,y,ri*.6,5,2.4,'#F6C65B',29);
+else o+=dots(x,y,ri*.6,4,2.6,'#C2410C',3)+dots(x,y,ri*.66,5,2.2,'#3F7A34',31);
+return o+'<path d="M'+r1(x-r*.7)+' '+r1(y-r*.62)+'A'+r1(r*.94)+' '+r1(r*.94)+' 0 0 1 '+r1(x+r*.12)+' '+r1(y-r*.92)+'" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>';
 }
 function shade(h){var n=parseInt(h.slice(1),16),f=.72;return '#'+[n>>16,n>>8&255,n&255].map(function(v){return ('0'+Math.round(v*f).toString(16)).slice(-2);}).join('');}
 function cubes(x,y,r,n,a,b){var o='',P=[[-.55,-.4],[.1,-.55],[.6,-.1],[-.2,.1],[.35,.45],[-.6,.45],[0,.75],[.75,.55]];for(var i=0;i<Math.min(n,8);i++){var cx=x+P[i][0]*r,cy=y+P[i][1]*r;o+='<rect x="'+r1(cx-6)+'" y="'+r1(cy-5)+'" width="13" height="11" rx="2.5" fill="'+b+'"/><rect x="'+r1(cx-6)+'" y="'+r1(cy-6)+'" width="13" height="10" rx="2.5" fill="'+a+'"/>';}return o;}
 function chunks(x,y,r,n,a,b,flat){var o='',P=[[-.5,-.35],[.45,-.45],[0,.15],[-.55,.5],[.55,.45]];for(var i=0;i<n;i++){var cx=x+P[i][0]*r,cy=y+P[i][1]*r;o+='<ellipse cx="'+r1(cx)+'" cy="'+r1(cy+1.5)+'" rx="'+(flat?13:9.5)+'" ry="'+(flat?7.5:7.5)+'" fill="'+b+'" transform="rotate('+(i*37%60-30)+' '+r1(cx)+' '+r1(cy)+')"/><ellipse cx="'+r1(cx)+'" cy="'+r1(cy)+'" rx="'+(flat?12.5:9)+'" ry="'+(flat?6.6:6.6)+'" fill="'+a+'" transform="rotate('+(i*37%60-30)+' '+r1(cx)+' '+r1(cy)+')"/>';}return o;}
 function disc(x,y,r,c,half){
-  var f=FOODCOL[c.P.col]||FOODCOL.t,big=/dosa|pesarattu|adai/.test(c.P.id),o;
-  if(half)o='<path d="M'+(x-r)+' '+y+'a'+r+' '+r+' 0 0 0 '+(2*r)+' 0z" fill="'+f[1]+'"/><path d="M'+(x-r+2)+' '+(y)+'a'+(r-2)+' '+(r-2.5)+' 0 0 0 '+(2*r-4)+' 0z" fill="'+f[0]+'"/>'+spots(x,y+r*.42,r*.5,5,f[1]);
-  else o='<circle cx="'+x+'" cy="'+(y+2)+'" r="'+r+'" fill="'+f[1]+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r-1)+'" fill="'+f[0]+'"/>'+(big?'<circle cx="'+x+'" cy="'+y+'" r="'+r1(r*.62)+'" fill="none" stroke="'+f[1]+'" stroke-width="1.6" opacity=".6"/><circle cx="'+x+'" cy="'+y+'" r="'+r1(r*.34)+'" fill="none" stroke="'+f[1]+'" stroke-width="1.6" opacity=".6"/>':spots(x,y,r*.7,9,f[1]));
-  return o;
+var f=FOODCOL[c.P.col]||FOODCOL.t,big=/dosa|pesarattu|adai/.test(c.P.id),o;
+if(half)o='<path d="M'+(x-r)+' '+y+'a'+r+' '+r+' 0 0 0 '+(2*r)+' 0z" fill="'+f[1]+'"/><path d="M'+(x-r+2)+' '+(y)+'a'+(r-2)+' '+(r-2.5)+' 0 0 0 '+(2*r-4)+' 0z" fill="'+f[0]+'"/>'+spots(x,y+r*.42,r*.5,5,f[1]);
+else o='<circle cx="'+x+'" cy="'+(y+2)+'" r="'+r+'" fill="'+f[1]+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r-1)+'" fill="'+f[0]+'"/>'+(big?'<circle cx="'+x+'" cy="'+y+'" r="'+r1(r*.62)+'" fill="none" stroke="'+f[1]+'" stroke-width="1.6" opacity=".6"/><circle cx="'+x+'" cy="'+y+'" r="'+r1(r*.34)+'" fill="none" stroke="'+f[1]+'" stroke-width="1.6" opacity=".6"/>':spots(x,y,r*.7,9,f[1]));
+return o;
 }
 function spots(x,y,r,n,col){return '<g opacity=".55">'+dots(x,y,r,n,3.4,col,13)+'</g>';}
-/* Lays the parts out on the plate and returns the SVG. */
 function plateSVG(ps,o){
-  o=o||{};var K=[],G=[],B='',out='',glass='',sal='',dab=0;
-  ps.forEach(function(x){var k=kindOf(x);(k==='kat'||k==='big'?K:G).push({x:x,k:k});});
-  var n=K.length,big=K.some(function(z){return z.k==='big';}),pos=n===1?[[180,big?168:114]]:n===2?[[118,116],[242,116]]:n===3?[[88,152],[180,96],[272,152]]:[[86,166],[142,100],[218,100],[274,166]];
-  var base=n>=3?254:n?246:182;
-  K.forEach(function(z,i){var q=z.x.q,u=z.x.c.P.u,r=z.k==='big'?96:u==='g'?58+Math.min(8,(q-100)/14):u==='egg'?58:46+Math.min(3,q)*11;r=Math.min(r,n>=4?47:n===3?52:n===2?60:z.k==='big'?98:70);
-    var p=pos[Math.min(i,pos.length-1)];
-    if(z.k==='big')out+=katori(p[0],p[1],r,z.x.c,'',q)+(/thukpa/.test(z.x.c.id)?'<g fill="none" stroke="#FFF3D6" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M130 160q25-22 50 0t48-4M126 182q28 22 54 2t52 6M140 202q24-14 46 2t38-6"/></g>'+cubes(182,150,34,4,'#79B356','#3F7A34'):dots(p[0],p[1],r*.55,16,4,'#fff',9));
-    else out+=katori(p[0],p[1],r1(r),z.x.c,u==='egg'?'egg':'',q);});
-  /* grains and pieces share the front of the plate */
-  var main=G.filter(function(z){return /disc|ball|piece|mound|chunk/.test(z.k);}),m=main.length,xs=m===1?[180]:m===2?[122,240]:[96,180,264];
-  main.forEach(function(z,i){
-    var c=z.x.c,q=z.x.q,cx=xs[Math.min(i,2)],cy=base,f=FOODCOL[c.P.col]||FOODCOL.t,j;
-    if(big)cy=286;
-    if(z.k==='mound'){var rx=(m>1?34:44)+Math.min(q,3)*(m>1?12:17),ry=rx*.6;if(big){rx*=.7;ry*=.7;}
-      out+='<ellipse cx="'+cx+'" cy="'+r1(cy+4)+'" rx="'+r1(rx)+'" ry="'+r1(ry)+'" fill="'+f[1]+'"/><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+r1(rx-1)+'" ry="'+r1(ry-1)+'" fill="'+f[0]+'"/><g opacity=".7">'+dots(cx,cy,ry*.95,22,2.2,f===FOODCOL.w?'#D9D2BF':f[1],19)+'</g>'+(f===FOODCOL.w?'':dots(cx,cy,ry*.7,6,2.6,'#3F7A34',37));}
-    else if(z.k==='disc'){var R=/dosa|pesarattu|adai|akki/.test(c.P.id)?58:/luchi|khakhra|chilla|cgchila|chakuli|dhuska/.test(c.P.id)?42:50,full=Math.floor(q+.01),half=q-full>.2;if(m>1)R*=.82;if(big)R*=.62;if(n>=3)R*=.86;
-      var cnt=Math.min(4,full),tot=cnt+(half?1:0),gap=tot>3?26:tot>1?34:0,x0=cx-(tot-1)*gap/2;
-      for(j=0;j<cnt;j++)out+=disc(r1(x0+j*gap),r1(cy-(j%2?3:0)),r1(R),c);
-      if(half)out+=disc(r1(x0+cnt*gap+(cnt?6:0)),r1(cy-R*.2),r1(R),c,1);
-      if(full>4)out+='<text x="'+cx+'" y="'+r1(cy+6)+'" text-anchor="middle" class="pl-n">×'+full+'</text>';}
-    else if(z.k==='ball'){var nB=Math.min(6,Math.ceil(q-.01)),frac=q-Math.floor(q+.01)>.2,col=f,rr=/mudde/.test(c.P.id)?44:/litti|baati|bafla|siddu/.test(c.P.id)?33:30,step=rr*(nB>3?1.25:1.7),xx=cx-(Math.min(nB,3)-1)*step/2;if(big)rr*=.7;
-      for(j=0;j<nB;j++){var bx=xx+(j%3)*step,by=cy+(nB>3?(j<3?-20:22):0),r0=frac&&j===nB-1?rr*.72:rr;out+='<ellipse cx="'+r1(bx)+'" cy="'+r1(by+4)+'" rx="'+r1(r0)+'" ry="'+r1(r0*.76)+'" fill="'+col[1]+'"/><ellipse cx="'+r1(bx)+'" cy="'+r1(by)+'" rx="'+r1(r0-1)+'" ry="'+r1(r0*.72)+'" fill="'+col[0]+'"/><ellipse cx="'+r1(bx-r0*.25)+'" cy="'+r1(by-r0*.25)+'" rx="'+r1(r0*.34)+'" ry="'+r1(r0*.18)+'" fill="#fff" opacity=".45"/>';}}
-    else if(z.k==='piece'){var np=Math.min(10,Math.round(q)),per=np>6?5:np>4?3:np,w=c.P.id==='toast'||c.P.id==='pavroti'?46:c.P.id==='eggb'?36:34,g2=w+6,rowsN=Math.ceil(np/per);
-      for(j=0;j<np;j++){var rw=Math.floor(j/per),inRow=Math.min(per,np-rw*per),px=cx-(inRow-1)*g2/2+(j%per)*g2,py=cy+(rw-(rowsN-1)/2)*(w*.92);
-        if(c.P.id==='eggb')out+='<ellipse cx="'+r1(px)+'" cy="'+r1(py+2)+'" rx="17" ry="13" fill="#DDD7C8"/><ellipse cx="'+r1(px)+'" cy="'+r1(py)+'" rx="16.5" ry="12.5" fill="#fff"/><circle cx="'+r1(px)+'" cy="'+r1(py)+'" r="6.5" fill="#F5B301"/>';
-        else if(/momo/.test(c.P.id))out+='<path d="M'+r1(px-16)+' '+r1(py+8)+'q0-22 16-24q16 2 16 24q-16 9-32 0z" fill="#EDE6D8"/><path d="M'+r1(px-15)+' '+r1(py+6)+'q1-19 15-21q14 2 15 21q-15 7-30 0z" fill="#FFFDF7"/><path d="M'+r1(px-7)+' '+r1(py-2)+'q7-11 7-12q0 1 7 12M'+r1(px)+' '+r1(py-13)+'v13" fill="none" stroke="#D9D0BC" stroke-width="1.6"/>';
-        else out+='<rect x="'+r1(px-w/2)+'" y="'+r1(py-w*.38+3)+'" width="'+w+'" height="'+r1(w*.76)+'" rx="7" fill="'+f[1]+'"/><rect x="'+r1(px-w/2)+'" y="'+r1(py-w*.38)+'" width="'+w+'" height="'+r1(w*.76)+'" rx="7" fill="'+f[0]+'"/><circle cx="'+r1(px+5)+'" cy="'+r1(py-3)+'" r="2" fill="#3F7A34"/><circle cx="'+r1(px-6)+'" cy="'+r1(py+4)+'" r="1.8" fill="#3F7A34"/>';}}
-    else if(z.k==='chunk')out+='<g transform="translate('+(cx-180)+' 0)">'+chunks(180,cy,52,5,/fish/.test(c.P.id)?'#E9B87C':'#D9703A',/fish/.test(c.P.id)?'#B9813F':'#A2461C',/fish/.test(c.P.id))+'</g>';
-  });
-  /* the small things at the edge */
-  var edge=[[268,248],[92,250],[262,282],[104,284]],e=m>1||n>=3?[[284,214],[76,214],[232,292],[128,292]]:edge,ei=0;
-  if(big)e=[[284,256],[76,256],[232,300],[128,300]];
-  G.forEach(function(z){
-    var c=z.x.c,q=z.x.q,f=FOODCOL[c.P.col]||FOODCOL.t,p;
-    if(/disc|ball|piece|mound|chunk/.test(z.k))return;
-    if(z.k==='glass'){glass+='<g class="gl"><path d="M300 262h50l-6 74h-38z" fill="url(#gRim)"/><path d="M344 336l6-74" stroke="#8E9AA2" stroke-width="1.5"/><ellipse cx="325" cy="262" rx="25" ry="8" fill="#8E9AA2"/><ellipse cx="325" cy="263" rx="22" ry="6.2" fill="'+f[0]+'"/>'+(q>1.2?'<text x="325" y="308" text-anchor="middle" class="pl-n">×'+F.num(q)+'</text>':'')+'</g>';return;}
-    p=!K.length&&!m?[180,182]:e[Math.min(ei++,3)];
-    if(z.k==='salad')out+='<g><circle cx="'+(p[0]-9)+'" cy="'+(p[1]-6)+'" r="11" fill="#5E9A45"/><circle cx="'+(p[0]-9)+'" cy="'+(p[1]-6)+'" r="9" fill="#E3F0C4"/><circle cx="'+(p[0]+9)+'" cy="'+(p[1]-3)+'" r="10" fill="#C8412B"/><circle cx="'+(p[0]+9)+'" cy="'+(p[1]-3)+'" r="7" fill="#E8705A"/><circle cx="'+(p[0]-1)+'" cy="'+(p[1]+10)+'" r="10" fill="#5E9A45"/><circle cx="'+(p[0]-1)+'" cy="'+(p[1]+10)+'" r="8" fill="#E3F0C4"/></g>';
-    else if(z.k==='papad')out+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="27" ry="24" fill="#E8C061"/><ellipse cx="'+p[0]+'" cy="'+(p[1]-1)+'" rx="25" ry="22" fill="#F8DE94"/>'+dots(p[0],p[1],17,8,1.6,'#B98A2B',43);
-    else if(z.k==='dab')out+='<path d="M'+(p[0]-15)+' '+(p[1]+3)+'q2-15 16-14q15 1 14 13q-3 11-16 10q-13 0-14-9z" fill="'+f[1]+'"/><path d="M'+(p[0]-12)+' '+(p[1]+1)+'q2-11 13-11q11 1 11 10q-3 8-13 7q-10 0-11-6z" fill="'+f[0]+'"/>';
-    else if(z.k==='fruit'){var alone=!K.length&&!m,s=alone?1.5:1,cntF=Math.min(3,Math.ceil(q-.01));for(var t=0;t<cntF;t++){var fx=p[0]+(alone?(t-(cntF-1)/2)*70-(G.length>1&&!glass?26:0):t*14);out+=/ban/.test(c.P.id)?'<path transform="translate('+fx+' '+p[1]+') scale('+s+')" d="M-26 -12q8 26 38 22q9-2 13-9q-22 5-38-17q-5-5-13 4z" fill="#F4C430" stroke="#C79A12" stroke-width="2" stroke-linejoin="round"/>':'<g transform="translate('+fx+' '+p[1]+') scale('+s+')"><circle r="18" fill="#B4341F"/><circle cx="-1.5" cy="-1.5" r="16.5" fill="#DB5038"/><path d="M0-16q1-9 8-11" stroke="#6B4423" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M4-21q9-7 14 0q-7 5-14 0z" fill="#4E8F3A"/></g>';}}
-    else if(z.k==='nut')out+=dots(p[0]+(!K.length&&!m&&G.length>1?52:0),p[1]+(!K.length&&!m&&G.length>1?16:0),!K.length&&!m?(G.length>1?24:40):19,Math.min(24,Math.max(6,Math.round(q/(c.P.u==='g'?2:1)))),c.P.id==='almond'?5:4,c.P.id==='almond'?'#9A5B2E':'#DDB06A',9);
-    else if(z.k==='cubes')out+=cubes(p[0],p[1],24,c.P.id==='soyachunks'?6:5,c.P.id==='soyachunks'?'#B98B56':'#FFFDF3',c.P.id==='soyachunks'?'#8A6238':'#E3D8BC');
-  });
-  if(!K.length){var one=main.length<2;out='<g transform="translate(180 182) scale('+(one?1.42:1.12)+') translate(-180 -182)">'+out+'</g>';}
-  var cls='plate'+(o.eaten?' eaten':'')+(o.cls?' '+o.cls:'');
-  return '<svg class="'+cls+'" viewBox="0 0 360 360" role="img" aria-label="'+esc(o.label||'')+'"><ellipse cx="180" cy="338" rx="140" ry="12" fill="#22262A" opacity=".08"/><circle cx="180" cy="180" r="170" fill="url(#gRim)"/><circle cx="180" cy="180" r="169" fill="none" stroke="#8E9AA2" stroke-width="1" opacity=".6"/><circle cx="180" cy="180" r="153" fill="url(#gSteel)"/><circle cx="180" cy="180" r="153" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><circle cx="180" cy="180" r="149" fill="none" stroke="#8E9AA2" stroke-width="1" opacity=".5"/><path class="shine" d="M70 110A140 140 0 0 1 150 45" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/><g class="food">'+out+'</g>'+(glass?'<g class="food">'+glass+'</g>':'')+'</svg>';
+o=o||{};var K=[],G=[],B='',out='',glass='',sal='',dab=0;
+ps.forEach(function(x){var k=kindOf(x);(k==='kat'||k==='big'?K:G).push({x:x,k:k});});
+var n=K.length,big=K.some(function(z){return z.k==='big';}),pos=n===1?[[180,big?168:114]]:n===2?[[118,116],[242,116]]:n===3?[[88,152],[180,96],[272,152]]:[[86,166],[142,100],[218,100],[274,166]];
+var base=n>=3?254:n?246:182;
+K.forEach(function(z,i){var q=z.x.q,u=z.x.c.P.u,r=z.k==='big'?96:u==='g'?58+Math.min(8,(q-100)/14):u==='egg'?58:46+Math.min(3,q)*11;r=Math.min(r,n>=4?47:n===3?52:n===2?60:z.k==='big'?98:70);
+var p=pos[Math.min(i,pos.length-1)];
+if(z.k==='big')out+=katori(p[0],p[1],r,z.x.c,'',q)+(/thukpa/.test(z.x.c.id)?'<g fill="none" stroke="#FFF3D6" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M130 160q25-22 50 0t48-4M126 182q28 22 54 2t52 6M140 202q24-14 46 2t38-6"/></g>'+cubes(182,150,34,4,'#79B356','#3F7A34'):dots(p[0],p[1],r*.55,16,4,/kanji/.test(z.x.c.id)?'#FFF6EE':/panta/.test(z.x.c.id)?'#DDD6C4':'#fff',9));
+else out+=katori(p[0],p[1],r1(r),z.x.c,u==='egg'?'egg':'',q);});
+var main=G.filter(function(z){return /disc|ball|piece|mound|chunk/.test(z.k);}),m=main.length,xs=m===1?[180]:m===2?[122,240]:[96,180,264];
+main.forEach(function(z,i){
+var c=z.x.c,q=z.x.q,cx=xs[Math.min(i,2)],cy=base,f=FOODCOL[c.P.col]||FOODCOL.t,j;
+if(big)cy=286;
+if(z.k==='mound'){var rx=(m>1?34:44)+Math.min(q,3)*(m>1?12:17),ry=rx*.6;if(big){rx*=.7;ry*=.7;}
+out+='<ellipse cx="'+cx+'" cy="'+r1(cy+4)+'" rx="'+r1(rx)+'" ry="'+r1(ry)+'" fill="'+f[1]+'"/><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+r1(rx-1)+'" ry="'+r1(ry-1)+'" fill="'+f[0]+'"/><g opacity=".7">'+dots(cx,cy,ry*.95,22,2.2,f===FOODCOL.w?'#D9D2BF':f[1],19)+'</g>'+(f===FOODCOL.w||f===FOODCOL.k?'':dots(cx,cy,ry*.7,6,2.6,'#3F7A34',37));}
+else if(z.k==='disc'){var R=/dosa|pesarattu|adai|akki/.test(c.P.id)?58:/luchi|khakhra|chilla|cgchila|chakuli|dhuska/.test(c.P.id)?42:50,full=Math.floor(q+.01),half=q-full>.2;if(m>1)R*=.82;if(big)R*=.62;if(n>=3)R*=.86;
+var cnt=Math.min(4,full),tot=cnt+(half?1:0),gap=tot>3?26:tot>1?34:0,x0=cx-(tot-1)*gap/2;
+for(j=0;j<cnt;j++)out+=disc(r1(x0+j*gap),r1(cy-(j%2?3:0)),r1(R),c);
+if(half)out+=disc(r1(x0+cnt*gap+(cnt?6:0)),r1(cy-R*.2),r1(R),c,1);
+if(full>4)out+='<text x="'+cx+'" y="'+r1(cy+6)+'" text-anchor="middle" class="pl-n">×'+full+'</text>';}
+else if(z.k==='ball'){var nB=Math.min(6,Math.ceil(q-.01)),frac=q-Math.floor(q+.01)>.2,col=f,rr=/mudde/.test(c.P.id)?44:/litti|baati|bafla|siddu/.test(c.P.id)?33:30,step=rr*(nB>3?1.25:1.7),xx=cx-(Math.min(nB,3)-1)*step/2;if(big)rr*=.7;
+for(j=0;j<nB;j++){var bx=xx+(j%3)*step,by=cy+(nB>3?(j<3?-20:22):0),r0=frac&&j===nB-1?rr*.72:rr;out+='<ellipse cx="'+r1(bx)+'" cy="'+r1(by+4)+'" rx="'+r1(r0)+'" ry="'+r1(r0*.76)+'" fill="'+col[1]+'"/><ellipse cx="'+r1(bx)+'" cy="'+r1(by)+'" rx="'+r1(r0-1)+'" ry="'+r1(r0*.72)+'" fill="'+col[0]+'"/><ellipse cx="'+r1(bx-r0*.25)+'" cy="'+r1(by-r0*.25)+'" rx="'+r1(r0*.34)+'" ry="'+r1(r0*.18)+'" fill="#fff" opacity=".45"/>';}}
+else if(z.k==='piece'){var np=Math.min(10,Math.round(q)),per=np>6?5:np>4?3:np,w=c.P.id==='toast'||c.P.id==='pavroti'?46:c.P.id==='eggb'?36:34,g2=w+6,rowsN=Math.ceil(np/per);
+for(j=0;j<np;j++){var rw=Math.floor(j/per),inRow=Math.min(per,np-rw*per),px=cx-(inRow-1)*g2/2+(j%per)*g2,py=cy+(rw-(rowsN-1)/2)*(w*.92);
+if(c.P.id==='eggb')out+='<ellipse cx="'+r1(px)+'" cy="'+r1(py+2)+'" rx="17" ry="13" fill="#DDD7C8"/><ellipse cx="'+r1(px)+'" cy="'+r1(py)+'" rx="16.5" ry="12.5" fill="#fff"/><circle cx="'+r1(px)+'" cy="'+r1(py)+'" r="6.5" fill="#F5B301"/>';
+else if(/momo/.test(c.P.id))out+='<path d="M'+r1(px-16)+' '+r1(py+8)+'q0-22 16-24q16 2 16 24q-16 9-32 0z" fill="#EDE6D8"/><path d="M'+r1(px-15)+' '+r1(py+6)+'q1-19 15-21q14 2 15 21q-15 7-30 0z" fill="#FFFDF7"/><path d="M'+r1(px-7)+' '+r1(py-2)+'q7-11 7-12q0 1 7 12M'+r1(px)+' '+r1(py-13)+'v13" fill="none" stroke="#D9D0BC" stroke-width="1.6"/>';
+else out+='<rect x="'+r1(px-w/2)+'" y="'+r1(py-w*.38+3)+'" width="'+w+'" height="'+r1(w*.76)+'" rx="7" fill="'+f[1]+'"/><rect x="'+r1(px-w/2)+'" y="'+r1(py-w*.38)+'" width="'+w+'" height="'+r1(w*.76)+'" rx="7" fill="'+f[0]+'"/><circle cx="'+r1(px+5)+'" cy="'+r1(py-3)+'" r="2" fill="#3F7A34"/><circle cx="'+r1(px-6)+'" cy="'+r1(py+4)+'" r="1.8" fill="#3F7A34"/>';}}
+else if(z.k==='chunk')out+='<g transform="translate('+(cx-180)+' 0)">'+chunks(180,cy,52,5,/fish/.test(c.P.id)?'#E9B87C':'#D9703A',/fish/.test(c.P.id)?'#B9813F':'#A2461C',/fish/.test(c.P.id))+'</g>';
+});
+var edge=[[268,248],[92,250],[262,282],[104,284]],e=m>1||n>=3?[[284,214],[76,214],[232,292],[128,292]]:edge,ei=0;
+if(big)e=[[284,256],[76,256],[232,300],[128,300]];
+var nuts=G.filter(function(z){return z.k==='nut';}).length,nutI=0;
+G.forEach(function(z){
+var c=z.x.c,q=z.x.q,f=FOODCOL[c.P.col]||FOODCOL.t,p;
+if(/disc|ball|piece|mound|chunk/.test(z.k))return;
+if(z.k==='glass'){glass+='<g class="gl"><path d="M300 262h50l-6 74h-38z" fill="url(#gRim)"/><path d="M344 336l6-74" stroke="#8E9AA2" stroke-width="1.5"/><ellipse cx="325" cy="262" rx="25" ry="8" fill="#8E9AA2"/><ellipse cx="325" cy="263" rx="22" ry="6.2" fill="'+f[0]+'"/>'+(q>1.2?'<text x="325" y="308" text-anchor="middle" class="pl-n">×'+F.num(q)+'</text>':'')+'</g>';return;}
+p=!K.length&&!m?[180,182]:e[Math.min(ei++,3)];
+if(z.k==='salad')out+='<g><circle cx="'+(p[0]-9)+'" cy="'+(p[1]-6)+'" r="11" fill="#5E9A45"/><circle cx="'+(p[0]-9)+'" cy="'+(p[1]-6)+'" r="9" fill="#E3F0C4"/><circle cx="'+(p[0]+9)+'" cy="'+(p[1]-3)+'" r="10" fill="#C8412B"/><circle cx="'+(p[0]+9)+'" cy="'+(p[1]-3)+'" r="7" fill="#E8705A"/><circle cx="'+(p[0]-1)+'" cy="'+(p[1]+10)+'" r="10" fill="#5E9A45"/><circle cx="'+(p[0]-1)+'" cy="'+(p[1]+10)+'" r="8" fill="#E3F0C4"/></g>';
+else if(z.k==='papad')out+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="27" ry="24" fill="#E8C061"/><ellipse cx="'+p[0]+'" cy="'+(p[1]-1)+'" rx="25" ry="22" fill="#F8DE94"/>'+dots(p[0],p[1],17,8,1.6,'#B98A2B',43);
+else if(z.k==='dab')out+='<path d="M'+(p[0]-15)+' '+(p[1]+3)+'q2-15 16-14q15 1 14 13q-3 11-16 10q-13 0-14-9z" fill="'+f[1]+'"/><path d="M'+(p[0]-12)+' '+(p[1]+1)+'q2-11 13-11q11 1 11 10q-3 8-13 7q-10 0-11-6z" fill="'+f[0]+'"/>';
+else if(z.k==='fruit'){var alone=!K.length&&!m,s=alone?1.5:1,cntF=Math.min(3,Math.ceil(q-.01));for(var t=0;t<cntF;t++){var fx=p[0]+(alone?(t-(cntF-1)/2)*70-(G.length>1&&!glass?26:0):t*14);out+=/ban/.test(c.P.id)?'<path transform="translate('+fx+' '+p[1]+') scale('+s+')" d="M-26 -12q8 26 38 22q9-2 13-9q-22 5-38-17q-5-5-13 4z" fill="#F4C430" stroke="#C79A12" stroke-width="2" stroke-linejoin="round"/>':'<g transform="translate('+fx+' '+p[1]+') scale('+s+')"><circle r="18" fill="#B4341F"/><circle cx="-1.5" cy="-1.5" r="16.5" fill="#DB5038"/><path d="M0-16q1-9 8-11" stroke="#6B4423" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M4-21q9-7 14 0q-7 5-14 0z" fill="#4E8F3A"/></g>';}}
+else if(z.k==='nut')out+=dots(p[0]+(!K.length&&!m&&G.length>1?(nuts>1&&!nutI++?-46:52):0),p[1]+(!K.length&&!m&&G.length>1?(nuts>1?0:16):0),!K.length&&!m?(G.length>1?24:40):19,Math.min(24,Math.max(c.P.id==='apricotd'?1:6,Math.round(q/(c.P.u==='g'?2:1)))),c.P.id==='apricotd'?8:c.P.id==='almond'?5:4,c.P.id==='apricotd'?'#E08A2E':c.P.id==='almond'?'#9A5B2E':'#DDB06A',9);
+else if(z.k==='cubes')out+=cubes(p[0],p[1],24,c.P.id==='soyachunks'?6:5,c.P.id==='soyachunks'?'#B98B56':'#FFFDF3',c.P.id==='soyachunks'?'#8A6238':'#E3D8BC');
+});
+if(!K.length){var one=main.length<2;out='<g transform="translate(180 182) scale('+(one?1.42:1.12)+') translate(-180 -182)">'+out+'</g>';}
+var cls='plate'+(o.eaten?' eaten':'')+(o.cls?' '+o.cls:'');
+return '<svg class="'+cls+'" viewBox="0 0 360 360" role="img" aria-label="'+esc(o.label||'')+'"><ellipse cx="180" cy="338" rx="140" ry="12" fill="#22262A" opacity=".08"/><circle cx="180" cy="180" r="170" fill="url(#gRim)"/><circle cx="180" cy="180" r="169" fill="none" stroke="#8E9AA2" stroke-width="1" opacity=".6"/><circle cx="180" cy="180" r="153" fill="url(#gSteel)"/><circle cx="180" cy="180" r="153" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><circle cx="180" cy="180" r="149" fill="none" stroke="#8E9AA2" stroke-width="1" opacity=".5"/><path class="shine" d="M70 110A140 140 0 0 1 150 45" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/><g class="food">'+out+'</g>'+(glass?'<g class="food">'+glass+'</g>':'')+'</svg>';
 }
 
 var PAY_API='https://dietai-events.sudhanshuxg.workers.dev';
 var RZP_JS='https://checkout.razorpay.com/v1/checkout.js';
 var UNLOCK_KEY='dietai_unlock',PENDING_KEY='dietai_pending_order';
-var RECHECK_MS=7*864e5;            /* re-confirm a saved unlock with the server once a week */
+var RECHECK_MS=7*864e5;
 var TOKEN_FMT=/^v1\.pay_[A-Za-z0-9]{6,40}\.\d{9,11}\.[a-f0-9]{64}$/;
 var PAY_LABEL=L('Get the week for ₹99','₹99 में पूरा हफ़्ता पाएँ');
 function readUnlock(){try{var u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||'null');return u&&typeof u.t==='string'&&TOKEN_FMT.test(u.t)?u:null;}catch(e){return null;}}
-/* Bridge, until the Razorpay keys are on the Worker: the Worker answers "payments off", so
-   the button sends buyers to the old Razorpay payment page (as the site did before this
-   update) and its /?premium=unlocked return link still unlocks. The moment /api/health says
-   payments are configured, this browser remembers it (PAY_ON_KEY), the old flag stops
-   counting and everything below runs the verified flow — no second deploy needed. */
 var OLD_PAY_PAGE='https://pages.razorpay.com/dietai-premium';
 var LEGACY_KEY='dietai_premium',PAY_ON_KEY='dietai_pay_on';
 function payKnownOn(){try{return localStorage.getItem(PAY_ON_KEY)==='1';}catch(e){return false;}}
 function legacyUnlocked(){try{return !payKnownOn()&&localStorage.getItem(LEGACY_KEY)==='1';}catch(e){return false;}}
-/* Resolves true (keys are on), false (keys are missing) or null (couldn't tell). */
 function payHealth(){
-  return fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
-    var on=!!(d&&d.payments&&d.payments.configured);
-    if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
-    return on;
-  }).catch(function(){return payKnownOn()?true:null;});
+return fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+var on=!!(d&&d.payments&&d.payments.configured);
+if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
+return on;
+}).catch(function(){return payKnownOn()?true:null;});
 }
 function isPremium(){return !!readUnlock()||legacyUnlocked();}
 function unlockPayId(){var u=readUnlock();return u?u.t.split('.')[1]:null;}
@@ -1158,286 +1154,253 @@ function saveUnlock(token){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t
 function dropUnlock(){try{localStorage.removeItem(UNLOCK_KEY);}catch(e){}}
 function readPending(){try{var p=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');return p&&/^order_[A-Za-z0-9]{6,40}$/.test(p.id)?p:null;}catch(e){return null;}}
 function clearPending(){try{localStorage.removeItem(PENDING_KEY);}catch(e){}}
-/* The old flag unlocked from the URL alone. It stops counting once the keys are on. */
 if(payKnownOn()){try{localStorage.removeItem(LEGACY_KEY);}catch(e){}}
-
-/* POST JSON to the Worker. Resolves with the parsed body plus _status; rejects only on
-   a network failure or a 15-second timeout. */
 function payApi(path,body){
-  var ctl=window.AbortController?new AbortController():null,tm=null;
-  if(ctl)tm=setTimeout(function(){ctl.abort();},15000);
-  return fetch(PAY_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{}),cache:'no-store',signal:ctl?ctl.signal:undefined})
-    .then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(tm)clearTimeout(tm);d=d&&typeof d==='object'?d:{};d._status=r.status;return d;});},
-          function(e){if(tm)clearTimeout(tm);throw e;});
+var ctl=window.AbortController?new AbortController():null,tm=null;
+if(ctl)tm=setTimeout(function(){ctl.abort();},15000);
+return fetch(PAY_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{}),cache:'no-store',signal:ctl?ctl.signal:undefined})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(tm)clearTimeout(tm);d=d&&typeof d==='object'?d:{};d._status=r.status;return d;});},
+function(e){if(tm)clearTimeout(tm);throw e;});
 }
-/* the offer lives on the Week tab; somebody without a plan yet sees the same message on the first page */
 function payMsg(html,kind){['payStatus','topNote'].forEach(function(id){var s=$(id);if(!s)return;if(!html||(id==='topNote'&&lastPlan)){s.hidden=true;s.innerHTML='';return;}s.className='paystatus'+(kind?' '+kind:'');s.innerHTML=html;s.hidden=false;});}
 function payBusy(on,label){var b=$('payBtn');if(!b)return;b.disabled=!!on;b.setAttribute('aria-busy',on?'true':'false');b.textContent=on?(label||L('Opening secure checkout…','सुरक्षित पेमेंट खुल रहा है…')):PAY_LABEL;}
 var SWITCHING=L('Payments are being switched on right now. Please try again in a few minutes.','पेमेंट अभी चालू किया जा रहा है। कुछ मिनट बाद कोशिश कीजिए।');
 var NO_MONEY=L('<b>No money was taken.</b>','<b>आपके पैसे नहीं कटे।</b>');
 function failText(er){
-  er=er||{};
-  if(er.reason==='payment_timed_out')return L('The payment request timed out before it was approved in your UPI app. ','UPI ऐप में मंज़ूरी से पहले समय ख़त्म हो गया। ')+NO_MONEY+L(' Tap the button again and approve within a few minutes, or pick a different app.',' फिर से बटन दबाइए और कुछ मिनट में मंज़ूर कीजिए, या दूसरा ऐप चुनिए।');
-  if(er.reason==='payment_cancelled')return L('The payment was cancelled. ','पेमेंट रद्द हो गया। ')+NO_MONEY+L(' You can try again whenever you like.',' जब चाहें फिर कोशिश कीजिए।');
-  var d=er.description?esc(String(er.description).slice(0,160))+' ':'';
-  return L("That payment didn't go through. ",'पेमेंट पूरा नहीं हुआ। ')+d+NO_MONEY+L(' Try again, or use another UPI app, card or netbanking.',' फिर कोशिश कीजिए, या दूसरा UPI ऐप, कार्ड या नेटबैंकिंग लीजिए।');
+er=er||{};
+if(er.reason==='payment_timed_out')return L('The payment request timed out before it was approved in your UPI app. ','UPI ऐप में मंज़ूरी से पहले समय ख़त्म हो गया। ')+NO_MONEY+L(' Tap the button again and approve within a few minutes, or pick a different app.',' फिर से बटन दबाइए और कुछ मिनट में मंज़ूर कीजिए, या दूसरा ऐप चुनिए।');
+if(er.reason==='payment_cancelled')return L('The payment was cancelled. ','पेमेंट रद्द हो गया। ')+NO_MONEY+L(' You can try again whenever you like.',' जब चाहें फिर कोशिश कीजिए।');
+var d=er.description?esc(String(er.description).slice(0,160))+' ':'';
+return L("That payment didn't go through. ",'पेमेंट पूरा नहीं हुआ। ')+d+NO_MONEY+L(' Try again, or use another UPI app, card or netbanking.',' फिर कोशिश कीजिए, या दूसरा UPI ऐप, कार्ड या नेटबैंकिंग लीजिए।');
 }
-
-/* Razorpay's checkout script is fetched early — when the offer scrolls into view or the
-   finger lands on the button — so tapping "Unlock" opens checkout without a wait. */
 var rzpLoading=null;
 function loadRzp(){
-  if(window.Razorpay)return Promise.resolve();
-  if(rzpLoading)return rzpLoading;
-  rzpLoading=new Promise(function(res,rej){
-    var s=document.createElement('script');s.src=RZP_JS;s.async=true;
-    s.onload=function(){window.Razorpay?res():(rzpLoading=null,rej(new Error('checkout unavailable')));};
-    s.onerror=function(){rzpLoading=null;s.remove();rej(new Error('checkout unavailable'));};
-    document.head.appendChild(s);
-  });
-  return rzpLoading;
+if(window.Razorpay)return Promise.resolve();
+if(rzpLoading)return rzpLoading;
+rzpLoading=new Promise(function(res,rej){
+var s=document.createElement('script');s.src=RZP_JS;s.async=true;
+s.onload=function(){window.Razorpay?res():(rzpLoading=null,rej(new Error('checkout unavailable')));};
+s.onerror=function(){rzpLoading=null;s.remove();rej(new Error('checkout unavailable'));};
+document.head.appendChild(s);
+});
+return rzpLoading;
 }
-
 var checkoutOpen=false;
 function startCheckout(){
-  logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?regionOf(lastPlan):null});
-  if(isPremium()){renderPremium();return;}
-  payMsg('');payBusy(true);
-  Promise.all([payApi('/pay/order',{region:regionOf(lastPlan||form),diet:(lastPlan||form).diet}),loadRzp()]).then(function(r){
-    var o=r[0];
-    if(!o.order_id||!o.key_id)throw o;
-    try{localStorage.setItem(PENDING_KEY,JSON.stringify({id:o.order_id,at:Date.now()}));}catch(e){}
-    openCheckout(o);
-  }).catch(function(e){
-    payBusy(false);
-    var why=(e&&e.error)||(e&&e.message)||'network';
-    if(why==='payments_not_configured'&&!payKnownOn()){
-      logEv('checkout_opened',{via:'payment_page'});
-      payMsg(L("Taking you to Razorpay's secure payment page…",'Razorpay के सुरक्षित पेज पर ले जा रहे हैं…'),'ok');
-      setTimeout(function(){location.href=OLD_PAY_PAGE;},150);
-      return;
-    }
-    logEv('checkout_error',{why:String(why).slice(0,40)});
-    payMsg(why==='payments_not_configured'
-      ?SWITCHING
-      :L("We couldn't open the secure checkout. Check your internet and tap the button again. <b>Nothing was charged.</b>",'सुरक्षित पेमेंट नहीं खुला। इंटरनेट देखकर फिर बटन दबाइए। <b>कोई पैसा नहीं कटा।</b>'),'err');
-  });
+logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?regionOf(lastPlan):null});
+if(isPremium()){renderPremium();return;}
+payMsg('');payBusy(true);
+Promise.all([payApi('/pay/order',{region:regionOf(lastPlan||form),diet:(lastPlan||form).diet}),loadRzp()]).then(function(r){
+var o=r[0];
+if(!o.order_id||!o.key_id)throw o;
+try{localStorage.setItem(PENDING_KEY,JSON.stringify({id:o.order_id,at:Date.now()}));}catch(e){}
+openCheckout(o);
+}).catch(function(e){
+payBusy(false);
+var why=(e&&e.error)||(e&&e.message)||'network';
+if(why==='payments_not_configured'&&!payKnownOn()){
+logEv('checkout_opened',{via:'payment_page'});
+payMsg(L("Taking you to Razorpay's secure payment page…",'Razorpay के सुरक्षित पेज पर ले जा रहे हैं…'),'ok');
+setTimeout(function(){location.href=OLD_PAY_PAGE;},150);
+return;
+}
+logEv('checkout_error',{why:String(why).slice(0,40)});
+payMsg(why==='payments_not_configured'
+?SWITCHING
+:L("We couldn't open the secure checkout. Check your internet and tap the button again. <b>Nothing was charged.</b>",'सुरक्षित पेमेंट नहीं खुला। इंटरनेट देखकर फिर बटन दबाइए। <b>कोई पैसा नहीं कटा।</b>'),'err');
+});
 }
 function openCheckout(o){
-  var settled=false;
-  var rz=new Razorpay({
-    key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency||'INR',
-    name:'Diet AI',description:'7-day plan + grocery list',image:'https://dietai.in/icon-192.png',
-    notes:{product:'dietai'},
-    theme:{color:'#0B6B3A'},
-    retry:{enabled:true,max_count:4},
-    /* UPI first: almost every Indian buyer pays by UPI. Cards and netbanking stay below it. */
-    config:{display:{blocks:{upi:{name:'Pay with any UPI app',instruments:[{method:'upi'}]}},sequence:['block.upi'],preferences:{show_default_blocks:true}}},
-    /* ask before closing — a stray tap while waiting for the UPI app used to lose the sale */
-    modal:{confirm_close:true,escape:false,backdropclose:false,ondismiss:function(){
-      checkoutOpen=false;if(settled)return;payBusy(false);logEv('checkout_closed');
-      checkPending({reason:'closed'});
-    }},
-    handler:function(resp){settled=true;checkoutOpen=false;confirmPayment(o.order_id,resp,0);}
-  });
-  rz.on('payment.failed',function(r){
-    var er=(r&&r.error)||{};
-    logEv('payment_failed',{reason:String(er.reason||'').slice(0,40),step:String(er.step||'').slice(0,30),source:String(er.source||'').slice(0,20)});
-    payMsg(failText(er),'err');
-  });
-  logEv('checkout_opened');
-  checkoutOpen=true;payBusy(false);
-  rz.open();
+var settled=false;
+var rz=new Razorpay({
+key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency||'INR',
+name:'Diet AI',description:'7-day plan + grocery list',image:'https://dietai.in/icon-192.png',
+notes:{product:'dietai'},
+theme:{color:'#0B6B3A'},
+retry:{enabled:true,max_count:4},
+config:{display:{blocks:{upi:{name:'Pay with any UPI app',instruments:[{method:'upi'}]}},sequence:['block.upi'],preferences:{show_default_blocks:true}}},
+modal:{confirm_close:true,escape:false,backdropclose:false,ondismiss:function(){
+checkoutOpen=false;if(settled)return;payBusy(false);logEv('checkout_closed');
+checkPending({reason:'closed'});
+}},
+handler:function(resp){settled=true;checkoutOpen=false;confirmPayment(o.order_id,resp,0);}
+});
+rz.on('payment.failed',function(r){
+var er=(r&&r.error)||{};
+logEv('payment_failed',{reason:String(er.reason||'').slice(0,40),step:String(er.step||'').slice(0,30),source:String(er.source||'').slice(0,20)});
+payMsg(failText(er),'err');
+});
+logEv('checkout_opened');
+checkoutOpen=true;payBusy(false);
+rz.open();
 }
 function confirmPayment(orderId,resp,attempt){
-  payBusy(true,L('Confirming your payment…','पेमेंट की पुष्टि हो रही है…'));
-  payMsg(L('Payment received. Confirming it with Razorpay…','पेमेंट मिल गया। Razorpay से पुष्टि हो रही है…'),'ok');
-  payApi('/pay/verify',{order_id:orderId,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature}).then(function(d){
-    if(d.ok&&d.token){unlockNow(d.token,'checkout');return;}
-    if(d._status>=500&&attempt<3){setTimeout(function(){confirmPayment(orderId,resp,attempt+1);},1500*(attempt+1));return;}
-    payBusy(false);
-    checkPending({reason:'verify_failed',paymentId:resp.razorpay_payment_id});
-  },function(){
-    if(attempt<3){setTimeout(function(){confirmPayment(orderId,resp,attempt+1);},1500*(attempt+1));return;}
-    payBusy(false);
-    payMsg(L("Your payment went through, but we couldn't reach our server to confirm it. Keep this payment ID: <b>",'पेमेंट हो गया, पर पुष्टि के लिए सर्वर तक नहीं पहुँच पाए। यह Payment ID संभालकर रखें: <b>')+esc(resp.razorpay_payment_id)+L('</b>. Reload the page in a minute, or enter it under "Already paid?" below.','</b>। एक मिनट बाद पेज फिर खोलिए, या नीचे "पहले भुगतान किया है?" में यह ID डालिए।'),'err');
-  });
+payBusy(true,L('Confirming your payment…','पेमेंट की पुष्टि हो रही है…'));
+payMsg(L('Payment received. Confirming it with Razorpay…','पेमेंट मिल गया। Razorpay से पुष्टि हो रही है…'),'ok');
+payApi('/pay/verify',{order_id:orderId,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature}).then(function(d){
+if(d.ok&&d.token){unlockNow(d.token,'checkout');return;}
+if(d._status>=500&&attempt<3){setTimeout(function(){confirmPayment(orderId,resp,attempt+1);},1500*(attempt+1));return;}
+payBusy(false);
+checkPending({reason:'verify_failed',paymentId:resp.razorpay_payment_id});
+},function(){
+if(attempt<3){setTimeout(function(){confirmPayment(orderId,resp,attempt+1);},1500*(attempt+1));return;}
+payBusy(false);
+payMsg(L("Your payment went through, but we couldn't reach our server to confirm it. Keep this payment ID: <b>",'पेमेंट हो गया, पर पुष्टि के लिए सर्वर तक नहीं पहुँच पाए। यह Payment ID संभालकर रखें: <b>')+esc(resp.razorpay_payment_id)+L('</b>. Reload the page in a minute, or enter it under "Already paid?" below.','</b>। एक मिनट बाद पेज फिर खोलिए, या नीचे "पहले भुगतान किया है?" में यह ID डालिए।'),'err');
+});
 }
 function unlockNow(token,via){
-  var first=!isPremium();
-  saveUnlock(token);
-  if(via==='checkout'||via==='recovery'){try{if(first&&window.dietaiLogOnce)window.dietaiLogOnce('premium_unlocked',{via:via});}catch(e){}}
-  else logEv('restore_used',{via:via});
-  payMsg('');payBusy(false);
-  var paid=via==='checkout'||via==='recovery';
-  if(!lastPlan){ /* bought or restored on a phone that has no plan yet: ask for one, then open the week */
-    afterPlan='week';openSetup({keep:1});
-    toast(paid?L('Payment confirmed. Six quick questions and your week opens.','पेमेंट हो गया। छह छोटे सवाल, और आपका हफ़्ता खुल जाएगा।'):L('Purchase restored. Six quick questions and your week opens.','आपका पैक वापस आ गया। छह छोटे सवाल, और हफ़्ता खुल जाएगा।'));
-    return;
-  }
-  renderPremium();
-  toast(paid?L('Payment confirmed. Your week is open.','पेमेंट हो गया। आपका हफ़्ता खुल गया।'):L('Purchase restored. Your week is open.','आपका पैक वापस आ गया। हफ़्ता खुल गया।'));
-  openTab('week');
+var first=!isPremium();
+saveUnlock(token);
+if(via==='checkout'||via==='recovery'){try{if(first&&window.dietaiLogOnce)window.dietaiLogOnce('premium_unlocked',{via:via});}catch(e){}}
+else logEv('restore_used',{via:via});
+payMsg('');payBusy(false);
+var paid=via==='checkout'||via==='recovery';
+if(!lastPlan){
+afterPlan='week';openSetup({keep:1});
+toast(paid?L('Payment confirmed. Six quick questions and your week opens.','पेमेंट हो गया। छह छोटे सवाल, और आपका हफ़्ता खुल जाएगा।'):L('Purchase restored. Six quick questions and your week opens.','आपका पैक वापस आ गया। छह छोटे सवाल, और हफ़्ता खुल जाएगा।'));
+return;
+}
+renderPremium();
+toast(paid?L('Payment confirmed. Your week is open.','पेमेंट हो गया। आपका हफ़्ता खुल गया।'):L('Purchase restored. Your week is open.','आपका पैक वापस आ गया। हफ़्ता खुल गया।'));
+openTab('week');
 }
 var afterPlan=null;
-
-/* Ask the Worker whether the saved order got paid. Used after checkout closes, after a
-   failed confirmation, and on every page load while an order is pending — the case where
-   the UPI app took over the phone and the browser dropped this tab. */
 var pendingPoll=null;
 function checkPending(opt){
-  opt=opt||{};
-  var pd=readPending();if(!pd||isPremium())return;
-  var age=Date.now()-(+pd.at||0);
-  if(age>36*3600e3){clearPending();return;}
-  if(!opt.quiet)payMsg(L('Checking your payment…','पेमेंट देख रहे हैं…'),'ok');
-  payApi('/pay/status',{order_id:pd.id}).then(function(d){
-    if(d.paid&&d.token){unlockNow(d.token,'recovery');return;}
-    var tries=opt.tries||0;
-    if(d.state==='created'&&age<15*60e3&&tries<24){
-      /* a UPI request is out and not answered yet — keep checking for about two minutes */
-      payMsg(L('Waiting for your UPI app to confirm. Keep this page open. If you already approved it, this updates by itself.','UPI ऐप की पुष्टि का इंतज़ार है। यह पेज खुला रखिए। मंज़ूरी दे चुके हैं तो यह अपने आप बदल जाएगा।'),'ok');
-      clearTimeout(pendingPoll);
-      pendingPoll=setTimeout(function(){checkPending({quiet:true,tries:tries+1,reason:opt.reason});},5000);
-      return;
-    }
-    if(d.state==='failed'){clearPending();payMsg(failText({reason:d.reason,description:d.description}),'err');return;}
-    if(d._status===503){if(!opt.quiet)payMsg(SWITCHING,'warn');return;}
-    if(d._status>=400&&d._status!==404){if(!opt.quiet)payMsg(L('We couldn\'t check your payment just now. If money left your account, reload in a minute or use "Already paid?" with the payment ID from Razorpay\'s SMS or email.','अभी पेमेंट की जाँच नहीं हो पाई। पैसे कट गए हैं तो एक मिनट बाद पेज फिर खोलिए, या Razorpay के SMS या ईमेल की Payment ID "पहले भुगतान किया है?" में डालिए।'),'warn');return;}
-    if(opt.reason==='verify_failed'){
-      payMsg(L("We couldn't confirm that payment yet. If money left your account, enter the payment ID <b>",'उस पेमेंट की पुष्टि अभी नहीं हुई। पैसे कट गए हैं तो यह Payment ID <b>')+esc(opt.paymentId||'')+L('</b> under "Already paid?" below, or reload in a minute.','</b> नीचे "पहले भुगतान किया है?" में डालिए, या एक मिनट बाद पेज फिर खोलिए।'),'err');
-      return;
-    }
-    clearPending();
-    if(opt.reason==='closed')payMsg(L("Checkout closed, and <b>nothing was charged</b>. Tap the button whenever you're ready.",'पेमेंट बंद हो गया, <b>कोई पैसा नहीं कटा</b>। जब मन हो, बटन दबाइए।'),'');
-    else if(!opt.quiet)payMsg('');
-  },function(){
-    if(!opt.quiet)payMsg(L("We couldn't reach our server to check your payment. It will check again when you come back to this page.",'पेमेंट देखने के लिए सर्वर तक नहीं पहुँच पाए। आप इस पेज पर लौटेंगे तो फिर जाँच होगी।'),'warn');
-  });
+opt=opt||{};
+var pd=readPending();if(!pd||isPremium())return;
+var age=Date.now()-(+pd.at||0);
+if(age>36*3600e3){clearPending();return;}
+if(!opt.quiet)payMsg(L('Checking your payment…','पेमेंट देख रहे हैं…'),'ok');
+payApi('/pay/status',{order_id:pd.id}).then(function(d){
+if(d.paid&&d.token){unlockNow(d.token,'recovery');return;}
+var tries=opt.tries||0;
+if(d.state==='created'&&age<15*60e3&&tries<24){
+payMsg(L('Waiting for your UPI app to confirm. Keep this page open. If you already approved it, this updates by itself.','UPI ऐप की पुष्टि का इंतज़ार है। यह पेज खुला रखिए। मंज़ूरी दे चुके हैं तो यह अपने आप बदल जाएगा।'),'ok');
+clearTimeout(pendingPoll);
+pendingPoll=setTimeout(function(){checkPending({quiet:true,tries:tries+1,reason:opt.reason});},5000);
+return;
 }
-
-/* Restore on a new phone: by payment ID (from Razorpay's receipt) or with a restore link. */
+if(d.state==='failed'){clearPending();payMsg(failText({reason:d.reason,description:d.description}),'err');return;}
+if(d._status===503){if(!opt.quiet)payMsg(SWITCHING,'warn');return;}
+if(d._status>=400&&d._status!==404){if(!opt.quiet)payMsg(L('We couldn\'t check your payment just now. If money left your account, reload in a minute or use "Already paid?" with the payment ID from Razorpay\'s SMS or email.','अभी पेमेंट की जाँच नहीं हो पाई। पैसे कट गए हैं तो एक मिनट बाद पेज फिर खोलिए, या Razorpay के SMS या ईमेल की Payment ID "पहले भुगतान किया है?" में डालिए।'),'warn');return;}
+if(opt.reason==='verify_failed'){
+payMsg(L("We couldn't confirm that payment yet. If money left your account, enter the payment ID <b>",'उस पेमेंट की पुष्टि अभी नहीं हुई। पैसे कट गए हैं तो यह Payment ID <b>')+esc(opt.paymentId||'')+L('</b> under "Already paid?" below, or reload in a minute.','</b> नीचे "पहले भुगतान किया है?" में डालिए, या एक मिनट बाद पेज फिर खोलिए।'),'err');
+return;
+}
+clearPending();
+if(opt.reason==='closed')payMsg(L("Checkout closed, and <b>nothing was charged</b>. Tap the button whenever you're ready.",'पेमेंट बंद हो गया, <b>कोई पैसा नहीं कटा</b>। जब मन हो, बटन दबाइए।'),'');
+else if(!opt.quiet)payMsg('');
+},function(){
+if(!opt.quiet)payMsg(L("We couldn't reach our server to check your payment. It will check again when you come back to this page.",'पेमेंट देखने के लिए सर्वर तक नहीं पहुँच पाए। आप इस पेज पर लौटेंगे तो फिर जाँच होगी।'),'warn');
+});
+}
 function restoreById(){
-  var inp=$('restoreId'),v=(inp.value||'').trim();
-  inp.removeAttribute('aria-invalid');
-  if(!/^pay_[A-Za-z0-9]{6,40}$/.test(v)){markField('restoreId',L("That doesn't look like a payment ID. It starts with pay_ and is in your Razorpay receipt.",'यह Payment ID जैसा नहीं लगता। यह pay_ से शुरू होता है और Razorpay की रसीद में है।'));return;}
-  var b=$('restoreBtn');b.disabled=true;b.textContent=L('Checking…','देख रहे हैं…');
-  payApi('/pay/restore',{payment_id:v}).then(function(d){
-    b.disabled=false;b.textContent=L('Restore','वापस लाएँ');
-    if(d.ok&&d.token){unlockNow(d.token,'payment_id');return;}
-    payMsg(d.error==='refunded'?L("That payment was refunded, so it can't unlock the pack.",'वह पेमेंट वापस हो चुका है, इसलिए उससे पैक नहीं खुलेगा।')
-      :d.error==='not_paid'?L("That payment hasn't gone through (Razorpay says: ",'वह पेमेंट पूरा नहीं हुआ (Razorpay के अनुसार: ')+esc(d.status||'pending')+L('). If money left your account, banks usually return it within 5 to 7 working days.',')। पैसे कट गए हों तो बैंक आम तौर पर 5 से 7 कामकाजी दिनों में लौटा देता है।')
-      :d.error==='payments_not_configured'?SWITCHING
-      :d.error==='too_many_requests'?L('Too many tries. Please wait a few minutes and try again.','बहुत बार कोशिश हो गई। कुछ मिनट रुककर फिर कीजिए।')
-      :L("We couldn't find a Diet AI payment with that ID. Check it against your Razorpay email or SMS.",'इस ID से कोई Diet AI पेमेंट नहीं मिला। Razorpay के ईमेल या SMS से मिलाकर देखिए।'),'err');
-  },function(){b.disabled=false;b.textContent=L('Restore','वापस लाएँ');payMsg(L("Couldn't reach our server. Check your connection and try again.",'सर्वर तक नहीं पहुँच पाए। इंटरनेट देखकर फिर कोशिश कीजिए।'),'err');});
+var inp=$('restoreId'),v=(inp.value||'').trim();
+inp.removeAttribute('aria-invalid');
+if(!/^pay_[A-Za-z0-9]{6,40}$/.test(v)){markField('restoreId',L("That doesn't look like a payment ID. It starts with pay_ and is in your Razorpay receipt.",'यह Payment ID जैसा नहीं लगता। यह pay_ से शुरू होता है और Razorpay की रसीद में है।'));return;}
+var b=$('restoreBtn');b.disabled=true;b.textContent=L('Checking…','देख रहे हैं…');
+payApi('/pay/restore',{payment_id:v}).then(function(d){
+b.disabled=false;b.textContent=L('Restore','वापस लाएँ');
+if(d.ok&&d.token){unlockNow(d.token,'payment_id');return;}
+payMsg(d.error==='refunded'?L("That payment was refunded, so it can't unlock the pack.",'वह पेमेंट वापस हो चुका है, इसलिए उससे पैक नहीं खुलेगा।')
+:d.error==='not_paid'?L("That payment hasn't gone through (Razorpay says: ",'वह पेमेंट पूरा नहीं हुआ (Razorpay के अनुसार: ')+esc(d.status||'pending')+L('). If money left your account, banks usually return it within 5 to 7 working days.',')। पैसे कट गए हों तो बैंक आम तौर पर 5 से 7 कामकाजी दिनों में लौटा देता है।')
+:d.error==='payments_not_configured'?SWITCHING
+:d.error==='too_many_requests'?L('Too many tries. Please wait a few minutes and try again.','बहुत बार कोशिश हो गई। कुछ मिनट रुककर फिर कीजिए।')
+:L("We couldn't find a Diet AI payment with that ID. Check it against your Razorpay email or SMS.",'इस ID से कोई Diet AI पेमेंट नहीं मिला। Razorpay के ईमेल या SMS से मिलाकर देखिए।'),'err');
+},function(){b.disabled=false;b.textContent=L('Restore','वापस लाएँ');payMsg(L("Couldn't reach our server. Check your connection and try again.",'सर्वर तक नहीं पहुँच पाए। इंटरनेट देखकर फिर कोशिश कीजिए।'),'err');});
 }
 function copyRestore(){
-  var u=readUnlock();if(!u&&!legacyUnlocked()){toast(L('Open the pack first.','पहले पैक खोलिए।'));return;}
-  var url=u?'https://dietai.in/?restore='+encodeURIComponent(u.t):'https://dietai.in/?premium=unlocked';
-  function done(){toast(L('Restore link copied. Send it to yourself on WhatsApp.','रिस्टोर लिंक कॉपी हो गया। ख़ुद को WhatsApp कर लीजिए।'));logEv('restore_copied');}
-  try{
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){prompt(L('Copy your restore link:','अपना रिस्टोर लिंक कॉपी कीजिए:'),url);});return;}
-  }catch(e){}
-  prompt(L('Copy your restore link:','अपना रिस्टोर लिंक कॉपी कीजिए:'),url);
+var u=readUnlock();if(!u&&!legacyUnlocked()){toast(L('Open the pack first.','पहले पैक खोलिए।'));return;}
+var url=u?'https://dietai.in/?restore='+encodeURIComponent(u.t):'https://dietai.in/?premium=unlocked';
+function done(){toast(L('Restore link copied. Send it to yourself on WhatsApp.','रिस्टोर लिंक कॉपी हो गया। ख़ुद को WhatsApp कर लीजिए।'));logEv('restore_copied');}
+try{
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){prompt(L('Copy your restore link:','अपना रिस्टोर लिंक कॉपी कीजिए:'),url);});return;}
+}catch(e){}
+prompt(L('Copy your restore link:','अपना रिस्टोर लिंक कॉपी कीजिए:'),url);
 }
-/* Re-confirm a saved unlock once a week. A rejected token (e.g. after the Razorpay key
-   was rotated) is re-issued from the payment ID inside it; only a payment Razorpay says
-   is refunded, unpaid or not ours locks the pack again. Offline: keep the unlock. */
 function recheckUnlock(){
-  var u=readUnlock();if(!u||Date.now()-(+u.v||0)<RECHECK_MS)return;
-  payApi('/pay/check',{token:u.t}).then(function(d){
-    if(d.ok){saveUnlock(u.t);return;}
-    if(d._status!==200)return;
-    payApi('/pay/restore',{payment_id:u.t.split('.')[1]}).then(function(r){
-      if(r.ok&&r.token){saveUnlock(r.token);return;}
-      if(r._status===404||r._status===410||r._status===402){dropUnlock();renderPremium();
-        toast(L("We couldn't confirm your purchase. If you paid, restore it with your payment ID.",'आपके पैक की पुष्टि नहीं हो पाई। भुगतान किया है तो Payment ID से वापस लाइए।'));}
-    },function(){});
-  },function(){});
+var u=readUnlock();if(!u||Date.now()-(+u.v||0)<RECHECK_MS)return;
+payApi('/pay/check',{token:u.t}).then(function(d){
+if(d.ok){saveUnlock(u.t);return;}
+if(d._status!==200)return;
+payApi('/pay/restore',{payment_id:u.t.split('.')[1]}).then(function(r){
+if(r.ok&&r.token){saveUnlock(r.token);return;}
+if(r._status===404||r._status===410||r._status===402){dropUnlock();renderPremium();
+toast(L("We couldn't confirm your purchase. If you paid, restore it with your payment ID.",'आपके पैक की पुष्टि नहीं हो पाई। भुगतान किया है तो Payment ID से वापस लाइए।'));}
+},function(){});
+},function(){});
 }
-
-/* Links that arrive with a query: ?restore=<token> (a customer's own restore link) and the
-   retired ?premium=unlocked (old payment-page redirect, old restore links, people who
-   found the trick). Both are removed from the address bar. */
 (function(){
-  var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
-  var t=q.get('restore'),legacy=q.get('premium')==='unlocked';
-  if(t!==null||legacy){
-    q.delete('restore');q.delete('premium');
-    var rest=q.toString();
-    try{if(history.replaceState)history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);}catch(e){}
-  }
-  if(t&&TOKEN_FMT.test(t)&&!isPremium()){
-    payMsg(L('Restoring your purchase…','आपका पैक वापस ला रहे हैं…'),'ok');
-    payApi('/pay/check',{token:t}).then(function(d){
-      if(d.ok){unlockNow(t,'link');return;}
-      if(d._status===200){
-        payApi('/pay/restore',{payment_id:t.split('.')[1]}).then(function(r){
-          if(r.ok&&r.token)unlockNow(r.token,'link');
-          else payMsg(L("That restore link didn't check out. If you paid, enter your payment ID under \"Already paid?\" on the Week tab.",'यह रिस्टोर लिंक सही नहीं निकला। भुगतान किया है तो हफ़्ता टैब में "पहले भुगतान किया है?" में Payment ID डालिए।'),'err');
-        },function(){payMsg(L("Couldn't reach our server. Open your restore link again when you're online.",'सर्वर तक नहीं पहुँच पाए। इंटरनेट आने पर रिस्टोर लिंक फिर खोलिए।'),'warn');});
-        return;
-      }
-      payMsg(L("Couldn't restore right now. Please open your restore link again in a few minutes.",'अभी वापस नहीं ला पाए। कुछ मिनट बाद रिस्टोर लिंक फिर खोलिए।'),'warn');
-    },function(){payMsg(L("Couldn't reach our server. Open your restore link again when you're online.",'सर्वर तक नहीं पहुँच पाए। इंटरनेट आने पर रिस्टोर लिंक फिर खोलिए।'),'warn');});
-  }
-  if(legacy&&!isPremium()){
-    payHealth().then(function(on){
-      if(on===true){
-        logEv('legacy_unlock_link');
-        var rb=$('restoreBox');if(rb)rb.open=true;
-        payMsg(L('That old unlock link no longer works on its own. If you paid, open the Week tab, tap "Already paid?" and enter the payment ID from your Razorpay receipt. Your pack comes straight back.','वह पुराना लिंक अब अपने आप काम नहीं करता। भुगतान किया है तो हफ़्ता टैब में "पहले भुगतान किया है?" दबाकर Razorpay रसीद की Payment ID डालिए। पैक तुरंत वापस आ जाएगा।'),'warn');
-        return;
-      }
-      try{localStorage.setItem(LEGACY_KEY,'1');}catch(e){}
-      try{if(window.dietaiLogOnce)window.dietaiLogOnce('premium_unlocked',{via:'payment_page'});}catch(e){}
-      payMsg('');payBusy(false);
-      if(!lastPlan){afterPlan='week';openSetup({keep:1});toast(L('Your pack is open. Six quick questions and your week is ready.','आपका पैक खुल गया। छह छोटे सवाल, और हफ़्ता तैयार।'));return;}
-      renderPremium();toast(L('Your week is open.','आपका हफ़्ता खुल गया।'));openTab('week');
-    });
-  }
+var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
+var t=q.get('restore'),legacy=q.get('premium')==='unlocked';
+if(t!==null||legacy){
+q.delete('restore');q.delete('premium');
+var rest=q.toString();
+try{if(history.replaceState)history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);}catch(e){}
+}
+if(t&&TOKEN_FMT.test(t)&&!isPremium()){
+payMsg(L('Restoring your purchase…','आपका पैक वापस ला रहे हैं…'),'ok');
+payApi('/pay/check',{token:t}).then(function(d){
+if(d.ok){unlockNow(t,'link');return;}
+if(d._status===200){
+payApi('/pay/restore',{payment_id:t.split('.')[1]}).then(function(r){
+if(r.ok&&r.token)unlockNow(r.token,'link');
+else payMsg(L("That restore link didn't check out. If you paid, enter your payment ID under \"Already paid?\" on the Week tab.",'यह रिस्टोर लिंक सही नहीं निकला। भुगतान किया है तो हफ़्ता टैब में "पहले भुगतान किया है?" में Payment ID डालिए।'),'err');
+},function(){payMsg(L("Couldn't reach our server. Open your restore link again when you're online.",'सर्वर तक नहीं पहुँच पाए। इंटरनेट आने पर रिस्टोर लिंक फिर खोलिए।'),'warn');});
+return;
+}
+payMsg(L("Couldn't restore right now. Please open your restore link again in a few minutes.",'अभी वापस नहीं ला पाए। कुछ मिनट बाद रिस्टोर लिंक फिर खोलिए।'),'warn');
+},function(){payMsg(L("Couldn't reach our server. Open your restore link again when you're online.",'सर्वर तक नहीं पहुँच पाए। इंटरनेट आने पर रिस्टोर लिंक फिर खोलिए।'),'warn');});
+}
+if(legacy&&!isPremium()){
+payHealth().then(function(on){
+if(on===true){
+logEv('legacy_unlock_link');
+var rb=$('restoreBox');if(rb)rb.open=true;
+payMsg(L('That old unlock link no longer works on its own. If you paid, open the Week tab, tap "Already paid?" and enter the payment ID from your Razorpay receipt. Your pack comes straight back.','वह पुराना लिंक अब अपने आप काम नहीं करता। भुगतान किया है तो हफ़्ता टैब में "पहले भुगतान किया है?" दबाकर Razorpay रसीद की Payment ID डालिए। पैक तुरंत वापस आ जाएगा।'),'warn');
+return;
+}
+try{localStorage.setItem(LEGACY_KEY,'1');}catch(e){}
+try{if(window.dietaiLogOnce)window.dietaiLogOnce('premium_unlocked',{via:'payment_page'});}catch(e){}
+payMsg('');payBusy(false);
+if(!lastPlan){afterPlan='week';openSetup({keep:1});toast(L('Your pack is open. Six quick questions and your week is ready.','आपका पैक खुल गया। छह छोटे सवाल, और हफ़्ता तैयार।'));return;}
+renderPremium();toast(L('Your week is open.','आपका हफ़्ता खुल गया।'));openTab('week');
+});
+}
 })();
-
 (function(){
-  var pay=$('payBtn');
-  if(pay){
-    pay.addEventListener('click',startCheckout);
-    ['pointerenter','touchstart','focus'].forEach(function(ev){pay.addEventListener(ev,function(){loadRzp().catch(function(){});},{passive:true,once:true});});
-  }
-  /* premium_seen records whether the offer itself was ever on screen. */
-  var premEl=$('premium');
-  if(premEl&&'IntersectionObserver' in window){
-    var seenIO=new IntersectionObserver(function(es){
-      if(!es[0].isIntersecting||!lastPlan||isPremium())return;
-      try{if(sessionStorage.getItem('dietai_seen'))return;sessionStorage.setItem('dietai_seen','1');}catch(e){}
-      seenIO.disconnect();logEv('premium_seen',{region:regionOf(lastPlan)});
-    },{threshold:0.35});
-    seenIO.observe(premEl);
-  }
-  var rb=$('restoreBtn');if(rb)rb.addEventListener('click',restoreById);
-  var ri=$('restoreId');if(ri)ri.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();restoreById();}});
-  var prem=$('premium');
-  if(prem&&'IntersectionObserver' in window&&!isPremium()){
-    var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();loadRzp().catch(function(){});}},{rootMargin:'200px'});
-    io.observe(prem);
-  }
+var pay=$('payBtn');
+if(pay){
+pay.addEventListener('click',startCheckout);
+['pointerenter','touchstart','focus'].forEach(function(ev){pay.addEventListener(ev,function(){loadRzp().catch(function(){});},{passive:true,once:true});});
+}
+var premEl=$('premium');
+if(premEl&&'IntersectionObserver' in window){
+var seenIO=new IntersectionObserver(function(es){
+if(!es[0].isIntersecting||!lastPlan||isPremium())return;
+try{if(sessionStorage.getItem('dietai_seen'))return;sessionStorage.setItem('dietai_seen','1');}catch(e){}
+seenIO.disconnect();logEv('premium_seen',{region:regionOf(lastPlan)});
+},{threshold:0.35});
+seenIO.observe(premEl);
+}
+var rb=$('restoreBtn');if(rb)rb.addEventListener('click',restoreById);
+var ri=$('restoreId');if(ri)ri.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();restoreById();}});
+var prem=$('premium');
+if(prem&&'IntersectionObserver' in window&&!isPremium()){
+var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();loadRzp().catch(function(){});}},{rootMargin:'200px'});
+io.observe(prem);
+}
 })();
-/* Another tab (a restore link, or the same site open twice) unlocking shows up here too. */
 function syncPremium(){
-  if(isPremium()&&$('premLocked').style.display!=='none'){
-    renderPremium();
-    if(lastPlan)toast(L('Your week is open.','आपका हफ़्ता खुल गया।'));
-  }
+if(isPremium()&&$('premLocked').style.display!=='none'){
+renderPremium();
+if(lastPlan)toast(L('Your week is open.','आपका हफ़्ता खुल गया।'));
+}
 }
 window.addEventListener('storage',function(e){if(e.key===UNLOCK_KEY&&e.newValue)syncPremium();});
 window.addEventListener('focus',syncPremium);
 
-/* ---------- the optional account ----------
-   Asked for only after there is something worth keeping. One touch of the phone's own Face ID, fingerprint
-   or screen lock; no password, email or phone number. The plan is locked on this phone first, with a key
-   that lives inside the passkey and is handed back only on the owner's next phone. The server keeps a box
-   it cannot open. Everything here stays hidden until the server says accounts are on. */
 var ACCT=load('dietai_acct',null),acctOn=false,acctCh=null,acctT=null;
 if(ACCT&&!(ACCT.s&&ACCT.k))ACCT=null;
 function bytesTo64(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -1446,215 +1409,193 @@ function boxKey(k){return crypto.subtle.importKey('raw',toBytes(k),'AES-GCM',fal
 function lockBox(k,o){var iv=crypto.getRandomValues(new Uint8Array(12));return boxKey(k).then(function(key){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(o)));}).then(function(c){return bytesTo64(iv)+'.'+bytesTo64(c);});}
 function openBox(k,b){var p=String(b).split('.');return boxKey(k).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(p[0])},key,toBytes(p[1]));}).then(function(c){return JSON.parse(new TextDecoder().decode(c));});}
 function keepAcct(){save('dietai_acct',ACCT);}
-/* what goes into the box: the plan, food rule, plates eaten, kitchens and the paid unlock. Not age, height or weight. */
 function boxOf(){var u=readUnlock();return {v:1,t:lastPlan&&lastPlan.at||0,p:lastPlan?packPlan():null,k:kit,e:eaten,u:u?u.t:null};}
-/* two phones may both have moved on: plates and kitchens are added together, the newer plan wins */
 function mergeBox(o){
-  if(!o||o.v!==1)return false;var changed=false;
-  Object.keys(o.k||{}).forEach(function(s){var a=o.k[s];if(F.STATES[s]&&a&&(!kit[s]||a.i<kit[s].i)){kit[s]={d:String(a.d),i:+a.i||TODAY,c:/^[tbygrowp]$/.test(a.c)?a.c:'y'};changed=true;}});
-  Object.keys(o.e||{}).forEach(function(i){if(!(+i>TODAY-61))return;Object.keys(o.e[i]||{}).forEach(function(s){if(/^[0-3]$/.test(s)&&!(eaten[i]&&eaten[i][s])){eaten[i]=eaten[i]||{};eaten[i][s]=String(o.e[i][s]);changed=true;}});});
-  if(o.p&&(!lastPlan||(+o.t||0)>(lastPlan.at||0))){if(unpackPlan(o.p)){lastPlan.at=+o.t||0;save('dietai_plan',lastPlan);changed=true;}}
-  if(o.u&&TOKEN_FMT.test(o.u)&&!readUnlock()){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:o.u,v:0}));}catch(e){}recheckUnlock();changed=true;}
-  save('dietai_kitchens',kit);save('dietai_eaten',eaten);return changed;
+if(!o||o.v!==1)return false;var changed=false;
+Object.keys(o.k||{}).forEach(function(s){var a=o.k[s];if(F.STATES[s]&&a&&(!kit[s]||a.i<kit[s].i)){kit[s]={d:String(a.d),i:+a.i||TODAY,c:/^[tbygrowpk]$/.test(a.c)?a.c:'y'};changed=true;}});
+Object.keys(o.e||{}).forEach(function(i){if(!(+i>TODAY-61))return;Object.keys(o.e[i]||{}).forEach(function(s){if(/^[0-3]$/.test(s)&&!(eaten[i]&&eaten[i][s])){eaten[i]=eaten[i]||{};eaten[i][s]=String(o.e[i][s]);changed=true;}});});
+if(o.p&&(!lastPlan||(+o.t||0)>(lastPlan.at||0))){if(unpackPlan(o.p)){lastPlan.at=+o.t||0;save('dietai_plan',lastPlan);changed=true;}}
+if(o.u&&TOKEN_FMT.test(o.u)&&!readUnlock()){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:o.u,v:0}));}catch(e){}recheckUnlock();changed=true;}
+save('dietai_kitchens',kit);save('dietai_eaten',eaten);return changed;
 }
 function acctSay(){toast(L("That didn't work. Nothing was lost; try again in a minute.",'यह नहीं हो पाया। कुछ खोया नहीं है, एक मिनट बाद फिर कीजिए।'));}
-/* the challenge is fetched before the tap, because iPhones only open the passkey sheet straight from a tap */
 function acctPrime(){if(!acctOn||acctCh&&Date.now()-acctCh.at<6e5)return Promise.resolve(acctCh);return payApi('/acct/start').then(function(d){acctCh=d.challenge?{c:d.challenge,at:Date.now()}:null;return acctCh;},function(){acctCh=null;});}
 function withCh(fn){var c=acctCh;acctCh=null;if(c)return fn(c.c);return payApi('/acct/start').then(function(d){if(!d.challenge)throw d;return fn(d.challenge);});}
 function rpId(){return location.hostname.replace(/^www\./,'');}
 function acctFail(e){acctPrime();if(e&&(e.name==='NotAllowedError'||e.name==='AbortError'))return;if(e&&e.error==='no_account'){toast(L('That passkey has no plan any more. Make a new one here.','उस पासकी में अब कोई प्लान नहीं है। यहाँ नया बनाइए।'));return;}acctSay();}
 function acctNew(){
-  var key=crypto.getRandomValues(new Uint8Array(32)),uid=new Uint8Array(33),k=bytesTo64(key);uid[0]=1;uid.set(key,1);
-  return withCh(function(c){return navigator.credentials.create({publicKey:{challenge:toBytes(c),rp:{id:rpId(),name:'Diet AI'},user:{id:uid,name:L('My Diet AI plan','मेरा Diet AI प्लान'),displayName:L('My Diet AI plan','मेरा Diet AI प्लान')},
-      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',requireResidentKey:true,userVerification:'required'},attestation:'none',timeout:180000}});})
-  .then(function(cr){var r=cr.response;return lockBox(k,boxOf()).then(function(box){return payApi('/acct/new',{id:cr.id,pk:bytesTo64(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),ad:bytesTo64(r.getAuthenticatorData()),cdj:bytesTo64(r.clientDataJSON),box:box});});})
-  .then(function(d){if(!d.ok)throw d;ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();logEv('account_made');buzz(14);renderAcct();toast(L('Saved. Your plan is safe even if you lose this phone.','सेव हो गया। फ़ोन खो जाए तब भी प्लान सुरक्षित है।'));},acctFail);
+var key=crypto.getRandomValues(new Uint8Array(32)),uid=new Uint8Array(33),k=bytesTo64(key);uid[0]=1;uid.set(key,1);
+return withCh(function(c){return navigator.credentials.create({publicKey:{challenge:toBytes(c),rp:{id:rpId(),name:'Diet AI'},user:{id:uid,name:L('My Diet AI plan','मेरा Diet AI प्लान'),displayName:L('My Diet AI plan','मेरा Diet AI प्लान')},
+pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',requireResidentKey:true,userVerification:'required'},attestation:'none',timeout:180000}});})
+.then(function(cr){var r=cr.response;return lockBox(k,boxOf()).then(function(box){return payApi('/acct/new',{id:cr.id,pk:bytesTo64(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),ad:bytesTo64(r.getAuthenticatorData()),cdj:bytesTo64(r.clientDataJSON),box:box});});})
+.then(function(d){if(!d.ok)throw d;ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();logEv('account_made');buzz(14);renderAcct();toast(L('Saved. Your plan is safe even if you lose this phone.','सेव हो गया। फ़ोन खो जाए तब भी प्लान सुरक्षित है।'));},acctFail);
 }
 function acctOpen(){
-  return withCh(function(c){return navigator.credentials.get({publicKey:{challenge:toBytes(c),rpId:rpId(),userVerification:'required',timeout:180000}});})
-  .then(function(cr){var r=cr.response,h=r.userHandle?new Uint8Array(r.userHandle):null;if(!h||h.length!==33||h[0]!==1)throw {error:'no_account'};
-    /* the key stays here; the server only gets the signature */
-    return payApi('/acct/in',{id:cr.id,ad:bytesTo64(r.authenticatorData),cdj:bytesTo64(r.clientDataJSON),sig:bytesTo64(r.signature)}).then(function(d){if(!d.ok)throw d;var k=bytesTo64(h.slice(1));return openBox(k,d.box).then(function(o){
-      ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();var had=!!lastPlan;mergeBox(o);logEv('account_opened');buzz(14);
-      if(lastPlan){if(had){renderAll();}else enter();toast(L('Welcome back. Your plan is here.','फिर से स्वागत है। आपका प्लान आ गया।'));acctSync();}else openSetup();renderAcct();});});},function(e){throw e;}).catch(acctFail);
+return withCh(function(c){return navigator.credentials.get({publicKey:{challenge:toBytes(c),rpId:rpId(),userVerification:'required',timeout:180000}});})
+.then(function(cr){var r=cr.response,h=r.userHandle?new Uint8Array(r.userHandle):null;if(!h||h.length!==33||h[0]!==1)throw {error:'no_account'};
+return payApi('/acct/in',{id:cr.id,ad:bytesTo64(r.authenticatorData),cdj:bytesTo64(r.clientDataJSON),sig:bytesTo64(r.signature)}).then(function(d){if(!d.ok)throw d;var k=bytesTo64(h.slice(1));return openBox(k,d.box).then(function(o){
+ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();var had=!!lastPlan;mergeBox(o);logEv('account_opened');buzz(14);
+if(lastPlan){if(had){renderAll();}else enter();toast(L('Welcome back. Your plan is here.','फिर से स्वागत है। आपका प्लान आ गया।'));acctSync();}else openSetup();renderAcct();});});},function(e){throw e;}).catch(acctFail);
 }
-/* after every change, a few seconds later, in the background */
 function accountTouch(){if(lastPlan&&!ACCT)renderAsk();if(!ACCT)return;clearTimeout(acctT);acctT=setTimeout(acctSync,4000);}
 function acctSync(again){
-  if(!ACCT)return Promise.resolve();
-  return lockBox(ACCT.k,boxOf()).then(function(box){return payApi('/acct/save',{session:ACCT.s,box:box,rev:ACCT.rev});}).then(function(d){
-    if(!ACCT)return;
-    if(d.ok){ACCT.rev=d.rev;ACCT.at=Date.now();keepAcct();renderAcct();return;}
-    if(d.error==='newer'&&!again)return openBox(ACCT.k,d.box).then(function(o){ACCT.rev=d.rev;if(mergeBox(o))renderAll();return acctSync(true);});
-    if(d.error==='signed_out'||d.error==='no_account'){ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();}
-  },function(){});
+if(!ACCT)return Promise.resolve();
+return lockBox(ACCT.k,boxOf()).then(function(box){return payApi('/acct/save',{session:ACCT.s,box:box,rev:ACCT.rev});}).then(function(d){
+if(!ACCT)return;
+if(d.ok){ACCT.rev=d.rev;ACCT.at=Date.now();keepAcct();renderAcct();return;}
+if(d.error==='newer'&&!again)return openBox(ACCT.k,d.box).then(function(o){ACCT.rev=d.rev;if(mergeBox(o))renderAll();return acctSync(true);});
+if(d.error==='signed_out'||d.error==='no_account'){ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();}
+},function(){});
 }
 function acctPull(){
-  if(!ACCT||Date.now()-(ACCT.at||0)<6e5)return;
-  payApi('/acct/load',{session:ACCT.s}).then(function(d){
-    if(d.ok)return openBox(ACCT.k,d.box).then(function(o){ACCT.rev=d.rev;ACCT.s=d.session;ACCT.at=Date.now();keepAcct();if(mergeBox(o))renderAll();renderAcct();});
-    if(d.error==='signed_out'||d.error==='no_account'){ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();}
-  },function(){}).catch(function(){});
+if(!ACCT||Date.now()-(ACCT.at||0)<6e5)return;
+payApi('/acct/load',{session:ACCT.s}).then(function(d){
+if(d.ok)return openBox(ACCT.k,d.box).then(function(o){ACCT.rev=d.rev;ACCT.s=d.session;ACCT.at=Date.now();keepAcct();if(mergeBox(o))renderAll();renderAcct();});
+if(d.error==='signed_out'||d.error==='no_account'){ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();}
+},function(){}).catch(function(){});
 }
 function acctDelete(){
-  if(!confirm(L('Delete your account? This phone keeps your plan.','अकाउंट मिटा दें? इस फ़ोन पर प्लान रहेगा।')))return;
-  payApi('/acct/delete',{session:ACCT.s}).then(function(d){if(!d.ok&&d.error!=='signed_out')throw d;ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();acctPrime();toast(L('Deleted. You can also remove the Diet AI passkey in your phone\'s password settings.','मिट गया। फ़ोन की पासवर्ड सेटिंग से Diet AI की पासकी भी हटा सकते हैं।'));}).catch(acctSay);
+if(!confirm(L('Delete your account? This phone keeps your plan.','अकाउंट मिटा दें? इस फ़ोन पर प्लान रहेगा।')))return;
+payApi('/acct/delete',{session:ACCT.s}).then(function(d){if(!d.ok&&d.error!=='signed_out')throw d;ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();acctPrime();toast(L('Deleted. You can also remove the Diet AI passkey in your phone\'s password settings.','मिट गया। फ़ोन की पासवर्ड सेटिंग से Diet AI की पासकी भी हटा सकते हैं।'));}).catch(acctSay);
 }
 function renderAcct(){
-  $('acctBox').hidden=!acctOn;$('haveBtn').hidden=!acctOn||!!lastPlan;if(!acctOn){$('askBox').hidden=true;return;}
-  $('acctText').textContent=ACCT?L('Saved. On another phone, open dietai.in and tap "I already have a plan".','सेव है। दूसरे फ़ोन पर dietai.in खोलिए और "मेरा प्लान पहले से है" दबाइए।'):
-    L('Save it with your face, fingerprint or screen lock. No password, no email, no phone number. It is locked on your phone first, so even we cannot read it.','चेहरे, उँगली या स्क्रीन लॉक से सेव कीजिए। न पासवर्ड, न ईमेल, न फ़ोन नंबर। पहले आपके फ़ोन में ताला लगता है, इसलिए हम भी नहीं पढ़ सकते।');
-  $('acctBtn').hidden=!!ACCT;$('acctBtn').textContent=L('Save my plan','मेरा प्लान सेव करें');
-  $('acctIn').hidden=!!ACCT;$('acctIn').textContent=L('I already saved one. Open it here','पहले से सेव है। यहाँ खोलें');
-  $('acctOut').hidden=!ACCT;$('acctOut').textContent=L('Delete my account','मेरा अकाउंट मिटाएँ');
-  $('linkBox').hidden=!!ACCT;renderAsk();
+$('acctBox').hidden=!acctOn;$('haveBtn').hidden=!acctOn||!!lastPlan;if(!acctOn){$('askBox').hidden=true;return;}
+$('acctText').textContent=ACCT?L('Saved. On another phone, open dietai.in and tap "I already have a plan".','सेव है। दूसरे फ़ोन पर dietai.in खोलिए और "मेरा प्लान पहले से है" दबाइए।'):
+L('Save it with your face, fingerprint or screen lock. No password, no email, no phone number. It is locked on your phone first, so even we cannot read it.','चेहरे, उँगली या स्क्रीन लॉक से सेव कीजिए। न पासवर्ड, न ईमेल, न फ़ोन नंबर। पहले आपके फ़ोन में ताला लगता है, इसलिए हम भी नहीं पढ़ सकते।');
+$('acctBtn').hidden=!!ACCT;$('acctBtn').textContent=L('Save my plan','मेरा प्लान सेव करें');
+$('acctIn').hidden=!!ACCT;$('acctIn').textContent=L('I already saved one. Open it here','पहले से सेव है। यहाँ खोलें');
+$('acctOut').hidden=!ACCT;$('acctOut').textContent=L('Delete my account','मेरा अकाउंट मिटाएँ');
+$('linkBox').hidden=!!ACCT;renderAsk();
 }
-/* offered once there is something to lose, and not again for two weeks after "Not now" */
 function renderAsk(){
-  var n=0;Object.keys(eaten).forEach(function(i){n+=count(i);});var k=Object.keys(kit).length,no=load('dietai_ask_no',0);
-  var show=acctOn&&!ACCT&&!!lastPlan&&n>=3&&Date.now()-no>14*864e5;$('askBox').hidden=!show;if(!show)return;
-  $('askText').textContent=L(n+' plates and '+k+(k===1?' kitchen':' kitchens')+' are saved on this phone only.',n+' थालियाँ और '+k+' रसोई सिर्फ़ इसी फ़ोन पर सेव हैं।');acctPrime();
+var n=0;Object.keys(eaten).forEach(function(i){n+=count(i);});var k=Object.keys(kit).length,no=load('dietai_ask_no',0);
+var show=acctOn&&!ACCT&&!!lastPlan&&n>=3&&Date.now()-no>14*864e5;$('askBox').hidden=!show;if(!show)return;
+$('askText').textContent=L(n+' plates and '+k+(k===1?' kitchen':' kitchens')+' are saved on this phone only.',n+' थालियाँ और '+k+' रसोई सिर्फ़ इसी फ़ोन पर सेव हैं।');acctPrime();
 }
 $('acctBtn').onclick=$('askYes').onclick=acctNew;$('acctIn').onclick=$('haveBtn').onclick=acctOpen;$('acctOut').onclick=acctDelete;
 $('askNo').onclick=function(){save('dietai_ask_no',Date.now());renderAsk();};
-/* ask the server once a day whether accounts are on; phones without passkeys never ask */
 function acctStart(){
-  if(!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&window.crypto&&crypto.subtle))return;
-  function on(){acctOn=true;renderAcct();if(!ACCT)acctPrime();else acctPull();}
-  PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(ok){
-    if(!ok)return;var c=load('dietai_acct_on',null);if(c&&Date.now()-c.at<864e5){if(c.on)on();return;}
-    return fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){var y=d&&d.accounts===true;save('dietai_acct_on',{at:Date.now(),on:y});if(y)on();});
-  }).catch(function(){});
+if(!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&window.crypto&&crypto.subtle))return;
+function on(){acctOn=true;renderAcct();if(!ACCT)acctPrime();else acctPull();}
+PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(ok){
+if(!ok)return;var c=load('dietai_acct_on',null);if(c&&Date.now()-c.at<864e5){if(c.on)on();return;}
+return fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){var y=d&&d.accounts===true;save('dietai_acct_on',{at:Date.now(),on:y});if(y)on();});
+}).catch(function(){});
 }
 
-/* ---------- something else you ate, water, weight ---------- */
 var OUTSIDE=[['Chai with milk and sugar (1 cup)',80,2],['Coffee with milk and sugar (1 cup)',70,2],['Black coffee or green tea (1 cup)',4,0],['Marie biscuits (2)',56,1],['Samosa (1)',250,4],['Vada pav (1)',290,7],['Pakora (4 pieces)',220,5],['Chips (small packet, 30 g)',160,2],['Cold drink (300 ml)',130,0],['Pizza (1 slice)',270,11],['Burger, veg (1)',350,9],['Burger, chicken (1)',430,19],['French fries (small)',230,3],['Noodles, fried (1 plate)',480,11],['Gulab jamun (1)',150,2],['Rasgulla (1)',110,2],['Jalebi (2 small)',200,2],['Ice cream (1 scoop)',140,2],['Chocolate (4 squares, 20 g)',107,2],['Whey protein (1 scoop)',120,24],['Peanut butter (1 tablespoon)',95,4],['Namkeen (30 g)',160,4]];
 var QUICK=[];
 (function(){
-  Object.keys(F.PARTS).forEach(function(id){var c=F.part(id,'none'),q=c.P.u==='g'?100:1,n=F.say({c:c,q:q},LANG);QUICK.push([n,Math.round(c.k*q),Math.round(c.p*q)]);});
-  F.DISHES.forEach(function(d){var x=F.dish(d,'none');QUICK.push([(LANG==='hi'?x.hi:x.t)+L(' (1 plate)',' (1 थाली)'),x.k,Math.round(x.p)]);});
-  QUICK=OUTSIDE.concat(QUICK);
-  $('foodDB').innerHTML=QUICK.map(function(f){return '<option value="'+esc(f[0])+'">';}).join('');
+Object.keys(F.PARTS).forEach(function(id){var c=F.part(id,'none'),q=c.P.u==='g'?100:1,n=F.say({c:c,q:q},LANG);QUICK.push([n,Math.round(c.k*q),Math.round(c.p*q)]);});
+F.DISHES.forEach(function(d){var x=F.dish(d,'none');QUICK.push([(LANG==='hi'?x.hi:x.t)+L(' (1 plate)',' (1 थाली)'),x.k,Math.round(x.p)]);});
+QUICK=OUTSIDE.concat(QUICK);
+$('foodDB').innerHTML=QUICK.map(function(f){return '<option value="'+esc(f[0])+'">';}).join('');
 })();
 $('fName').addEventListener('input',function(){var v=this.value,f=QUICK.filter(function(x){return x[0]===v;})[0];if(f){$('fCal').value=f[1];$('fProt').value=f[2];}});
 var foods=load('dietai_foods',[]);if(!Array.isArray(foods))foods=[];
 var todayStr=new Date().toLocaleDateString();
 try{if(localStorage.getItem('dietai_day')!==todayStr){foods=[];localStorage.setItem('dietai_day',todayStr);localStorage.setItem('dietai_foods','[]');}}catch(e){}
-/* A phone keeps a tab open for days: every action, and every return to the tab, checks the date first. */
 function rollDay(){
-  var now=new Date().toLocaleDateString();if(now===todayStr)return false;
-  todayStr=now;TODAY=dayIdx();foods=[];waterN=0;selSlot=null;try{localStorage.setItem('dietai_day',todayStr);localStorage.setItem('dietai_foods','[]');saveWater();}catch(e){}
-  return true;
+var now=new Date().toLocaleDateString();if(now===todayStr)return false;
+todayStr=now;TODAY=dayIdx();foods=[];waterN=0;selSlot=null;try{localStorage.setItem('dietai_day',todayStr);localStorage.setItem('dietai_foods','[]');saveWater();}catch(e){}
+return true;
 }
 function addFood(){
-  if(rollDay())renderAll();
-  var n=$('fName').value.trim(),k=parseInt($('fCal').value,10)||0,p=parseInt($('fProt').value,10)||0;
-  if(!n||k<=0){toast(L('Write what it was and its calories.','क्या खाया और उसकी कैलोरी लिखिए।'));return;}
-  foods.push({n:n.slice(0,80),k:Math.min(k,20000),p:Math.min(p,2000),id:Date.now()});save('dietai_foods',foods);
-  ['fName','fCal','fProt'].forEach(function(id){$(id).value='';});renderTracker();
+if(rollDay())renderAll();
+var n=$('fName').value.trim(),k=parseInt($('fCal').value,10)||0,p=parseInt($('fProt').value,10)||0;
+if(!n||k<=0){toast(L('Write what it was and its calories.','क्या खाया और उसकी कैलोरी लिखिए।'));return;}
+foods.push({n:n.slice(0,80),k:Math.min(k,20000),p:Math.min(p,2000),id:Date.now()});save('dietai_foods',foods);
+['fName','fCal','fProt'].forEach(function(id){$(id).value='';});renderTracker();
 }
 $('addFood').onclick=addFood;
 function delFood(id){foods=foods.filter(function(f){return f.id!==id;});save('dietai_foods',foods);renderTracker();}
 $('log').addEventListener('click',function(e){var b=e.target.closest('button');if(b)delFood(+b.dataset.id);});
 function renderTracker(){
-  var k=0,p=0,d=lastPlan?dayOf(TODAY):null;
-  if(d)d.meals.forEach(function(m,s){if(ate(TODAY,s)){k+=m.k;p+=m.p;}});
-  foods.forEach(function(f){k+=+f.k||0;p+=+f.p||0;});
-  $('log').innerHTML=foods.map(function(f){return '<div class="item"><span class="nm">'+esc(f.n)+'</span><span class="small">'+(+f.k||0)+L(' kcal',' कैलोरी')+'</span><button type="button" data-id="'+(+f.id||0)+'" aria-label="'+esc(L('Remove ','हटाएँ ')+f.n)+'">×</button></div>';}).join('')+
-    (d?'<p class="small" style="padding-top:12px" id="sofar">'+L('Eaten so far today: ','आज अब तक: ')+nf(k)+L(' kcal, ',' कैलोरी, ')+p+L(' g protein. Your plan for the day is ',' ग्राम प्रोटीन। पूरे दिन का प्लान: ')+nf(d.totK)+L(' kcal, ',' कैलोरी, ')+d.totP+L(' g.',' ग्राम।')+'</p>':'');
+var k=0,p=0,d=lastPlan?dayOf(TODAY):null;
+if(d)d.meals.forEach(function(m,s){if(ate(TODAY,s)){k+=m.k;p+=m.p;}});
+foods.forEach(function(f){k+=+f.k||0;p+=+f.p||0;});
+$('log').innerHTML=foods.map(function(f){return '<div class="item"><span class="nm">'+esc(f.n)+'</span><span class="small">'+(+f.k||0)+L(' kcal',' कैलोरी')+'</span><button type="button" data-id="'+(+f.id||0)+'" aria-label="'+esc(L('Remove ','हटाएँ ')+f.n)+'">×</button></div>';}).join('')+
+(d?'<p class="small" style="padding-top:12px" id="sofar">'+L('Eaten so far today: ','आज अब तक: ')+nf(k)+L(' kcal, ',' कैलोरी, ')+p+L(' g protein. Your plan for the day is ',' ग्राम प्रोटीन। पूरे दिन का प्लान: ')+nf(d.totK)+L(' kcal, ',' कैलोरी, ')+d.totP+L(' g.',' ग्राम।')+'</p>':'');
 }
 function loadWater(){var o=load('dietai_water',0),n=0,d=null;if(typeof o==='number')n=o;else if(o&&typeof o==='object'){n=+o.n||0;d=o.date||null;}if(d&&d!==todayStr)n=0;return Math.max(0,Math.min(24,n));}
 var waterN=loadWater();
 function saveWater(){save('dietai_water',{date:todayStr,n:waterN});}
 function waterGoal(){return lastPlan&&lastPlan.water?Math.round(lastPlan.water*4):8;}
 function renderWater(){
-  var g=waterGoal(),h='';
-  for(var i=0;i<g;i++){var on=i<waterN;h+='<button type="button" data-w="'+i+'" aria-pressed="'+on+'" aria-label="'+L('Glass ','गिलास ')+(i+1)+'"><svg viewBox="0 0 34 44"><path d="M5 6h24l-3 32H8z" fill="'+(on?'#8CC7E8':'#fff')+'" stroke="#8E9AA2" stroke-width="2" stroke-linejoin="round"/>'+(on?'<path d="M7 13q5-4 10 0t10 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'')+'</svg></button>';}
-  $('glasses').innerHTML=h;$('waterLbl').textContent=waterN+L(' of ',' / ')+g+L(' glasses',' गिलास');
+var g=waterGoal(),h='';
+for(var i=0;i<g;i++){var on=i<waterN;h+='<button type="button" data-w="'+i+'" aria-pressed="'+on+'" aria-label="'+L('Glass ','गिलास ')+(i+1)+'"><svg viewBox="0 0 34 44"><path d="M5 6h24l-3 32H8z" fill="'+(on?'#8CC7E8':'#fff')+'" stroke="#8E9AA2" stroke-width="2" stroke-linejoin="round"/>'+(on?'<path d="M7 13q5-4 10 0t10 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'')+'</svg></button>';}
+$('glasses').innerHTML=h;$('waterLbl').textContent=waterN+L(' of ',' / ')+g+L(' glasses',' गिलास');
 }
 $('glasses').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(rollDay())renderAll();var i=+b.dataset.w;waterN=i<waterN?i:i+1;saveWater();buzz(6);renderWater();};
 function loadWeights(){var a=load('dietai_weightlog',[]),o=[];if(Array.isArray(a))a.forEach(function(x){if(typeof x==='number')o.push({d:'',w:x});else if(x&&(+x.w||+x.kg))o.push({d:x.d||x.date||'',w:+x.w||+x.kg});});return o;}
 var weights=loadWeights();
 $('wBtn').onclick=function(){
-  rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast(L('Enter a weight from 20 to 400 kg.','20 से 400 किलो के बीच वज़न लिखिए।'));return;}
-  var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';renderWeight();toast(L('Saved on this phone.','इस फ़ोन में सेव हो गया।'));
+rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast(L('Enter a weight from 20 to 400 kg.','20 से 400 किलो के बीच वज़न लिखिए।'));return;}
+var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';renderWeight();toast(L('Saved on this phone.','इस फ़ोन में सेव हो गया।'));
 };
 function renderWeight(){
-  var s=$('spark'),ws=weights.slice(-30);s.innerHTML='';s.style.display=ws.length>1?'':'none';
-  if(!ws.length){$('wHint').textContent='';return;}
-  var last=ws[ws.length-1].w;if(ws.length<2){$('wHint').textContent=L('Last entry: ','आख़िरी: ')+last+L(' kg',' किलो');return;}
-  var lo=Math.min.apply(0,ws.map(function(p){return p.w;})),hi=Math.max.apply(0,ws.map(function(p){return p.w;}));if(hi-lo<1){var m=(hi+lo)/2;lo=m-.5;hi=m+.5;}
-  s.innerHTML='<polyline points="'+ws.map(function(p,i){return (8+i*284/(ws.length-1)).toFixed(1)+','+(48-(p.w-lo)/(hi-lo)*40).toFixed(1);}).join(' ')+'" fill="none" stroke="#0B6B3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
-  $('wHint').textContent=L('Last entry: ','आख़िरी: ')+last+L(' kg. First of these: ',' किलो। इनमें पहली: ')+ws[0].w+L(' kg.',' किलो।');
+var s=$('spark'),ws=weights.slice(-30);s.innerHTML='';s.style.display=ws.length>1?'':'none';
+if(!ws.length){$('wHint').textContent='';return;}
+var last=ws[ws.length-1].w;if(ws.length<2){$('wHint').textContent=L('Last entry: ','आख़िरी: ')+last+L(' kg',' किलो');return;}
+var lo=Math.min.apply(0,ws.map(function(p){return p.w;})),hi=Math.max.apply(0,ws.map(function(p){return p.w;}));if(hi-lo<1){var m=(hi+lo)/2;lo=m-.5;hi=m+.5;}
+s.innerHTML='<polyline points="'+ws.map(function(p,i){return (8+i*284/(ws.length-1)).toFixed(1)+','+(48-(p.w-lo)/(hi-lo)*40).toFixed(1);}).join(' ')+'" fill="none" stroke="#0B6B3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+$('wHint').textContent=L('Last entry: ','आख़िरी: ')+last+L(' kg. First of these: ',' किलो। इनमें पहली: ')+ws[0].w+L(' kg.',' किलो।');
 }
-
-/* ---------- pictures to share ----------
-   The day's four plates, or the map of kitchens. No calories, weight, goal or food rule on them.
-   Made on the phone; nothing leaves it unless the person shares it. */
 var DEFS=document.querySelector('defs').innerHTML;
 function svgImg(svg){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i);};i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" ').replace('>','><defs>'+DEFS+'</defs>'));});}
 function frame(title,sub){
-  var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),f='Anek,"Noto Sans Devanagari",system-ui,sans-serif';
-  x.fillStyle='#EEF1F3';x.fillRect(0,0,1080,1350);x.fillStyle='#22262A';x.font='700 76px '+f;x.fillText(title,64,124);x.fillStyle='#58626A';x.font='500 40px '+f;x.fillText(sub,64,184);
-  x.fillStyle='#0B6B3A';x.fillRect(0,1216,1080,134);x.fillStyle='#fff';x.font='700 50px '+f;x.fillText(L('Make yours free at dietai.in','अपनी थाली मुफ़्त बनाएँ: dietai.in'),64,1300);
-  return {c:c,x:x,f:f};
+var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),f='Anek,"Noto Sans Devanagari",system-ui,sans-serif';
+x.fillStyle='#EEF1F3';x.fillRect(0,0,1080,1350);x.fillStyle='#22262A';x.font='700 76px '+f;x.fillText(title,64,124);x.fillStyle='#58626A';x.font='500 40px '+f;x.fillText(sub,64,184);
+x.fillStyle='#0B6B3A';x.fillRect(0,1216,1080,134);x.fillStyle='#fff';x.font='700 50px '+f;x.fillText(L('Make yours free at dietai.in','अपनी थाली मुफ़्त बनाएँ: dietai.in'),64,1300);
+return {c:c,x:x,f:f};
 }
 function fit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trim()+'…';}
 function planImage(){
-  var d=dayOf(TODAY),h=lastPlan.home,g=frame(L("Today's plate",'आज की थाली'),h==='pan'?L('Home food from all over India','भारत भर का घर का खाना'):L('Home food from ','घर का खाना: ')+homeName(h));
-  return Promise.all(d.meals.map(function(m){return svgImg(plateOf(m));})).then(function(im){
-    im.forEach(function(i,n){var cx=n%2?556:44,cy=n<2?208:716;g.x.drawImage(i,cx+30,cy,420,420);g.x.textAlign='center';g.x.fillStyle='#22262A';g.x.font='650 38px '+g.f;g.x.fillText(fit(g.x,titleOf(d.meals[n]),472),cx+240,cy+462);g.x.textAlign='left';});
-    return new Promise(function(ok,no){g.c.toBlob(function(b){b?ok(b):no(new Error('no image'));},'image/png');});
-  });
+var d=dayOf(TODAY),h=lastPlan.home,g=frame(L("Today's plate",'आज की थाली'),h==='pan'?L('Home food from all over India','भारत भर का घर का खाना'):L('Home food from ','घर का खाना: ')+homeName(h));
+return Promise.all(d.meals.map(function(m){return svgImg(plateOf(m));})).then(function(im){
+im.forEach(function(i,n){var cx=n%2?556:44,cy=n<2?208:716;g.x.drawImage(i,cx+30,cy,420,420);g.x.textAlign='center';g.x.fillStyle='#22262A';g.x.font='650 38px '+g.f;g.x.fillText(fit(g.x,titleOf(d.meals[n]),472),cx+240,cy+462);g.x.textAlign='left';});
+return new Promise(function(ok,no){g.c.toBlob(function(b){b?ok(b):no(new Error('no image'));},'image/png');});
+});
 }
 function mapImage(){
-  var n=Object.keys(kit).length,g=frame(L(n+' of 31 kitchens','31 में से '+n+' रसोई'),L('The states I have eaten from so far','जिन राज्यों का खाना मैं खा चुका/चुकी हूँ')),s=116,x=g.x;
-  Object.keys(GRID).forEach(function(k){var X=64+(GRID[k][1]-1)*(s+5),Y=260+(GRID[k][0]-1)*(s+8),t=kit[k],c=t?FOODCOL[t.c]||FOODCOL.y:null,light=t&&/[wyt]/.test(t.c);
-    x.beginPath();if(x.roundRect)x.roundRect(X,Y,s,s,22);else x.rect(X,Y,s,s);x.fillStyle=c?(light?c[0]:c[1]):'#fff';x.fill();if(!c){x.strokeStyle='#D3DADE';x.lineWidth=3;x.stroke();}
-    x.fillStyle=c&&!light?'#fff':c?'#22262A':'#8E9AA2';x.font='650 40px '+g.f;x.textAlign='center';x.fillText(k,X+s/2,Y+s/2+14);x.textAlign='left';});
-  return new Promise(function(ok,no){g.c.toBlob(function(b){b?ok(b):no(new Error('no image'));},'image/png');});
+var n=Object.keys(kit).length,g=frame(L(n+' of 31 kitchens','31 में से '+n+' रसोई'),L('The states I have eaten from so far','जिन राज्यों का खाना मैं खा चुका/चुकी हूँ')),s=116,x=g.x;
+Object.keys(GRID).forEach(function(k){var X=64+(GRID[k][1]-1)*(s+5),Y=260+(GRID[k][0]-1)*(s+8),t=kit[k],c=t?FOODCOL[t.c]||FOODCOL.y:null,light=t&&/[wytk]/.test(t.c);
+x.beginPath();if(x.roundRect)x.roundRect(X,Y,s,s,22);else x.rect(X,Y,s,s);x.fillStyle=c?(light?c[0]:c[1]):'#fff';x.fill();if(!c){x.strokeStyle='#D3DADE';x.lineWidth=3;x.stroke();}
+x.fillStyle=c&&!light?'#fff':c?'#22262A':'#8E9AA2';x.font='650 40px '+g.f;x.textAlign='center';x.fillText(k,X+s/2,Y+s/2+14);x.textAlign='left';});
+return new Promise(function(ok,no){g.c.toBlob(function(b){b?ok(b):no(new Error('no image'));},'image/png');});
 }
 function sendPicture(make,name,text,as){
-  if(!lastPlan)return;logEv('share_plan',{region:regionOf(lastPlan),as:as});
-  make().then(function(blob){
-    var file=null;try{file=new File([blob],name,{type:'image/png'});}catch(e){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],text:text}).catch(function(e){if(!e||e.name!=='AbortError')throw e;});
-    var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1500);toast(L('Picture saved.','तस्वीर सेव हो गई।'));
-  }).catch(function(){toast(L("This phone couldn't make the picture. The WhatsApp message still works.",'इस फ़ोन पर तस्वीर नहीं बनी। WhatsApp संदेश काम करेगा।'));});
+if(!lastPlan)return;logEv('share_plan',{region:regionOf(lastPlan),as:as});
+make().then(function(blob){
+var file=null;try{file=new File([blob],name,{type:'image/png'});}catch(e){}
+if(file&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],text:text}).catch(function(e){if(!e||e.name!=='AbortError')throw e;});
+var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1500);toast(L('Picture saved.','तस्वीर सेव हो गई।'));
+}).catch(function(){toast(L("This phone couldn't make the picture. The WhatsApp message still works.",'इस फ़ोन पर तस्वीर नहीं बनी। WhatsApp संदेश काम करेगा।'));});
 }
 function shareImage(){sendPicture(planImage,'my-plate.png',L("Today's plate. Make yours free: ",'आज की थाली। अपनी मुफ़्त बनाएँ: ')+'https://dietai.in/?utm_source=image','image');}
 $('mapBtn').onclick=function(){sendPicture(mapImage,'my-kitchens.png',L('My kitchens of India. Start yours: ','भारत की मेरी रसोइयाँ। अपनी शुरू करें: ')+'https://dietai.in/?utm_source=map','map');};
-
-/* ---------- a nudge tied to something already in the day ----------
-   "When I have my morning chai, I'll look at my plate" works better than "I'll remember"
-   (implementation intentions, Gollwitzer). A calendar entry does it without any server. */
 $('nudge').onclick=function(e){
-  var b=e.target.closest('button');if(!b)return;var h=+b.dataset.h,p=function(n){return ('0'+n).slice(-2);},d=new Date(),day=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),s=day+'T'+p(h)+'0000',en=day+'T'+p(h)+'1000',t=L("Look at today's plate",'आज की थाली देखें');
-  if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)){
-    var ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//dietai.in//EN\r\nBEGIN:VEVENT\r\nUID:plate-'+h+'@dietai.in\r\nDTSTART:'+s+'\r\nDTEND:'+en+'\r\nRRULE:FREQ=DAILY\r\nSUMMARY:'+t+'\r\nURL:https://dietai.in/?source=pwa\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:'+t+'\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR';
-    var a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.download='diet-ai.ics';document.body.appendChild(a);a.click();a.remove();
-  }else window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+s+'/'+en+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('https://dietai.in/?source=pwa'),'_blank');
+var b=e.target.closest('button');if(!b)return;var h=+b.dataset.h,p=function(n){return ('0'+n).slice(-2);},d=new Date(),day=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),s=day+'T'+p(h)+'0000',en=day+'T'+p(h)+'1000',t=L("Look at today's plate",'आज की थाली देखें');
+if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)){
+var ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//dietai.in//EN\r\nBEGIN:VEVENT\r\nUID:plate-'+h+'@dietai.in\r\nDTSTART:'+s+'\r\nDTEND:'+en+'\r\nRRULE:FREQ=DAILY\r\nSUMMARY:'+t+'\r\nURL:https://dietai.in/?source=pwa\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:'+t+'\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR';
+var a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.download='diet-ai.ics';document.body.appendChild(a);a.click();a.remove();
+}else window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+s+'/'+en+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('https://dietai.in/?source=pwa'),'_blank');
 };
-
-/* ---------- the plate on the first page ---------- */
 (function(){
-  var ids=['gujarati-thali','rajma-chawal','idli-sambar','khichuri-and-labra','litti-chokha','kerala-meals-matta-rice-sambar-thoran','bharli-vangi-and-bhakri','dalma-and-rice','ragi-mudde-and-soppu-saaru','dal-bafla-light'];
-  var list=ids.map(function(id){return F.DISHES.filter(function(d){return d.id===id;})[0];}).filter(Boolean),i=0,box=$('heroPlate'),cap=$('heroCap');
-  function show(n){var x=F.dish(list[n],'none');box.innerHTML=plateSVG(x.ps,{label:x.t});cap.innerHTML='<b>'+esc((LANG==='hi'?x.hi:x.t)+', '+stateName(x.st[0]))+'</b><span>'+esc(F.sayAll(x.ps,LANG))+'</span>';}
-  show(0);landTiles();markOn();
-  /* the button in the top bar appears once the big one has scrolled away */
-  if('IntersectionObserver' in window){var top_=$('topStart');top_.hidden=true;new IntersectionObserver(function(e){top_.hidden=e[0].isIntersecting;}).observe(document.querySelector('.hero [data-start]'));}
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  setInterval(function(){if(document.hidden||lastPlan||!$('planner').hidden)return;var s=box.firstElementChild;if(s)s.style.opacity=0;setTimeout(function(){i=(i+1)%list.length;show(i);var n=box.firstElementChild;n.style.opacity=0;requestAnimationFrame(function(){requestAnimationFrame(function(){n.style.opacity=1;});});},340);},4200);
+var ids=['gujarati-thali','rajma-chawal','idli-sambar','khichuri-and-labra','litti-chokha','kerala-meals-matta-rice-sambar-thoran','bharli-vangi-and-bhakri','dalma-and-rice','ragi-mudde-and-soppu-saaru','dal-bafla-light'];
+var list=ids.map(function(id){return F.DISHES.filter(function(d){return d.id===id;})[0];}).filter(Boolean),i=0,box=$('heroPlate'),cap=$('heroCap');
+function show(n){var x=F.dish(list[n],'none');box.innerHTML=plateSVG(x.ps,{label:x.t});cap.innerHTML='<b>'+esc((LANG==='hi'?x.hi:x.t)+', '+stateName(x.st[0]))+'</b><span>'+esc(F.sayAll(x.ps,LANG))+'</span>';}
+show(0);landTiles();markOn();
+if('IntersectionObserver' in window){var top_=$('topStart');top_.hidden=true;new IntersectionObserver(function(e){top_.hidden=e[0].isIntersecting;}).observe(document.querySelector('.hero [data-start]'));}
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+setInterval(function(){if(document.hidden||lastPlan||!$('planner').hidden)return;var s=box.firstElementChild;if(s)s.style.opacity=0;setTimeout(function(){i=(i+1)%list.length;show(i);var n=box.firstElementChild;n.style.opacity=0;requestAnimationFrame(function(){requestAnimationFrame(function(){n.style.opacity=1;});});},340);},4200);
 })();
-
-/* ---------- start ---------- */
 $('langLink').onclick=function(){try{localStorage.setItem('dietai_msg',JSON.stringify(LANG==='hi'?'en':'hi'));}catch(e){}};
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden)return;if(rollDay())renderAll();
-  syncPremium();acctPull();if(!checkoutOpen&&readPending()&&!isPremium())checkPending({quiet:true});
+if(document.hidden)return;if(rollDay())renderAll();
+syncPremium();acctPull();if(!checkoutOpen&&readPending()&&!isPremium())checkPending({quiet:true});
 });
-if(lastPlan){document.body.classList.add('home');renderAll();}
+if(lastPlan){document.body.classList.add('home');renderAll();tourLink();}
 else if(oldPlan)toast(L('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.','हमने प्लानर को और सुरक्षित बनाया है, इसलिए पुराना प्लान अब नहीं दिखता। छह छोटे सवालों से नया बन जाएगा।'));
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
 if(isPremium()&&!lastPlan)payMsg(L('Your week pack is active on this phone. Make your plan and it opens.','इस फ़ोन पर आपका पैक चालू है। प्लान बनाइए, वह खुल जाएगा।'),'ok');

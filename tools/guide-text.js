@@ -80,7 +80,7 @@ exports.STATES = {
     lead: 'Pakhala, dalma, santula, besara, saag. Dalma cooks dal and vegetables together, so one bowl does the work of two.',
     tips: [
       ['Dalma does two jobs', '[a Dalma and rice] is about [k Dalma and rice] kcal and [p Dalma and rice] g of protein.'],
-      ['Pakhala, with something beside it', '[a Pakhala, saag, badi chura] is about [k Pakhala, saag, badi chura] kcal and [p Pakhala, saag, badi chura] g of protein. Pakhala alone is mostly rice, so the side dish matters.'],
+      ['Pakhala, with something beside it', '[a Pakhala, saag, dahi] is about [k Pakhala, saag, dahi] kcal and [p Pakhala, saag, dahi] g of protein. Pakhala alone is mostly rice, so the side dish matters.'],
       ['Chhena poda, one slice', '[a Chhena poda] is about [k Chhena poda] kcal.']] },
   AS: { slug: 'assamese-diet-plan', hi: 'असमिया डाइट प्लान', adj: 'Assamese', kw: 'Assamese diet chart',
     lead: 'Masor tenga, khar, pitika, xaak and joha rice. Assamese cooking uses little oil, so the plate is already light. The bhaat is what needs measuring.',

@@ -100,6 +100,7 @@ coconut|Fresh coconut|ताज़ा नारियल|v|409|3.8|
 cocomilk|Coconut milk (thin)|नारियल का दूध|v|100|1|
 peanuts|Peanuts|मूँगफली|n|565|25|
 almonds|Almonds|बादाम|n|609|18.4|
+apricot|Dried apricots|सूखी ख़ुबानी|n|241|3.4|
 til|Til|तिल|n|508|21.7|
 poppy|Poppy seed|खसखस|n|536|18|J
 makhana|Makhana|मखाना|n|350|9.7|
@@ -171,7 +172,7 @@ vegmomo|steamed veg momo/steamed veg momos|वेज मोमो|pc|1|maida 10,
 panmomo|steamed paneer momo/steamed paneer momos|पनीर मोमो|pc|1|maida 10,paneer 7,capsicum 6,oil .4|grain vegan=vegmomo|w
 chmomo|steamed chicken momo/steamed chicken momos|चिकन मोमो|pc|1|maida 10,chicken 10,onion 4,oil .4|grain|w
 rice|rice|चावल|katori|.25|rice 45|grain|w
-matta|matta rice|मट्टा चावल|katori|.25|redrice 45|grain|r
+matta|matta rice|मट्टा चावल|katori|.25|redrice 45|grain|k
 jeerarice|jeera rice|जीरा राइस|katori|.25|rice 45,ghee 2.5|grain|w
 stickyrice|sticky rice|चिपचिपा चावल|katori|.25|rice 48|grain|w
 curdrice|curd rice|दही-चावल|katori|.25|rice 34,curd 70,oil 2|grain vegan=0|w
@@ -192,7 +193,7 @@ sawhchiar|chicken sawhchiar|चिकन सॉह्छियार|katori|.25|
 jadoh|chicken jadoh|चिकन जादोह|katori|.25|rice 40,chicken 40,onion 10,oil 4|grain|o
 pakhala|pakhala bhaat|पखाला भात|katori|.25|rice 38,curd 15|grain jain=0 vegan=rice|w
 chura|chura (flattened rice)|चूड़ा|katori|.25|poha 32|grain|w
-kanji|rice kanji|चावल की कांजी|katori|.25|redrice 24|grain|r
+kanji|rice kanji|चावल की कांजी|katori|.25|redrice 24|grain|k
 zan|zan (millet porridge)|ज़ान|katori|.25|ragi 36|grain|b
 sabukhichdi|sabudana khichdi|साबूदाना खिचड़ी|katori|.25|sabudana 38,peanuts 12,potato 20,oil 4|grain jain=0|w
 pohaplate|plate of poha/plates of poha|पोहा (प्लेट)|pc|.25|poha 50,peanuts 6,onion 20,potato 15,oil 5|grain|y

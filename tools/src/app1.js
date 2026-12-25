@@ -50,7 +50,7 @@ Object.keys(eaten).forEach(function(k){if(+k<TODAY-60)delete eaten[k];});
 /* ---------- the questions ---------- */
 var form={home:null,diet:null,rule:null,vd:[],goal:null,sex:me.sex||null};
 if(lastPlan){form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=(lastPlan.vd||[]).slice();form.goal=lastPlan.goal;}
-var given={};
+var given={},wantTour=0;
 /* Guides link here as /?state=KL&rule=jain#planner, already answered. Unknown values are ignored. */
 (function(){
   var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
@@ -59,6 +59,7 @@ var given={};
   if(/^(veg|egg|nonveg)$/.test(d||'')){form.diet=d;given.diet=1;}
   if(/^(lose|maintain|gain)$/.test(g||'')){form.goal=g;given.goal=1;}
   if(u&&F.RULES[u])presetRule(u);
+  if(q.get('tour')==='1')wantTour=1;
 })();
 function presetRule(u){
   if(u==='vrat'){form.vrat=1;if(form.diet==='veg'&&(form.rule==='jain'||form.rule==='vegan'))form.rule='none';return;}

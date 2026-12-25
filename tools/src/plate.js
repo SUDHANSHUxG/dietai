@@ -1,16 +1,16 @@
 /* ---------- the steel plate ----------
    Draws exactly what is on the plate, from the same rounded amounts the text gives: one and a
    half roti is one round and one half round. Colour on the page comes from the food only. */
-var FOODCOL={t:['#EBCB92','#C99A55'],b:['#A9764A','#744A2A'],y:['#FFD35C','#E0A016'],g:['#79B356','#3F7A34'],r:['#CF5A3C','#93301F'],o:['#F3A24B','#CB6A1C'],w:['#FFFFFF','#E7E2D5'],p:['#8D5A83','#57304F']};
+var FOODCOL={t:['#EBCB92','#C99A55'],b:['#A9764A','#744A2A'],y:['#FFD35C','#E0A016'],g:['#79B356','#3F7A34'],r:['#CF5A3C','#93301F'],o:['#F3A24B','#CB6A1C'],w:['#FFFFFF','#E7E2D5'],p:['#8D5A83','#57304F'],k:['#E6BFA8','#BF8A70']};
 var KIND={};
 'roti paratha missiroti bajraroti bhakri makkiroti mandua panparatha tofparatha alooparatha kelaparatha sattuparatha thepla dudhithepla khakhra kulcha khura appam dosa setdosa adai pesarattu neerdosa akkiroti chilka cgchila besanchilla moongchilla thalipeeth dibba sarvapindi chakuli dhuska khambir luchi methiparatha gobhiparatha girda gahatparatha ghavan amboli angakar pathiri ragirotti kutturoti rajgiraroti'.split(' ').forEach(function(k){KIND[k]='disc';});
 'mudde litti baati bafla siddu dalpitha idli puttu idiyappam putharo paba sangati chhangban awan elaada'.split(' ').forEach(function(k){KIND[k]='ball';});
 'dhokla handvo khandvi bafauri kothimbir paniyaram vegmomo panmomo chmomo muthiya fara kebab chikki chhenapoda eggb toast pavroti patra tilpitha'.split(' ').forEach(function(k){KIND[k]='piece';});
 'pohaplate indoripoha chirer upma jhalmuri makhanak churamatar vagharelirotli samakupma'.split(' ').forEach(function(k){KIND[k]='mound';});
-'skyu thukpa chthukpa daliamilk daliaveg oatsmilk oatssoy redporridge'.split(' ').forEach(function(k){KIND[k]='big';});
+'kanji pantabhaat skyu thukpa chthukpa daliamilk daliaveg oatsmilk oatssoy redporridge'.split(' ').forEach(function(k){KIND[k]='big';});
 'chaas lassi nimbupani solkadhi doodh soydoodh sattudrink koozh kahwa raab ragijava nunchai'.split(' ').forEach(function(k){KIND[k]='glass';});
 'bananaf steamban fruitf'.split(' ').forEach(function(k){KIND[k]='fruit';});
-'almond rchanag peanutsg'.split(' ').forEach(function(k){KIND[k]='nut';});
+'almond rchanag peanutsg apricotd'.split(' ').forEach(function(k){KIND[k]='nut';});
 'chutney greenchutney ghee1 gur'.split(' ').forEach(function(k){KIND[k]='dab';});
 KIND.kachumber='salad';KIND.papad='papad';KIND.chtikka=KIND.fishfry=KIND.fishgrill='chunk';KIND.soyachunks=KIND.paneerg=KIND.tofug='cubes';KIND.mishtidoi='kat';
 function kindOf(x){var P=x.c.P;return KIND[P.id]||(P.u==='katori'&&P.grain?'mound':P.u==='egg'?(P.id==='eggomelette'||P.id==='eggbhurji'?'mound':'kat'):'kat');}
@@ -27,6 +27,7 @@ function katori(x,y,r,c,k,q){
   else if(/rajma/.test(id))o+=dots(x,y,ri*.7,15,3.6,'#6E2418',11);
   else if(/chole|chana|kadala|ghugni|lobia|usal|payar|madra|sundal|cholia|misal|gathi|ros|churkani|ooti|sprout/.test(id))o+=dots(x,y,ri*.7,16,3.3,shade(f[1]),17);
   else if(/dahi|raita|curd|yakhni/.test(id))o+='<path d="M'+r1(x-ri*.5)+' '+y+'q'+r1(ri*.25)+' '+r1(-ri*.3)+' '+r1(ri*.5)+' 0t'+r1(ri*.5)+' 0" fill="none" stroke="#DAD4C4" stroke-width="3" stroke-linecap="round"/>'+(id==='raita'?dots(x,y,ri*.6,6,2.6,'#79B356',5):'');
+  else if(/^(kanji|pantabhaat|pakhala|boreb)/.test(id))o+='';
   else if(f===FOODCOL.g)o+=dots(x,y,ri*.72,14,3,'#2F6429',23)+dots(x,y,ri*.6,5,2.4,'#F6C65B',29);
   else o+=dots(x,y,ri*.6,4,2.6,'#C2410C',3)+dots(x,y,ri*.66,5,2.2,'#3F7A34',31);
   return o+'<path d="M'+r1(x-r*.7)+' '+r1(y-r*.62)+'A'+r1(r*.94)+' '+r1(r*.94)+' 0 0 1 '+r1(x+r*.12)+' '+r1(y-r*.92)+'" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>';
@@ -49,7 +50,7 @@ function plateSVG(ps,o){
   var base=n>=3?254:n?246:182;
   K.forEach(function(z,i){var q=z.x.q,u=z.x.c.P.u,r=z.k==='big'?96:u==='g'?58+Math.min(8,(q-100)/14):u==='egg'?58:46+Math.min(3,q)*11;r=Math.min(r,n>=4?47:n===3?52:n===2?60:z.k==='big'?98:70);
     var p=pos[Math.min(i,pos.length-1)];
-    if(z.k==='big')out+=katori(p[0],p[1],r,z.x.c,'',q)+(/thukpa/.test(z.x.c.id)?'<g fill="none" stroke="#FFF3D6" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M130 160q25-22 50 0t48-4M126 182q28 22 54 2t52 6M140 202q24-14 46 2t38-6"/></g>'+cubes(182,150,34,4,'#79B356','#3F7A34'):dots(p[0],p[1],r*.55,16,4,'#fff',9));
+    if(z.k==='big')out+=katori(p[0],p[1],r,z.x.c,'',q)+(/thukpa/.test(z.x.c.id)?'<g fill="none" stroke="#FFF3D6" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M130 160q25-22 50 0t48-4M126 182q28 22 54 2t52 6M140 202q24-14 46 2t38-6"/></g>'+cubes(182,150,34,4,'#79B356','#3F7A34'):dots(p[0],p[1],r*.55,16,4,/kanji/.test(z.x.c.id)?'#FFF6EE':/panta/.test(z.x.c.id)?'#DDD6C4':'#fff',9));
     else out+=katori(p[0],p[1],r1(r),z.x.c,u==='egg'?'egg':'',q);});
   /* grains and pieces share the front of the plate */
   var main=G.filter(function(z){return /disc|ball|piece|mound|chunk/.test(z.k);}),m=main.length,xs=m===1?[180]:m===2?[122,240]:[96,180,264];
@@ -57,7 +58,7 @@ function plateSVG(ps,o){
     var c=z.x.c,q=z.x.q,cx=xs[Math.min(i,2)],cy=base,f=FOODCOL[c.P.col]||FOODCOL.t,j;
     if(big)cy=286;
     if(z.k==='mound'){var rx=(m>1?34:44)+Math.min(q,3)*(m>1?12:17),ry=rx*.6;if(big){rx*=.7;ry*=.7;}
-      out+='<ellipse cx="'+cx+'" cy="'+r1(cy+4)+'" rx="'+r1(rx)+'" ry="'+r1(ry)+'" fill="'+f[1]+'"/><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+r1(rx-1)+'" ry="'+r1(ry-1)+'" fill="'+f[0]+'"/><g opacity=".7">'+dots(cx,cy,ry*.95,22,2.2,f===FOODCOL.w?'#D9D2BF':f[1],19)+'</g>'+(f===FOODCOL.w?'':dots(cx,cy,ry*.7,6,2.6,'#3F7A34',37));}
+      out+='<ellipse cx="'+cx+'" cy="'+r1(cy+4)+'" rx="'+r1(rx)+'" ry="'+r1(ry)+'" fill="'+f[1]+'"/><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+r1(rx-1)+'" ry="'+r1(ry-1)+'" fill="'+f[0]+'"/><g opacity=".7">'+dots(cx,cy,ry*.95,22,2.2,f===FOODCOL.w?'#D9D2BF':f[1],19)+'</g>'+(f===FOODCOL.w||f===FOODCOL.k?'':dots(cx,cy,ry*.7,6,2.6,'#3F7A34',37));}
     else if(z.k==='disc'){var R=/dosa|pesarattu|adai|akki/.test(c.P.id)?58:/luchi|khakhra|chilla|cgchila|chakuli|dhuska/.test(c.P.id)?42:50,full=Math.floor(q+.01),half=q-full>.2;if(m>1)R*=.82;if(big)R*=.62;if(n>=3)R*=.86;
       var cnt=Math.min(4,full),tot=cnt+(half?1:0),gap=tot>3?26:tot>1?34:0,x0=cx-(tot-1)*gap/2;
       for(j=0;j<cnt;j++)out+=disc(r1(x0+j*gap),r1(cy-(j%2?3:0)),r1(R),c);
@@ -75,6 +76,7 @@ function plateSVG(ps,o){
   /* the small things at the edge */
   var edge=[[268,248],[92,250],[262,282],[104,284]],e=m>1||n>=3?[[284,214],[76,214],[232,292],[128,292]]:edge,ei=0;
   if(big)e=[[284,256],[76,256],[232,300],[128,300]];
+  var nuts=G.filter(function(z){return z.k==='nut';}).length,nutI=0;
   G.forEach(function(z){
     var c=z.x.c,q=z.x.q,f=FOODCOL[c.P.col]||FOODCOL.t,p;
     if(/disc|ball|piece|mound|chunk/.test(z.k))return;
@@ -84,7 +86,7 @@ function plateSVG(ps,o){
     else if(z.k==='papad')out+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="27" ry="24" fill="#E8C061"/><ellipse cx="'+p[0]+'" cy="'+(p[1]-1)+'" rx="25" ry="22" fill="#F8DE94"/>'+dots(p[0],p[1],17,8,1.6,'#B98A2B',43);
     else if(z.k==='dab')out+='<path d="M'+(p[0]-15)+' '+(p[1]+3)+'q2-15 16-14q15 1 14 13q-3 11-16 10q-13 0-14-9z" fill="'+f[1]+'"/><path d="M'+(p[0]-12)+' '+(p[1]+1)+'q2-11 13-11q11 1 11 10q-3 8-13 7q-10 0-11-6z" fill="'+f[0]+'"/>';
     else if(z.k==='fruit'){var alone=!K.length&&!m,s=alone?1.5:1,cntF=Math.min(3,Math.ceil(q-.01));for(var t=0;t<cntF;t++){var fx=p[0]+(alone?(t-(cntF-1)/2)*70-(G.length>1&&!glass?26:0):t*14);out+=/ban/.test(c.P.id)?'<path transform="translate('+fx+' '+p[1]+') scale('+s+')" d="M-26 -12q8 26 38 22q9-2 13-9q-22 5-38-17q-5-5-13 4z" fill="#F4C430" stroke="#C79A12" stroke-width="2" stroke-linejoin="round"/>':'<g transform="translate('+fx+' '+p[1]+') scale('+s+')"><circle r="18" fill="#B4341F"/><circle cx="-1.5" cy="-1.5" r="16.5" fill="#DB5038"/><path d="M0-16q1-9 8-11" stroke="#6B4423" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M4-21q9-7 14 0q-7 5-14 0z" fill="#4E8F3A"/></g>';}}
-    else if(z.k==='nut')out+=dots(p[0]+(!K.length&&!m&&G.length>1?52:0),p[1]+(!K.length&&!m&&G.length>1?16:0),!K.length&&!m?(G.length>1?24:40):19,Math.min(24,Math.max(6,Math.round(q/(c.P.u==='g'?2:1)))),c.P.id==='almond'?5:4,c.P.id==='almond'?'#9A5B2E':'#DDB06A',9);
+    else if(z.k==='nut')out+=dots(p[0]+(!K.length&&!m&&G.length>1?(nuts>1&&!nutI++?-46:52):0),p[1]+(!K.length&&!m&&G.length>1?(nuts>1?0:16):0),!K.length&&!m?(G.length>1?24:40):19,Math.min(24,Math.max(c.P.id==='apricotd'?1:6,Math.round(q/(c.P.u==='g'?2:1)))),c.P.id==='apricotd'?8:c.P.id==='almond'?5:4,c.P.id==='apricotd'?'#E08A2E':c.P.id==='almond'?'#9A5B2E':'#DDB06A',9);
     else if(z.k==='cubes')out+=cubes(p[0],p[1],24,c.P.id==='soyachunks'?6:5,c.P.id==='soyachunks'?'#B98B56':'#FFFDF3',c.P.id==='soyachunks'?'#8A6238':'#E3D8BC');
   });
   if(!K.length){var one=main.length<2;out='<g transform="translate(180 182) scale('+(one?1.42:1.12)+') translate(-180 -182)">'+out+'</g>';}

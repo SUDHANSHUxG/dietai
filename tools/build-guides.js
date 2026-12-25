@@ -86,14 +86,17 @@ function dataFaq(home, adj) {
 }
 
 /* ---------- the page ---------- */
+const W = {
+  en: { html: 'en-IN', make: 'Make my plan', q: 'Questions', more: 'More plans', home: '/', pol: 'terms, privacy and refunds', note: 'Portions and figures come from the Diet AI food table: raw amounts of an ordinary home recipe, worked out from standard Indian food values. Your kitchen will differ, so treat them as estimates. This is general information, not medical advice. If you are pregnant, under 18, or have diabetes, kidney disease or another condition, ask your doctor or a registered dietitian first.' },
+  hi: { html: 'hi-IN', make: 'मेरा प्लान बनाएँ', q: 'सवाल-जवाब', more: 'और प्लान', home: '/hi/', pol: 'नियम, प्राइवेसी और रिफ़ंड', note: 'मात्रा और कैलोरी Diet AI की खाने की टेबल से हैं: घर की आम रेसिपी का कच्चा वज़न, भारतीय खाने के मानक आँकड़ों से जोड़ा हुआ। आपकी रसोई में थोड़ा फ़र्क़ होगा, इसलिए इन्हें अनुमान मानिए। यह सामान्य जानकारी है, डॉक्टर की सलाह नहीं। गर्भवती हों, 18 से कम उम्र के हों, या डायबिटीज़, किडनी की या कोई और बीमारी हो, तो पहले अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।' } };
 const pages = [];
 function page(o) {
-  const url = `${SITE}/${o.slug}/`, faq = (o.faq || []).map(([q, a]) => [q, fill(a)]);
+  const w = W[o.lang || 'en'], url = `${SITE}/${o.slug}/`, faq = (o.faq || []).map(([q, a]) => [q, fill(a)]);
   const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Diet AI', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: o.h1, item: url }] }];
   if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
-  const act = o.cta ? `<p class="act"><a class="btn" href="${o.cta[1].replace(/&/g, '&amp;')}">${esc(o.cta[0])}</a></p>` : '';
+  const act = o.cta ? `<p class="act"><a class="btn" href="${o.cta[1].replace(/&/g, '&amp;')}">${esc(o.cta[0])}</a>${o.cta2 ? ` <a class="btn quiet" href="${o.cta2[1].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${esc(o.cta2[0])}</a>` : ''}</p>` : '';
   const html = `<!DOCTYPE html>
-<html lang="en-IN">
+<html lang="${w.html}">
 <head>
 <meta charset="UTF-8">
 ${HTTPS_JS}
@@ -101,10 +104,10 @@ ${HTTPS_JS}
 <title>${esc(o.title)}${o.title.length < 52 ? ' | Diet AI' : ''}</title>
 <meta name="description" content="${esc(o.desc)}">
 <link rel="canonical" href="${url}">
-${o.noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="theme-color" content="#EEF1F3">
+${(o.alt || []).map(a => `<link rel="alternate" hreflang="${a[0]}" href="${SITE}/${a[1]}/">`).join('')}${o.noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="theme-color" content="#EEF1F3">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Diet AI">
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}">
-<meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og-v3.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/${o.og || 'og-v3.png'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/app-192.png"><link rel="preload" href="/fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/events.js"></script>
 <style>${CSS}</style>
@@ -112,18 +115,18 @@ ${o.noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name=
 </head>
 <body>
 ${DEFS}
-<header class="bar"><div class="wrap"><a class="mark" href="/">Diet AI</a><nav><a class="btn sm" href="${(o.cta ? o.cta[1] : '/#planner').replace(/&/g, '&amp;')}">Make my plan</a></nav></div></header>
+<header class="bar"><div class="wrap"><a class="mark" href="${w.home}">Diet AI</a><nav><a class="btn sm" href="${(o.cta ? o.cta[1] : '/#planner').replace(/&/g, '&amp;')}">${w.make}</a></nav></div></header>
 <main class="wrap g">
-<p class="crumb"><a href="/">Diet AI</a> / ${esc(o.short || o.h1)}</p>
+<p class="crumb"><a href="${w.home}">Diet AI</a> / ${esc(o.short || o.h1)}</p>
 <h1>${esc(o.h1)}</h1>
 <p class="lead">${esc(fill(o.lead))}</p>
 ${act}
 ${o.body}
-${faq.length ? `<h2>Questions</h2>\n${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join('\n')}` : ''}
-${o.links ? `<h2>More plans</h2>\n<div class="links"><!--LINKS ${o.slug}--></div>` : ''}
-${o.nonote ? '' : '<p class="note">Portions and figures come from the Diet AI food table: raw amounts of an ordinary home recipe, worked out from standard Indian food values. Your kitchen will differ, so treat them as estimates. This is general information, not medical advice. If you are pregnant, under 18, or have diabetes, kidney disease or another condition, ask your doctor or a registered dietitian first.</p>'}
+${faq.length ? `<h2>${w.q}</h2>\n${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join('\n')}` : ''}
+${o.links ? `<h2>${w.more}</h2>\n<div class="links"><!--LINKS ${o.slug}--></div>` : ''}
+${o.nonote ? '' : '<p class="note">' + w.note + '</p>'}
 </main>
-<footer><div class="wrap">&copy; ${new Date().getFullYear()} dietai.in, <a href="/policies/">terms, privacy and refunds</a></div></footer>
+<footer><div class="wrap">&copy; ${new Date().getFullYear()} dietai.in, <a href="/policies/">${w.pol}</a></div></footer>
 </body>
 </html>
 `;
@@ -249,16 +252,53 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
     faq: [['How many calories are in one roti?', 'About [u roti] kcal for a home roti made from about 32 g of atta with a little oil. With a spoon of ghee on it, add about [u ghee1].'], ['How many calories are in one katori of rice?', 'About [u rice] kcal for a small steel katori (150 ml) of cooked white rice.'], ['How many calories are in one katori of dal?', 'About [u dal] kcal and [up dal] g of protein for ordinary home toor dal with a small tadka.'], ['Where do these numbers come from?', 'Each dish is an ordinary home recipe written as raw grams, and the calories are added up from standard Indian and international food tables. Restaurant versions usually have more oil.']] });
 }
 
+/* the January tour: one state a day, the same order the app uses (src/tour.js) */
+{
+  const TOUR = require('./src/tour.js'), hiSt = {}; vm.runInContext(fs.readFileSync(path.join(SRC, 'app1.js'), 'utf8').match(/var STATE_HI=\{[^}]*\};/)[0] + ';this.STATE_HI=STATE_HI;', ctx); Object.assign(hiSt, ctx.STATE_HI);
+  const own = {}; pages.forEach(p => { if (p.kind === 'state') own[p.home] = p.slug; });
+  const EN = '31-kitchens-in-31-days', HI = 'hi/31-din-31-rasoi', alt = [['en-IN', EN], ['hi-IN', HI], ['x-default', EN]];
+  const card = lang => ([st, veg, non], i) => { const x = dish(veg), n = non && dish(non), hi = lang === 'hi', name = hi ? hiSt[st] : F.STATES[st];
+    return `<li id="d${i + 1}">${ctx.plateSVG(x.ps, { label: hi ? x.hi : x.t })}<span class="d">${i + 1} ${hi ? 'जनवरी' : 'January'}</span><b>${esc(hi ? x.hi : x.t)}</b><span>${!hi && own[st] ? `<a href="/${own[st]}/">${esc(name)}</a>` : esc(name)}, ${nf(x.k)}&nbsp;${hi ? 'कैलोरी' : 'kcal'}</span>${n ? `<small>${hi ? 'या ' : 'or '}${esc(hi ? n.hi : n.t)}</small>` : ''}</li>`; };
+  const css = '<style>.tour{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 16px;margin-top:18px}.tour li{display:flex;flex-direction:column;line-height:1.28;scroll-margin-top:80px}.tour svg{width:100%;height:auto;margin-bottom:6px}.tour .d{color:var(--soft);font-size:16px}.tour b{font-weight:650;font-size:18.5px;margin:1px 0}.tour span,.tour small{font-size:16px;color:var(--soft)}.act .btn{margin:0 8px 10px 0}</style>';
+  const wa = t => 'https://wa.me/?text=' + encodeURIComponent(t);
+  page({ slug: EN, h1: '31 kitchens in 31 days', short: 'January tour', kind: 'tour', name: '31 kitchens in 31 days', hi: '31 दिन, 31 रसोइयाँ', hs: HI, og: 'og-31.png', alt, links: 1,
+    title: '31 Kitchens in 31 Days: One Dish from Every Indian State', desc: 'One home dish a day through January, from 28 states, Delhi, Jammu and Kashmir and Ladakh, with calories. A veg dish every day, and Jain versions. Free.',
+    lead: 'January has 31 days. India has 28 states, and with Delhi, Jammu and Kashmir and Ladakh that makes 31 kitchens. Cook one home dish from a new one each day.',
+    cta: ['Put today\u2019s dish on my plate', '/?tour=1&utm_source=31days#planner'], cta2: ['Invite the family', wa(`31 kitchens in 31 days: one home dish from a new state every day of January. Cook along with me? ${SITE}/${EN}/`)],
+    body: `${css}
+<p style="margin-top:20px">Make your plan once. It takes a minute and needs no sign-up. All through January the day\u2019s kitchen waits on your Today page, in your own amounts and by your food rule. Eat it, and that state fills in on your map of India.</p>
+<h2>The 31 dishes</h2>
+<p>One full plate each. Your own plate may be bigger or smaller.</p>
+<ol class="tour">${TOUR.map(card('en')).join('')}</ol>`,
+    faq: [['Do I have to start on 1 January?', 'No. Open it on any day and cook that day\u2019s dish. When January is over, the app suggests the next kitchen you have not eaten from yet.'],
+      ['We are vegetarian, or keep Jain food. Does it work for us?', 'Yes. Every one of the 31 days has a vegetarian dish, and each of them can be cooked without onion, garlic, potato or other roots. Choose your food rule once and the app changes the ingredients.'],
+      ['What if I cannot get an ingredient?', 'Open that state in the Kitchens tab and pick another of its dishes. Any dish from the state counts for the day.'],
+      ['Is this a weight-loss diet?', 'Only if you want it to be. Everyone gets the same dish, and the amounts follow your own calories. The planner does not make a fat-loss plan for anyone who is underweight or under 18.']] });
+  page({ slug: HI, lang: 'hi', h1: '31 दिन, 31 रसोइयाँ', short: 'जनवरी का सफ़र', kind: 'tourhi', og: 'og-31-hi.png', alt,
+    title: '31 दिन, 31 रसोइयाँ: हर राज्य का एक व्यंजन', desc: 'जनवरी में हर दिन एक नए राज्य का घर का खाना: 28 राज्य, दिल्ली, जम्मू-कश्मीर और लद्दाख। हर दिन एक शाकाहारी व्यंजन, जो जैन रसोई में भी बनता है। मुफ़्त।',
+    lead: 'जनवरी में 31 दिन होते हैं। भारत के 28 राज्य, और दिल्ली, जम्मू-कश्मीर व लद्दाख मिलाकर 31 रसोइयाँ बनती हैं। हर दिन एक नई रसोई का घर का खाना बनाइए।',
+    cta: ['आज का व्यंजन मेरी थाली में रखें', '/hi/?tour=1&utm_source=31days-hi#planner'], cta2: ['घर वालों को बुलाएँ', wa(`31 दिन, 31 रसोइयाँ: जनवरी में हर दिन एक नए राज्य का घर का खाना। साथ बनाएँगे? ${SITE}/${HI}/`)],
+    body: `${css}
+<p style="margin-top:20px">प्लान एक ही बार बनाना है। एक मिनट लगता है, साइन-अप नहीं चाहिए। पूरी जनवरी उस दिन की रसोई आपके "आज" वाले पेज पर मिलेगी, आपकी मात्रा में और आपके खाने के नियम से। खाइए, और वह राज्य आपके भारत के नक्शे में भर जाएगा।</p>
+<h2>31 व्यंजन</h2>
+<p>हर एक की पूरी थाली। आपकी थाली इससे बड़ी या छोटी हो सकती है।</p>
+<ol class="tour">${TOUR.map(card('hi')).join('')}</ol>`,
+    faq: [['क्या 1 जनवरी से ही शुरू करना ज़रूरी है?', 'नहीं। किसी भी दिन खोलिए और उस दिन का व्यंजन बनाइए। जनवरी के बाद ऐप वह रसोई बताता है जहाँ का आपने अभी नहीं खाया।'],
+      ['हम शाकाहारी हैं, या जैन खाना खाते हैं। क्या यह चलेगा?', 'हाँ। 31 में से हर दिन एक शाकाहारी व्यंजन है, और हर एक बिना प्याज़, लहसुन, आलू और ज़मीन के नीचे की सब्ज़ियों के बन सकता है। अपना नियम एक बार चुन लीजिए, सामग्री ऐप बदल देगा।'],
+      ['कोई चीज़ न मिले तो?', '"रसोइयाँ" में वह राज्य खोलिए और उसका कोई और व्यंजन चुन लीजिए। उस राज्य का कोई भी व्यंजन उस दिन के लिए गिना जाएगा।'],
+      ['क्या यह वज़न घटाने की डाइट है?', 'आप चाहें तभी। व्यंजन सबके लिए एक है, मात्रा आपकी अपनी कैलोरी से बनती है। जिनका वज़न पहले से कम है या उम्र 18 से कम है, उनके लिए यह प्लानर वज़न घटाने का प्लान नहीं बनाता।']] });
+}
+
 /* policies */
 page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privacy and refunds', kind: 'policy', noindex: 0, nonote: 1, title: 'Terms, Privacy and Refunds', desc: 'The terms of use, pricing, privacy, delivery and refund policy of Diet AI (dietai.in).',
   lead: 'Last updated 25 December 2026.', body: fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim() });
 
 /* ---------- links between pages, then write everything ---------- */
 const link = p => `<a href="/${p.slug}/">${esc(p.name || p.h1)}</a>`;
-const kinds = { need: pages.filter(p => p.kind === 'need'), rule: pages.filter(p => p.kind === 'rule'), state: pages.filter(p => p.kind === 'state'), region: pages.filter(p => p.kind === 'region'), kcal: pages.filter(p => p.kind === 'kcal') };
+const kinds = { tour: pages.filter(p => p.kind === 'tour'), need: pages.filter(p => p.kind === 'need'), rule: pages.filter(p => p.kind === 'rule'), state: pages.filter(p => p.kind === 'state'), region: pages.filter(p => p.kind === 'region'), kcal: pages.filter(p => p.kind === 'kcal') };
 function related(p) {
   const near = p.kind === 'state' ? kinds.state.filter(x => F.REGION_OF[x.home] === F.REGION_OF[p.home]).concat(kinds.region.filter(x => x.home === F.REGION_OF[p.home])) : p.kind === 'region' ? kinds.state.filter(x => p.home === 'pan' || F.REGION_OF[x.home] === p.home) : kinds[p.kind] || [];
-  const all = near.concat(kinds.need, kinds.rule, kinds.kcal, p.kind === 'region' ? kinds.region : [], p.kind === 'rule' || p.kind === 'need' ? kinds.state : []);
+  const all = near.concat(kinds.tour, kinds.need, kinds.rule, kinds.kcal, p.kind === 'region' ? kinds.region : [], p.kind === 'rule' || p.kind === 'need' ? kinds.state : []);
   return all.filter((x, i) => x !== p && all.indexOf(x) === i);
 }
 pages.forEach(p => {
@@ -266,10 +306,10 @@ pages.forEach(p => {
   if (/NaN|undefined|\[(k|p|a|u|up|qp) /.test(p.html.replace(/<script>[\s\S]*?<\/script>/g, ''))) throw new Error('bad text on ' + p.slug + ': ' + p.html.match(/.{60}(NaN|undefined|\[(k|p|a|u|up|qp) ).{40}/)[0]);
   fs.mkdirSync(path.join(ROOT, p.slug), { recursive: true }); fs.writeFileSync(path.join(ROOT, p.slug, 'index.html'), p.html);
 });
-const front = kinds.need.concat(kinds.rule, kinds.state, kinds.region, kinds.kcal);
+const front = kinds.tour.concat(kinds.need, kinds.rule, kinds.state, kinds.region, kinds.kcal);
 fs.mkdirSync(path.join(ROOT, 'tools'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'tools', 'guides.json'), JSON.stringify(front.map(p => ({ slug: p.slug, name: p.name || p.h1, hi: p.hi })), null, 1) + '\n');
-const today = new Date().toISOString().slice(0, 10), urls = [['/', '1.0'], ['/hi/', '0.9']].concat(front.map(p => ['/' + p.slug + '/', p.kind === 'kcal' || p.kind === 'region' ? '0.7' : '0.8']));
+fs.writeFileSync(path.join(ROOT, 'tools', 'guides.json'), JSON.stringify(front.map(p => ({ slug: p.slug, name: p.name || p.h1, hi: p.hi, hs: p.hs })), null, 1) + '\n');
+const today = new Date().toISOString().slice(0, 10), urls = [['/', '1.0'], ['/hi/', '0.9'], ['/hi/31-din-31-rasoi/', '0.8']].concat(front.map(p => ['/' + p.slug + '/', p.kind === 'kcal' || p.kind === 'region' ? '0.7' : '0.8']));
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 const N = Math.floor(F.DISHES.length / 10) * 10;
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8').replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);

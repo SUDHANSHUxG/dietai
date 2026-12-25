@@ -5,9 +5,9 @@ var dayCache={};
 function dayOf(i){var k=i+JSON.stringify(lastPlan);if(!dayCache[k]){dayCache={};dayCache[k]=F.buildDay(lastPlan,i);}return dayCache[k];}
 function enter(){
   closeSetup();document.body.classList.add('home');selSlot=null;
-  payMsg('');renderAll();accountTouch();openTab(afterPlan||'today');afterPlan=null;window.scrollTo(0,0);
+  payMsg('');renderAll();accountTouch();openTab(afterPlan||'today');afterPlan=null;window.scrollTo(0,0);tourLink();
 }
-function renderAll(){if(!lastPlan)return;renderToday('pop');renderPremium();renderKitchens();renderMe();}
+function renderAll(){if(!lastPlan)return;renderToday('pop');renderPremium();renderKitchens();renderTour();renderMe();}
 var curTab='today';
 function oncePerVisit(ev){try{if(sessionStorage.getItem('dietai_'+ev))return;sessionStorage.setItem('dietai_'+ev,'1');}catch(e){}logEv(ev);}
 function openTab(t){
@@ -39,14 +39,20 @@ function amounts(m){
   return '<ul class="amounts">'+m.ps.map(function(x){var b=bits(x);return '<li><b>'+esc(b[0])+'</b><span>'+esc(b[1])+'</span></li>';}).join('')+
     m.adds.map(function(x){var b=bits(x),w=[x.ex?L('to reach your calories','कैलोरी पूरी करने के लिए'):pickL(WHY[x.c.id]||['for protein','प्रोटीन के लिए'])];return '<li class="add"><b>'+esc(b[0])+'</b><span>'+esc(b[1])+'<small>'+esc(w[0])+'</small></span></li>';}).join('')+'</ul>';
 }
-function stateFor(m){if(!m.st.length)return null;if(m.st.indexOf(lastPlan.home)>=0)return lastPlan.home;return m.st[0];}
+/* Many dishes are cooked in several states. One picked from a state's own list counts for that state;
+   otherwise the home state comes first, then the state it is best known in. */
+function stateFor(m,i,s){
+  if(!m.st.length)return null;var k=i+'-'+s,f=(lastPlan.from||{})[k];
+  if(f&&(lastPlan.put||{})[k]===m.id&&m.st.indexOf(f)>=0)return f;
+  return m.st.indexOf(lastPlan.home)>=0?lastPlan.home:m.st[0];
+}
 function plateOf(m,cls,done){return plateSVG(m.ps.concat(m.adds),{cls:cls||'',eaten:done,label:titleOf(m)});}
 function titleOf(m){return LANG==='hi'?m.hi:m.t;}
 function renderToday(anim){
   if(!lastPlan)return;var d=dayOf(TODAY);if(selSlot===null)selSlot=nextSlot();
   $('when').textContent=dateText(TODAY);
   $('meals4').innerHTML=d.meals.map(function(m,s){return '<button type="button" data-s="'+s+'" class="'+(s===selSlot?'on':'')+'" aria-pressed="'+(s===selSlot)+'">'+plateOf(m,'',ate(TODAY,s))+esc(pickL(SHORT[s]))+'</button>';}).join('');
-  var m=d.meals[selSlot],st=stateFor(m),done=!!ate(TODAY,selSlot);
+  var m=d.meals[selSlot],st=stateFor(m,TODAY,selSlot),done=!!ate(TODAY,selSlot);
   $('now').className='now'+(done?' done':'');
   $('now').innerHTML='<div class="pl">'+plateOf(m,anim||'',done)+'</div><h2>'+esc(titleOf(m))+'</h2>'+
     '<p class="from">'+(st?esc(L('From ','')+stateName(st)+L('',' से'))+(kit[st]||done||st===lastPlan.home?'':' <em>'+L('new kitchen for you','आपके लिए नई रसोई')+'</em>'):esc(d.vrat?L('Vrat food','व्रत का खाना'):L('Everyday home food','रोज़ का घर का खाना')))+(selSlot===3&&lastPlan.rule==='jain'?', '+L('before sunset if you keep chauvihar','चौविहार रखते हैं तो सूर्यास्त से पहले'):'')+'</p>'+
@@ -64,7 +70,7 @@ $('meals4').addEventListener('click',function(e){var b=e.target.closest('button'
 /* "I ate this": the food leaves the plate and the steel shines. The reward is for eating the meal,
    never for eating less, and nothing here is lost by missing a day. */
 function eat(s){
-  var m=dayOf(TODAY).meals[s],st=stateFor(m);eaten[TODAY]=eaten[TODAY]||{};eaten[TODAY][s]=m.id;save('dietai_eaten',eaten);
+  var m=dayOf(TODAY).meals[s],st=stateFor(m,TODAY,s);eaten[TODAY]=eaten[TODAY]||{};eaten[TODAY][s]=m.id;save('dietai_eaten',eaten);
   var fresh=false;if(st&&!kit[st]){var col=m.ps.filter(function(x){return !F.SIDE[x.c.id]&&!x.c.P.grain;})[0]||m.ps[0];kit[st]={d:m.id,i:TODAY,c:col?col.c.P.col:'y'};save('dietai_kitchens',kit);fresh=true;}
   buzz(14);logEv('meal_eaten',{n:Object.keys(eaten).length,fresh:fresh});
   var svg=$('now').querySelector('svg.plate');svg.classList.remove('pop');svg.classList.add('eaten');setTimeout(function(){svg.classList.add('sweep');},260);
@@ -72,16 +78,16 @@ function eat(s){
   var n=count(TODAY),all=n===4;
   toast(all?L('Four clean plates. Day complete.','चारों थाली साफ़। दिन पूरा।'):fresh?L('New kitchen: ','नई रसोई: ')+stateName(st)+L('. That makes '+Object.keys(kit).length+' of 31.','। 31 में से '+Object.keys(kit).length+'।'):L('Clean plate.','थाली साफ़।'));
   accountTouch();
-  setTimeout(function(){if(!all){var nx=null;for(var k=0;k<4;k++){var j=(s+1+k)%4;if(!ate(TODAY,j)){nx=j;break;}}if(nx!==null&&selSlot===s)selSlot=nx;}renderToday(all?'':'pop');renderKitchens();},1250);
+  setTimeout(function(){if(!all){var nx=null;for(var k=0;k<4;k++){var j=(s+1+k)%4;if(!ate(TODAY,j)){nx=j;break;}}if(nx!==null&&selSlot===s)selSlot=nx;}renderToday(all?'':'pop');renderKitchens();renderTour();},1250);
 }
-function unEat(s){if(eaten[TODAY])delete eaten[TODAY][s];save('dietai_eaten',eaten);renderToday('pop');}
+function unEat(s){if(eaten[TODAY])delete eaten[TODAY][s];save('dietai_eaten',eaten);renderToday('pop');renderTour();}
 function count(i){return eaten[i]?Object.keys(eaten[i]).length:0;}
 function swapMeal(s){
   var k=TODAY+'-'+s;lastPlan.put=lastPlan.put||{};lastPlan.sw=lastPlan.sw||{};delete lastPlan.put[k];lastPlan.sw[k]=(lastPlan.sw[k]|0)+1;
   tidy();save('dietai_plan',lastPlan);buzz(6);renderToday('pop');
   var b=$('swapBtn');if(b)b.focus({preventScroll:true});
 }
-function tidy(){['sw','put'].forEach(function(o){var m=lastPlan[o]||{};Object.keys(m).forEach(function(k){if(+k.split('-')[0]<TODAY-1)delete m[k];});lastPlan[o]=m;});}
+function tidy(){['sw','put','from'].forEach(function(o){var m=lastPlan[o]||{};Object.keys(m).forEach(function(k){if(+k.split('-')[0]<TODAY-1)delete m[k];});lastPlan[o]=m;});}
 
 /* ---------- the message to the kitchen ----------
    In many homes one person plans and another cooks. Final amounts for each dish, anything added put with
@@ -139,7 +145,7 @@ function renderPremium(){
   $('payBtn').textContent=PAY_LABEL;
   $('previewOut').innerHTML=weekDays(0).map(function(d,n){
     if(!n)return '<details class="daycard" open><summary><h3>'+L('Today','आज')+'<span>'+dateText(d.i,1)+'</span></h3><b>'+L('Free','मुफ़्त')+'</b>'+minis(d)+'</summary>'+dayLines(d)+'</details>';
-    var from=[];d.meals.forEach(function(m){var s=stateFor(m);if(s&&from.indexOf(stateName(s))<0)from.push(stateName(s));});
+    var from=[];d.meals.forEach(function(m,k){var s=stateFor(m,d.i,k);if(s&&from.indexOf(stateName(s))<0)from.push(stateName(s));});
     return '<div class="daycard locked"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3><div aria-hidden="true">'+minis(d)+'</div><p class="small">'+esc((from.length?L('From ','')+from.slice(0,3).join(', ')+L('',' से'):L('Everyday home food','रोज़ का घर का खाना'))+(d.vrat?L(', vrat plate',', व्रत की थाली'):d.free?L(', no non-veg this day',', इस दिन नॉन-वेज नहीं'):''))+'</p></div>';
   }).join('');
 }
@@ -178,7 +184,7 @@ $('printBtn').onclick=printPack;$('copyRestoreBtn').onclick=function(){copyResto
 /* ---------- kitchens of India ---------- */
 var GRID={JK:[1,3],LA:[1,4],PB:[2,2],HP:[2,3],UK:[2,4],SK:[2,7],AR:[2,8],RJ:[3,1],HR:[3,2],DL:[3,3],UP:[3,4],BR:[3,5],AS:[3,7],NL:[3,8],GJ:[4,1],MP:[4,2],CG:[4,3],JH:[4,4],WB:[4,5],ML:[4,7],MN:[4,8],MH:[5,2],TS:[5,3],OD:[5,4],TR:[5,7],MZ:[5,8],GA:[6,1],KA:[6,2],AP:[6,3],KL:[7,2],TN:[7,3]};
 function tiles(host,sel,got,cb){
-  host.innerHTML=Object.keys(GRID).map(function(s){var g=got&&got[s],c=g?FOODCOL[g.c]||FOODCOL.y:null,light=g&&/[wyt]/.test(g.c);
+  host.innerHTML=Object.keys(GRID).map(function(s){var g=got&&got[s],c=g?FOODCOL[g.c]||FOODCOL.y:null,light=g&&/[wytk]/.test(g.c);
     return '<button type="button" data-st="'+s+'" style="grid-row:'+GRID[s][0]+';grid-column:'+GRID[s][1]+(c?';background:'+(light?c[0]:c[1])+(light?';color:#22262A':''):'')+'" class="'+(g?'got ':'')+(sel===s?'on':'')+'" aria-label="'+esc(stateName(s))+(g?', '+L('tasted','खाया'):'')+'">'+s+'</button>';}).join('');
   host.onclick=function(e){var b=e.target.closest('button');if(b)cb(b.dataset.st);};
 }
@@ -199,17 +205,57 @@ function renderKitchens(){
   var l=dishRows(kitSel,true),g=kit[kitSel],gd=g&&F.DISHES.filter(function(d){return d.id===g.d;})[0];
   $('kitState').innerHTML='<h3 style="margin-top:16px">'+esc(stateName(kitSel))+'</h3>'+(gd?'<p class="small">'+esc(L('First plate: ','पहली थाली: ')+(LANG==='hi'?gd.hi:gd.t)+', '+dateText(g.i,1))+'</p>':'')+(l.length?dishList(l,true):'<p class="small">'+L('No dish here fits your food rule yet.','आपके नियम के हिसाब से यहाँ अभी कोई व्यंजन नहीं है।')+'</p>');
 }
-$('kitState').addEventListener('click',function(e){
-  var b=e.target.closest('[data-dish]');if(!b)return;var d=F.DISHES.filter(function(x){return x.id===b.dataset.dish;})[0];
+$('kitState').addEventListener('click',function(e){var b=e.target.closest('[data-dish]');if(b)putToday(b.dataset.dish,kitSel);});
+function putToday(id,st){
+  var d=F.DISHES.filter(function(x){return x.id===id;})[0];
+  if(lastPlan.vr&&lastPlan.vr[TODAY]&&!F.dish(d,'vrat')){toast(L('Today is your vrat. Pick this one tomorrow.','आज आपका व्रत है। इसे कल चुनिए।'));return;}
   var order=[nextSlot(),3,1,2,0],s=null;order.forEach(function(k){if(s===null&&!ate(TODAY,k)&&d.s.indexOf(F.SLOTS[k][1])>=0)s=k;});
-  if(s===null)s=['B','L','S','D'].indexOf(d.s[0]);
-  lastPlan.put=lastPlan.put||{};lastPlan.put[TODAY+'-'+s]=d.id;tidy();save('dietai_plan',lastPlan);selSlot=s;buzz(10);
+  order.forEach(function(k){if(s===null&&!ate(TODAY,k))s=k;}); /* its usual meal is over: the next one still to come */
+  if(s===null){toast(L('All four plates are eaten today. Try this one tomorrow.','आज की चारों थालियाँ हो चुकीं। इसे कल खाइए।'));return;}
+  lastPlan.put=lastPlan.put||{};lastPlan.put[TODAY+'-'+s]=d.id;lastPlan.from=lastPlan.from||{};if(st)lastPlan.from[TODAY+'-'+s]=st;tidy();save('dietai_plan',lastPlan);selSlot=s;buzz(10);
   renderToday('pop');openTab('today');toast(L('On today\'s plate, sized for you.','आज की थाली में, आपकी मात्रा के साथ।'));
-});
+}
 function landTiles(){
   tiles($('landTiles'),landSel,null,function(s){landSel=landSel===s?null:s;landTiles();});
   $('landState').innerHTML=landSel?'<h3 style="margin-top:14px">'+esc(stateName(landSel))+'</h3>'+dishList(dishRows(landSel).slice(0,7))+'<button type="button" class="btn" style="margin-top:14px" data-start data-home="'+landSel+'">'+esc(L('Make my '+stateName(landSel)+' plan',stateName(landSel)+' का प्लान बनाएँ'))+'</button>':'';
 }
+
+/* ---------- the tour ----------
+   One kitchen a day. In January the day of the month decides, so friends and families get the same one. */
+function dishByTitle(t){return F.DISHES.filter(function(d){return d.t===t;})[0];}
+function tourAt(k){ /* the dish of tour stop k that fits this home's diet and rule */
+  var t=TOUR[k],free=lastPlan.vd&&lastPlan.vd.indexOf(TODAY%7)>=0,tags=F.tagsFor(lastPlan.diet,free),out=null;
+  [lastPlan.diet==='veg'||free?'':t[2],t[1]].forEach(function(n){if(out||!n)return;var x=F.dish(dishByTitle(n),lastPlan.rule);if(x&&tags.indexOf(x.g)>=0)out=x;});
+  return {st:t[0],x:out||dishRows(t[0],true)[0]||null,day:k+1};
+}
+function tourNow(){
+  var d=idxDate(TODAY),jan=d.getUTCMonth()===0;
+  if(jan)return Object.assign({jan:true},tourAt(d.getUTCDate()-1));
+  for(var k=0;k<TOUR.length;k++)if(!kit[TOUR[k][0]]){var t=tourAt(k);if(t.x)return t;}
+  return null;
+}
+function eatenFrom(st){ /* any dish of that state counts, not only the one suggested */
+  var e=eaten[TODAY]||{},hit=null;dayOf(TODAY).meals.forEach(function(m,s){if(e[s]&&stateFor(m,TODAY,s)===st)hit=m;});return hit;
+}
+/* /?tour=1 comes from the tour page: the day's dish goes on today's plate, right away or once the plan is made */
+function tourLink(){
+  if(!wantTour||!lastPlan)return;wantTour=0;
+  try{history.replaceState(null,'',location.pathname+(location.search.replace(/([?&])tour=1(&|$)/,'$1').replace(/[?&]$/,'')));}catch(e){}
+  var t=tourNow();if(t&&t.x&&!eatenFrom(t.st))putToday(t.x.id,t.st);
+}
+function tourHtml(t){
+  var hit=t.jan?eatenFrom(t.st):null,done=!!hit,name=titleOf(hit||t.x),head=t.jan?L('31 kitchens in 31 days','31 दिन, 31 रसोइयाँ'):L('Your next kitchen','आपकी अगली रसोई'),
+    sub=(t.jan?L('Day ','दिन ')+t.day+': ':'')+stateName(t.st);
+  return '<h3>'+esc(head)+'</h3><div class="stop"><div>'+plateSVG((hit||t.x).ps,{label:name,eaten:done})+'</div><div><p class="small">'+esc(sub)+'</p><b>'+esc(name)+'</b>'+
+    (done?'<p class="small">'+esc(L('Eaten. '+stateName(t.st)+' is on your map.','खा लिया। '+stateName(t.st)+' अब आपके नक्शे पर है।'))+'</p>':'<button type="button" class="btn sm" data-tour="'+t.x.id+'" data-st="'+t.st+'">'+L('Put it on my plate','मेरी थाली में रखें')+'</button>')+'</div></div>';
+}
+function renderTour(){
+  var t=lastPlan?tourNow():null;if(t&&!t.x)t=null;
+  $('tourBox').innerHTML=t?tourHtml(t)+'<a class="link" href="'+L('/31-kitchens-in-31-days/','/hi/31-din-31-rasoi/')+'">'+L('See all 31 dishes','पूरे 31 व्यंजन देखें')+'</a>':lastPlan&&Object.keys(kit).length>=31?'<h3>'+L('All 31 kitchens. Few people can say that.','पूरी 31 रसोइयाँ। ऐसा कम ही लोग कह सकते हैं।')+'</h3>':'';
+  if(t&&t.jan&&lastPlan.vr&&lastPlan.vr[TODAY])t=null; /* a fast is not a day for a tour */
+  $('tourToday').hidden=!(t&&t.jan);if(t&&t.jan)$('tourToday').innerHTML=tourHtml(t);
+}
+['tourBox','tourToday'].forEach(function(id){$(id).addEventListener('click',function(e){var b=e.target.closest('[data-tour]');if(b)putToday(b.dataset.tour,b.dataset.st);});});
 
 /* ---------- you ---------- */
 function renderMe(){
@@ -240,7 +286,7 @@ function packPlan(){var p=lastPlan;return {h:p.home,d:p.diet,r:p.rule,v:p.vd,g:p
 function unpackPlan(o){
   if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1000&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
   lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||0,pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
-  (o.k||[]).forEach(function(k){if(F.STATES[k[0]]&&!kit[k[0]])kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowp]$/.test(k[3])?k[3]:'y'};});
+  (o.k||[]).forEach(function(k){if(F.STATES[k[0]]&&!kit[k[0]])kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowpk]$/.test(k[3])?k[3]:'y'};});
   if(lastPlan.more)lastPlan.protein=lastPlan.pmore;
   save('dietai_plan',lastPlan);save('dietai_kitchens',kit);form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=lastPlan.vd.slice();form.goal=lastPlan.goal;return true;
 }

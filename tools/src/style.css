@@ -222,6 +222,10 @@ details.more>summary{padding:16px 0;font-weight:650;font-size:19px;cursor:pointe
 .dishlist span{color:var(--soft);font-size:16px;line-height:1.25;display:block}
 .dishlist i{font-style:normal;color:var(--leaf);font-weight:650;font-size:16px}
 
+.stop{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;margin-top:8px}
+.stop b{display:block;font-weight:650;font-size:19px;line-height:1.2;margin:1px 0 9px}
+.tour{margin:14px 0 4px}
+
 /* me */
 .rows{list-style:none;border-top:1.5px solid var(--line);margin:12px 0}
 .rows li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1.5px solid var(--line)}

@@ -80,7 +80,7 @@ function planImage(){
 }
 function mapImage(){
   var n=Object.keys(kit).length,g=frame(L(n+' of 31 kitchens','31 में से '+n+' रसोई'),L('The states I have eaten from so far','जिन राज्यों का खाना मैं खा चुका/चुकी हूँ')),s=116,x=g.x;
-  Object.keys(GRID).forEach(function(k){var X=64+(GRID[k][1]-1)*(s+5),Y=260+(GRID[k][0]-1)*(s+8),t=kit[k],c=t?FOODCOL[t.c]||FOODCOL.y:null,light=t&&/[wyt]/.test(t.c);
+  Object.keys(GRID).forEach(function(k){var X=64+(GRID[k][1]-1)*(s+5),Y=260+(GRID[k][0]-1)*(s+8),t=kit[k],c=t?FOODCOL[t.c]||FOODCOL.y:null,light=t&&/[wytk]/.test(t.c);
     x.beginPath();if(x.roundRect)x.roundRect(X,Y,s,s,22);else x.rect(X,Y,s,s);x.fillStyle=c?(light?c[0]:c[1]):'#fff';x.fill();if(!c){x.strokeStyle='#D3DADE';x.lineWidth=3;x.stroke();}
     x.fillStyle=c&&!light?'#fff':c?'#22262A':'#8E9AA2';x.font='650 40px '+g.f;x.textAlign='center';x.fillText(k,X+s/2,Y+s/2+14);x.textAlign='left';});
   return new Promise(function(ok,no){g.c.toBlob(function(b){b?ok(b):no(new Error('no image'));},'image/png');});
@@ -125,7 +125,7 @@ document.addEventListener('visibilitychange',function(){
   if(document.hidden)return;if(rollDay())renderAll();
   syncPremium();acctPull();if(!checkoutOpen&&readPending()&&!isPremium())checkPending({quiet:true});
 });
-if(lastPlan){document.body.classList.add('home');renderAll();}
+if(lastPlan){document.body.classList.add('home');renderAll();tourLink();}
 else if(oldPlan)toast(L('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.','हमने प्लानर को और सुरक्षित बनाया है, इसलिए पुराना प्लान अब नहीं दिखता। छह छोटे सवालों से नया बन जाएगा।'));
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
 if(isPremium()&&!lastPlan)payMsg(L('Your week pack is active on this phone. Make your plan and it opens.','इस फ़ोन पर आपका पैक चालू है। प्लान बनाइए, वह खुल जाएगा।'),'ok');

@@ -9,11 +9,22 @@ rows(PARTS_T).forEach(function(r){
     raw:r[5].split(',').map(function(x){var a=x.split(' ');return [a[0],+a[1]];}),
     grain:!!o.grain,jain:o.jain,satvik:o.satvik,vegan:o.vegan,col:r[7]||'t'};
 });
+rows(GLOSS_T).forEach(function(r){var P=PARTS[r[0]];if(!P)throw new Error('no part '+r[0]);P.n+=' ('+r[1]+')';P.ns+=' ('+r[1]+')';if(r[2])P.hi+=' ('+r[2]+')';});
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 rows(DISHES_T).forEach(function(r){
   DISHES.push({id:slug(r[0]),t:r[0],hi:r[1],st:r[2]==='-'||r[2]==='V'?[]:r[2].split(','),vr:r[2]==='V',s:r[3],
     parts:r[4].split(',').map(function(x){var a=x.trim().split(' ');return [a[0],+a[1]];})});
 });
+
+/* names a state or a dish uses for a food: {state: {food: [one, many, Hindi]}} and {dish id: {food: ...}} */
+var WORDS={},NAMES={};
+function wordRow(to,r){var n=r[2].split('/');(to[r[0]]=to[r[0]]||{})[r[1]]=[n[0],n[1]||n[0],r[3]];}
+rows(WORDS_T).forEach(function(r){(r[0]==='S'?['TN','KL','KA','AP','TS','south']:[r[0]]).forEach(function(s){wordRow(WORDS,[s,r[1],r[2],r[3]]);});});
+rows(NAMES_T).forEach(function(r){r[0]=slug(r[0]);wordRow(NAMES,r);});
+function renamed(c,w){ /* the same food under another name */
+  if(!w)return c;var P={},o={},k;for(k in c.P)P[k]=c.P[k];P.n=w[0];P.ns=w[1];P.hi=w[2];for(k in c)o[k]=c[k];o.P=P;return o;
+}
+function inHome(c,home){return renamed(c,WORDS[home]&&WORDS[home][c.id]);}
 
 var STATES={PB:'Punjab',HR:'Haryana',DL:'Delhi',UP:'Uttar Pradesh',UK:'Uttarakhand',HP:'Himachal Pradesh',JK:'Jammu and Kashmir',LA:'Ladakh',RJ:'Rajasthan',
   GJ:'Gujarat',MH:'Maharashtra',GA:'Goa',MP:'Madhya Pradesh',CG:'Chhattisgarh',WB:'West Bengal',BR:'Bihar',OD:'Odisha',JH:'Jharkhand',
@@ -83,10 +94,11 @@ function dish(d,rule){
   for(var i=0;i<d.parts.length;i++){
     var c=part(d.parts[i][0],rule);if(!c)return dishCache[key]=null;
     if(c.swapped)changed=true;
-    ps.push({c:c,q:d.parts[i][1]});
+    var own=!c.swapped&&NAMES[d.id]&&NAMES[d.id][d.parts[i][0]];
+    ps.push({c:own?renamed(c,own):inHome(c,d.st[0]),q:d.parts[i][1]});
   }
   if(rule==='jain'&&ps.some(function(x){return CURD_FOR_JAIN[x.c.id];})&&ps.some(function(x){return /U/.test(x.c.f)&&!CURD_FOR_JAIN[x.c.id];})){
-    ps=ps.map(function(x){var s=CURD_FOR_JAIN[x.c.id];if(!s)return x;changed=true;return {c:part(s[0],rule),q:s[0]==='paneerg'?Math.round(s[1]*x.q/25)*25:s[1]*x.q};})
+    ps=ps.map(function(x){var s=CURD_FOR_JAIN[x.c.id];if(!s)return x;changed=true;return {c:inHome(part(s[0],rule),d.st[0]),q:s[0]==='paneerg'?Math.round(s[1]*x.q/25)*25:s[1]*x.q};})
       .filter(function(x){return x.q>0;});
   }
   var seen={},merged=[];ps.forEach(function(x){if(seen[x.c.id])seen[x.c.id].q+=x.q;else{seen[x.c.id]=x;merged.push(x);}});ps=merged;
@@ -97,9 +109,12 @@ function dish(d,rule){
   if(d.id==='kanda-poha'&&DROP[rule]){o.t=rule==='satvik'?'Batata poha':'Poha and boiled chana';o.hi=rule==='satvik'?'बटाटा पोहा':'पोहा और उबला चना';}
   return dishCache[key]=o;
 }
+/* everyday dishes carry northern words; a southern home reads its own */
+var SOUTHERN=[[/\broti\b/g,'chapati'],[/\bdahi\b/g,'curd'],[/^Dahi\b/,'Curd'],[/\bchaas\b/g,'buttermilk'],[/रोटी/g,'चपाती']];
+function homeTitle(s,home){if((REGIONS[home]?home:REGION_OF[home])==='south')SOUTHERN.forEach(function(r){s=s.replace(r[0],r[1]);});return s;}
 function nameOf(ps,lang){
   var m=ps.filter(function(x){return !SIDE[x.c.id];});if(!m.length)m=ps;
-  var n=m.map(function(x){var P=x.c.P;if(P.u==='egg')return lang==='hi'?P.hi.replace('अंडों','अंडा'):'egg '+P.n;return lang==='hi'?P.hi.replace(/ \((प्लेट|गिलास|कप|बड़ा कटोरा|अंडे)\)/,''):P.ns.replace(/^(plates?|glasses|bowls?|cups?|pieces?|slices?) of /,'').replace(/ \(.*\)/,'');});
+  var n=m.map(function(x){var P=x.c.P;if(P.u==='egg')return lang==='hi'?P.hi.replace('अंडों','अंडा'):'egg '+P.n;return lang==='hi'?P.hi.replace(/ \([^)]*\)/g,''):(x.q>1?P.ns:P.n).replace(/^(plates?|glass(es)?|bowls?|cups?|pieces?|slices?) of /,'').replace(/ \(.*\)/,'');});
   var s=n.length<2?n[0]:n.slice(0,-1).join(', ')+(lang==='hi'?' और ':' and ')+n[n.length-1];
   return s.charAt(0).toUpperCase()+s.slice(1);
 }
@@ -241,7 +256,7 @@ function buildDay(plan,i){
   if(plan.vr&&plan.vr[i]){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
   var W=pickWeek(plan,Math.floor(i/7)),D=W[((i%7)+7)%7],T=plan.target,PT=plan.protein,rule=plan.rule||'none';
   var picked=withSwaps(plan,D,i);
-  var meals=picked.map(function(x,s){return {slot:s,x:x,ps:x.ps.map(function(y){return {c:y.c,b:y.q,q:y.q};}),adds:[]};});
+  var meals=picked.map(function(x,s){return {slot:s,x:x,ps:x.ps.map(function(y){return {c:x.st.length?y.c:inHome(y.c,plan.home),b:y.q,q:y.q};}),adds:[]};});
   var adds=[],B=boosters(D.tags,rule,i,plan.more);
   for(var round=0;round<7;round++){
     var kA=0;adds.forEach(function(a){kA+=a.c.k*a.q;});
@@ -260,7 +275,7 @@ function buildDay(plan,i){
       if(slot===null)return;
       var q=Math.min(b.max,Math.ceil(gap/c.p/b.step-.2)*b.step,Math.floor(room/c.k/b.step)*b.step);
       if(!(q>0)||(b.id==='soyachunks'&&q<20))return;
-      next.push({id:b.id,c:c,q:q,slot:slot});gap-=q*c.p;room-=q*c.k;
+      next.push({id:b.id,c:inHome(c,plan.home),q:q,slot:slot});gap-=q*c.p;room-=q*c.k;
     });
     var same=JSON.stringify(next.map(function(a){return [a.id,a.q];}))===JSON.stringify(adds.map(function(a){return [a.id,a.q];}));
     adds=next;if(same)break;
@@ -275,7 +290,7 @@ function buildDay(plan,i){
       var E=EXTRAS[e],id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
       if(!c2||T-t.k<c2.k*E.step*.6)continue;
       if(have&&have.q>=E.max)continue;
-      if(have)have.q+=E.step;else adds.push({id:id,c:c2,q:E.step,slot:E.slot,ex:1});
+      if(have)have.q+=E.step;else adds.push({id:id,c:inHome(c2,plan.home),q:E.step,slot:E.slot,ex:1});
       did=true;t=total();if(T-t.k<=Math.max(60,T*.03))break;
     }
     if(!did)break;
@@ -289,7 +304,7 @@ function buildDay(plan,i){
   });
   var out={i:i,target:T,protein:PT,free:D.free,meals:meals.map(function(m){
     var s=sum(m.ps.concat(m.adds)),nm=SLOTS[m.slot][0];
-    return {slot:m.slot,name:nm,hiName:SLOTS[m.slot][2],id:m.x.id,t:m.x.t,hi:m.x.hi,g:m.x.g,st:m.x.st,ps:m.ps,adds:m.adds,k:Math.round(s.k),p:Math.round(s.p)};
+    return {slot:m.slot,name:nm,hiName:SLOTS[m.slot][2],id:m.x.id,t:m.x.st.length?m.x.t:homeTitle(m.x.t,plan.home),hi:m.x.st.length?m.x.hi:homeTitle(m.x.hi,plan.home),g:m.x.g,st:m.x.st,ps:m.ps,adds:m.adds,k:Math.round(s.k),p:Math.round(s.p)};
   })};
   out.totK=out.meals.reduce(function(s,m){return s+m.k;},0);out.totP=out.meals.reduce(function(s,m){return s+m.p;},0);
   out.off=out.totK-T;out.low=!!plan.pmin&&out.totP<plan.pmin;
