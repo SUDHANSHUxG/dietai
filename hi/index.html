@@ -1099,7 +1099,8 @@ var k=JSON.stringify(lastPlan);if(k!==dayKey){dayKey=k;dayCache={};}
 var c=i+'/'+(w?w.z+(w.v?'v':''):'');return dayCache[c]||(dayCache[c]=F.buildDay(w?planFor(w):lastPlan,i));
 }
 function dayOf(i){return dayFor(i);}
-function famOn(){return fam.p.length>0&&(plusPeople()>1||fam.on===TODAY);}
+function famOn(){return fam.p.length>0&&(plusPeople()>1||fam.on===TODAY||!plansOpen());}
+function plansOpen(){return PAY.on!==false;}
 function everyone(i){return [{n:'आप',me:1,d:dayOf(i)}].concat(fam.p.map(function(w){return {n:whoName(w),w:w,d:dayFor(i,w)};}));}
 function potOf(list,s){
 var by={},out=[];list.forEach(function(e){var m=e.d.meals[s];m.ps.concat(m.adds).forEach(function(x){if(by[x.c.id])by[x.c.id].q+=x.q;else out.push(by[x.c.id]={c:x.c,q:x.q});});});
@@ -1248,11 +1249,11 @@ var box=$('famToday');box.parentNode.classList.toggle('fam-on',famOn());
 if(famOn()){
 var l=everyone(TODAY);
 box.innerHTML='<h3>'+esc(('सबकी थाली: '+pickL(SHORT[selSlot])))+'</h3><ul class="fam">'+l.map(function(e){return plateRow(e,selSlot);}).join('')+'</ul>'+potHtml(l,selSlot)+
-(plusPeople()>1?'<button type="button" class="link" data-fam="edit">'+'घर के लोग बदलें'+'</button>':'<p class="small" style="margin-top:12px">'+esc('आज मुफ़्त है, ताकि आप देख सकें। इसके बाद यह परिवार वाले Plus में है।')+'</p><button type="button" class="link" data-fam="buy">'+'परिवार का प्लान देखें'+'</button>');
+(plusPeople()>1||!plansOpen()?(plansOpen()?'':'<p class="small" style="margin-top:12px">'+'अभी मुफ़्त है। आगे चलकर यह परिवार वाले Plus में आएगा।'+'</p>')+'<button type="button" class="link" data-fam="edit">'+'घर के लोग बदलें'+'</button>':'<p class="small" style="margin-top:12px">'+esc('आज मुफ़्त है, ताकि आप देख सकें। इसके बाद यह परिवार वाले Plus में है।')+'</p><button type="button" class="link" data-fam="buy">'+'परिवार का प्लान देखें'+'</button>');
 return;
 }
 var m=dayOf(TODAY).meals[selSlot],have=fam.p.length;
-box.innerHTML='<h3>'+'एक ही खाना, सबकी अपनी थाली'+'</h3><p class="small">'+esc(have?(fam.p.map(whoName).join(', ')+' की थालियाँ परिवार वाले Plus में हैं।'):'घर में और कौन खाता है? उन्हें जोड़िए और देखिए किसकी थाली में कितना जाएगा और कुल कितना पकाना है। आज मुफ़्त है।')+'</p>'+
+box.innerHTML='<h3>'+'एक ही खाना, सबकी अपनी थाली'+'</h3><p class="small">'+esc(have?(fam.p.map(whoName).join(', ')+' की थालियाँ परिवार वाले Plus में हैं।'):'घर में और कौन खाता है? उन्हें जोड़िए और देखिए किसकी थाली में कितना जाएगा और कुल कितना पकाना है। '+(plansOpen()?'आज मुफ़्त है।':'अभी मुफ़्त है।'))+'</p>'+
 '<div class="trio">'+[0,2,3].map(function(z){var x=dayFor(TODAY,{z:z}).meals[selSlot];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(z===0?'बच्चा':z===2?'आम थाली':'बड़ी थाली')+'</b><span>'+esc(F.sayAll(all(x).slice(0,2),LANG).replace(/ \([^)]*\)/g,''))+'</span></div>';}).join('')+'</div>'+
 '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?'परिवार का प्लान देखें':'घर के लोग जोड़ें')+'</button>';
 }
@@ -1547,7 +1548,7 @@ return healthAsk||(healthAsk=fetch(PAY_API+'/api/health',{cache:'no-store'}).the
 var on=!!(d&&d.payments&&d.payments.configured),was=JSON.stringify([PAY.on,PAY.renew]);
 if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
 PAY={on:on,renew:on&&d.payments.renewals===true};save('dietai_pay_state',PAY);
-if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();}
+if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();if(lastPlan){renderFamToday();renderPlusCard();}}
 return on;
 }).catch(function(){healthAsk=null;return payKnownOn()?true:null;}));
 }
@@ -1815,7 +1816,7 @@ var end=u&&u.until?day(u.until-(u.renews?2*86400:0)):'',say=!u||!u.until?'हम
 :(end+' तक खुला है। अपने आप ख़त्म होगा।');
 h='<h3>'+(plusPeople()>1?'Diet AI Plus, परिवार के लिए':'Diet AI Plus')+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?'घर के बाकी फ़ोन पर खोलें':'मेरे दूसरे फ़ोन पर खोलें')+'</button>'+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+'रिन्यू होना रोकें'+'</button>':'')+
 (plusPeople()<2&&PAY.on!==false?'<button type="button" class="link" data-fam="buy">'+'परिवार का प्लान देखें'+'</button>':'')+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'किसी को Plus तोहफ़े में दें'+'</button>':'')+g+'</div>'+(u?'<p class="small">'+'Payment ID: '+esc(u.ref)+'</p>':'');
-}else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?('आपका प्लान '+day(old.until)+' को ख़त्म हुआ। आज की थाली मुफ़्त रहेगी, और आपकी रसोइयाँ और थालियाँ यहीं हैं।'):'सारे दिन एक साथ, एक किराने की लिस्ट, और सबकी अपनी थाली।')+'</p><button type="button" class="btn wide" data-plans="1">'+'प्लान देखें'+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'किसी को Plus तोहफ़े में दें'+'</button>':'')+g;
+}else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?('आपका प्लान '+day(old.until)+' को ख़त्म हुआ। आज की थाली मुफ़्त रहेगी, और आपकी रसोइयाँ और थालियाँ यहीं हैं।'):plansOpen()?'सारे दिन एक साथ, एक किराने की लिस्ट, और सबकी अपनी थाली।':'सारे दिन एक साथ, और एक किराने की लिस्ट।')+'</p><button type="button" class="btn wide" data-plans="1">'+(plansOpen()?'प्लान देखें':'हफ़्ते का पैक देखें')+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'किसी को Plus तोहफ़े में दें'+'</button>':'')+g;
 box.innerHTML=h;
 }
 $('mePlus').addEventListener('click',function(e){

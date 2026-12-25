@@ -1099,7 +1099,8 @@ var k=JSON.stringify(lastPlan);if(k!==dayKey){dayKey=k;dayCache={};}
 var c=i+'/'+(w?w.z+(w.v?'v':''):'');return dayCache[c]||(dayCache[c]=F.buildDay(w?planFor(w):lastPlan,i));
 }
 function dayOf(i){return dayFor(i);}
-function famOn(){return fam.p.length>0&&(plusPeople()>1||fam.on===TODAY);}
+function famOn(){return fam.p.length>0&&(plusPeople()>1||fam.on===TODAY||!plansOpen());}
+function plansOpen(){return PAY.on!==false;}
 function everyone(i){return [{n:'You',me:1,d:dayOf(i)}].concat(fam.p.map(function(w){return {n:whoName(w),w:w,d:dayFor(i,w)};}));}
 function potOf(list,s){
 var by={},out=[];list.forEach(function(e){var m=e.d.meals[s];m.ps.concat(m.adds).forEach(function(x){if(by[x.c.id])by[x.c.id].q+=x.q;else out.push(by[x.c.id]={c:x.c,q:x.q});});});
@@ -1248,11 +1249,11 @@ var box=$('famToday');box.parentNode.classList.toggle('fam-on',famOn());
 if(famOn()){
 var l=everyone(TODAY);
 box.innerHTML='<h3>'+esc(('Everybody\'s '+pickL(SHORT[selSlot]).toLowerCase()))+'</h3><ul class="fam">'+l.map(function(e){return plateRow(e,selSlot);}).join('')+'</ul>'+potHtml(l,selSlot)+
-(plusPeople()>1?'<button type="button" class="link" data-fam="edit">'+'Change who eats here'+'</button>':'<p class="small" style="margin-top:12px">'+esc('Free today, so you can see how it works. After that it is part of Plus for families.')+'</p><button type="button" class="link" data-fam="buy">'+'See the family plan'+'</button>');
+(plusPeople()>1||!plansOpen()?(plansOpen()?'':'<p class="small" style="margin-top:12px">'+'Free for now. Later this becomes part of Plus for families.'+'</p>')+'<button type="button" class="link" data-fam="edit">'+'Change who eats here'+'</button>':'<p class="small" style="margin-top:12px">'+esc('Free today, so you can see how it works. After that it is part of Plus for families.')+'</p><button type="button" class="link" data-fam="buy">'+'See the family plan'+'</button>');
 return;
 }
 var m=dayOf(TODAY).meals[selSlot],have=fam.p.length;
-box.innerHTML='<h3>'+'One pot, everybody\'s own plate'+'</h3><p class="small">'+esc(have?('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.'):'Who else eats at home? Add them and see how much goes on each plate, and how much to cook in all. Today is free.')+'</p>'+
+box.innerHTML='<h3>'+'One pot, everybody\'s own plate'+'</h3><p class="small">'+esc(have?('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.'):'Who else eats at home? Add them and see how much goes on each plate, and how much to cook in all. '+(plansOpen()?'Today is free.':'Free for now.'))+'</p>'+
 '<div class="trio">'+[0,2,3].map(function(z){var x=dayFor(TODAY,{z:z}).meals[selSlot];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(z===0?'Child':z===2?'Usual':'Big plate')+'</b><span>'+esc(F.sayAll(all(x).slice(0,2),LANG).replace(/ \([^)]*\)/g,''))+'</span></div>';}).join('')+'</div>'+
 '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?'See the family plan':'Add my family')+'</button>';
 }
@@ -1547,7 +1548,7 @@ return healthAsk||(healthAsk=fetch(PAY_API+'/api/health',{cache:'no-store'}).the
 var on=!!(d&&d.payments&&d.payments.configured),was=JSON.stringify([PAY.on,PAY.renew]);
 if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
 PAY={on:on,renew:on&&d.payments.renewals===true};save('dietai_pay_state',PAY);
-if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();}
+if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();if(lastPlan){renderFamToday();renderPlusCard();}}
 return on;
 }).catch(function(){healthAsk=null;return payKnownOn()?true:null;}));
 }
@@ -1815,7 +1816,7 @@ var end=u&&u.until?day(u.until-(u.renews?2*86400:0)):'',say=!u||!u.until?'Yours 
 :('Open until '+end+'. It ends by itself.');
 h='<h3>'+(plusPeople()>1?'Diet AI Plus, for the family':'Diet AI Plus')+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?'Open it on the family\'s phones':'Open it on my other phone')+'</button>'+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+'Stop the renewal'+'</button>':'')+
 (plusPeople()<2&&PAY.on!==false?'<button type="button" class="link" data-fam="buy">'+'See the family plan'+'</button>':'')+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'Give Plus to somebody'+'</button>':'')+g+'</div>'+(u?'<p class="small">'+'Payment ID: '+esc(u.ref)+'</p>':'');
-}else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?('Your plan ended on '+day(old.until)+'. Today\'s plate stays free, and your kitchens and plates are all here.'):'Every day at once, one grocery list, and everybody\'s own plate.')+'</p><button type="button" class="btn wide" data-plans="1">'+'See the plans'+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'Give Plus to somebody'+'</button>':'')+g;
+}else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?('Your plan ended on '+day(old.until)+'. Today\'s plate stays free, and your kitchens and plates are all here.'):plansOpen()?'Every day at once, one grocery list, and everybody\'s own plate.':'Every day at once, with one grocery list.')+'</p><button type="button" class="btn wide" data-plans="1">'+(plansOpen()?'See the plans':'See the week pack')+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'Give Plus to somebody'+'</button>':'')+g;
 box.innerHTML=h;
 }
 $('mePlus').addEventListener('click',function(e){

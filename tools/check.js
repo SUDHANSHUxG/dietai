@@ -546,6 +546,8 @@ async function section(title, fn) {
     await page.waitForFunction(() => PAY.on === false, null, { timeout: 5000 }); await fill(page, 30, 170, 80);
     const om = await page.evaluate(() => ({ plans: $('planList').children.length, text: $('offer').innerText + $('priceCols').textContent, faq: getComputedStyle(document.querySelector('.faq .pl')).display, seg: $('whoSeg').hidden, gift: $('giftBtn').hidden }));
     ok(om.plans === 1 && /₹99/.test(om.text) && !/₹799|₹149|₹1,299/.test(om.text) && om.faq === 'none' && om.seg && om.gift, 'until then only what can really be bought is offered, at its real price, everywhere on the page');
+    const free = await page.evaluate(() => { fam = { on: TODAY - 5, at: 1, p: [{ n: 'Riya', z: 1, v: 0 }] }; renderAll(); const o = [famOn(), $('famToday').innerText, $('mePlus').innerText]; fam = { on: 0, at: 1, p: [] }; renderAll(); return o; });
+    ok(free[0] && /Free for now/.test(free[1]) && !/See the family plan|part of Plus for families\.\s*See/.test(free[1]) && /See the week pack/.test(free[2]) && !/everybody/.test(free[2]), 'and the family plates are free until a family plan can be bought: nobody is sent to a door that is shut');
     await page.tap('#payBtn');
     await page.waitForFunction(() => /Razorpay's secure payment page/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
     ok(/Razorpay's secure payment page/.test(await status(page)), 'until the keys are on the Worker: the buyer is told and sent to the old Razorpay page');

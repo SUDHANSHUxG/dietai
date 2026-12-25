@@ -23,7 +23,9 @@ function dayFor(i,w){
 }
 function dayOf(i){return dayFor(i);}
 /* Plus for the family, or the day the first person was added: a real look before anybody pays */
-function famOn(){return fam.p.length>0&&(plusPeople()>1||fam.on===TODAY);}
+function famOn(){return fam.p.length>0&&(plusPeople()>1||fam.on===TODAY||!plansOpen());}
+/* before the family plan can be bought, nobody is sent to it: the plates are simply free */
+function plansOpen(){return PAY.on!==false;}
 function everyone(i){return [{n:L('You','आप'),me:1,d:dayOf(i)}].concat(fam.p.map(function(w){return {n:whoName(w),w:w,d:dayFor(i,w)};}));}
 /* what to cook in all for one meal, rounded up to what a kitchen can measure */
 function potOf(list,s){
@@ -196,11 +198,11 @@ function renderFamToday(){
   if(famOn()){
     var l=everyone(TODAY);
     box.innerHTML='<h3>'+esc(L('Everybody\'s '+pickL(SHORT[selSlot]).toLowerCase(),'सबकी थाली: '+pickL(SHORT[selSlot])))+'</h3><ul class="fam">'+l.map(function(e){return plateRow(e,selSlot);}).join('')+'</ul>'+potHtml(l,selSlot)+
-      (plusPeople()>1?'<button type="button" class="link" data-fam="edit">'+L('Change who eats here','घर के लोग बदलें')+'</button>':'<p class="small" style="margin-top:12px">'+esc(L('Free today, so you can see how it works. After that it is part of Plus for families.','आज मुफ़्त है, ताकि आप देख सकें। इसके बाद यह परिवार वाले Plus में है।'))+'</p><button type="button" class="link" data-fam="buy">'+L('See the family plan','परिवार का प्लान देखें')+'</button>');
+      (plusPeople()>1||!plansOpen()?(plansOpen()?'':'<p class="small" style="margin-top:12px">'+L('Free for now. Later this becomes part of Plus for families.','अभी मुफ़्त है। आगे चलकर यह परिवार वाले Plus में आएगा।')+'</p>')+'<button type="button" class="link" data-fam="edit">'+L('Change who eats here','घर के लोग बदलें')+'</button>':'<p class="small" style="margin-top:12px">'+esc(L('Free today, so you can see how it works. After that it is part of Plus for families.','आज मुफ़्त है, ताकि आप देख सकें। इसके बाद यह परिवार वाले Plus में है।'))+'</p><button type="button" class="link" data-fam="buy">'+L('See the family plan','परिवार का प्लान देखें')+'</button>');
     return;
   }
   var m=dayOf(TODAY).meals[selSlot],have=fam.p.length;
-  box.innerHTML='<h3>'+L('One pot, everybody\'s own plate','एक ही खाना, सबकी अपनी थाली')+'</h3><p class="small">'+esc(have?L('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.',fam.p.map(whoName).join(', ')+' की थालियाँ परिवार वाले Plus में हैं।'):L('Who else eats at home? Add them and see how much goes on each plate, and how much to cook in all. Today is free.','घर में और कौन खाता है? उन्हें जोड़िए और देखिए किसकी थाली में कितना जाएगा और कुल कितना पकाना है। आज मुफ़्त है।'))+'</p>'+
+  box.innerHTML='<h3>'+L('One pot, everybody\'s own plate','एक ही खाना, सबकी अपनी थाली')+'</h3><p class="small">'+esc(have?L('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.',fam.p.map(whoName).join(', ')+' की थालियाँ परिवार वाले Plus में हैं।'):L('Who else eats at home? Add them and see how much goes on each plate, and how much to cook in all. ','घर में और कौन खाता है? उन्हें जोड़िए और देखिए किसकी थाली में कितना जाएगा और कुल कितना पकाना है। ')+(plansOpen()?L('Today is free.','आज मुफ़्त है।'):L('Free for now.','अभी मुफ़्त है।')))+'</p>'+
     '<div class="trio">'+[0,2,3].map(function(z){var x=dayFor(TODAY,{z:z}).meals[selSlot];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(z===0?L('Child','बच्चा'):z===2?L('Usual','आम थाली'):L('Big plate','बड़ी थाली'))+'</b><span>'+esc(F.sayAll(all(x).slice(0,2),LANG).replace(/ \([^)]*\)/g,''))+'</span></div>';}).join('')+'</div>'+
     '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?L('See the family plan','परिवार का प्लान देखें'):L('Add my family','घर के लोग जोड़ें'))+'</button>';
 }

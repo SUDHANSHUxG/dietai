@@ -28,7 +28,7 @@ function payHealth(){
     var on=!!(d&&d.payments&&d.payments.configured),was=JSON.stringify([PAY.on,PAY.renew]);
     if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
     PAY={on:on,renew:on&&d.payments.renewals===true};save('dietai_pay_state',PAY);
-    if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();}
+    if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();if(lastPlan){renderFamToday();renderPlusCard();}}
     return on;
   }).catch(function(){healthAsk=null;return payKnownOn()?true:null;}));
 }
@@ -329,7 +329,7 @@ function renderPlusCard(){
       :L('Open until '+end+'. It ends by itself.',end+' तक खुला है। अपने आप ख़त्म होगा।');
     h='<h3>'+(plusPeople()>1?L('Diet AI Plus, for the family','Diet AI Plus, परिवार के लिए'):'Diet AI Plus')+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?L('Open it on the family\'s phones','घर के बाकी फ़ोन पर खोलें'):L('Open it on my other phone','मेरे दूसरे फ़ोन पर खोलें'))+'</button>'+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+L('Stop the renewal','रिन्यू होना रोकें')+'</button>':'')+
       (plusPeople()<2&&PAY.on!==false?'<button type="button" class="link" data-fam="buy">'+L('See the family plan','परिवार का प्लान देखें')+'</button>':'')+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+L('Give Plus to somebody','किसी को Plus तोहफ़े में दें')+'</button>':'')+g+'</div>'+(u?'<p class="small">'+L('Payment ID: ','Payment ID: ')+esc(u.ref)+'</p>':'');
-  }else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?L('Your plan ended on '+day(old.until)+'. Today\'s plate stays free, and your kitchens and plates are all here.','आपका प्लान '+day(old.until)+' को ख़त्म हुआ। आज की थाली मुफ़्त रहेगी, और आपकी रसोइयाँ और थालियाँ यहीं हैं।'):L('Every day at once, one grocery list, and everybody\'s own plate.','सारे दिन एक साथ, एक किराने की लिस्ट, और सबकी अपनी थाली।'))+'</p><button type="button" class="btn wide" data-plans="1">'+L('See the plans','प्लान देखें')+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+L('Give Plus to somebody','किसी को Plus तोहफ़े में दें')+'</button>':'')+g;
+  }else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?L('Your plan ended on '+day(old.until)+'. Today\'s plate stays free, and your kitchens and plates are all here.','आपका प्लान '+day(old.until)+' को ख़त्म हुआ। आज की थाली मुफ़्त रहेगी, और आपकी रसोइयाँ और थालियाँ यहीं हैं।'):plansOpen()?L('Every day at once, one grocery list, and everybody\'s own plate.','सारे दिन एक साथ, एक किराने की लिस्ट, और सबकी अपनी थाली।'):L('Every day at once, with one grocery list.','सारे दिन एक साथ, और एक किराने की लिस्ट।'))+'</p><button type="button" class="btn wide" data-plans="1">'+(plansOpen()?L('See the plans','प्लान देखें'):L('See the week pack','हफ़्ते का पैक देखें'))+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+L('Give Plus to somebody','किसी को Plus तोहफ़े में दें')+'</button>':'')+g;
   box.innerHTML=h;
 }
 $('mePlus').addEventListener('click',function(e){
