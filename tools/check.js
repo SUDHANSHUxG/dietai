@@ -659,6 +659,18 @@ async function section(title, fn) {
     await sleep(200); ok(!/"no"|NEVER|dahi, paneer|"nuts"/.test(reqs.join('\n')), 'and it is in no request');
     await ctx.close();
   });
+  await section('A smaller cut for light people, and a weight log that does something', async () => {
+    ctx = await newCtx(); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || ''))); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const cut = await page.evaluate(() => { const o = []; for (const w of [54, 58.5, 59, 75]) { const b = { age: 30, h: 160, w, bmi: w / 2.56, act: 1.55 }, r = work(b, 'lose', 'female', 0); o.push([Math.round(b.bmi * 10) / 10, r.floored ? 'floor' : [250, 500].filter((c) => Math.abs(r.tdee - r.target - c) <= 6)[0] || r.tdee - r.target, r.light]); } return o; });
+    ok(cut.map((x) => x[1] + '/' + x[2]).join() === '250/1,250/1,500/0,500/0', 'BMI under 23: 250 kcal less a day; from 23: 500', JSON.stringify(cut));
+    await fill(page, 30, 160, 75, { tab: 'today' }); const t0 = await page.evaluate(() => lastPlan.target); await page.evaluate(() => { openTab('me'); $('wIn').value = '74'; $('wBtn').click(); }); const quiet = await page.evaluate(() => $('wAsk').hidden);
+    await page.evaluate(() => { $('wIn').value = '71'; $('wBtn').click(); }); const asked = await page.innerText('#wAsk'); await page.tap('#wFit'); const t1 = await page.evaluate(() => [lastPlan.target, me.weight, lastPlan.goal, $('wAsk').hidden]);
+    ok(quiet && /made for 75 kg/.test(asked) && t1[0] < t0 && t1[1] === 71 && t1[2] === 'lose' && t1[3], 'a kilo changes nothing; past two kilos one tap fits the plates to the new weight', t0 + ' to ' + t1[0] + ' kcal');
+    await page.evaluate(() => { $('wIn').value = '45'; $('wBtn').click(); }); const low = await page.evaluate(() => [lastPlan.goal, lastPlan.target === Math.round(lastPlan.tdee / 10) * 10, $('wAsk').innerText, JSON.stringify(lastPlan)]);
+    ok(low[0] === 'maintain' && low[1] && /fat-loss plan stops here/.test(low[2]) && /see a doctor/.test(low[2]) && !/\bkcal|45/.test(low[2]) && !/"held"|"w":/.test(low[3]), 'below the healthy range the fat-loss plan stops by itself, and the plan holds no weight');
+    await page.evaluate(() => { $('wIn').value = '70.6'; $('wBtn').click(); }); const back2 = await page.evaluate(() => [lastPlan.goal, me.weight, lastPlan.target]); ok(back2[0] === 'lose' && back2[1] === 71 && back2[2] === t1[0], 'a typing slip put right the same day brings the plan back', back2.join());
+    await sleep(200); ok(!/\b(70\.6|45|71)\b.*kg|"weight"|weightlog/.test(reqs.join('\n')), 'no weight is in any request'); await ctx.close();
+  });
   await section('The phone\'s Back button', async () => {
     ctx = await newCtx(); page = await newPage(ctx); await page.goto(BASE + '/policies/'); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     const at = () => page.evaluate(() => [$('planner').hidden ? 'closed' : stepNow, curTab, location.pathname].join(' ')), back = async () => { await page.goBack().catch(() => {}); await sleep(250); return at(); }, start = async () => { await page.tap('.hero [data-start]'); await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="PB"]'); await page.tap('#dietSeg [data-diet="veg"]'); await sleep(200); };

@@ -26,7 +26,7 @@
 
 ## How it works out a plan
 
-- Calories: Mifflin-St Jeor equation times activity, minus about 500 kcal to lose fat or plus about 300 to build muscle.
+- Calories: Mifflin-St Jeor equation times activity, minus about 500 kcal to lose fat (about 250 for somebody whose BMI is already under 23, and no fat-loss plan under 18.5) or plus about 300 to build muscle.
 - Portions: roti and rice are cut or added first; dal, paneer, egg and fish stay close to a full serving. Amounts are rounded to half a roti and a quarter katori, and the day total is added up from those rounded amounts.
 - Protein: aims for about 1.2 g per kg a day when losing fat, 1 g when steady and 1.6 g when building muscle, and builds a day again if it would fall under 0.83 g per kg.
 

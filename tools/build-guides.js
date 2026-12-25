@@ -161,7 +161,7 @@ ${tips(t.tips)}
 ${dishTable(table, `${table.length} ${home === 'pan' ? 'everyday dishes' : 'dishes from ' + name}, one full plate each`)}`,
     faq: home === 'pan' ? [
       ['Can I lose weight eating rice and roti every day?', 'Yes, if the amounts fit your number. One roti is about [u roti] kcal and one katori of cooked rice about [u rice] kcal. The planner cuts these first and keeps dal, dahi, paneer, egg and fish close to a full serving.'],
-      ['How many calories should I eat to lose weight?', 'It depends on your age, height, weight and day. Diet AI estimates what you use with the Mifflin-St Jeor equation and goes about 500 kcal below it, never under 1,200 for women or 1,500 for men.'],
+      ['How many calories should I eat to lose weight?', 'It depends on your age, height, weight and day. Diet AI estimates what you use with the Mifflin-St Jeor equation and goes about 500 kcal below it, or about 250 if your weight is already in the healthy range, and never under 1,200 for women or 1,500 for men.'],
       ['How much protein do I need?', 'The ICMR-NIN figure for a healthy adult is 0.83 g per kg of body weight a day. When you are losing fat the planner aims for about 1.2 g per kg, from dal, dahi, paneer, milk, chana, egg or fish.'],
       ['Which Indian dinner is light but filling?', 'Dal khichdi with dahi is a good one: [a Dal khichdi and dahi], about [k Dal khichdi and dahi] kcal and [p Dal khichdi and dahi] g of protein.']] : dataFaq(home, t.adj) });
 }

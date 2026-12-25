@@ -48,11 +48,23 @@ function loadWeights(){var a=load('dietai_weightlog',[]),o=[];if(Array.isArray(a
 var weights=loadWeights();
 $('wBtn').onclick=function(){
   rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast(L('Enter a weight from 20 to 400 kg.','20 से 400 किलो के बीच वज़न लिखिए।'));return;}
-  var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';renderWeight();toast(L('Saved on this phone.','इस फ़ोन में सेव हो गया।'));
+  var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';
+  /* below the healthy range the fat-loss plan stops by itself; a slip of the finger, put right the same day, brings it back */
+  var p=lastPlan,low=p&&me.height&&me.age&&me.sex&&v/Math.pow(me.height/100,2)<MIN_LOSS_BMI;
+  if(low&&p.goal==='lose'){me.held={d:todayStr,w:me.weight};refit(v,'maintain');return;}
+  if(!low&&p&&me.held&&me.held.d===todayStr){var was=me.held.w;delete me.held;refit(Math.abs(v-was)<2?was:v,'lose');}
+  renderWeight();toast(L('Saved on this phone.','इस फ़ोन में सेव हो गया।'));
 };
+/* what the weight log changes: past two kilos either way, the plates can be fitted again */
+function renderWeightAsk(last){
+  var a=$('wAsk'),p=lastPlan,held=p&&me.held&&me.held.d===todayStr,far=p&&last&&me.height&&me.age&&me.sex&&me.weight&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far);
+  if(held)a.innerHTML='<p>'+L('That is below the usual healthy range for your height, so the fat-loss plan stops here. Your plates now keep you steady. Typed it wrong? Save the right weight and it goes back.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए वज़न घटाने का प्लान यहीं रुकता है। अब थालियाँ वज़न बनाए रखेंगी। ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।')+'</p><p>'+L('If your weight is falling without you trying, please see a doctor.','अगर बिना कोशिश के वज़न घट रहा है, तो डॉक्टर को दिखाइए।')+'</p>';
+  else if(far){a.innerHTML='<p>'+L('Your plates were made for '+me.weight+' kg.','आपकी थालियाँ '+me.weight+' किलो के लिए बनी थीं।')+'</p><button type="button" class="btn wide" id="wFit">'+L('Fit them to '+last+' kg','उन्हें '+last+' किलो के हिसाब से करें')+'</button>';
+    $('wFit').onclick=function(){refit(last,p.goal==='lose'&&last/Math.pow(me.height/100,2)<MIN_LOSS_BMI?'maintain':p.goal);buzz(10);toast(L('Done. Your plates now fit '+last+' kg.','हो गया। थालियाँ अब '+last+' किलो के हिसाब से हैं।'));};}
+}
 function renderWeight(){
   var s=$('spark'),ws=weights.slice(-30);s.innerHTML='';s.style.display=ws.length>1?'':'none';
-  if(!ws.length){$('wHint').textContent='';return;}
+  renderWeightAsk(ws.length?ws[ws.length-1].w:0);if(!ws.length){$('wHint').textContent='';return;}
   var last=ws[ws.length-1].w;if(ws.length<2){$('wHint').textContent=L('Last entry: ','आख़िरी: ')+last+L(' kg',' किलो');return;}
   var lo=Math.min.apply(0,ws.map(function(p){return p.w;})),hi=Math.max.apply(0,ws.map(function(p){return p.w;}));if(hi-lo<1){var m=(hi+lo)/2;lo=m-.5;hi=m+.5;}
   s.innerHTML='<polyline points="'+ws.map(function(p,i){return (8+i*284/(ws.length-1)).toFixed(1)+','+(48-(p.w-lo)/(hi-lo)*40).toFixed(1);}).join(' ')+'" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';

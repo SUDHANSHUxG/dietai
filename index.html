@@ -167,6 +167,7 @@ footer .few,body.home footer .long{display:none}body.home footer .few{display:bl
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 4px}
 .days button{min-height:50px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;font-size:16px;padding:0}
 .days button.on{background:var(--on);color:#fff}
+.wask{background:var(--haldi-l);border-radius:20px;padding:14px 18px;margin-top:14px;font-size:17px;line-height:1.35}.wask p+p,.wask .btn{margin-top:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{min-height:44px;padding:6px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;font-size:16.5px}
 .card .chip{background:var(--well);box-shadow:none}
@@ -627,7 +628,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="block"><b id="lblNo">Anything you never eat?</b><p class="small">No dish with it will come. For an allergy, check the ingredients too.</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div></div>
       <div class="stepfoot"><button type="button" class="btn" id="ruleNext">Continue</button></div></div>
     <div class="step" data-step="goal"><h2 id="lblGoal">What do you want?</h2><p></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
-      <button type="button" data-goal="lose"><span><b>Lose fat</b><span class="d">About 500 kcal a day below what you use</span></span></button>
+      <button type="button" data-goal="lose"><span><b>Lose fat</b><span class="d">About 500 kcal a day below what you use. Less if your weight is already healthy</span></span></button>
       <button type="button" data-goal="maintain"><span><b>Stay steady</b><span class="d">Eat what you use, eat it better</span></span></button>
       <button type="button" data-goal="gain"><span><b>Build muscle</b><span class="d">About 300 kcal above, with training</span></span></button>
     </div></div>
@@ -757,7 +758,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="card" id="noBox"></div>
       <div class="card"><h3>Weight</h3><p class="small">Once a week is enough. Daily ups and downs are mostly water.</p>
         <div style="display:flex;gap:9px;margin-top:12px"><input id="wIn" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="kg" aria-label="Weight in kilograms"><button type="button" class="btn quiet" id="wBtn">Save</button></div>
-        <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p></div>
+        <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p><div class="wask" id="wAsk" role="status" hidden></div></div>
       <div class="card" id="moreBox"><h3>Want more protein?</h3><p class="small" id="moreText"></p><button type="button" class="link" id="moreBtn"></button></div>
       <div class="card" id="keepBox"><h3>Keep it on every phone</h3>
         <div id="acctBox" hidden><p class="small" id="acctText"></p><button type="button" class="btn wide" id="acctBtn" style="margin-top:12px"></button><button type="button" class="link" id="acctIn"></button><button type="button" class="link" id="acctOut" hidden></button></div>
@@ -938,7 +939,7 @@ function ftInToCm(){var f=parseFloat($('hFt').value)||0,i=parseFloat($('hIn').va
 $('uFt').onclick=function(){setHUnit('ft');};$('uCm').onclick=function(){setHUnit('cm');};setHUnit(hUnit,true);
 if(me.age)$('age').value=me.age;if(me.weight)$('weight').value=me.weight;if(me.act)$('activity').value=me.act;
 if(me.height){$('height').value=me.height;var tIn=Math.round(me.height/2.54);$('hFt').value=Math.floor(tIn/12);$('hIn').value=tIn%12;}
-var MIN_AGE=18,MIN_LOSS_BMI=18.5,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
+var MIN_AGE=18,MIN_LOSS_BMI=18.5,LIGHT_BMI=23,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
 function fieldOk(id,v,lo,hi,msg){if(!(v>=lo&&v<=hi)){markField(id,msg);return false;}return true;}
 function readBody(){
 ['age','height','weight','hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
@@ -959,11 +960,16 @@ if(bmi<12||bmi>80){markField('weight',"Those height and weight numbers don't fit
 return {age:age,h:h,w:w,bmi:bmi,act:parseFloat($('activity').value)||1.375};
 }
 function work(b,goal,sex,more){
-var bmr=10*b.w+6.25*b.h-5*b.age+(sex==='male'?5:-161),tdee=bmr*b.act,t=goal==='lose'?tdee-500:goal==='gain'?tdee+300:tdee;
+var bmr=10*b.w+6.25*b.h-5*b.age+(sex==='male'?5:-161),tdee=bmr*b.act,light=goal==='lose'&&b.bmi<LIGHT_BMI?1:0,t=goal==='lose'?tdee-(light?250:500):goal==='gain'?tdee+300:tdee;
 var floor=sex==='male'?1500:1200,floored=t<floor;if(floored)t=floor;t=Math.round(t/10)*10;
 var ref=b.w;if(b.bmi>25){var ideal=25*Math.pow(b.h/100,2);ref=ideal+.4*(b.w-ideal);}
 var p=Math.min(Math.round((more?PROTEIN_MORE:PROTEIN[goal]||1)*ref),Math.round(t*.35/4));
-return {target:t,protein:p,pmore:Math.min(Math.round(PROTEIN_MORE*ref),Math.round(t*.35/4)),pmin:Math.round(PROTEIN_MIN*ref),tdee:Math.round(tdee),floored:floored,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
+return {target:t,protein:p,pmore:Math.min(Math.round(PROTEIN_MORE*ref),Math.round(t*.35/4)),pmin:Math.round(PROTEIN_MIN*ref),tdee:Math.round(tdee),floored:floored,light:light,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
+}
+function refit(w,goal){
+var b={age:me.age,h:me.height,w:w,bmi:w/Math.pow(me.height/100,2),act:+me.act||1.375},p=lastPlan,r=work(b,goal,me.sex,p.more);
+['target','protein','pmin','pmore','water','tdee','floored','light'].forEach(function(k){p[k]=r[k];});p.pusual=work(b,goal,me.sex,0).protein;
+p.goal=form.goal=goal;p.at=Date.now();save('dietai_plan',p);me.weight=w;save('dietai_me',me);$('weight').value=w;renderAll();accountTouch();
 }
 function generatePlan(quick){
 var b=readBody();if(!b)return false;
@@ -971,7 +977,7 @@ if(form.goal==='lose'&&b.bmi<MIN_LOSS_BMI){stopLowWeight();return false;}
 $('lowStop').hidden=true;
 var more=lastPlan&&lastPlan.more&&form.goal!=='gain'?1:0,r=work(b,form.goal||'maintain',form.sex,more);
 me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);
-lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,sw:{},put:{},vr:{}};
+lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,light:r.light,sw:{},put:{},vr:{}};
 if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
 homeFirst();lastPlan.at=Date.now();
 save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}
@@ -1478,7 +1484,7 @@ $('meTitle').textContent=F.REGIONS[p.home]&&p.home==='pan'?'Home food from all o
 $('meSub').textContent=sub.join(', ');
 var pr=Math.round(weekDays(0).reduce(function(s,d){return s+d.totP;},0)/7),n=[[nf(p.target),'kcal a day'],[pr+' g','protein a day']];
 n.push(p.tdee?[nf(p.tdee),'kcal keep you steady']:[Object.keys(kit).length+' of 31','kitchens tasted']);
-$('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.floored?'<p class="small" style="grid-column:1/-1">'+'This is the lowest this planner goes. For less, talk to a doctor or dietitian.'+'</p>':'');
+$('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.light&&!p.floored?'<p class="small" style="grid-column:1/-1">'+'Your weight is already in the healthy range for your height, so this is a small cut.'+'</p>':'')+(p.floored?'<p class="small" style="grid-column:1/-1">'+'This is the lowest this planner goes. For less, talk to a doctor or dietitian.'+'</p>':'');
 $('moreBox').hidden=p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?'Back to the usual amount':'Give me more protein';
 $('moreText').textContent=p.more?('More protein is on: '+boostNames()+', on most days.'):('For when you train, or stay hungry. Adds '+boostNames()+' on most days, inside the same calories.');
 $('noBox').innerHTML='<h3>'+'Never on my plate'+'</h3><p class="small">'+'No dish with these comes to you, today or later. This is for what you choose not to eat. For an allergy, always check the ingredients and the packet too.'+'</p><div class="chips" role="group" aria-label="'+'Never on my plate'+'">'+noChips(p.diet,p.no||[],p.rule)+'</div>';
@@ -2044,11 +2050,21 @@ function loadWeights(){var a=load('dietai_weightlog',[]),o=[];if(Array.isArray(a
 var weights=loadWeights();
 $('wBtn').onclick=function(){
 rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast('Enter a weight from 20 to 400 kg.');return;}
-var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';renderWeight();toast('Saved on this phone.');
+var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';
+var p=lastPlan,low=p&&me.height&&me.age&&me.sex&&v/Math.pow(me.height/100,2)<MIN_LOSS_BMI;
+if(low&&p.goal==='lose'){me.held={d:todayStr,w:me.weight};refit(v,'maintain');return;}
+if(!low&&p&&me.held&&me.held.d===todayStr){var was=me.held.w;delete me.held;refit(Math.abs(v-was)<2?was:v,'lose');}
+renderWeight();toast('Saved on this phone.');
 };
+function renderWeightAsk(last){
+var a=$('wAsk'),p=lastPlan,held=p&&me.held&&me.held.d===todayStr,far=p&&last&&me.height&&me.age&&me.sex&&me.weight&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far);
+if(held)a.innerHTML='<p>'+'That is below the usual healthy range for your height, so the fat-loss plan stops here. Your plates now keep you steady. Typed it wrong? Save the right weight and it goes back.'+'</p><p>'+'If your weight is falling without you trying, please see a doctor.'+'</p>';
+else if(far){a.innerHTML='<p>'+('Your plates were made for '+me.weight+' kg.')+'</p><button type="button" class="btn wide" id="wFit">'+('Fit them to '+last+' kg')+'</button>';
+$('wFit').onclick=function(){refit(last,p.goal==='lose'&&last/Math.pow(me.height/100,2)<MIN_LOSS_BMI?'maintain':p.goal);buzz(10);toast(('Done. Your plates now fit '+last+' kg.'));};}
+}
 function renderWeight(){
 var s=$('spark'),ws=weights.slice(-30);s.innerHTML='';s.style.display=ws.length>1?'':'none';
-if(!ws.length){$('wHint').textContent='';return;}
+renderWeightAsk(ws.length?ws[ws.length-1].w:0);if(!ws.length){$('wHint').textContent='';return;}
 var last=ws[ws.length-1].w;if(ws.length<2){$('wHint').textContent='Last entry: '+last+' kg';return;}
 var lo=Math.min.apply(0,ws.map(function(p){return p.w;})),hi=Math.max.apply(0,ws.map(function(p){return p.w;}));if(hi-lo<1){var m=(hi+lo)/2;lo=m-.5;hi=m+.5;}
 s.innerHTML='<polyline points="'+ws.map(function(p,i){return (8+i*284/(ws.length-1)).toFixed(1)+','+(48-(p.w-lo)/(hi-lo)*40).toFixed(1);}).join(' ')+'" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';

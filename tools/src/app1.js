@@ -170,7 +170,7 @@ if(me.height){$('height').value=me.height;var tIn=Math.round(me.height/2.54);$('
 
 /* Adult formulas only; no fat-loss plan below BMI 18.5 (the WHO and Indian cut-off for underweight).
    That check comes before any sum, clears whatever was on screen or saved, and shows no number. */
-var MIN_AGE=18,MIN_LOSS_BMI=18.5,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
+var MIN_AGE=18,MIN_LOSS_BMI=18.5,LIGHT_BMI=23,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
 function fieldOk(id,v,lo,hi,msg){if(!(v>=lo&&v<=hi)){markField(id,msg);return false;}return true;}
 function readBody(){
   ['age','height','weight','hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
@@ -191,15 +191,22 @@ function readBody(){
   if(bmi<12||bmi>80){markField('weight',L("Those height and weight numbers don't fit together. Please check both.",'कद और वज़न आपस में मेल नहीं खाते। दोनों फिर से देखिए।'));return null;}
   return {age:age,h:h,w:w,bmi:bmi,act:parseFloat($('activity').value)||1.375};
 }
-/* Mifflin-St Jeor, then 500 below or 300 above. Protein aims for 1.2 g per kg when losing fat, 1 when
+/* Mifflin-St Jeor, then 500 below or 300 above. Somebody who is already in the healthy range for Indians (BMI under 23)
+   gets half that cut, so a light person is not led below the line. Protein aims for 1.2 g per kg when losing fat, 1 when
    steady and 1.6 when building (or when more is asked for), on adjusted weight above BMI 25 and never over
    35% of calories. No day is planned under 0.83 g per kg, the ICMR-NIN figure for adults, if food can do it. */
 function work(b,goal,sex,more){
-  var bmr=10*b.w+6.25*b.h-5*b.age+(sex==='male'?5:-161),tdee=bmr*b.act,t=goal==='lose'?tdee-500:goal==='gain'?tdee+300:tdee;
+  var bmr=10*b.w+6.25*b.h-5*b.age+(sex==='male'?5:-161),tdee=bmr*b.act,light=goal==='lose'&&b.bmi<LIGHT_BMI?1:0,t=goal==='lose'?tdee-(light?250:500):goal==='gain'?tdee+300:tdee;
   var floor=sex==='male'?1500:1200,floored=t<floor;if(floored)t=floor;t=Math.round(t/10)*10;
   var ref=b.w;if(b.bmi>25){var ideal=25*Math.pow(b.h/100,2);ref=ideal+.4*(b.w-ideal);}
   var p=Math.min(Math.round((more?PROTEIN_MORE:PROTEIN[goal]||1)*ref),Math.round(t*.35/4));
-  return {target:t,protein:p,pmore:Math.min(Math.round(PROTEIN_MORE*ref),Math.round(t*.35/4)),pmin:Math.round(PROTEIN_MIN*ref),tdee:Math.round(tdee),floored:floored,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
+  return {target:t,protein:p,pmore:Math.min(Math.round(PROTEIN_MORE*ref),Math.round(t*.35/4)),pmin:Math.round(PROTEIN_MIN*ref),tdee:Math.round(tdee),floored:floored,light:light,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
+}
+/* the same answers for a new weight, from the weight log */
+function refit(w,goal){
+  var b={age:me.age,h:me.height,w:w,bmi:w/Math.pow(me.height/100,2),act:+me.act||1.375},p=lastPlan,r=work(b,goal,me.sex,p.more);
+  ['target','protein','pmin','pmore','water','tdee','floored','light'].forEach(function(k){p[k]=r[k];});p.pusual=work(b,goal,me.sex,0).protein;
+  p.goal=form.goal=goal;p.at=Date.now();save('dietai_plan',p);me.weight=w;save('dietai_me',me);$('weight').value=w;renderAll();accountTouch();
 }
 function generatePlan(quick){
   var b=readBody();if(!b)return false;
@@ -207,7 +214,7 @@ function generatePlan(quick){
   $('lowStop').hidden=true;
   var more=lastPlan&&lastPlan.more&&form.goal!=='gain'?1:0,r=work(b,form.goal||'maintain',form.sex,more);
   me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);
-  lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,sw:{},put:{},vr:{}};
+  lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,light:r.light,sw:{},put:{},vr:{}};
   if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
   homeFirst();lastPlan.at=Date.now();
   save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}

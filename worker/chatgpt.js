@@ -1477,7 +1477,7 @@ const RULE_TEXT = { jain: 'Jain: no onion, garlic, potato or other roots', satvi
 const NEVER = { brinjal: 'brinjal', mushroom: 'mushroom', bhindi: 'bhindi', lauki: 'lauki', potato: 'potato', coconut: 'coconut', soya: 'soya', peanuts_and_nuts: 'nuts', milk_curd_paneer: 'milk', wheat: 'wheat', egg: 'egg', chicken: 'chicken', mutton: 'mutton', fish_and_prawns: 'fish' };
 const NOTE = 'General estimate from ordinary home recipes, not medical advice.';
 const PLAN_IN = { type: 'object', additionalProperties: false, required: ['daily_kcal', 'home', 'diet'], properties: {
-  daily_kcal: { type: 'integer', minimum: 1200, maximum: 4000, description: 'Calories for the day. If the person does not know their number, estimate it with them first (Mifflin-St Jeor times activity; about 500 less to lose fat, never under 1200 for women or 1500 for men) and pass only the result.' },
+  daily_kcal: { type: 'integer', minimum: 1200, maximum: 4000, description: 'Calories for the day. If the person does not know their number, estimate it with them first (Mifflin-St Jeor times activity; about 500 less to lose fat, 250 less if BMI is under 23, no cut at all under 18.5, never under 1200 for women or 1500 for men) and pass only the result.' },
   home: { type: 'string', enum: HOMES, description: 'Whose home food to plan from: an Indian state or territory, a region, or All India.' },
   diet: { type: 'string', enum: Object.keys(DIET), description: 'veg, veg_and_egg or non_veg.' },
   food_rule: { type: 'string', enum: Object.keys(RULE), default: 'none', description: 'A food rule the home keeps. jain: no onion, garlic, potato, other roots, egg or meat. vrat: Hindu fasting food for that day. jain, vegan and vrat are vegetarian; halal and no_halal_meat go with non_veg.' },

@@ -138,7 +138,7 @@
       <div class="block"><b id="lblNo" data-hi="कुछ ऐसा जो आप कभी नहीं खाते?">Anything you never eat?</b><p class="small" data-hi="उससे बना कोई व्यंजन नहीं आएगा। एलर्जी हो तो सामान भी जाँचिए।">No dish with it will come. For an allergy, check the ingredients too.</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div></div>
       <div class="stepfoot"><button type="button" class="btn" id="ruleNext" data-hi="आगे">Continue</button></div></div>
     <div class="step" data-step="goal"><h2 id="lblGoal" data-hi="आप क्या चाहते हैं?">What do you want?</h2><p></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
-      <button type="button" data-goal="lose"><span><b data-hi="वज़न घटाना">Lose fat</b><span class="d" data-hi="रोज़ की ज़रूरत से करीब 500 कैलोरी कम">About 500 kcal a day below what you use</span></span></button>
+      <button type="button" data-goal="lose"><span><b data-hi="वज़न घटाना">Lose fat</b><span class="d" data-hi="रोज़ की ज़रूरत से करीब 500 कैलोरी कम। वज़न पहले से ठीक हो तो कम कटौती">About 500 kcal a day below what you use. Less if your weight is already healthy</span></span></button>
       <button type="button" data-goal="maintain"><span><b data-hi="वज़न बनाए रखना">Stay steady</b><span class="d" data-hi="जितना खर्च, उतना खाना">Eat what you use, eat it better</span></span></button>
       <button type="button" data-goal="gain"><span><b data-hi="मसल बनाना">Build muscle</b><span class="d" data-hi="ज़रूरत से करीब 300 ज़्यादा, कसरत के साथ">About 300 kcal above, with training</span></span></button>
     </div></div>
@@ -268,7 +268,7 @@
       <div class="card" id="noBox"></div>
       <div class="card"><h3 data-hi="वज़न">Weight</h3><p class="small" data-hi="हफ़्ते में एक बार काफ़ी है। रोज़ का उतार-चढ़ाव ज़्यादातर पानी होता है।">Once a week is enough. Daily ups and downs are mostly water.</p>
         <div style="display:flex;gap:9px;margin-top:12px"><input id="wIn" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="kg" aria-label="Weight in kilograms"><button type="button" class="btn quiet" id="wBtn" data-hi="लिखें">Save</button></div>
-        <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p></div>
+        <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p><div class="wask" id="wAsk" role="status" hidden></div></div>
       <div class="card" id="moreBox"><h3 data-hi="ज़्यादा प्रोटीन चाहिए?">Want more protein?</h3><p class="small" id="moreText"></p><button type="button" class="link" id="moreBtn"></button></div>
       <div class="card" id="keepBox"><h3 data-hi="हर फ़ोन पर रखें">Keep it on every phone</h3>
         <div id="acctBox" hidden><p class="small" id="acctText"></p><button type="button" class="btn wide" id="acctBtn" style="margin-top:12px"></button><button type="button" class="link" id="acctIn"></button><button type="button" class="link" id="acctOut" hidden></button></div>
