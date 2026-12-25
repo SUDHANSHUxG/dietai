@@ -7,7 +7,7 @@
 <script>/* the app on the home screen opens in the language chosen last */(function(l){try{var w=JSON.parse(localStorage.getItem('dietai_lang')),h=/^\/hi\//.test(l.pathname);if(/[?&]source=pwa\b/.test(l.search)&&(w==='hi'&&!h||w==='en'&&h))l.replace((h?'/':'/hi/')+l.search+l.hash)}catch(e){}})(location);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Diet AI: मुफ़्त भारतीय डाइट प्लान, आपके राज्य और घर के नियमों के हिसाब से</title>
-<meta name="description" content="अपनी रसोई का मुफ़्त डाइट प्लान। अपना राज्य और घर के खाने के नियम चुनिए (जैन, बिना प्याज़-लहसुन, हलाल, वीगन) और हर खाने की सही मात्रा देखिए। साइन-अप नहीं।"/>
+<meta name="description" content="अपनी रसोई का मुफ़्त डाइट प्लान। अपना राज्य और घर के खाने के नियम चुनिए (जैन, बिना प्याज़-लहसुन, हलाल, वीगन) और हर खाने की नपी मात्रा देखिए। साइन-अप नहीं।"/>
 <meta name="theme-color" content="#BFE0EF" media="(prefers-color-scheme: light)"/>
 <meta name="theme-color" content="#22404D" media="(prefers-color-scheme: dark)"/>
 <link rel="canonical" href="https://dietai.in/hi/"/>
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Diet AI"/>
 <meta property="og:title" content="आपकी अपनी रसोई का मुफ़्त डाइट प्लान"/>
-<meta property="og:description" content="31 राज्यों और प्रदेशों के 350 घरेलू व्यंजन, जैन से नॉन-वेज तक, आपके लिए सही मात्रा में। मुफ़्त, साइन-अप नहीं।"/>
+<meta property="og:description" content="31 राज्यों और प्रदेशों के 350 घरेलू व्यंजन, जैन से नॉन-वेज तक, आपके लिए नपी मात्रा में। मुफ़्त, साइन-अप नहीं।"/>
 <meta property="og:url" content="https://dietai.in/hi/"/>
 <meta property="og:image" content="https://dietai.in/og-v3.jpg"/>
 <meta name="twitter:card" content="summary_large_image"/>
@@ -327,7 +327,10 @@ details.more[open]>summary::after{content:"\2212"}
 .plans strong small{display:block;font-size:14px;font-weight:550;opacity:.75}
 .offer .btn{background:#F5B301;color:#1D2023;min-height:58px;font-size:19.5px;border-radius:29px}
 .offer .btn:active{background:#DDA100}
-.paynote{color:#C9CFDD;font-size:15.5px;line-height:1.38;margin-top:12px}
+.terms{color:#C9CFDD;font-size:15.5px;line-height:1.38;margin-top:14px}
+.terms div{display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.13)}
+.terms div:first-child{border-top:0}
+.terms dt{color:#F6F3EC;font-weight:600}
 .offer .link,.offer summary,.plus .link{color:#F6F3EC}
 .offer .link{display:block;min-height:42px;padding:5px 2px}
 .acts2{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:6px}
@@ -341,6 +344,8 @@ details.more[open]>summary::after{content:"\2212"}
 .restore[open] summary{margin-bottom:6px}
 .restore-row{display:flex;gap:8px}
 .restore-row input{min-width:0}
+.restore label{display:block;margin:16px 0 6px;font-size:15.5px}
+.restore p.small{margin-top:7px}
 .offer .restore .btn{min-height:54px;font-size:17px}
 .offer input{color:#1D2023;background:#F6F3EC!important}
 .offer .small{color:#C9CFDD}
@@ -479,7 +484,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
 .gro h3{font-size:17px}.grocols{columns:3;column-gap:22px;margin-top:6px}.aisle{break-inside:avoid-column;margin-bottom:10px}.gro-cat{margin-top:0;padding-top:6px;font-size:12px;break-after:avoid}.gro-row{padding:3px 0;gap:7px;break-inside:avoid;font-size:12px}
 .gro-row input{width:13px;height:13px;border-radius:3px;border-width:1.5px;border-color:#555}.gro-row input:checked{background:#fff;border-color:#bbb}
 }</style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Diet AI","url":"https://dietai.in/hi/","inLanguage":"hi","applicationCategory":"HealthApplication","operatingSystem":"Any (runs in the browser)","isAccessibleForFree":true,"description":"भारत के 31 राज्यों और प्रदेशों के घर के खाने से मुफ़्त डाइट प्लान, जैन से नॉन-वेज तक, हर खाने की सही मात्रा के साथ।","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"क्या यह सच में मुफ़्त है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। आज की चारों थालियाँ सही मात्रा के साथ, आज के बदलाव, रसोई का संदेश, रसोइयों का नक्शा और खाने, पानी व वज़न का हिसाब रोज़ मुफ़्त है, जब तक आप चाहें। Plus आपकी मर्ज़ी है। उसमें सारे दिन एक साथ और एक किराने की लिस्ट खुलती है, और परिवार के लिए सबकी अपनी थाली।"}},{"@type":"Question","name":"Plus कितने का है, और क्या यह अपने आप रिन्यू होता है?","acceptedAnswer":{"@type":"Answer","text":"एक व्यक्ति के लिए साल का ₹799 या एक महीने का ₹149, और छह लोगों तक के परिवार के लिए साल का ₹1,299 या एक महीने का ₹249। एक बार भुगतान करके हमेशा के लिए भी ले सकते हैं। अगर कोई प्लान रिन्यू होता है, तो पैसे देने से पहले पेज बता देता है, हर भुगतान से एक दिन पहले बैंक बताता है, और आप दो बार छूकर रोक सकते हैं। 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं।"}},{"@type":"Question","name":"क्या इसमें बिना प्याज़, लहसुन और आलू का जैन डाइट प्लान है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। जैन चुनिए और हर व्यंजन से प्याज़, लहसुन, आलू और ज़मीन के नीचे की सब्ज़ियाँ, अंडा, मांस, बैंगन, मशरूम और अंकुरित अनाज हट जाते हैं। आलू की जगह कच्चा केला आता है, और दही उसी खाने में दाल या बेसन के साथ नहीं दिया जाता। हर परिवार की परंपरा थोड़ी अलग होती है, इसलिए कोई भी व्यंजन बदला जा सकता है।"}},{"@type":"Question","name":"इसमें किन राज्यों का खाना है?","acceptedAnswer":{"@type":"Answer","text":"28 राज्यों, दिल्ली, जम्मू-कश्मीर और लद्दाख के करीब 350 घरेलू व्यंजन: राजमा-चावल, लिट्टी-चोखा, दालमा, उंधियू, रागी मुद्दे, पुट्टू-कडला, मासोर टेंगा, गल्हो, स्क्यू और बहुत कुछ, शाकाहारी, अंडा और नॉन-वेज तीनों में। आपके अपने राज्य के व्यंजन सबसे ज़्यादा आते हैं।"}},{"@type":"Question","name":"क्या यह पूरे परिवार के लिए प्लान बनाता है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। पाँच और लोगों को जोड़िए और हर एक के लिए बच्चे की, छोटी, आम या बड़ी थाली चुनिए। खाना एक बार बनता है, और Diet AI बताता है किसकी थाली में कितना जाएगा, कुल कितना पकाना है, और एक ही किराने की लिस्ट। जो सिर्फ़ शाकाहारी है, उसे चिकन वाले दिन भी शाकाहारी थाली मिलती है। पहला दिन मुफ़्त है, उसके बाद यह परिवार वाले Plus में है।"}},{"@type":"Question","name":"क्या मुझे सलाद और उबला चिकन खाना पड़ेगा?","acceptedAnswer":{"@type":"Answer","text":"नहीं। प्लान रोज़ के घर के खाने से बनता है। वज़न मात्रा से घटता है, इसलिए पहले रोटी और चावल घटाए जाते हैं और दाल, पनीर, अंडा, मछली लगभग पूरी रहती है।"}},{"@type":"Question","name":"ChatGPT से डाइट प्लान पूछने से यह कैसे अलग है?","acceptedAnswer":{"@type":"Answer","text":"ChatGPT भी प्लान लिख सकता है। Diet AI व्यंजनों और सामान की एक तय तालिका से काम करता है, इसलिए थाली की मात्रा आपकी कैलोरी से मेल खाती है, घर का नियम पूरे हफ़्ते चलता है, और किराने की लिस्ट खाने से मेल खाती है। जो डाइटीशियन आपको जानता है, वह दोनों से बेहतर है।"}},{"@type":"Question","name":"क्या मेरी जानकारी निजी रहती है?","acceptedAnswer":{"@type":"Answer","text":"आपकी उम्र, कद और वज़न इस ब्राउज़र से बाहर नहीं जाते। राज्य, घर का नियम और आपका खाना भी यहीं रहता है। अगर आप चाहें तो अकाउंट बना सकते हैं, तब ये पहले आपके फ़ोन में ताला लगाकर भेजे जाते हैं, और उसकी चाबी हमें कभी नहीं मिलती। हम बिना नाम या नंबर की गिनती रखते हैं, जैसे पेज खुला या प्लान बना, और साथ में उस प्लान का इलाका (जैसे उत्तर या दक्षिण, पर आपका राज्य नहीं), वह शाकाहारी है या नहीं, लक्ष्य और कैलोरी। न विज्ञापन हैं, न कॉल, क्योंकि हम आपका नंबर माँगते ही नहीं।"}},{"@type":"Question","name":"गर्भावस्था, 18 से कम उम्र या डायबिटीज़ में इस्तेमाल कर सकते हैं?","acceptedAnswer":{"@type":"Answer","text":"कृपया इस पर निर्भर न रहें। ये फ़ॉर्मूले स्वस्थ बड़ों के लिए हैं। गर्भवती हैं, स्तनपान कराती हैं, 18 से कम हैं, या डायबिटीज़, किडनी या कोई और बीमारी है, तो अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से अपने लिए बना प्लान लीजिए।"}}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Diet AI","url":"https://dietai.in/hi/","inLanguage":"hi","applicationCategory":"HealthApplication","operatingSystem":"Any (runs in the browser)","isAccessibleForFree":true,"description":"भारत के 31 राज्यों और प्रदेशों के घर के खाने से मुफ़्त डाइट प्लान, जैन से नॉन-वेज तक, हर खाने की नपी मात्रा के साथ।","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"क्या यह सच में मुफ़्त है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। आज की चारों थालियाँ अपनी मात्रा के साथ, आज के बदलाव, रसोई का संदेश, रसोइयों का नक्शा और खाने, पानी व वज़न का हिसाब रोज़ मुफ़्त है, जब तक आप चाहें। Plus आपकी मर्ज़ी है। उसमें सारे दिन एक साथ और एक किराने की लिस्ट खुलती है, और परिवार के लिए सबकी अपनी थाली।"}},{"@type":"Question","name":"Plus कितने का है, और क्या यह अपने आप रिन्यू होता है?","acceptedAnswer":{"@type":"Answer","text":"एक व्यक्ति के लिए साल का ₹799 या महीने का ₹149, और छह बड़े लोगों तक के परिवार के लिए साल का ₹1,299 या महीने का ₹249। एक बार भुगतान भी कर सकते हैं: 30 दिन के लिए, या जब तक Diet AI चलता है तब तक के लिए। पैसे देने से पहले पेज बताता है कि आज कितना देना है, बाद में कितना और किस तारीख़ को कटेगा, और कैसे रोकें। किसी भी भुगतान के 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं।"}},{"@type":"Question","name":"क्या इसमें बिना प्याज़, लहसुन और आलू का जैन डाइट प्लान है?","acceptedAnswer":{"@type":"Answer","text":"हाँ। जैन चुनिए और हर व्यंजन से प्याज़, लहसुन, आलू और ज़मीन के नीचे की सब्ज़ियाँ, अंडा, मांस, बैंगन, मशरूम और अंकुरित अनाज हट जाते हैं। आलू की जगह कच्चा केला आता है, और दही उसी खाने में दाल या बेसन के साथ नहीं दिया जाता। हर परिवार की परंपरा थोड़ी अलग होती है, इसलिए कोई भी व्यंजन बदला जा सकता है।"}},{"@type":"Question","name":"इसमें किन राज्यों का खाना है?","acceptedAnswer":{"@type":"Answer","text":"28 राज्यों, दिल्ली, जम्मू-कश्मीर और लद्दाख के करीब 350 घरेलू व्यंजन: राजमा-चावल, लिट्टी-चोखा, दालमा, उंधियू, रागी मुद्दे, पुट्टू-कडला, मासोर टेंगा, गल्हो, स्क्यू और बहुत कुछ, शाकाहारी, अंडा और नॉन-वेज तीनों में। आपके अपने राज्य के व्यंजन सबसे ज़्यादा आते हैं।"}},{"@type":"Question","name":"क्या यह पूरे परिवार के लिए प्लान बनाता है?","acceptedAnswer":{"@type":"Answer","text":"हाँ, छह बड़े लोगों तक। हर एक के लिए छोटी, आम या बड़ी थाली चुनिए। खाना एक बार बनता है, और Diet AI अनुमान देता है कि हर थाली में कितना जाएगा, कुल कितना पकाना है, और एक ही किराने की लिस्ट। जो सिर्फ़ शाकाहारी है, उसे चिकन वाले दिन भी शाकाहारी थाली मिलती है। बच्चों और किशोरों की थाली यह नहीं नापता, क्योंकि उनकी ज़रूरत अलग होती है: उनके लिए थोड़ा ज़्यादा पकाइए, और मात्रा चाहिए तो डॉक्टर या डाइटीशियन से पूछिए।"}},{"@type":"Question","name":"क्या मुझे सलाद और उबला चिकन खाना पड़ेगा?","acceptedAnswer":{"@type":"Answer","text":"नहीं। प्लान रोज़ के घर के खाने से बनता है। वज़न मात्रा से घटता है, इसलिए पहले रोटी और चावल घटाए जाते हैं और दाल, पनीर, अंडा, मछली लगभग पूरी रहती है।"}},{"@type":"Question","name":"ChatGPT से डाइट प्लान पूछने से यह कैसे अलग है?","acceptedAnswer":{"@type":"Answer","text":"ChatGPT भी प्लान लिख सकता है। Diet AI व्यंजनों और सामान की एक तय तालिका से काम करता है, इसलिए थाली की मात्रा आपकी कैलोरी से मेल खाती है, घर का नियम पूरे हफ़्ते चलता है, और किराने की लिस्ट खाने से मेल खाती है। जो डाइटीशियन आपको जानता है, वह दोनों से बेहतर है।"}},{"@type":"Question","name":"क्या मेरी जानकारी निजी रहती है?","acceptedAnswer":{"@type":"Answer","text":"आपकी उम्र, कद और वज़न इस ब्राउज़र से बाहर नहीं जाते। राज्य, घर का नियम और आपका खाना भी यहीं रहता है। अगर आप चाहें तो अकाउंट बना सकते हैं, तब ये पहले आपके फ़ोन में ताला लगाकर भेजे जाते हैं, और उसकी चाबी हमें कभी नहीं मिलती। हम बिना नाम या नंबर की गिनती रखते हैं, जैसे पेज खुला या प्लान बना, और साथ में उस प्लान का इलाका (जैसे उत्तर या दक्षिण, पर आपका राज्य नहीं), वह शाकाहारी है या नहीं, लक्ष्य और कैलोरी। कोई विज्ञापन नहीं है, और प्लानर आपका नाम, फ़ोन नंबर या ईमेल कभी नहीं माँगता।"}},{"@type":"Question","name":"गर्भावस्था, 18 से कम उम्र या डायबिटीज़ में इस्तेमाल कर सकते हैं?","acceptedAnswer":{"@type":"Answer","text":"कृपया इस पर निर्भर न रहें। ये फ़ॉर्मूले स्वस्थ बड़ों के लिए हैं। गर्भवती हैं, स्तनपान कराती हैं, 18 से कम हैं, या डायबिटीज़, किडनी या कोई और बीमारी है, तो अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से अपने लिए बना प्लान लीजिए।"}}]}]</script>
 </head>
 <body>
 <header class="bar" id="bar"><div class="wrap">
@@ -521,7 +526,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
   </div></section>
 
   <section class="sec" id="cook"><div class="wrap split">
-    <div><h2>बनाने वाले तक सही मात्रा पहुँचे</h2>
+    <div><h2>बनाने वाले तक मात्रा पहुँचे</h2>
     <p class="lead">माँ, पति, पत्नी या जो भी खाना बनाए: एक बार छूकर WhatsApp पर, हिंदी या अंग्रेज़ी में। आपका वज़न और कैलोरी उसमें नहीं जाती।</p></div>
     <div class="chat"><div class="msg demo" lang="hi"><b>आज का खाना</b>, एक व्यक्ति के लिए
 
@@ -536,7 +541,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
 
   <section class="sec" id="oneheat"><div class="wrap">
     <h2>एक ही खाना, सबकी अपनी थाली</h2>
-    <p class="lead">घर में खाना एक बार बनता है। Diet AI बताता है कुल कितना पकाना है, और किसकी थाली में कितना जाएगा।</p>
+    <p class="lead">घर में खाना एक बार बनता है। Diet AI अनुमान देता है कि कुल कितना पकाना है और हर बड़े की थाली में कितना जाएगा।</p>
     <div id="famDemo"></div>
   </div></section>
 
@@ -564,14 +569,14 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
 
   <section class="sec faq" id="faq"><div class="wrap">
     <h2 style="margin-bottom:18px">लोग क्या पूछते हैं</h2>
-<details><summary>क्या यह सच में मुफ़्त है?</summary><div class="fa">हाँ। आज की चारों थालियाँ सही मात्रा के साथ, आज के बदलाव, रसोई का संदेश, रसोइयों का नक्शा और खाने, पानी व वज़न का हिसाब रोज़ मुफ़्त है, जब तक आप चाहें। Plus आपकी मर्ज़ी है। उसमें सारे दिन एक साथ और एक किराने की लिस्ट खुलती है, और परिवार के लिए सबकी अपनी थाली।</div></details>
-<details class="pl"><summary>Plus कितने का है, और क्या यह अपने आप रिन्यू होता है?</summary><div class="fa">एक व्यक्ति के लिए साल का ₹799 या एक महीने का ₹149, और छह लोगों तक के परिवार के लिए साल का ₹1,299 या एक महीने का ₹249। एक बार भुगतान करके हमेशा के लिए भी ले सकते हैं। अगर कोई प्लान रिन्यू होता है, तो पैसे देने से पहले पेज बता देता है, हर भुगतान से एक दिन पहले बैंक बताता है, और आप दो बार छूकर रोक सकते हैं। 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं।</div></details>
+<details><summary>क्या यह सच में मुफ़्त है?</summary><div class="fa">हाँ। आज की चारों थालियाँ अपनी मात्रा के साथ, आज के बदलाव, रसोई का संदेश, रसोइयों का नक्शा और खाने, पानी व वज़न का हिसाब रोज़ मुफ़्त है, जब तक आप चाहें। Plus आपकी मर्ज़ी है। उसमें सारे दिन एक साथ और एक किराने की लिस्ट खुलती है, और परिवार के लिए सबकी अपनी थाली।</div></details>
+<details class="pl"><summary>Plus कितने का है, और क्या यह अपने आप रिन्यू होता है?</summary><div class="fa">एक व्यक्ति के लिए साल का ₹799 या महीने का ₹149, और छह बड़े लोगों तक के परिवार के लिए साल का ₹1,299 या महीने का ₹249। एक बार भुगतान भी कर सकते हैं: 30 दिन के लिए, या जब तक Diet AI चलता है तब तक के लिए। पैसे देने से पहले पेज बताता है कि आज कितना देना है, बाद में कितना और किस तारीख़ को कटेगा, और कैसे रोकें। किसी भी भुगतान के 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं।</div></details>
 <details><summary>क्या इसमें बिना प्याज़, लहसुन और आलू का जैन डाइट प्लान है?</summary><div class="fa">हाँ। जैन चुनिए और हर व्यंजन से प्याज़, लहसुन, आलू और ज़मीन के नीचे की सब्ज़ियाँ, अंडा, मांस, बैंगन, मशरूम और अंकुरित अनाज हट जाते हैं। आलू की जगह कच्चा केला आता है, और दही उसी खाने में दाल या बेसन के साथ नहीं दिया जाता। हर परिवार की परंपरा थोड़ी अलग होती है, इसलिए कोई भी व्यंजन बदला जा सकता है।</div></details>
 <details><summary>इसमें किन राज्यों का खाना है?</summary><div class="fa">28 राज्यों, दिल्ली, जम्मू-कश्मीर और लद्दाख के करीब 350 घरेलू व्यंजन: राजमा-चावल, लिट्टी-चोखा, दालमा, उंधियू, रागी मुद्दे, पुट्टू-कडला, मासोर टेंगा, गल्हो, स्क्यू और बहुत कुछ, शाकाहारी, अंडा और नॉन-वेज तीनों में। आपके अपने राज्य के व्यंजन सबसे ज़्यादा आते हैं।</div></details>
-<details><summary>क्या यह पूरे परिवार के लिए प्लान बनाता है?</summary><div class="fa">हाँ। पाँच और लोगों को जोड़िए और हर एक के लिए बच्चे की, छोटी, आम या बड़ी थाली चुनिए। खाना एक बार बनता है, और Diet AI बताता है किसकी थाली में कितना जाएगा, कुल कितना पकाना है, और एक ही किराने की लिस्ट। जो सिर्फ़ शाकाहारी है, उसे चिकन वाले दिन भी शाकाहारी थाली मिलती है। पहला दिन मुफ़्त है, उसके बाद यह परिवार वाले Plus में है।</div></details>
+<details><summary>क्या यह पूरे परिवार के लिए प्लान बनाता है?</summary><div class="fa">हाँ, छह बड़े लोगों तक। हर एक के लिए छोटी, आम या बड़ी थाली चुनिए। खाना एक बार बनता है, और Diet AI अनुमान देता है कि हर थाली में कितना जाएगा, कुल कितना पकाना है, और एक ही किराने की लिस्ट। जो सिर्फ़ शाकाहारी है, उसे चिकन वाले दिन भी शाकाहारी थाली मिलती है। बच्चों और किशोरों की थाली यह नहीं नापता, क्योंकि उनकी ज़रूरत अलग होती है: उनके लिए थोड़ा ज़्यादा पकाइए, और मात्रा चाहिए तो डॉक्टर या डाइटीशियन से पूछिए।</div></details>
 <details><summary>क्या मुझे सलाद और उबला चिकन खाना पड़ेगा?</summary><div class="fa">नहीं। प्लान रोज़ के घर के खाने से बनता है। वज़न मात्रा से घटता है, इसलिए पहले रोटी और चावल घटाए जाते हैं और दाल, पनीर, अंडा, मछली लगभग पूरी रहती है।</div></details>
 <details><summary>ChatGPT से डाइट प्लान पूछने से यह कैसे अलग है?</summary><div class="fa">ChatGPT भी प्लान लिख सकता है। Diet AI व्यंजनों और सामान की एक तय तालिका से काम करता है, इसलिए थाली की मात्रा आपकी कैलोरी से मेल खाती है, घर का नियम पूरे हफ़्ते चलता है, और किराने की लिस्ट खाने से मेल खाती है। जो डाइटीशियन आपको जानता है, वह दोनों से बेहतर है।</div></details>
-<details><summary>क्या मेरी जानकारी निजी रहती है?</summary><div class="fa">आपकी उम्र, कद और वज़न इस ब्राउज़र से बाहर नहीं जाते। राज्य, घर का नियम और आपका खाना भी यहीं रहता है। अगर आप चाहें तो अकाउंट बना सकते हैं, तब ये पहले आपके फ़ोन में ताला लगाकर भेजे जाते हैं, और उसकी चाबी हमें कभी नहीं मिलती। हम बिना नाम या नंबर की गिनती रखते हैं, जैसे पेज खुला या प्लान बना, और साथ में उस प्लान का इलाका (जैसे उत्तर या दक्षिण, पर आपका राज्य नहीं), वह शाकाहारी है या नहीं, लक्ष्य और कैलोरी। न विज्ञापन हैं, न कॉल, क्योंकि हम आपका नंबर माँगते ही नहीं।</div></details>
+<details><summary>क्या मेरी जानकारी निजी रहती है?</summary><div class="fa">आपकी उम्र, कद और वज़न इस ब्राउज़र से बाहर नहीं जाते। राज्य, घर का नियम और आपका खाना भी यहीं रहता है। अगर आप चाहें तो अकाउंट बना सकते हैं, तब ये पहले आपके फ़ोन में ताला लगाकर भेजे जाते हैं, और उसकी चाबी हमें कभी नहीं मिलती। हम बिना नाम या नंबर की गिनती रखते हैं, जैसे पेज खुला या प्लान बना, और साथ में उस प्लान का इलाका (जैसे उत्तर या दक्षिण, पर आपका राज्य नहीं), वह शाकाहारी है या नहीं, लक्ष्य और कैलोरी। कोई विज्ञापन नहीं है, और प्लानर आपका नाम, फ़ोन नंबर या ईमेल कभी नहीं माँगता।</div></details>
 <details><summary>गर्भावस्था, 18 से कम उम्र या डायबिटीज़ में इस्तेमाल कर सकते हैं?</summary><div class="fa">कृपया इस पर निर्भर न रहें। ये फ़ॉर्मूले स्वस्थ बड़ों के लिए हैं। गर्भवती हैं, स्तनपान कराती हैं, 18 से कम हैं, या डायबिटीज़, किडनी या कोई और बीमारी है, तो अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से अपने लिए बना प्लान लीजिए।</div></details>
   </div></section>
 
@@ -601,7 +606,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
     </div></div>
     <div class="step" data-step="rule"><h2 id="lblRule">घर में खाने का कोई नियम है?</h2><p>यह चुनाव आपके फ़ोन में ही रहता है।</p><div class="opts" id="ruleSeg" role="group" aria-labelledby="lblRule"></div>
       <div class="block" id="dayBlock"><b>किन दिनों नॉन-वेज या अंडा नहीं?</b><p class="small">जो दिन मानते हैं, उन्हें चुनिए। कोई नहीं तो आगे बढ़िए।</p><div class="days" id="daySeg" role="group"></div></div>
-      <div class="block"><b id="lblNo">कुछ ऐसा जो आप कभी नहीं खाते?</b><p class="small">उससे बना कोई व्यंजन नहीं आएगा। एलर्जी हो तो सामान भी जाँचिए।</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div></div>
+      <div class="block"><b id="lblNo">कुछ ऐसा जो आप कभी नहीं खाते?</b><p class="small">प्लानर उससे बने व्यंजन छोड़ देता है। रेसिपी अलग-अलग होती हैं: एलर्जी हो तो सामान, पैकेट और बर्तन ख़ुद जाँचिए।</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div></div>
       <div class="stepfoot"><button type="button" class="btn" id="ruleNext">आगे</button></div></div>
     <div class="step" data-step="goal"><h2 id="lblGoal">आप क्या चाहते हैं?</h2><p></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
       <button type="button" data-goal="lose"><span><b>वज़न घटाना</b><span class="d">रोज़ की ज़रूरत से करीब 500 कैलोरी कम। वज़न पहले से ठीक हो तो कम कटौती</span></span></button>
@@ -626,9 +631,15 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       </div>
       <div class="stopbox" id="lowStop" role="status" tabindex="-1" hidden>
         <b>इसके लिए हम वज़न घटाने का प्लान नहीं बनाएँगे।</b>
-        <p>आपका वज़न आपके कद के हिसाब से सामान्य सीमा से पहले ही कम है। वज़न बनाए रखना या बढ़ाना आपके लिए बेहतर रहेगा।</p>
+        <p id="lowWhy"></p>
         <div class="row"><button type="button" class="btn sm" id="lowSteady">वज़न बनाए रखें</button><button type="button" class="btn sm" id="lowGain">मेरा वज़न बढ़ाएँ</button></div>
         <p class="small">पक्का नहीं हैं, या खाने या वज़न को लेकर चिंता है? किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए। वे मदद कर सकते हैं।</p>
+      </div>
+      <div class="stopbox" id="shortStop" role="status" tabindex="-1" hidden>
+        <b>यह प्लान हम नहीं बनाएँगे।</b>
+        <p id="shortWhy"></p>
+        <div class="row" id="shortFix"></div>
+        <p class="small">इनके बिना ही खाना है? तब किसी डॉक्टर या रजिस्टर्ड डाइटीशियन के साथ प्लान बनाइए।</p>
       </div>
       <div class="stepfoot"><button type="button" class="btn" id="makeBtn">मेरी थाली दिखाएँ</button></div></div>
   </div>
@@ -685,14 +696,17 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
           <div class="plans" id="planList" role="radiogroup" aria-label="Plans"></div>
           <button type="button" class="btn wide" id="payBtn"></button>
           <div id="payStatus" class="paystatus" role="status" aria-live="polite" hidden></div>
-          <p class="paynote" id="payNote"></p>
+          <dl class="terms" id="payNote"></dl>
           <ul class="ticks" id="plusTicks"></ul>
           <button type="button" class="link" id="onceBtn" hidden></button>
           <button type="button" class="link" id="giftBtn"></button>
           <details class="restore" id="restoreBox"><summary>पहले भुगतान किया है?</summary>
             <label for="restoreId">Razorpay रसीद से Payment ID</label>
-            <div class="restore-row"><input id="restoreId" type="text" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="44"><button type="button" class="btn" id="restoreBtn">वापस लाएँ</button></div>
-            <p class="small" style="margin-top:8px">यह pay_ से शुरू होता है और Razorpay के ईमेल या SMS में है।</p></details>
+            <input id="restoreId" type="text" placeholder="pay_XXXXXXXXXXXXXX" aria-describedby="restoreIdHow" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="44">
+            <p class="small" id="restoreIdHow">यह pay_ से शुरू होता है और Razorpay के ईमेल या SMS में है।</p>
+            <label for="restoreWho">जिस फ़ोन नंबर या ईमेल से भुगतान किया</label>
+            <div class="restore-row"><input id="restoreWho" type="text" aria-describedby="restoreWhoHow" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80"><button type="button" class="btn" id="restoreBtn">वापस लाएँ</button></div>
+            <p class="small" id="restoreWhoHow">यह सिर्फ़ Razorpay के रिकॉर्ड से मिलाया जाता है, रखा नहीं जाता।</p></details>
         </section>
       </div>
       <div id="premUnlocked" hidden>
@@ -738,7 +752,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="card" id="moreBox"><h3>ज़्यादा प्रोटीन चाहिए?</h3><p class="small" id="moreText"></p><button type="button" class="link" id="moreBtn"></button></div>
       <div class="card" id="keepBox"><h3>हर फ़ोन पर रखें</h3>
         <div id="acctBox" hidden><p class="small" id="acctText"></p><button type="button" class="btn wide" id="acctBtn" style="margin-top:12px"></button><button type="button" class="link" id="acctIn"></button><button type="button" class="link" id="acctOut" hidden></button></div>
-        <div id="linkBox"><p class="small">एक निजी लिंक बनाइए और अपने दूसरे फ़ोन पर खोलिए। लिंक में आपका प्लान है, उम्र या वज़न नहीं।</p><button type="button" class="link" id="moveBtn">लिंक भेजें या कॉपी करें</button></div></div>
+        <div id="linkBox"><p class="small">लिंक बनाइए और अपने दूसरे फ़ोन पर खोलिए। लिंक जिसके पास है वह आपका राज्य, खाने के नियम, लक्ष्य और कैलोरी देख सकता है, उम्र या वज़न नहीं। इसे सिर्फ़ अपने आप को भेजिए। किसी को Diet AI दिखाना हो तो 'आज' में थाली की तस्वीर भेजिए।</p><button type="button" class="link" id="moveBtn">लिंक भेजें या कॉपी करें</button></div></div>
       <div class="card"><h3>थाली कब देखेंगे?</h3><p class="small">किसी रोज़ की आदत से जोड़ दीजिए। आपके कैलेंडर में रोज़ का रिमाइंडर लग जाएगा।</p>
         <div class="opts" id="nudge" style="margin-top:12px"><button type="button" data-h="8"><b>सुबह की चाय के साथ, 8 बजे</b></button><button type="button" data-h="13"><b>दोपहर के खाने से पहले, 1 बजे</b></button><button type="button" data-h="21"><b>रात के खाने के बाद, 9 बजे</b></button></div>
         <button type="button" class="btn quiet wide" id="installBtn" hidden style="margin-top:10px">होम स्क्रीन पर लगाएँ</button></div>
@@ -794,10 +808,9 @@ function dateText(i,short){var d=idxDate(i);return short?d.getUTCDate()+'\u00a0'
 var TODAY=dayIdx();
 function regionOf(p){return F.REGIONS[p.home]?p.home:F.REGION_OF[p.home];}
 var lastPlan=load('dietai_plan',null);
-var oldPlan=false;
-if(lastPlan&&lastPlan.ck!==1){dropPlan();oldPlan=true;}
-else if(lastPlan&&!lastPlan.v){lastPlan={v:3,ck:1,home:F.REGIONS[lastPlan.region]?lastPlan.region:'pan',diet:/^(veg|egg|nonveg)$/.test(lastPlan.diet)?lastPlan.diet:'veg',rule:'none',vd:[],goal:lastPlan.goal||null,target:+lastPlan.target||1800,protein:+lastPlan.protein||80,water:+lastPlan.water||2.5,sw:{},put:{},vr:{}};save('dietai_plan',lastPlan);}
-if(lastPlan&&(!(F.REGIONS[lastPlan.home]||F.STATES[lastPlan.home])||!F.RULES[lastPlan.rule]||!(lastPlan.target>=1000&&lastPlan.target<=9000))){lastPlan=null;}
+var oldPlan=false,oldSaid=null;
+if(lastPlan&&!(lastPlan.ck===1&&lastPlan.v===3)){oldSaid={home:lastPlan.region,diet:lastPlan.diet};dropPlan();oldPlan=true;}
+if(lastPlan&&(!(F.REGIONS[lastPlan.home]||F.STATES[lastPlan.home])||!F.RULES[lastPlan.rule]||!(lastPlan.target>=1200&&lastPlan.target<=9000))){lastPlan=null;}
 function dropPlan(){
 try{if(lastPlan&&localStorage.getItem('dietai_target')===String(lastPlan.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');}catch(e){}
 lastPlan=null;
@@ -805,6 +818,7 @@ lastPlan=null;
 var eaten=load('dietai_eaten',{}),kit=load('dietai_kitchens',{}),me=load('dietai_me',{});
 Object.keys(eaten).forEach(function(k){if(+k<TODAY-60)delete eaten[k];});
 var form={home:null,diet:null,rule:null,vd:[],no:[],goal:null,sex:me.sex||null};
+if(oldSaid){if(F.REGIONS[oldSaid.home])form.home=oldSaid.home;if(/^(veg|egg|nonveg)$/.test(oldSaid.diet))form.diet=oldSaid.diet;}
 if(lastPlan){form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=(lastPlan.vd||[]).slice();form.no=(lastPlan.no||[]).slice();form.goal=lastPlan.goal;}
 var given={},wantTour=0;
 (function(){
@@ -852,7 +866,7 @@ function stepBack(){if(stepBackTo.length)showStep(stepBackTo.pop(),true);else cl
 function openSetup(opt){
 opt=opt||{};stepBackTo=[];$('planner').hidden=false;document.body.style.overflow='hidden';
 if(lastPlan&&!opt.keep)given={};
-$('lowStop').hidden=true;drawHome();markOn();
+$('lowStop').hidden=$('shortStop').hidden=true;drawHome();markOn();
 showStep(nextStep('')||'home');if(!qStops)qStops=addStop({q:1,t:tStop});
 }
 function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);}
@@ -895,7 +909,7 @@ else if(b.closest('#dietSeg')){form.diet=d.diet;if(form.diet==='veg')form.vd=[];
 else if(b.closest('#ruleSeg')){form.rule=d.rule;buzz(6);drawRules();}
 else if(b.closest('#noSeg')){flipNo(form.no,d.no);buzz(6);drawRules();}
 else if(b.closest('#daySeg')){var n=+d.d,at=form.vd.indexOf(n);if(at>=0)form.vd.splice(at,1);else if(form.vd.length<6)form.vd.push(n);form.vd.sort();buzz(6);drawRules();}
-else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=true;buzz(6);markOn();go('goal');}
+else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=$('shortStop').hidden=true;buzz(6);markOn();go('goal');}
 else if(b.closest('#sexSeg')){form.sex=d.sex;markOn();}
 });
 $('ruleNext').onclick=function(){go('rule');};
@@ -915,7 +929,7 @@ function ftInToCm(){var f=parseFloat($('hFt').value)||0,i=parseFloat($('hIn').va
 $('uFt').onclick=function(){setHUnit('ft');};$('uCm').onclick=function(){setHUnit('cm');};setHUnit(hUnit,true);
 if(me.age)$('age').value=me.age;if(me.weight)$('weight').value=me.weight;if(me.act)$('activity').value=me.act;
 if(me.height){$('height').value=me.height;var tIn=Math.round(me.height/2.54);$('hFt').value=Math.floor(tIn/12);$('hIn').value=tIn%12;}
-var MIN_AGE=18,MIN_LOSS_BMI=18.5,LIGHT_BMI=23,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
+var MIN_AGE=18,UNDER_BMI=18.5,MIN_LOSS_BMI=20,LIGHT_BMI=23,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
 function fieldOk(id,v,lo,hi,msg){if(!(v>=lo&&v<=hi)){markField(id,msg);return false;}return true;}
 function readBody(){
 ['age','height','weight','hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
@@ -949,11 +963,12 @@ p.goal=form.goal=goal;p.at=Date.now();save('dietai_plan',p);me.weight=w;save('di
 }
 function generatePlan(quick){
 var b=readBody();if(!b)return false;
-if(form.goal==='lose'&&b.bmi<MIN_LOSS_BMI){stopLowWeight();return false;}
-$('lowStop').hidden=true;
+if(form.goal==='lose'&&b.bmi<MIN_LOSS_BMI){stopLowWeight(b.bmi);return false;}
+$('lowStop').hidden=$('shortStop').hidden=true;
 var more=lastPlan&&lastPlan.more&&form.goal!=='gain'?1:0,r=work(b,form.goal||'maintain',form.sex,more);
-me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);
-lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,light:r.light,sw:{},put:{},vr:{}};
+var p={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,light:r.light,sw:{},put:{},vr:{}};
+if(shortDays(p)){stopShort(p,b);return false;}
+me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);lastPlan=p;
 if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
 homeFirst();lastPlan.at=Date.now();
 save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}
@@ -971,12 +986,25 @@ if(c){lastPlan.put[TODAY+'-'+s]=c.id;on[c.id]=1;}
 });
 }
 function canVrat(){return lastPlan&&/^(none|satvik)$/.test(lastPlan.rule)&&F.vratOk(lastPlan);}
-function stopLowWeight(){
-dropPlan();document.body.classList.remove('home');
+function stopLowWeight(bmi){
+dropPlan();document.body.classList.remove('home');$('shortStop').hidden=true;
+$('lowWhy').textContent=bmi<UNDER_BMI?'आपका वज़न आपके कद के हिसाब से सामान्य सीमा से पहले ही कम है। वज़न बनाए रखने या बढ़ाने वाला प्लान चुनिए।'
+:'आपका वज़न आपके कद के हिसाब से ठीक सीमा के हल्के सिरे पर है, इसलिए Diet AI यहाँ कैलोरी नहीं घटाता। वज़न बनाए रखने या मसल बनाने वाला प्लान चुनिए।';
 var b=$('lowStop');b.hidden=false;b.focus({preventScroll:true});b.scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('lowSteady').onclick=function(){form.goal='maintain';generatePlan();};
 $('lowGain').onclick=function(){form.goal='gain';generatePlan();};
+function shortDays(p){var n=0;for(var i=TODAY;i<TODAY+14;i++)try{var d=F.buildDay(p,i);if(d.low&&!d.vrat)n++;}catch(e){n++;}return n;}
+function stopShort(p,b){
+$('lowStop').hidden=true;
+var no=p.no||[],back=no.filter(function(k){var q={},z;for(z in p)q[z]=p[z];q.no=p.no.filter(function(x){return x!==k;});return !shortDays(q);}),h='';
+$('shortWhy').textContent=no.length?('इतनी चीज़ें हटाने के बाद दिन में उतना प्रोटीन नहीं बचता जितना एक स्वस्थ बड़े को चाहिए। '+(back.length?'इनमें से एक चीज़ वापस रखना काफ़ी है:':'इनमें से एक से ज़्यादा चीज़ें वापस रखनी होंगी:'))
+:'इतनी कैलोरी में दिन में उतना प्रोटीन नहीं बनता जितना एक स्वस्थ बड़े को चाहिए।';
+if(!back.length)h='<button type="button" class="btn sm" data-letin="*">'+(no.length?'सब वापस रखें':'वज़न बनाए रखें')+'</button>';
+back.forEach(function(k){h+='<button type="button" class="btn sm" data-letin="'+k+'">'+esc((pickL(F.NEVER[k])+' वापस रखें'))+'</button>';});
+$('shortFix').innerHTML=h;$('shortStop').hidden=false;$('shortStop').focus({preventScroll:true});$('shortStop').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('shortFix').onclick=function(e){var k=e.target.dataset.letin;if(!k)return;if(k==='*'){if(form.no.length)form.no=[];else form.goal='maintain';}else form.no=form.no.filter(function(x){return x!==k;});drawRules();$('shortStop').hidden=true;generatePlan();};
 $('makeBtn').onclick=function(){generatePlan();};
 function making(){
 var p=lastPlan,li=['व्यंजन: '+homeName(p.home)];
@@ -1063,10 +1091,10 @@ function logEv(ev,meta){try{if(window.dietaiLog)window.dietaiLog(ev,meta);}catch
 var ICON=['🌅','☀️','🍵','🌙'],SHORT=[['Breakfast','नाश्ता'],['Lunch','दोपहर'],['Snack','शाम'],['Dinner','रात']];
 var IC={share:'M12 15V3.500M7.500 8L12 3.500 16.500 8M5 13v5.500A2 2 0 0 0 7 20.500h10a2 2 0 0 0 2-2V13',swap:'M4 9h13.500M13.500 4.500L18 9l-4.500 4.500M20 15.500H6.500M10.500 11.500L6 15.500l4.500 4.500',play:'M8 5.500v13l10.500-6.500z',lock:'M7 10.500V8a5 5 0 0 1 10 0v2.500M5.500 10.500h13v9.500h-13z',plus:'M12 5v14M5 12h14'};
 function icon(n,s){return '<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="'+(n==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';}
-var fam=load('dietai_fam',null),SIZES=[1500,1660,2110,2710];
+var fam=load('dietai_fam',null),SIZES=[0,1660,2110,2710];
 if(!fam||!Array.isArray(fam.p))fam={on:0,at:0,p:[]};
-fam.p=fam.p.filter(function(w){return w&&w.z>=0&&w.z<4;}).slice(0,5);
-function sizeName(z){return pickL([['Child','बच्चा'],['Small','छोटी'],['Usual','आम'],['Big','बड़ी']][z]);}
+fam.p=fam.p.filter(function(w){return w&&w.z>=1&&w.z<4;}).slice(0,5);
+function sizeName(z){return pickL([0,['Small','छोटी'],['Usual','आम'],['Big','बड़ी']][z]);}
 function whoName(w){return w.n||'घर';}
 function planFor(w){var q={},k;for(k in lastPlan)q[k]=lastPlan[k];q.lean=lastPlan.target<1700?1:0;q.target=SIZES[w.z];q.protein=q.pmin=q.more=0;q.only=w.v&&lastPlan.diet!=='veg'?'v':'';return q;}
 var dayCache={},dayKey='';
@@ -1151,7 +1179,8 @@ $('meals4').innerHTML=d.meals.map(function(m,s){return '<button type="button" da
 renderNow(d);renderFamToday();
 }
 function renderNow(d){
-var kat=all(d.meals[selSlot]).some(function(x){return x.c.P.u==='katori';})?'1 कटोरी यानी करीब 150 मिली।':'',low=d.low&&!d.vrat?((lastPlan.no||[]).indexOf('milk')>=0||lastPlan.rule==='vegan'?'आज प्रोटीन थोड़ा कम है। मुट्ठी भर भुने चने से पूरा हो जाएगा।':'आज प्रोटीन थोड़ा कम है। एक गिलास दूध या मुट्ठी भर भुने चने से पूरा हो जाएगा।'):'';
+var kat=all(d.meals[selSlot]).some(function(x){return x.c.P.u==='katori';})?'1 कटोरी यानी करीब 150 मिली।':'',low=d.low?(d.vrat?'इन चीज़ों के बिना व्रत के दिन में बाकी दिनों से कम प्रोटीन है।':'आज के प्रोटीन का अनुमान रोज़ की न्यूनतम मात्रा से कम है। कोई व्यंजन बदलिए, या डाइटीशियन से पूछिए।')
+:d.raised>=40?('आज करीब '+Math.round(d.raised/10)*10+' कैलोरी ज़्यादा है, ताकि प्रोटीन पूरा रहे।'):'';
 var m=d.meals[selSlot],st=stateFor(m,TODAY,selSlot),done=!!ate(TODAY,selSlot),jainNight=selSlot===3&&lastPlan.rule==='jain';
 $('now').className='now'+(done?' done':'');
 $('now').innerHTML='<h2>'+esc(titleOf(m))+'</h2>'+
@@ -1228,24 +1257,24 @@ box.innerHTML='<h3>'+esc(('सबकी थाली: '+pickL(SHORT[selSlot])))+
 (plusPeople()>1||!plansOpen()?(plansOpen()?'':'<p class="small" style="margin-top:12px">'+'अभी मुफ़्त है। आगे चलकर यह परिवार वाले Plus में आएगा।'+'</p>')+'<button type="button" class="link" data-fam="edit">'+'घर के लोग बदलें'+'</button>':'<p class="small" style="margin-top:12px">'+esc('आज मुफ़्त है, ताकि आप देख सकें। इसके बाद यह परिवार वाले Plus में है।')+'</p><button type="button" class="link" data-fam="buy">'+'परिवार का प्लान देखें'+'</button>');
 return;
 }
-var have=fam.p.length,days=[0,2,3].map(function(z){return dayFor(TODAY,{z:z}).meals;}),two=function(x){return F.sayAll(all(x).slice(0,2),LANG,1).replace(/ \([^)]*\)/g,'');},
+var have=fam.p.length,days=[1,2,3].map(function(z){return dayFor(TODAY,{z:z}).meals;}),two=function(x){return F.sayAll(all(x).slice(0,2),LANG,1).replace(/ \([^)]*\)/g,'');},
 at=[selSlot,3,1,0,2].filter(function(s){var t=days.map(function(d){return two(d[s]);});return t[0]!==t[1]&&t[1]!==t[2];})[0];if(at===undefined)at=selSlot;
-box.innerHTML='<h3>'+'एक ही खाना, सबकी अपनी थाली'+'</h3><p class="small">'+esc(have?(fam.p.map(whoName).join(', ')+' की थालियाँ परिवार वाले Plus में हैं।'):'घर में और कौन खाता है? उन्हें जोड़िए और देखिए किसकी थाली में कितना जाएगा और कुल कितना पकाना है। '+(plansOpen()?'आज मुफ़्त है।':'अभी मुफ़्त है।'))+'</p>'+
-'<div class="trio">'+days.map(function(d,z){var x=d[at];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(['बच्चा','आम थाली','बड़ी थाली'][z])+'</b><span>'+esc(two(x))+'</span></div>';}).join('')+'</div>'+
+box.innerHTML='<h3>'+'एक ही खाना, सबकी अपनी थाली'+'</h3><p class="small">'+esc(have?(fam.p.map(whoName).join(', ')+' की थालियाँ परिवार वाले Plus में हैं।'):'घर में और कौन-कौन बड़े खाते हैं? उन्हें जोड़िए और देखिए हर थाली में करीब कितना जाएगा और कुल कितना पकाना है। '+(plansOpen()?'आज मुफ़्त है।':'अभी मुफ़्त है।'))+'</p>'+
+'<div class="trio">'+days.map(function(d,z){var x=d[at];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(['छोटी थाली','आम थाली','बड़ी थाली'][z])+'</b><span>'+esc(two(x))+'</span></div>';}).join('')+'</div>'+
 '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?'परिवार का प्लान देखें':'घर के लोग जोड़ें')+'</button>';
 }
 $('famToday').addEventListener('click',function(e){var b=e.target.closest('[data-fam]');if(b)famGo(b.dataset.fam);});
 function famGo(a){if(a==='buy'){setWho('home');logEv('week_cta_click',{premium:isPremium(),via:'family'});tabTo('week');showOffer();return;}tabTo('me');if(!fam.p.length)famAdd();var b=$('famBox');b.scrollIntoView({block:'center'});var i=b.querySelector('input');if(i)i.focus({preventScroll:true});}
-var FAM_SAY=[['Mummy','मम्मी'],['Papa','पापा'],['Dadi','दादी'],['Aarav','आरव'],['Riya','रिया']];
+var FAM_SAY=[['Mummy','मम्मी'],['Papa','पापा'],['Dadi','दादी'],['Nana','नाना'],['Bhabhi','भाभी']];
 function renderFamBox(){
 var veg=lastPlan&&lastPlan.diet!=='veg';
-$('famBox').innerHTML='<h3>'+'घर में कौन-कौन खाता है'+'</h3><p class="small">'+'नाम और थाली का आकार इसी फ़ोन में रहता है। आपको मिलाकर छह लोग तक।'+'</p><div class="ppl">'+fam.p.map(function(w,i){
-return '<div data-i="'+i+'"><input type="text" maxlength="24" value="'+esc(w.n||'')+'" placeholder="'+esc(pickL(FAM_SAY[i%5]))+'" aria-label="'+'नाम'+'" autocomplete="off"><button type="button" class="x" data-x="1" aria-label="'+esc('हटाएँ '+whoName(w))+'">×</button><div class="seg" role="group" aria-label="'+'थाली'+'">'+[0,1,2,3].map(function(z){return '<button type="button" data-z="'+z+'" class="'+(w.z===z?'on':'')+'" aria-pressed="'+(w.z===z)+'">'+esc(sizeName(z))+'</button>';}).join('')+'</div>'+
+$('famBox').innerHTML='<h3>'+'घर में कौन-कौन खाता है'+'</h3><p class="small">'+('आपको मिलाकर छह बड़े लोग तक। पुकारने का नाम काफ़ी है: वह इसी फ़ोन में'+(ACCT?', आपके ताला लगे अकाउंट में':'')+' और आपके भेजे संदेशों में रहता है।')+'</p><div class="ppl">'+fam.p.map(function(w,i){
+return '<div data-i="'+i+'"><input type="text" maxlength="24" value="'+esc(w.n||'')+'" placeholder="'+esc(pickL(FAM_SAY[i%5]))+'" aria-label="'+'नाम'+'" autocomplete="off"><button type="button" class="x" data-x="1" aria-label="'+esc('हटाएँ '+whoName(w))+'">×</button><div class="seg" role="group" aria-label="'+'थाली'+'">'+[1,2,3].map(function(z){return '<button type="button" data-z="'+z+'" class="'+(w.z===z?'on':'')+'" aria-pressed="'+(w.z===z)+'">'+esc(sizeName(z))+'</button>';}).join('')+'</div>'+
 (veg?'<label class="tick"><input type="checkbox" data-v="1"'+(w.v?' checked':'')+'><span>'+'सिर्फ़ शाकाहारी'+'</span></label>':'')+'</div>';}).join('')+'</div>'+
 (fam.p.length<5?'<button type="button" class="btn quiet wide" data-add="1">'+(fam.p.length?'एक और व्यक्ति जोड़ें':'व्यक्ति जोड़ें')+'</button>':'')+
-(fam.p.length?'<p class="small" style="margin-top:12px">'+'बच्चा यानी करीब 5 से 9 साल। यह शुरुआत की मात्रा है, हद नहीं: बच्चे को भूख भर खाने दीजिए। बड़ी थाली किशोरों और दिनभर मेहनत करने वालों के लिए। आकार ICMR-NIN की तालिका के हिसाब से हैं।'+'</p>'+(famOn()?'':'<button type="button" class="link" data-fam="buy">'+'परिवार का प्लान देखें'+'</button>'):'');
+(fam.p.length?'<p class="small" style="margin-top:12px">'+'यह स्वस्थ बड़ों के लिए पकाने का अनुमान है, किसी की डाइट नहीं। बच्चों और किशोरों की ज़रूरत अलग होती है, इसलिए उनकी थाली यहाँ नहीं नापी जाती: उनके लिए थोड़ा ज़्यादा पकाइए, और मात्रा चाहिए तो डॉक्टर या डाइटीशियन से पूछिए।'+'</p>'+(famOn()?'':'<button type="button" class="link" data-fam="buy">'+'परिवार का प्लान देखें'+'</button>'):'');
 }
-function famAdd(){if(fam.p.length>=5)return;fam.p.push({n:'',z:[2,3,1,0,0][fam.p.length],v:0});if(!fam.on)fam.on=TODAY;famSave();logEv('share_plan',{as:'family',n:fam.p.length+1});}
+function famAdd(){if(fam.p.length>=5)return;fam.p.push({n:'',z:[2,3,1,2,2][fam.p.length],v:0});if(!fam.on)fam.on=TODAY;famSave();logEv('share_plan',{as:'family',n:fam.p.length+1});}
 function famSave(typing){fam.at=Date.now();save('dietai_fam',fam);if(!typing)renderFamBox();if(lastPlan){renderFamToday();renderMsg();renderPremium();}accountTouch();}
 $('famBox').addEventListener('click',function(e){
 var b=e.target.closest('button');if(!b)return;var r=b.closest('[data-i]'),i=r?+r.dataset.i:-1;
@@ -1311,7 +1340,7 @@ renderPeek();renderOffer();
 }
 function renderPeek(){
 var d=dayOf(peekDay),open=peekDay===TODAY;
-$('previewOut').innerHTML='<div class="daycard'+(open?'':' locked')+'"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3>'+minis(d)+(open?dayLines(d,null):'<ul class="menu">'+d.meals.map(function(m,s){return '<li><span>'+esc(pickL(SHORT[s]))+'</span><b>'+esc(titleOf(m))+'</b></li>';}).join('')+'</ul><p class="hid">'+icon('lock',20)+'<span>'+'आपकी सही मात्रा, बदलाव और किराने की लिस्ट Plus में खुलती है।'+'</span></p>')+'</div>';
+$('previewOut').innerHTML='<div class="daycard'+(open?'':' locked')+'"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3>'+minis(d)+(open?dayLines(d,null):'<ul class="menu">'+d.meals.map(function(m,s){return '<li><span>'+esc(pickL(SHORT[s]))+'</span><b>'+esc(titleOf(m))+'</b></li>';}).join('')+'</ul><p class="hid">'+icon('lock',20)+'<span>'+'आपकी नपी मात्रा, बदलाव और किराने की लिस्ट Plus में खुलती है।'+'</span></p>')+'</div>';
 }
 $('strip').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;peekDay=+b.dataset.d;buzz(5);[].forEach.call($('strip').children,function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});renderPeek();});
 function showOffer(){var o=$('offer');if(o.offsetParent)setTimeout(function(){o.scrollIntoView({block:'start',behavior:'smooth'});},60);}
@@ -1473,11 +1502,13 @@ n.push(p.tdee?[nf(p.tdee),'कैलोरी में वज़न वही �
 $('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.light&&!p.floored?'<p class="small" style="grid-column:1/-1">'+'आपका वज़न कद के हिसाब से पहले से ठीक है, इसलिए कटौती छोटी है।'+'</p>':'')+(p.floored?'<p class="small" style="grid-column:1/-1">'+'यह प्लानर इससे नीचे नहीं जाता। कम चाहिए तो डॉक्टर या डाइटीशियन से बात कीजिए।'+'</p>':'');
 $('moreBox').hidden=p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?'पहले जितना ही रखें':'ज़्यादा प्रोटीन दें';
 $('moreText').textContent=p.more?('ज़्यादा प्रोटीन चालू है: ज़्यादातर दिन '+boostNames()+'।'):('कसरत करते हों या भूख बनी रहती हो तो। उतनी ही कैलोरी में ज़्यादातर दिन '+boostNames()+' जुड़ जाता है।');
-$('noBox').innerHTML='<h3>'+'मेरी थाली में कभी नहीं'+'</h3><p class="small">'+'इनसे बना कोई व्यंजन आपको नहीं मिलेगा, न आज, न आगे। यह आपकी पसंद के लिए है। एलर्जी हो तो सामान और पैकेट भी हमेशा जाँचिए।'+'</p><div class="chips" role="group" aria-label="'+'मेरी थाली में कभी नहीं'+'">'+noChips(p.diet,p.no||[],p.rule)+'</div>';
+$('noBox').innerHTML='<h3>'+'मेरी थाली में कभी नहीं'+'</h3><p class="small">'+'प्लानर इनसे बने व्यंजन छोड़ देता है, आज भी और आगे भी। यह आपकी पसंद के लिए है। रेसिपी अलग-अलग होती हैं: एलर्जी हो तो सामान, पैकेट और बर्तन ख़ुद जाँचिए।'+'</p><div class="chips" role="group" aria-label="'+'मेरी थाली में कभी नहीं'+'">'+noChips(p.diet,p.no||[],p.rule)+'</div>';
 renderPlusCard();renderFamBox();renderWeight();
 }
 $('noBox').addEventListener('click',function(e){
-var b=e.target.closest('[data-no]');if(!b)return;var k=b.dataset.no;lastPlan.no=flipNo((lastPlan.no||[]).slice(),k);form.no=lastPlan.no.slice();lastPlan.at=Date.now();save('dietai_plan',lastPlan);buzz(8);renderAll();accountTouch();
+var b=e.target.closest('[data-no]');if(!b)return;var k=b.dataset.no,q={},z;for(z in lastPlan)q[z]=lastPlan[z];q.no=flipNo((lastPlan.no||[]).slice(),k);
+if(q.no.indexOf(k)>=0&&shortDays(q)){buzz(4);toast('इसके बिना दिन में प्रोटीन बहुत कम रह जाएगा। पहले कोई और चीज़ वापस रखिए, या डाइटीशियन से पूछिए।');return;}
+lastPlan.no=flipNo((lastPlan.no||[]).slice(),k);form.no=lastPlan.no.slice();lastPlan.at=Date.now();save('dietai_plan',lastPlan);buzz(8);renderAll();accountTouch();
 var n=$('noBox').querySelector('[data-no="'+k+'"]');if(n)n.focus({preventScroll:true});
 });
 $('moreBtn').onclick=function(){
@@ -1491,8 +1522,8 @@ location.href=location.pathname;
 };
 function packPlan(){var p=lastPlan;return {h:p.home,d:p.diet,r:p.rule,v:p.vd,g:p.goal,t:p.target,p:p.pusual||p.protein,o:p.more?1:0,w:p.water,m:p.pmin,x:p.pmore,n:p.no||[],k:Object.keys(kit).map(function(s){return [s,kit[s].d,kit[s].i,kit[s].c];})};}
 function unpackPlan(o){
-if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1000&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
-lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),no:(Array.isArray(o.n)?o.n:[]).filter(function(x){return Object.prototype.hasOwnProperty.call(F.NEVER,x);}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||0,pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
+if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1200&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
+lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),no:(Array.isArray(o.n)?o.n:[]).filter(function(x){return Object.prototype.hasOwnProperty.call(F.NEVER,x);}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||Math.round(o.t*.13/4),pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
 (o.k||[]).forEach(function(k){if(F.STATES[k[0]]&&!kit[k[0]])kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowpk]$/.test(k[3])?k[3]:'y'};});
 if(lastPlan.more)lastPlan.protein=lastPlan.pmore;
 save('dietai_plan',lastPlan);save('dietai_kitchens',kit);form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=lastPlan.vd.slice();form.no=lastPlan.no.slice();form.goal=lastPlan.goal;return true;
@@ -1509,7 +1540,7 @@ $('moveBtn').onclick=function(){handOver('मेरा Diet AI प्लान�
 var m=/^#plan=([A-Za-z0-9_-]{20,6000})$/.exec(location.hash);if(!m)return;
 try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 var o=null;try{o=JSON.parse(unb64(m[1]));}catch(e){}
-if(lastPlan&&!confirm('इस फ़ोन के प्लान की जगह लिंक वाला प्लान रखें?'))return;
+if(!confirm('इस लिंक में एक बड़े व्यक्ति के हिसाब से बना प्लान है। इसे तभी खोलिए जब यह आपका अपना प्लान हो।'+(lastPlan?' यह इस फ़ोन के प्लान की जगह ले लेगा।':'')))return;
 if(!unpackPlan(o))toast('लिंक नहीं खुला। दूसरे फ़ोन से फिर कॉपी कीजिए।');
 })();
 
@@ -1527,12 +1558,13 @@ var LEGACY_KEY='dietai_premium',PAY_ON_KEY='dietai_pay_on';
 var PAY=load('dietai_pay_state',null)||{on:payKnownOn(),renew:false,guess:1};
 function payKnownOn(){try{return localStorage.getItem(PAY_ON_KEY)==='1';}catch(e){return false;}}
 function legacyUnlocked(){try{return !payKnownOn()&&localStorage.getItem(LEGACY_KEY)==='1';}catch(e){return false;}}
+var TRYING=/[?&]plans=test\b/.test(location.search);try{if(TRYING)sessionStorage.setItem('dietai_plans','test');else TRYING=sessionStorage.getItem('dietai_plans')==='test';}catch(e){}
 var healthAsk=null;
 function payHealth(){
 return healthAsk||(healthAsk=fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
-var on=!!(d&&d.payments&&d.payments.configured),was=JSON.stringify([PAY.on,PAY.renew]);
+var on=!!(d&&d.payments&&d.payments.configured&&(d.payments.open===true||(d.payments.open==='test'&&TRYING))),was=JSON.stringify([PAY.on,PAY.renew]);
 if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
-PAY={on:on,renew:on&&d.payments.renewals===true};save('dietai_pay_state',PAY);
+PAY={on:on,renew:on&&d.payments.renewals===true,seller:on&&d.payments.seller||null};save('dietai_pay_state',PAY);
 if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();if(lastPlan){renderFamToday();renderPlusCard();}}
 return on;
 }).catch(function(){healthAsk=null;return payKnownOn()?true:null;}));
@@ -1542,10 +1574,18 @@ function plusPeople(){var u=plusNow();return u?((PLANS[u.plan]||{}).home?6:1):le
 function saveUnlock(d){
 var t=typeof d==='string'?{token:d}:d,o={t:t.token,v:Date.now()},was=readUnlock(),same=was&&was.ref===tokenBits(o.t).ref;
 if(t.renews!==undefined){o.r=t.renews&&!(same&&was.renews===false);o.n=o.r?t.next:null;}else if(same&&was.renews!==undefined){o.r=was.renews;o.n=was.next;}
+var pd=readPending();if(pd&&pd.old&&pd.old.length)save('dietai_pay_two',pd.old);
 wasPlus=true;try{localStorage.setItem(UNLOCK_KEY,JSON.stringify(o));localStorage.removeItem(PENDING_KEY);}catch(e){}}
 function dropUnlock(){try{localStorage.removeItem(UNLOCK_KEY);}catch(e){}}
 function readPending(){try{var p=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');return p&&/^(order|sub)_[A-Za-z0-9]{6,40}$/.test(p.id)?p:null;}catch(e){return null;}}
 function clearPending(){try{localStorage.removeItem(PENDING_KEY);}catch(e){}}
+function addPending(id){var p=readPending(),old=p?[{id:p.id,at:+p.at||0}].concat(Array.isArray(p.old)?p.old:[]).filter(function(x){return Date.now()-x.at<KEEP_MS;}).slice(0,3):[];try{localStorage.setItem(PENDING_KEY,JSON.stringify({id:id,at:Date.now(),old:old}));}catch(e){}}
+function checkTwice(){
+var l=load('dietai_pay_two',[]);if(!Array.isArray(l)||!l.length)return;l=l.filter(function(x){return x&&Date.now()-x.at<KEEP_MS;});save('dietai_pay_two',l);
+l.forEach(function(x){payApi('/pay/status',{order_id:x.id,look:true}).then(function(d){if(!d.captured)return;
+save('dietai_pay_two',load('dietai_pay_two',[]).filter(function(y){return y.id!==x.id;}));
+payMsg('पहले वाला पेमेंट भी पूरा हो गया है, यानी दो भुगतान हो गए। यह Payment ID लिखकर हमें भेजिए, दूसरा वापस हो जाएगा: <b>'+esc(d.payment_id)+'</b>','warn');},function(){});});
+}
 if(payKnownOn()){try{localStorage.removeItem(LEGACY_KEY);}catch(e){}}
 var who='me',pick='y',once=false,gifting=false;
 function rs(n){return '₹'+n.toLocaleString('en-IN');}
@@ -1555,11 +1595,11 @@ function freeDays(k){return PAY.renew&&PLANS[k].free||0;}
 function setWho(w){who=w;renderOffer();}
 function planLine(k){
 var P=PLANS[k],p=k.split('_').pop(),R=PAY.renew,mo=PLANS[(P.home?'home':'me')+'_m'].r;
-if(P.gift)return {b:P.home?'परिवार के लिए एक साल':'एक व्यक्ति के लिए एक साल',s:P.home?'छह लोग तक':'जिस दिन वे खोलें, उसी दिन से',r:P.r};
+if(P.gift)return {b:P.home?'परिवार के लिए एक साल':'एक व्यक्ति के लिए एक साल',s:P.home?'छह बड़े लोग तक':'जिस दिन वे खोलें, उसी दिन से',r:P.r};
 if(p==='y')return {b:R?'सालाना':'एक साल',em:P.free&&R?(P.free+' दिन मुफ़्त'):(Math.round((1-P.r/(mo*12))*100)+'% बचत'),s:R?(rs(Math.round(P.r/12))+' महीना, साल में एक बार'):(rs(Math.round(P.r/12))+' महीना। एक बार भुगतान, अपने आप ख़त्म'),r:P.r,u:R?'साल':''};
 if(p==='m')return {b:R?'मासिक':'30 दिन',s:R?'जब चाहें रोकें':'एक बार भुगतान, अपने आप ख़त्म',r:P.r,u:R?'महीना':''};
 if(p==='30')return {b:'30 दिन',s:'एक बार भुगतान, अपने आप ख़त्म',r:P.r};
-return {b:'हमेशा के लिए',s:'एक बार भुगतान, हमेशा आपका',r:P.r};
+return {b:'हमेशा के लिए',s:'एक बार भुगतान, जब तक Diet AI चलता है',r:P.r};
 }
 function payLabel(){
 if(PAY.on===false)return '₹99 में पूरा हफ़्ता पाएँ';
@@ -1569,33 +1609,35 @@ if(p==='y')return freeDays(k)?(P.free+' दिन मुफ़्त शुर�
 if(p==='m')return PAY.renew?('Plus पाएँ: '+rs(P.r)+' महीना'):'30 दिन पाएँ: '+rs(P.r);
 return p==='30'?'30 दिन पाएँ: '+rs(P.r):'हमेशा के लिए पाएँ: '+rs(P.r);
 }
-function payNote(){
-if(PAY.on===false)return 'Razorpay से एक बार भुगतान: UPI, कार्ड या नेटबैंकिंग। अपने आप कुछ नहीं कटता।';
-var k=planKey(),P=PLANS[k],back=' मन बदल गया? 7 दिन के अंदर लिखिए, पैसे वापस।';
-if(gifting)return 'एक बार भुगतान। आपको भेजने के लिए एक लिंक मिलेगा, और उनका साल उसी दिन शुरू होगा जिस दिन वे खोलेंगे।'+back;
-if(PAY.renew&&P.every&&!once){
-var f=freeDays(k),d=day(Date.now()/1000+f*864e2),per=P.every==='yearly'?'हर साल':'हर महीने';
-return f?('आज बैंक सिर्फ़ खाता जाँचता है: ₹5 तक, अपने आप वापस। '+d+' को '+rs(P.r)+' कटेंगे, फिर '+per+'। उससे पहले रोक दें तो कुछ नहीं कटेगा। हर भुगतान से एक दिन पहले बैंक बताता है, और "आप" में दो बार छूकर रोक सकते हैं।')
-:('आज '+rs(P.r)+', फिर '+per+'। हर भुगतान से एक दिन पहले बैंक बताता है, और "आप" में दो बार छूकर रोक सकते हैं।')+back;
-}
-return 'UPI, कार्ड या नेटबैंकिंग से एक बार भुगतान। अपने आप कुछ नहीं कटता।'+back;
+function payTerms(){
+if(PAY.on===false)return [['आज','₹99, एक बार, Razorpay के पेज पर। पैसे देने से पहले वहाँ बेचने वाले का नाम दिखता है।'],['रिन्यू','कभी नहीं'],['पैसे वापस','भुगतान के 7 दिन के अंदर माँगिए']];
+var k=planKey(),P=PLANS[k],o=[],now=Date.now()/1000,back=['पैसे वापस','पूरे, अगर भुगतान के 7 दिन के अंदर माँगें'];
+if(gifting)o.push(['आज',(rs(P.r)+', एक बार')],['उनका साल','जिस दिन वे आपका लिंक खोलें, उसी दिन से'],['रिन्यू','कभी नहीं']);
+else if(PAY.renew&&P.every&&!once){
+var f=freeDays(k),y=P.every==='yearly',per=y?'हर साल उसी तारीख़ को':'हर महीने उसी तारीख़ को';
+if(f)o.push(['आज','सिर्फ़ खाता जाँचने की छोटी रकम। मंज़ूरी से पहले पेमेंट स्क्रीन पर दिखेगी।'],[day(now+f*864e2),(rs(P.r)+', पहला भुगतान')],['उसके बाद',(rs(P.r)+' '+per+', जब तक आप न रोकें')]);
+else o.push(['आज',rs(P.r)],['उसके बाद',(rs(P.r)+' '+per+', जब तक आप न रोकें')]);
+o.push(['रोकना हो','"आप" में दो बार छूकर, या अपने UPI ऐप में Autopay से। जितने समय के पैसे दिए हैं, Plus उतने दिन खुला रहेगा।']);
+}else o.push(['आज',(rs(P.r)+', एक बार')],['खुला रहेगा',P.d?((P.d===365?'एक साल':P.d+' दिन')+', '+day(now+P.d*86400)+' तक'):'जब तक Diet AI चलता है'],['रिन्यू','कभी नहीं']);
+o.push(back);if(PAY.seller)o.push(['बेचने वाला',PAY.seller.name+', '+PAY.seller.contact]);
+return o;
 }
 function renderOffer(){
 var old=PAY.on===false,box=$('planList');if(!box)return;
 $('offerTitle').textContent=gifting?'Plus का एक साल तोहफ़े में':'Diet AI Plus';
-$('offerSub').textContent=gifting?'माता-पिता के लिए, नए शहर गए दोस्त के लिए, या नई रसोई बसा रहे जोड़े के लिए।':old?'सारे दिन एक साथ, और एक किराने की लिस्ट।':who==='home'?'एक ही खाना, और हर थाली में सही मात्रा। छह लोग तक।':'पूरा हफ़्ता तय, और एक ही बार में ख़रीदारी।';
+$('offerSub').textContent=gifting?'माता-पिता के लिए, नए शहर गए दोस्त के लिए, या नई रसोई बसा रहे जोड़े के लिए।':old?'सारे दिन एक साथ, और एक किराने की लिस्ट।':who==='home'?'एक ही खाना, और हर थाली की अपनी मात्रा। छह बड़े लोग तक।':'पूरा हफ़्ता तय, और एक ही बार में ख़रीदारी।';
 $('whoSeg').hidden=old;[].forEach.call($('whoSeg').children,function(b){var on=b.dataset.who===who,me_=b.dataset.who==='me';b.textContent=gifting?(me_?'एक व्यक्ति':'पूरा परिवार'):me_?'सिर्फ़ मेरे लिए':'पूरा घर';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
 var keys=old?[]:gifting?['gift_'+who]:PAY.renew?(once?[who+'_30',who+'_ever']:[who+'_y',who+'_m']):[who+'_y',who+'_m',who+'_ever'];
 if(!gifting&&keys.length&&keys.indexOf(planKey())<0)pick=keys[0].split('_').pop();
 box.innerHTML=old?'<button type="button" class="on" role="radio" aria-checked="true"><b>'+'यह हफ़्ता और अगला'+'</b><span>'+'एक बार भुगतान'+'</span><strong>₹99</strong></button>'
 :keys.map(function(k){var l=planLine(k),on=k===planKey();return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" data-k="'+k+'"><b>'+esc(l.b)+(l.em?' <em>'+esc(l.em)+'</em>':'')+'</b><span>'+esc(l.s)+'</span><strong>'+rs(l.r)+(l.u?'<small>'+esc(l.u)+'</small>':'')+'</strong></button>';}).join('');
 var b=$('payBtn');if(!b.disabled)b.textContent=payLabel();
-$('payNote').textContent=payNote();
+$('payNote').innerHTML=payTerms().map(function(x){return '<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>';}).join('');
 $('onceBtn').hidden=old||gifting||!PAY.renew;$('onceBtn').textContent=once?'सालाना और मासिक पर लौटें':'सिर्फ़ एक बार भुगतान करना है?';
 $('giftBtn').hidden=old;$('giftBtn').textContent=gifting?'अपने लिए Plus पर लौटें':'किसी को तोहफ़े में दें';
 var t=['सारे दिन एक साथ: ये सात और अगले सात','किसी भी दिन का कोई भी व्यंजन बदलें','एक किराने की लिस्ट, WhatsApp के लिए तैयार','प्रिंट करें, या PDF रखें'];
 var eats=!gifting&&lastPlan?lastPlan.diet:'veg';
-if(who==='home'&&!old)t=['एक ही खाने से सबकी अपनी थाली','हर खाने के लिए कुल कितना पकाना है','पूरे घर की एक किराने की लिस्ट',eats==='nonveg'?'चिकन वाले दिन भी जिसे चाहिए उसकी शाकाहारी थाली':eats==='egg'?'जो अंडा नहीं खाते, उनकी शाकाहारी थाली':'हर किसी के लिए बच्चे की, छोटी, आम या बड़ी थाली'].concat(t.slice(0,2));
+if(who==='home'&&!old)t=['एक ही खाने से सबकी अपनी थाली','हर खाने के लिए कुल कितना पकाना है','पूरे घर की एक किराने की लिस्ट',eats==='nonveg'?'चिकन वाले दिन भी जिसे चाहिए उसकी शाकाहारी थाली':eats==='egg'?'जो अंडा नहीं खाते, उनकी शाकाहारी थाली':'हर बड़े के लिए छोटी, आम या बड़ी थाली'].concat(t.slice(0,2));
 $('plusTicks').innerHTML=t.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
 }
 $('whoSeg').onclick=function(e){var b=e.target.closest('button');if(b){buzz(5);setWho(b.dataset.who);}};
@@ -1603,10 +1645,10 @@ $('planList').onclick=function(e){var b=e.target.closest('[data-k]');if(!b||gift
 $('onceBtn').onclick=function(){once=!once;pick=once?'30':'y';renderOffer();};
 $('giftBtn').onclick=function(){gifting=!gifting;renderOffer();showOffer();};
 function renderPrices(){
-var h=$('priceCols');if(!h)return;var P=PLANS,mo=function(k){return rs(Math.round(P[k].r/12));},free=['मुफ़्त, जब तक चाहें','हर दिन की चार थालियाँ, सही मात्रा के साथ। हर राज्य, हर नियम, आज के बदलाव, रसोई का संदेश और आपका नक्शा।','₹0'];
+var h=$('priceCols');if(!h)return;var P=PLANS,mo=function(k){return rs(Math.round(P[k].r/12));},free=['मुफ़्त, जब तक चाहें','हर दिन की चार थालियाँ, नपी मात्रा के साथ। हर राज्य, हर नियम, आज के बदलाव, रसोई का संदेश और आपका नक्शा।','₹0'];
 var c=PAY.on===false?[free,['हफ़्ते का पैक','ये सात दिन और अगले सात एक साथ, एक किराने की लिस्ट और प्रिंट के लिए एक पेज। एक बार भुगतान।','₹99']]
-:[free,['Plus, एक के लिए',('सारे दिन एक साथ, किसी भी दिन बदलाव, एक किराने की लिस्ट और प्रिंट। महीने का '+rs(P.me_m.r)+', हमेशा के लिए '+rs(P.me_ever.r)+'।'),mo('me_y'),('महीना, साल का '+rs(P.me_y.r))],
-['Plus, परिवार के लिए',('छह लोग तक: एक ही खाने से सबकी अपनी थाली, और पूरे घर की एक लिस्ट। महीने का '+rs(P.home_m.r)+', हमेशा के लिए '+rs(P.home_ever.r)+'।'),mo('home_y'),('महीना, साल का '+rs(P.home_y.r))]];
+:[free,['Plus, एक के लिए',('सारे दिन एक साथ, किसी भी दिन बदलाव, एक किराने की लिस्ट और प्रिंट। महीने का '+rs(P.me_m.r)+', या एक बार '+rs(P.me_ever.r)+'।'),mo('me_y'),('महीना, साल का '+rs(P.me_y.r))],
+['Plus, परिवार के लिए',('छह बड़े लोग तक: एक ही खाने से सबकी अपनी थाली, और पूरे घर की एक लिस्ट। महीने का '+rs(P.home_m.r)+', या एक बार '+rs(P.home_ever.r)+'।'),mo('home_y'),('महीना, साल का '+rs(P.home_y.r))]];
 h.innerHTML=c.map(function(x){return '<div class="card price"><h3>'+esc(x[0])+'</h3><p class="big"><b>'+x[2]+'</b>'+(x[3]?' <span>'+esc(x[3])+'</span>':'')+'</p><p>'+esc(x[1])+'</p></div>';}).join('');
 h.classList.toggle('two',c.length<3);document.documentElement.classList.toggle('oldpay',PAY.on===false);
 }
@@ -1620,14 +1662,15 @@ function(e){if(tm)clearTimeout(tm);throw e;});
 function payMsg(html,kind){['payStatus','topNote'].forEach(function(id){var s=$(id);if(!s)return;if(!html||(id==='topNote'&&lastPlan)){s.hidden=true;s.innerHTML='';return;}s.className='paystatus'+(kind?' '+kind:'');s.innerHTML=html;s.hidden=false;});}
 function payBusy(on,label){var b=$('payBtn');if(!b)return;b.disabled=!!on;b.setAttribute('aria-busy',on?'true':'false');b.textContent=on?(label||'सुरक्षित पेमेंट खुल रहा है…'):payLabel();}
 var SWITCHING='पेमेंट अभी चालू किया जा रहा है। कुछ मिनट बाद कोशिश कीजिए।';
-var NO_MONEY='<b>आपके पैसे नहीं कटे।</b>';
+var KEEP_MS=72*36e5;
+function checkBtn(){return ' अगर पैसे कट गए हैं तो दोबारा भुगतान मत कीजिए: '+'<button type="button" class="link" data-check="1">'+'मेरा पेमेंट देखें'+'</button>';}
 function failText(er){
 er=er||{};
-if(er.reason==='payment_timed_out')return 'UPI ऐप में मंज़ूरी से पहले समय ख़त्म हो गया। '+NO_MONEY+' फिर से बटन दबाइए और कुछ मिनट में मंज़ूर कीजिए, या दूसरा ऐप चुनिए।';
-if(er.reason==='payment_cancelled')return 'पेमेंट रद्द हो गया। '+NO_MONEY+' जब चाहें फिर कोशिश कीजिए।';
-var d=er.description?esc(String(er.description).slice(0,160))+' ':'';
-return 'पेमेंट पूरा नहीं हुआ। '+d+NO_MONEY+' फिर कोशिश कीजिए, या दूसरा UPI ऐप, कार्ड या नेटबैंकिंग लीजिए।';
+if(er.reason==='payment_timed_out')return 'Razorpay को आपके UPI ऐप से समय पर मंज़ूरी नहीं मिली।'+checkBtn();
+if(er.reason==='payment_cancelled')return 'Razorpay में यह पेमेंट रद्द दिख रहा है।'+checkBtn();
+return 'Razorpay में यह पेमेंट पूरा नहीं दिख रहा। '+(er.description?esc(String(er.description).slice(0,160)):'')+checkBtn();
 }
+['payStatus','topNote'].forEach(function(id){$(id).addEventListener('click',function(e){if(e.target.dataset&&e.target.dataset.check)checkPending();});});
 var rzpLoading=null;
 function loadRzp(){
 if(window.Razorpay)return Promise.resolve();
@@ -1641,7 +1684,18 @@ document.head.appendChild(s);
 return rzpLoading;
 }
 var checkoutOpen=false;
-function startCheckout(){
+function lastPayment(then){
+var pd=readPending();if(!pd||Date.now()-(+pd.at||0)>KEEP_MS){then();return;}
+payBusy(true,'पिछला पेमेंट देख रहे हैं…');
+payApi('/pay/status',{order_id:pd.id}).then(function(d){
+if(d.paid&&(d.token||d.gift)){granted(d,'recovery');return;}
+if(d.state==='created'){payBusy(false);payMsg('आपका पिछला पेमेंट अभी UPI ऐप में मंज़ूरी का इंतज़ार कर रहा है। वहीं मंज़ूर कीजिए, या कुछ मिनट रुककर ही दोबारा भुगतान कीजिए।','warn');return;}
+if(d._status>=500||d._status===429)throw d;
+then();
+}).catch(function(){payBusy(false);payMsg('पिछला पेमेंट अभी जाँच नहीं पाए, इसलिए पेमेंट नहीं खोला। एक मिनट बाद फिर कोशिश कीजिए।','warn');});
+}
+function startCheckout(){if(PAY.on===false)openPay();else lastPayment(openPay);}
+function openPay(){
 var k=planKey(),old=PAY.on===false;logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?regionOf(lastPlan):null,plan:PAY.on===false?'old':k});
 if(isPremium()&&!gifting&&!(who==='home'&&plusPeople()<2)){renderPremium();return;}
 payMsg('');payBusy(true);
@@ -1650,12 +1704,12 @@ var o=r[0];
 if(!(o.order_id||o.subscription_id)||!o.key_id)throw o;
 if(old)throw {error:'now_open'};
 if(o.amount!==PLANS[k].r*100||o.plan!==k)throw {error:'old_page'};
-try{localStorage.setItem(PENDING_KEY,JSON.stringify({id:o.subscription_id||o.order_id,at:Date.now()}));}catch(e){}
+addPending(o.subscription_id||o.order_id);
 openCheckout(o,k);
 }).catch(function(e){
 payBusy(false);
 var why=(e&&e.error)||(e&&e.message)||'network';
-if(why==='now_open'){healthAsk=null;PAY={on:true,renew:false};payHealth();renderPrices();renderOffer();payMsg('नए प्लान अभी खुले हैं। जो चाहिए उसे चुनिए। <b>कोई पैसा नहीं कटा।</b>','ok');return;}
+if(why==='now_open'){healthAsk=null;PAY={on:true,renew:false};payHealth();renderPrices();renderOffer();payMsg('नए प्लान अभी खुले हैं। जो चाहिए उसे चुनिए। पेमेंट खोला नहीं गया, इसलिए कोई भुगतान नहीं माँगा गया।','ok');return;}
 if(why==='payments_not_configured'&&!payKnownOn()){
 if(PAY.on!==false){PAY={on:false,renew:false};save('dietai_pay_state',PAY);renderOffer();renderPrices();payMsg('प्लान कुछ दिन में खुलेंगे। अभी हफ़्ते का पैक है, एक बार भुगतान।','warn');return;}
 logEv('checkout_opened',{via:'payment_page'});
@@ -1665,8 +1719,8 @@ return;
 }
 logEv('checkout_error',{why:String(why).slice(0,40)});
 payMsg(why==='payments_not_configured'?SWITCHING
-:why==='old_page'?'यह पेज खुलने के बाद दाम बदल गया है। पेज फिर से खोलिए। <b>कोई पैसा नहीं कटा।</b>'
-:'सुरक्षित पेमेंट नहीं खुला। इंटरनेट देखकर फिर बटन दबाइए। <b>कोई पैसा नहीं कटा।</b>','err');
+:why==='old_page'?'यह पेज खुलने के बाद दाम बदल गया है। पेज फिर से खोलिए। पेमेंट खोला नहीं गया, इसलिए कोई भुगतान नहीं माँगा गया।'
+:'सुरक्षित पेमेंट नहीं खुला, इसलिए कोई भुगतान नहीं माँगा गया। इंटरनेट देखकर फिर बटन दबाइए।','err');
 });
 }
 function openCheckout(o,k){
@@ -1696,7 +1750,7 @@ rz.open();
 }
 function confirmPayment(o,resp,attempt){
 payBusy(true,'पेमेंट की पुष्टि हो रही है…');
-payMsg('पेमेंट मिल गया। Razorpay से पुष्टि हो रही है…','ok');
+payMsg('Razorpay का जवाब आ गया। पेमेंट की पुष्टि हो रही है…','ok');
 payApi('/pay/verify',{order_id:o.order_id,subscription_id:o.subscription_id,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature}).then(function(d){
 if(d.ok&&(d.token||d.gift)){granted(d,'checkout');return;}
 if(d._status>=500&&attempt<3){setTimeout(function(){confirmPayment(o,resp,attempt+1);},1500*(attempt+1));return;}
@@ -1705,7 +1759,7 @@ checkPending({reason:'verify_failed',paymentId:resp.razorpay_payment_id});
 },function(){
 if(attempt<3){setTimeout(function(){confirmPayment(o,resp,attempt+1);},1500*(attempt+1));return;}
 payBusy(false);
-payMsg('पेमेंट हो गया, पर पुष्टि के लिए सर्वर तक नहीं पहुँच पाए। यह Payment ID संभालकर रखें: <b>'+esc(resp.razorpay_payment_id)+'</b>। एक मिनट बाद पेज फिर खोलिए, या नीचे "पहले भुगतान किया है?" में यह ID डालिए।','err');
+payMsg('Razorpay के अनुसार भुगतान हो गया है, पर हम अभी पुष्टि नहीं कर पाए। दोबारा भुगतान मत कीजिए। यह Payment ID संभालकर रखिए: <b>'+esc(resp.razorpay_payment_id)+'</b>। एक मिनट बाद पेज फिर खोलिए, या नीचे "पहले भुगतान किया है?" में यह ID डालिए।','err');
 });
 }
 function granted(d,via){if(d.gift)giftReady(d);else unlockNow(d,via);}
@@ -1731,7 +1785,7 @@ function checkPending(opt){
 opt=opt||{};
 var pd=readPending();if(!pd)return;
 var age=Date.now()-(+pd.at||0);
-if(age>36*3600e3){clearPending();return;}
+if(age>KEEP_MS){clearPending();return;}
 if(!opt.quiet)payMsg('पेमेंट देख रहे हैं…','ok');
 payApi('/pay/status',{order_id:pd.id}).then(function(d){
 if(d.paid&&(d.token||d.gift)){granted(d,'recovery');return;}
@@ -1742,35 +1796,36 @@ clearTimeout(pendingPoll);
 pendingPoll=setTimeout(function(){checkPending({quiet:true,tries:tries+1,reason:opt.reason});},5000);
 return;
 }
-if(d.state==='failed'){clearPending();payMsg(failText({reason:d.reason,description:d.description}),'err');return;}
+if(d.state==='failed'){if(!opt.quiet)payMsg(failText({reason:d.reason,description:d.description}),'err');return;}
 if(d._status===503){if(!opt.quiet)payMsg(SWITCHING,'warn');return;}
 if(d._status>=400&&d._status!==404){if(!opt.quiet)payMsg('अभी पेमेंट की जाँच नहीं हो पाई। पैसे कट गए हैं तो एक मिनट बाद पेज फिर खोलिए, या Razorpay के SMS या ईमेल की Payment ID "पहले भुगतान किया है?" में डालिए।','warn');return;}
 if(opt.reason==='verify_failed'){
-payMsg('उस पेमेंट की पुष्टि अभी नहीं हुई। पैसे कट गए हैं तो यह Payment ID <b>'+esc(opt.paymentId||'')+'</b> नीचे "पहले भुगतान किया है?" में डालिए, या एक मिनट बाद पेज फिर खोलिए।','err');
+payMsg('उस पेमेंट की पुष्टि अभी नहीं हुई। जाँचने से पहले दोबारा भुगतान मत कीजिए: यह Payment ID <b>'+esc(opt.paymentId||'')+'</b> नीचे "पहले भुगतान किया है?" में डालिए, या एक मिनट बाद पेज फिर खोलिए।','err');
 return;
 }
-clearPending();
-if(opt.reason==='closed')payMsg('पेमेंट बंद हो गया, <b>कोई पैसा नहीं कटा</b>। जब मन हो, बटन दबाइए।','');
-else if(!opt.quiet)payMsg('');
+if(!opt.quiet)payMsg('पेमेंट बंद है, और Razorpay में उस पर कोई भुगतान नहीं दिख रहा।'+checkBtn(),'');
 },function(){
 if(!opt.quiet)payMsg('पेमेंट देखने के लिए सर्वर तक नहीं पहुँच पाए। आप इस पेज पर लौटेंगे तो फिर जाँच होगी।','warn');
 });
 }
 var MANY='यह प्लान उतने फ़ोन पर खुल चुका है जितने इसमें आते हैं। अगर यह आपका है, तो Payment ID के साथ हमें ईमेल कीजिए।';
 function restoreById(){
-var inp=$('restoreId'),v=(inp.value||'').trim();
-inp.removeAttribute('aria-invalid');
+var inp=$('restoreId'),v=(inp.value||'').trim(),by=($('restoreWho').value||'').trim();
+inp.removeAttribute('aria-invalid');$('restoreWho').removeAttribute('aria-invalid');
 if(!REF_FMT.test(v)){markField('restoreId','यह Payment ID जैसा नहीं लगता। यह pay_ से शुरू होता है और Razorpay की रसीद में है।');return;}
+if(!/@/.test(by)&&by.replace(/\D/g,'').length<10){markField('restoreWho','वह फ़ोन नंबर या ईमेल लिखिए जिससे भुगतान किया था।');return;}
 var b=$('restoreBtn');b.disabled=true;b.textContent='देख रहे हैं…';
-payApi('/pay/restore',{payment_id:v}).then(function(d){
+payApi('/pay/restore',{payment_id:v,who:by}).then(function(d){
 b.disabled=false;b.textContent='वापस लाएँ';
 if(d.ok&&(d.token||d.gift)){granted(d,'payment_id');return;}
 payMsg(d.error==='refunded'?'वह पेमेंट वापस हो चुका है, इसलिए उससे Plus नहीं खुलेगा।'
 :d.error==='too_many_phones'?MANY
+:d.error==='not_yours'?'यह फ़ोन नंबर या ईमेल वह नहीं है जो इस पेमेंट के लिए Razorpay के पास है। रसीद देखकर फिर कोशिश कीजिए।'
+:d.error==='write_us'?'इस पेमेंट के लिए Razorpay के पास कोई फ़ोन नंबर या ईमेल नहीं है, इसलिए पता नहीं चलता कि यह किसका है। रसीद के साथ हमें लिखिए।'
 :d.error==='ended'?'वह प्लान ख़त्म हुआ: '+day(d.until)+'। ऊपर से नया चुनिए।'
-:d.error==='not_paid'?'वह पेमेंट पूरा नहीं हुआ (Razorpay के अनुसार: '+esc(d.status||'pending')+')। पैसे कट गए हों तो बैंक आम तौर पर 5 से 7 कामकाजी दिनों में लौटा देता है।'
+:d.error==='not_paid'?'Razorpay में यह पेमेंट "'+esc(d.status||'pending')+'" दिख रहा है, पूरा नहीं। पैसे कट गए हैं तो दोबारा भुगतान से पहले थोड़ी देर बाद फिर देखिए या हमें लिखिए।'
 :d.error==='payments_not_configured'?SWITCHING
-:d.error==='too_many_requests'?'बहुत बार कोशिश हो गई। कुछ मिनट रुककर फिर कीजिए।'
+:d.error==='too_many_requests'?'बहुत बार कोशिश हो गई। थोड़ी देर बाद फिर कीजिए।'
 :'इस ID से कोई Diet AI पेमेंट नहीं मिला। Razorpay के ईमेल या SMS से मिलाकर देखिए।','err');
 },function(){b.disabled=false;b.textContent='वापस लाएँ';payMsg('सर्वर तक नहीं पहुँच पाए। इंटरनेट देखकर फिर कोशिश कीजिए।','err');});
 }
@@ -1785,11 +1840,10 @@ if(!late&&Date.now()-(+u.v||0)<RECHECK_MS)return;if(!sub&&u.until&&u.until*1000<
 payApi('/pay/check',{token:u.t}).then(function(d){
 if(d.ok){var was=isPremium();saveUnlock(d.token?d:{token:u.t});if(!was&&isPremium())renderAll();return;}
 if(d._status!==200||d.error==='ended')return;
-payApi('/pay/restore',{payment_id:u.ref}).then(function(r){
-if(r.ok&&r.token){saveUnlock(r);return;}
-if(r._status===404||r._status===410||r._status===402){dropUnlock();renderPremium();renderMe();
-toast('आपके Plus की पुष्टि नहीं हो पाई। भुगतान किया है तो Payment ID से वापस लाइए।');}
-},function(){});
+dropUnlock();if(lastPlan){renderPremium();renderMe();}
+toast(d.error==='refunded'?'वह पेमेंट वापस हो चुका है, इसलिए Plus बंद हो गया। आज की थाली मुफ़्त रहेगी।'
+:d.error==='closed'?'जिसने Plus ख़रीदा था, उसने इस फ़ोन पर इसे बंद कर दिया है।'
+:'इस ख़रीद की पुष्टि नहीं हो पाई। अगर यह आपकी है, तो "पहले भुगतान किया है?" से फिर खोलिए।');
 },function(){});
 }
 var gifts=load('dietai_gifts',[]);if(!Array.isArray(gifts))gifts=[];
@@ -1797,11 +1851,11 @@ function renderPlusCard(){
 var box=$('mePlus'),u=plusNow(),old=readUnlock(),P=u&&PLANS[u.plan],h='',g=gifts.map(function(x,i){return '<button type="button" class="link" data-gift="'+i+'">'+'तोहफ़े का लिंक फिर भेजें'+'</button>';}).join('');
 box.className='card plus';
 if(isPremium()){
-var end=u&&u.until?day(u.until-(u.renews?2*86400:0)):'',say=!u||!u.until?'हमेशा के लिए आपका। अपने आप कुछ नहीं कटता।'
+var end=u&&u.until?day(u.until-(u.renews?2*86400:0)):'',say=!u||!u.until?'जब तक Diet AI चलता है, खुला रहेगा। अपने आप कुछ नहीं कटता।'
 :u.renews?(rs(P.r)+(P.every==='yearly'?' साल':' महीना')+', अगला भुगतान '+(u.next?day(u.next):end)+' को। एक दिन पहले बैंक बताएगा।')
 :(end+' तक खुला है। अपने आप ख़त्म होगा।');
-h='<h3>'+(plusPeople()>1?'Diet AI Plus, परिवार के लिए':'Diet AI Plus')+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?'घर के बाकी फ़ोन पर खोलें':'मेरे दूसरे फ़ोन पर खोलें')+'</button>'+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+'रिन्यू होना रोकें'+'</button>':'')+
-(plusPeople()<2&&PAY.on!==false?'<button type="button" class="link" data-fam="buy">'+'परिवार का प्लान देखें'+'</button>':'')+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'किसी को Plus तोहफ़े में दें'+'</button>':'')+g+'</div>'+(u?'<p class="small">'+'Payment ID: '+esc(u.ref)+'</p>':'');
+h='<h3>'+(plusPeople()>1?'Diet AI Plus, परिवार के लिए':'Diet AI Plus')+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?'घर के बाकी फ़ोन पर खोलें':'मेरे दूसरे फ़ोन पर खोलें')+'</button>'+(u&&PAY.on!==false?'<button type="button" class="link" id="resetBtn">'+'बाकी सब फ़ोन पर बंद करें'+'</button>':'')+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+'रिन्यू होना रोकें'+'</button>':'')+
+(plusPeople()<2&&PAY.on!==false?'<button type="button" class="link" data-fam="buy">'+'परिवार का प्लान देखें'+'</button>':'')+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'किसी को Plus तोहफ़े में दें'+'</button>':'')+g+'</div>'+(u?'<p class="small">'+'जिसके पास वह लिंक है, वह Plus खोल सकता है, इसलिए सिर्फ़ अपनों को भेजिए। Payment ID: '+esc(u.ref)+'</p>':'');
 }else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?('आपका प्लान '+day(old.until)+' को ख़त्म हुआ। आज की थाली मुफ़्त रहेगी, और आपकी रसोइयाँ और थालियाँ यहीं हैं।'):plansOpen()?'सारे दिन एक साथ, एक किराने की लिस्ट, और सबकी अपनी थाली।':'सारे दिन एक साथ, और एक किराने की लिस्ट।')+'</p><button type="button" class="btn wide" data-plans="1">'+(plansOpen()?'प्लान देखें':'हफ़्ते का पैक देखें')+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'किसी को Plus तोहफ़े में दें'+'</button>':'')+g;
 box.innerHTML=h;
 }
@@ -1809,6 +1863,7 @@ $('mePlus').addEventListener('click',function(e){
 var b=e.target.closest('button');if(!b)return;
 if(b.id==='copyRestoreBtn')copyRestore();
 else if(b.id==='stopBtn')stopRenewal(b);
+else if(b.id==='resetBtn')closeElsewhere(b);
 else if(b.dataset.gift)sendGift(gifts[+b.dataset.gift]);
 else if(b.dataset.give)openGift();
 else if(b.dataset.fam)openFamilyPlan();
@@ -1819,12 +1874,19 @@ function openGift(){gifting=true;forceOffer=true;tabTo('week');renderOffer();sho
 function openFamilyPlan(){gifting=false;who='home';forceOffer=true;tabTo('week');renderOffer();showOffer();}
 function stopRenewal(b){
 var u=readUnlock();if(!u)return;
-if(!confirm('रिन्यू होना रोकें? आगे कुछ नहीं कटेगा, और जितना समय है तब तक Plus खुला रहेगा।'))return;
+if(!confirm('रिन्यू होना रोकें? जितने समय के पैसे दिए हैं, Plus उतने दिन खुला रहेगा।'))return;
 b.disabled=true;b.textContent='रोक रहे हैं…';
 payApi('/pay/cancel',{token:u.t}).then(function(d){
-if(!d.ok)throw d;save(UNLOCK_KEY,{t:d.token||u.t,v:Date.now(),r:false,n:null});
-renderPlusCard();toast('रुक गया। आगे कुछ नहीं कटेगा।');
-}).catch(function(){renderPlusCard();toast('यह हम तक नहीं पहुँचा। फिर कोशिश कीजिए, या अपने UPI ऐप में Autopay से रोकिए।');});
+if(!d.ok||!d.stopped)throw d;
+save(UNLOCK_KEY,{t:d.token||u.t,v:Date.now(),r:false,n:null});renderPlusCard();
+payMsg('Razorpay ने रोक दर्ज कर ली है'+(d.until?('। Plus '+day(d.until)+' तक खुला रहेगा और रिन्यू नहीं होगा।'):'.')+' अगर पहले से चल रहा कोई भुगतान फिर भी आ जाए, तो हमें लिखिए, वह वापस होगा।','ok');
+toast('रिन्यू होना रुक गया।');
+}).catch(function(){renderPlusCard();toast('रोक अभी दर्ज नहीं हुई। फिर कोशिश कीजिए, या अपने UPI ऐप में Autopay से रोकिए।');});
+}
+function closeElsewhere(b){
+var u=readUnlock();if(!u||!confirm('Plus बाकी सब फ़ोन पर बंद करें? पहले भेजे लिंक भी काम नहीं करेंगे।'))return;b.disabled=true;
+payApi('/pay/reset',{token:u.t}).then(function(d){if(!d.ok||!d.token)throw d;saveUnlock(d);renderPlusCard();toast('हो गया। बाकी फ़ोन पर Plus एक हफ़्ते के अंदर बंद हो जाएगा, और पुराने लिंक से कुछ नहीं खुलेगा।');})
+.catch(function(){b.disabled=false;toast('यह नहीं हो पाया। एक मिनट बाद फिर कीजिए।');});
 }
 function giftReady(d){
 payBusy(false);clearPending();gifts.push({c:d.gift,p:d.plan,at:Date.now()});save('dietai_gifts',gifts);logEv('gift_sent',{plan:d.plan});
@@ -1922,11 +1984,11 @@ if(!o||o.v!==1)return false;var changed=false;
 Object.keys(o.k||{}).forEach(function(s){var a=o.k[s];if(F.STATES[s]&&a&&(!kit[s]||a.i<kit[s].i)){kit[s]={d:String(a.d),i:+a.i||TODAY,c:/^[tbygrowpk]$/.test(a.c)?a.c:'y'};changed=true;}});
 Object.keys(o.e||{}).forEach(function(i){if(!(+i>TODAY-61))return;Object.keys(o.e[i]||{}).forEach(function(s){if(/^[0-3]$/.test(s)&&!(eaten[i]&&eaten[i][s])){eaten[i]=eaten[i]||{};eaten[i][s]=String(o.e[i][s]);changed=true;}});});
 if(o.p&&(!lastPlan||(+o.t||0)>(lastPlan.at||0))){if(unpackPlan(o.p)){lastPlan.at=+o.t||0;save('dietai_plan',lastPlan);changed=true;}}
-if(o.f&&Array.isArray(o.f.p)&&(+o.f.at||0)>(fam.at||0)){fam={on:fam.on||TODAY-1,at:+o.f.at,p:o.f.p.filter(function(w){return w&&w.z>=0&&w.z<4;}).slice(0,5).map(function(w){return {n:String(w.n||'').slice(0,24),z:+w.z,v:w.v?1:0};})};save('dietai_fam',fam);changed=true;}
+if(o.f&&Array.isArray(o.f.p)&&(+o.f.at||0)>(fam.at||0)){fam={on:fam.on||TODAY-1,at:+o.f.at,p:o.f.p.filter(function(w){return w&&w.z>=1&&w.z<4;}).slice(0,5).map(function(w){return {n:String(w.n||'').slice(0,24),z:+w.z,v:w.v?1:0};})};save('dietai_fam',fam);changed=true;}
 if(o.u&&TOKEN_FMT.test(o.u)&&!plusNow()){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:o.u,v:0}));}catch(e){}recheckUnlock();changed=true;}
 save('dietai_kitchens',kit);save('dietai_eaten',eaten);return changed;
 }
-function acctSay(){toast('यह नहीं हो पाया। कुछ खोया नहीं है, एक मिनट बाद फिर कीजिए।');}
+function acctSay(){toast('यह नहीं हो पाया। आपका प्लान इस फ़ोन पर है ही, एक मिनट बाद फिर कीजिए।');}
 function acctPrime(){if(!acctOn||acctCh&&Date.now()-acctCh.at<6e5)return Promise.resolve(acctCh);return payApi('/acct/start').then(function(d){acctCh=d.challenge?{c:d.challenge,at:Date.now()}:null;return acctCh;},function(){acctCh=null;});}
 function withCh(fn){var c=acctCh;acctCh=null;if(c)return fn(c.c);return payApi('/acct/start').then(function(d){if(!d.challenge)throw d;return fn(d.challenge);});}
 function rpId(){return location.hostname.replace(/^www\./,'');}
@@ -1936,7 +1998,7 @@ var key=crypto.getRandomValues(new Uint8Array(32)),uid=new Uint8Array(33),k=byte
 return withCh(function(c){return navigator.credentials.create({publicKey:{challenge:toBytes(c),rp:{id:rpId(),name:'Diet AI'},user:{id:uid,name:'मेरा Diet AI प्लान',displayName:'मेरा Diet AI प्लान'},
 pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',requireResidentKey:true,userVerification:'required'},attestation:'none',timeout:180000}});})
 .then(function(cr){var r=cr.response;return lockBox(k,boxOf()).then(function(box){return payApi('/acct/new',{id:cr.id,pk:bytesTo64(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),ad:bytesTo64(r.getAuthenticatorData()),cdj:bytesTo64(r.clientDataJSON),box:box});});})
-.then(function(d){if(!d.ok)throw d;ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();logEv('account_made');buzz(14);renderAcct();toast('सेव हो गया। फ़ोन खो जाए तब भी प्लान सुरक्षित है।');},acctFail);
+.then(function(d){if(!d.ok)throw d;ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();logEv('account_made');buzz(14);renderAcct();toast('सेव हो गया। जिस दूसरे फ़ोन में यह पासकी है, उस पर भी खुलेगा।');},acctFail);
 }
 function acctOpen(){
 return withCh(function(c){return navigator.credentials.get({publicKey:{challenge:toBytes(c),rpId:rpId(),userVerification:'required',timeout:180000}});})
@@ -1969,7 +2031,7 @@ payApi('/acct/delete',{session:ACCT.s}).then(function(d){if(!d.ok&&d.error!=='si
 function renderAcct(){
 $('acctBox').hidden=!acctOn;$('haveBtn').hidden=!acctOn||!!lastPlan;if(!acctOn){$('askBox').hidden=true;return;}
 $('acctText').textContent=ACCT?'सेव है। दूसरे फ़ोन पर dietai.in खोलिए और "मेरा प्लान पहले से है" दबाइए।':
-'चेहरे, उँगली या स्क्रीन लॉक से सेव कीजिए। न पासवर्ड, न ईमेल, न फ़ोन नंबर। पहले आपके फ़ोन में ताला लगता है, और उसकी चाबी हमें कभी नहीं मिलती।';
+'चेहरे, उँगली या स्क्रीन लॉक से सेव कीजिए। न पासवर्ड, न ईमेल, न फ़ोन नंबर। पहले आपके फ़ोन में ताला लगता है, और उसकी चाबी हमें कभी नहीं मिलती। इसलिए पासकी खो गई तो इसे कोई नहीं खोल सकता, हम भी नहीं।';
 $('acctBtn').hidden=!!ACCT;$('acctBtn').textContent='मेरा प्लान सेव करें';
 $('acctIn').hidden=!!ACCT;$('acctIn').textContent='पहले से सेव है। यहाँ खोलें';
 $('acctOut').hidden=!ACCT;$('acctOut').textContent='मेरा अकाउंट मिटाएँ';
@@ -2047,8 +2109,9 @@ if(!low&&p&&me.held&&me.held.d===todayStr){var was=me.held.w;delete me.held;refi
 renderWeight();toast('इस फ़ोन में सेव हो गया।');
 };
 function renderWeightAsk(last){
-var a=$('wAsk'),p=lastPlan,held=p&&me.held&&me.held.d===todayStr,far=p&&last&&me.height&&me.age&&me.sex&&me.weight&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far);
-if(held)a.innerHTML='<p>'+'यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए वज़न घटाने का प्लान यहीं रुकता है। अब थालियाँ वज़न बनाए रखेंगी। ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।'+'</p><p>'+'अगर बिना कोशिश के वज़न घट रहा है, तो डॉक्टर को दिखाइए।'+'</p>';
+var a=$('wAsk'),p=lastPlan,held=p&&me.held&&me.held.d===todayStr,blind=p&&p.goal==='lose'&&!(me.height&&me.age&&me.sex),under=last&&me.height&&last/Math.pow(me.height/100,2)<UNDER_BMI,far=p&&last&&me.height&&me.age&&me.sex&&me.weight&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far||blind);
+if(blind)a.innerHTML='<p>'+'इस फ़ोन में आपका प्लान है, पर कद नहीं, इसलिए यहाँ लिखा वज़न न थालियाँ बदल सकता है, न कटौती रोक सकता है। इस फ़ोन पर एक बार सवालों के जवाब दीजिए।'+'</p><button type="button" class="btn wide" data-start>'+'सवालों के जवाब दें'+'</button>';
+else if(held)a.innerHTML='<p>'+(under?'यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।':'यह आपके कद के हिसाब से ठीक सीमा का हल्का सिरा है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।')+' अब थालियाँ वज़न बनाए रखेंगी। ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।'+'</p><p>'+'अगर बिना कोशिश के वज़न घट रहा है, तो डॉक्टर को दिखाइए।'+'</p>';
 else if(far){a.innerHTML='<p>'+('आपकी थालियाँ '+me.weight+' किलो के लिए बनी थीं।')+'</p><button type="button" class="btn wide" id="wFit">'+('उन्हें '+last+' किलो के हिसाब से करें')+'</button>';
 $('wFit').onclick=function(){refit(last,p.goal==='lose'&&last/Math.pow(me.height/100,2)<MIN_LOSS_BMI?'maintain':p.goal);buzz(10);toast(('हो गया। थालियाँ अब '+last+' किलो के हिसाब से हैं।'));};}
 }
@@ -2143,7 +2206,7 @@ if(!lastPlan&&(morning||!box.firstElementChild))paint(order[0]);
 markOn();renderPrices();
 whenNear([$('kitchens')],function(){landSel='KL';landTiles();});
 whenNear([$('famDemo')],function(){
-var who=[[0,'आरव, 8 साल'],[2,'रिया'],[3,'पापा']],p={home:'UP',diet:'veg',rule:'none',target:2110,protein:0,lean:0,vd:[]};
+var who=[[1,'दादी'],[2,'मम्मी'],[3,'पापा']],p={home:'UP',diet:'veg',rule:'none',target:2110,protein:0,lean:0,vd:[]};
 var days=who.map(function(w){return F.buildDay(Object.assign({},p,{target:SIZES[w[0]],put:{'20815-3':'dal-roti-sabzi-dahi'}}),20815).meals[3];});
 $('famDemo').innerHTML='<div class="trio">'+days.map(function(m,k){return '<div>'+disc(plateSVG(all(m),{s:1}))+'<b>'+esc(who[k][1])+'</b><span>'+all(m).slice(0,2).map(function(x){return esc(F.say(x,LANG));}).join('<br>')+'</span></div>';}).join('')+'</div>'+potHtml(days.map(function(m){return {d:{meals:[m]}};}),0);
 });
@@ -2163,13 +2226,14 @@ if(document.hidden)return;if(rollDay())renderAll();
 syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
 if(lastPlan){
+if(lastPlan.goal==='lose'&&me.height&&me.weight&&me.age&&me.sex&&me.weight/Math.pow(me.height/100,2)<MIN_LOSS_BMI)refit(me.weight,'maintain');
 document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();
 var to=/[?&]tab=(week|kitchens|me)\b/.exec(location.search);if(to)openTab(to[1]);
 }
 else if(oldPlan)toast('हमने प्लानर को और सुरक्षित बनाया है, इसलिए पुराना प्लान अब नहीं दिखता। छह छोटे सवालों से नया बन जाएगा।');
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
 if(isPremium()&&!lastPlan)payMsg('इस फ़ोन पर Plus चालू है। प्लान बनाइए, आपका हफ़्ता आ जाएगा।','ok');
-if(readPending())checkPending({quiet:true});light();
+if(readPending())checkPending({quiet:true});checkTwice();light();
 recheckUnlock();setTimeout(acctStart,1200);
 setTimeout(function(){payHealth().then(function(on){if(on===true&&lastPlan)renderPremium();});},legacyUnlocked()||PAY.guess?0:1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});

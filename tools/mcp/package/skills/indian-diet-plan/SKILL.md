@@ -11,4 +11,4 @@ description: Plan a day of Indian home food with exact portions, or look up what
 4. Offer another day (`other_day`), more protein (`more_protein`), or the message for the kitchen in Hindi or English.
 5. For a single dish, or "what has more protein", call `find_indian_dishes`.
 
-Do not use this for anyone under 18, pregnant or breastfeeding, underweight and wanting to lose weight, recovering from an eating disorder, or managing an illness. Suggest a doctor or a registered dietitian. Never plan under 1,200 kcal a day.
+Do not use this for anyone under 18, pregnant or breastfeeding, underweight or at the light end of the healthy range (BMI under 20) and wanting to lose weight, recovering from an eating disorder, or managing an illness. Suggest a doctor or a registered dietitian. Never plan under 1,200 kcal a day.

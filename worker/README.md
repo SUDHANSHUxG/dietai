@@ -5,16 +5,18 @@ and Diet AI Plus (plans, renewals, gifts). It is not built or bundled: the file 
 
 The site and the Worker can go live in either order. Until the Razorpay keys are on the Worker, the page asks
 `/api/health`, sees that payments are off, and offers only the old ₹99 week pack through the old payment page.
-The moment the keys are there, every page shows the plans.
+The plans show only when four things are there: the two keys, the seller's name and contact, and the switch `PLANS_OPEN`.
 
 | # | Step | Who | Check |
 |---|------|-----|-------|
 | 1 | Cloudflare → Workers & Pages → `dietai-events` → **Edit code** → replace everything with `worker/index.js` → **Deploy** | Claude (with your yes, once you are signed in) or you | `https://dietai-events.sudhanshuxg.workers.dev/api/health` answers with `"renewals":false` |
-| 2 | Razorpay → live mode → Account & Settings → API Keys → **Generate key**; Cloudflare → `dietai-events` → Settings → **Variables and Secrets** → add Secrets `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` | you (Claude never types keys) | health shows `"configured":true,"mode":"live"`; dietai.in shows the plans, each paid once |
+| 2 | Razorpay → live mode → Account & Settings → API Keys → **Generate key**; Cloudflare → `dietai-events` → Settings → **Variables and Secrets** → add Secrets `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` | you (Claude never types keys) | health shows `"configured":true`, and `"mode":"test"` or `"live"` for the kind of key. Use **test** keys first |
 | 3 | Check without spending: on dietai.in, "Already paid?" → an earlier ₹99 payment ID → Restore. Then open the real checkout and close it without paying | Claude or you | Plus opens; checkout names the right price |
 | 4 | Razorpay → Account & Settings → **Customer support details**: fill in the email address customers may write to. It goes into every receipt, and the policies page sends people there. Put the same address into `tools/src/contact.txt` and rebuild, then the policies page shows it to people before they pay | you | a receipt shows the address |
-| 5 | Deactivate the old payment page `pages.razorpay.com/dietai-premium` | you | nobody can buy lifetime Plus for ₹99 outside the plans |
-| 6 | When you want plans to renew by themselves: Razorpay → **Subscriptions** → ask for it to be switched on. Then in Cloudflare add the plain variable `RENEWALS` = `on` | you | health shows `"renewals":true`; the yearly plan now starts with 7 free days |
+| 5 | Cloudflare → `dietai-events` → Settings → **Triggers → Cron Triggers** → every hour (`0 * * * *`). It stops the renewal of a plan whose payment was refunded | Claude or you | a refunded test plan is cancelled within the hour |
+| 6 | Add the plain variables `SELLER_NAME` (the registered name) and `SELLER_CONTACT` (the email customers may write to). With test keys and `PLANS_OPEN` = `test`, one whole round at `dietai.in/?plans=test`: buy, close, fail, restore, stop, refund, gift. Nobody else sees the plans then. After it, the live keys and `PLANS_OPEN` = `yes` | you say yes, Claude runs it | dietai.in shows the plans with the seller's name under the price |
+| 7 | Deactivate the old payment page `pages.razorpay.com/dietai-premium` | you | nobody can buy lifetime Plus for ₹99 outside the plans |
+| 8 | When you want plans to renew by themselves: Razorpay → **Subscriptions** → ask for it to be switched on. Then in Cloudflare add the plain variable `RENEWALS` = `on` | you | health shows `"renewals":true`; the yearly plan now starts with 7 free days |
 
 Nothing has to be created in Razorpay by hand: the Worker makes the plan for each price the first time somebody
 chooses it. Prices live in two places that a test keeps equal: `PLANS` in `worker/index.js` (this one decides) and
@@ -33,7 +35,8 @@ Claude reads the D1 table directly, so nothing depends on it.
 
 What the secrets do: the Key ID is public (Razorpay checkout shows it). The Key Secret
 creates orders, checks Razorpay's payment signatures and signs unlock tokens. Rotating it
-invalidates every unlock token; customers' pages re-issue theirs from the payment ID inside.
+invalidates every unlock token, so put the old one in the Secret `RAZORPAY_OLD_SECRET` for a month: each phone then
+gets a new token by itself at its weekly check.
 
 What is published: `_config.yml` keeps the revenue notes, this README, the Worker source and
 `tools/` out of the GitHub Pages build. They stay in the repo, and the repo is public, so

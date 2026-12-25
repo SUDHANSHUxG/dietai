@@ -33,13 +33,11 @@ var TODAY=dayIdx();
 /* ---------- what is saved on this phone ---------- */
 function regionOf(p){return F.REGIONS[p.home]?p.home:F.REGION_OF[p.home];}
 var lastPlan=load('dietai_plan',null);
-/* Plans saved before 25 Dec 2026 hold no goal or height, so a fat-loss plan made for somebody already
-   underweight can't be told from the rest: they are dropped (ck marks a checked one). Checked plans from
-   the last version are kept and carried over: same target, same region, no food rule. */
-var oldPlan=false;
-if(lastPlan&&lastPlan.ck!==1){dropPlan();oldPlan=true;}
-else if(lastPlan&&!lastPlan.v){lastPlan={v:3,ck:1,home:F.REGIONS[lastPlan.region]?lastPlan.region:'pan',diet:/^(veg|egg|nonveg)$/.test(lastPlan.diet)?lastPlan.diet:'veg',rule:'none',vd:[],goal:lastPlan.goal||null,target:+lastPlan.target||1800,protein:+lastPlan.protein||80,water:+lastPlan.water||2.5,sw:{},put:{},vr:{}};save('dietai_plan',lastPlan);}
-if(lastPlan&&(!(F.REGIONS[lastPlan.home]||F.STATES[lastPlan.home])||!F.RULES[lastPlan.rule]||!(lastPlan.target>=1000&&lastPlan.target<=9000))){lastPlan=null;}
+/* Plans from before this version hold no goal, height or protein minimum, so they can't be held against today's safety
+   rules: none is shown. Their region and diet are kept as answers, and six questions make a new one. */
+var oldPlan=false,oldSaid=null;
+if(lastPlan&&!(lastPlan.ck===1&&lastPlan.v===3)){oldSaid={home:lastPlan.region,diet:lastPlan.diet};dropPlan();oldPlan=true;}
+if(lastPlan&&(!(F.REGIONS[lastPlan.home]||F.STATES[lastPlan.home])||!F.RULES[lastPlan.rule]||!(lastPlan.target>=1200&&lastPlan.target<=9000))){lastPlan=null;}
 function dropPlan(){
   try{if(lastPlan&&localStorage.getItem('dietai_target')===String(lastPlan.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');}catch(e){}
   lastPlan=null;
@@ -49,6 +47,7 @@ Object.keys(eaten).forEach(function(k){if(+k<TODAY-60)delete eaten[k];});
 
 /* ---------- the questions ---------- */
 var form={home:null,diet:null,rule:null,vd:[],no:[],goal:null,sex:me.sex||null};
+if(oldSaid){if(F.REGIONS[oldSaid.home])form.home=oldSaid.home;if(/^(veg|egg|nonveg)$/.test(oldSaid.diet))form.diet=oldSaid.diet;}
 if(lastPlan){form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=(lastPlan.vd||[]).slice();form.no=(lastPlan.no||[]).slice();form.goal=lastPlan.goal;}
 var given={},wantTour=0;
 /* Guides link here as /?state=KL&rule=jain#planner, already answered. Unknown values are ignored. */
@@ -99,7 +98,7 @@ function stepBack(){if(stepBackTo.length)showStep(stepBackTo.pop(),true);else cl
 function openSetup(opt){
   opt=opt||{};stepBackTo=[];$('planner').hidden=false;document.body.style.overflow='hidden';
   if(lastPlan&&!opt.keep)given={};
-  $('lowStop').hidden=true;drawHome();markOn();
+  $('lowStop').hidden=$('shortStop').hidden=true;drawHome();markOn();
   showStep(nextStep('')||'home');if(!qStops)qStops=addStop({q:1,t:tStop});
 }
 function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);}
@@ -145,7 +144,7 @@ document.addEventListener('click',function(e){
   else if(b.closest('#ruleSeg')){form.rule=d.rule;buzz(6);drawRules();}
   else if(b.closest('#noSeg')){flipNo(form.no,d.no);buzz(6);drawRules();}
   else if(b.closest('#daySeg')){var n=+d.d,at=form.vd.indexOf(n);if(at>=0)form.vd.splice(at,1);else if(form.vd.length<6)form.vd.push(n);form.vd.sort();buzz(6);drawRules();}
-  else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=true;buzz(6);markOn();go('goal');}
+  else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=$('shortStop').hidden=true;buzz(6);markOn();go('goal');}
   else if(b.closest('#sexSeg')){form.sex=d.sex;markOn();}
 });
 $('ruleNext').onclick=function(){go('rule');};
@@ -168,9 +167,9 @@ $('uFt').onclick=function(){setHUnit('ft');};$('uCm').onclick=function(){setHUni
 if(me.age)$('age').value=me.age;if(me.weight)$('weight').value=me.weight;if(me.act)$('activity').value=me.act;
 if(me.height){$('height').value=me.height;var tIn=Math.round(me.height/2.54);$('hFt').value=Math.floor(tIn/12);$('hIn').value=tIn%12;}
 
-/* Adult formulas only; no fat-loss plan below BMI 18.5 (the WHO and Indian cut-off for underweight).
-   That check comes before any sum, clears whatever was on screen or saved, and shows no number. */
-var MIN_AGE=18,MIN_LOSS_BMI=18.5,LIGHT_BMI=23,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
+/* Adult formulas only. 18.5 is the WHO and Indian cut-off for underweight; calories are not cut below a BMI of 20, so
+   nobody is led up to that line. The check comes before any sum, clears whatever was on screen or saved, and shows no number. */
+var MIN_AGE=18,UNDER_BMI=18.5,MIN_LOSS_BMI=20,LIGHT_BMI=23,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
 function fieldOk(id,v,lo,hi,msg){if(!(v>=lo&&v<=hi)){markField(id,msg);return false;}return true;}
 function readBody(){
   ['age','height','weight','hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
@@ -194,7 +193,8 @@ function readBody(){
 /* Mifflin-St Jeor, then 500 below or 300 above. Somebody who is already in the healthy range for Indians (BMI under 23)
    gets half that cut, so a light person is not led below the line. Protein aims for 1.2 g per kg when losing fat, 1 when
    steady and 1.6 when building (or when more is asked for), on adjusted weight above BMI 25 and never over
-   35% of calories. No day is planned under 0.83 g per kg, the ICMR-NIN figure for adults, if food can do it. */
+   35% of calories. No day is planned under 0.83 g per kg, the ICMR-NIN figure for adults: the engine changes dishes or adds
+   a little food until it is over it, and a plan where that can't be done is not made. */
 function work(b,goal,sex,more){
   var bmr=10*b.w+6.25*b.h-5*b.age+(sex==='male'?5:-161),tdee=bmr*b.act,light=goal==='lose'&&b.bmi<LIGHT_BMI?1:0,t=goal==='lose'?tdee-(light?250:500):goal==='gain'?tdee+300:tdee;
   var floor=sex==='male'?1500:1200,floored=t<floor;if(floored)t=floor;t=Math.round(t/10)*10;
@@ -210,11 +210,12 @@ function refit(w,goal){
 }
 function generatePlan(quick){
   var b=readBody();if(!b)return false;
-  if(form.goal==='lose'&&b.bmi<MIN_LOSS_BMI){stopLowWeight();return false;}
-  $('lowStop').hidden=true;
+  if(form.goal==='lose'&&b.bmi<MIN_LOSS_BMI){stopLowWeight(b.bmi);return false;}
+  $('lowStop').hidden=$('shortStop').hidden=true;
   var more=lastPlan&&lastPlan.more&&form.goal!=='gain'?1:0,r=work(b,form.goal||'maintain',form.sex,more);
-  me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);
-  lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,light:r.light,sw:{},put:{},vr:{}};
+  var p={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,light:r.light,sw:{},put:{},vr:{}};
+  if(shortDays(p)){stopShort(p,b);return false;}
+  me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);lastPlan=p;
   if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
   homeFirst();lastPlan.at=Date.now();
   save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}
@@ -235,12 +236,28 @@ function homeFirst(){
 }
 /* one fasting day at a time; Jain, vegan, halal and Sikh homes keep their fasts by other rules */
 function canVrat(){return lastPlan&&/^(none|satvik)$/.test(lastPlan.rule)&&F.vratOk(lastPlan);}
-function stopLowWeight(){
-  dropPlan();document.body.classList.remove('home');
+function stopLowWeight(bmi){
+  dropPlan();document.body.classList.remove('home');$('shortStop').hidden=true;
+  $('lowWhy').textContent=bmi<UNDER_BMI?L('Your weight is already below the usual healthy range for your height. Choose a plan that keeps you steady, or one that builds you up.','आपका वज़न आपके कद के हिसाब से सामान्य सीमा से पहले ही कम है। वज़न बनाए रखने या बढ़ाने वाला प्लान चुनिए।')
+    :L('Your weight is at the light end of the healthy range for your height, so Diet AI does not cut calories here. Choose a plan that keeps you steady, or one that builds muscle.','आपका वज़न आपके कद के हिसाब से ठीक सीमा के हल्के सिरे पर है, इसलिए Diet AI यहाँ कैलोरी नहीं घटाता। वज़न बनाए रखने या मसल बनाने वाला प्लान चुनिए।');
   var b=$('lowStop');b.hidden=false;b.focus({preventScroll:true});b.scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('lowSteady').onclick=function(){form.goal='maintain';generatePlan();};
 $('lowGain').onclick=function(){form.goal='gain';generatePlan();};
+/* How many of the next fourteen days would stay under the minimum for protein, whatever the engine tries. Fasting days are the
+   person's own choice and are said on the day. */
+function shortDays(p){var n=0;for(var i=TODAY;i<TODAY+14;i++)try{var d=F.buildDay(p,i);if(d.low&&!d.vrat)n++;}catch(e){n++;}return n;}
+/* such a plan is not made: the page says why, and what would make it possible */
+function stopShort(p,b){
+  $('lowStop').hidden=true;
+  var no=p.no||[],back=no.filter(function(k){var q={},z;for(z in p)q[z]=p[z];q.no=p.no.filter(function(x){return x!==k;});return !shortDays(q);}),h='';
+  $('shortWhy').textContent=no.length?L('With all of these foods left out, a day would hold less protein than a healthy adult needs. '+(back.length?'Letting one of them back in is enough:':'More than one of them has to come back:'),'इतनी चीज़ें हटाने के बाद दिन में उतना प्रोटीन नहीं बचता जितना एक स्वस्थ बड़े को चाहिए। '+(back.length?'इनमें से एक चीज़ वापस रखना काफ़ी है:':'इनमें से एक से ज़्यादा चीज़ें वापस रखनी होंगी:'))
+    :L('At this number of calories a day would hold less protein than a healthy adult needs.','इतनी कैलोरी में दिन में उतना प्रोटीन नहीं बनता जितना एक स्वस्थ बड़े को चाहिए।');
+  if(!back.length)h='<button type="button" class="btn sm" data-letin="*">'+(no.length?L('Let them all back in','सब वापस रखें'):L('Keep my weight steady','वज़न बनाए रखें'))+'</button>';
+  back.forEach(function(k){h+='<button type="button" class="btn sm" data-letin="'+k+'">'+esc(L('Let '+pickL(F.NEVER[k]).toLowerCase()+' back in',pickL(F.NEVER[k])+' वापस रखें'))+'</button>';});
+  $('shortFix').innerHTML=h;$('shortStop').hidden=false;$('shortStop').focus({preventScroll:true});$('shortStop').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('shortFix').onclick=function(e){var k=e.target.dataset.letin;if(!k)return;if(k==='*'){if(form.no.length)form.no=[];else form.goal='maintain';}else form.no=form.no.filter(function(x){return x!==k;});drawRules();$('shortStop').hidden=true;generatePlan();};
 $('makeBtn').onclick=function(){generatePlan();};
 /* A second to show what is really happening: these are the steps the plan just went through. */
 function making(){

@@ -52,7 +52,7 @@ var weights=loadWeights();
 $('wBtn').onclick=function(){
   rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast(L('Enter a weight from 20 to 400 kg.','20 से 400 किलो के बीच वज़न लिखिए।'));return;}
   var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';
-  /* below the healthy range the fat-loss plan stops by itself; a slip of the finger, put right the same day, brings it back */
+  /* near or under the line for underweight the fat-loss plan stops by itself; a slip of the finger, put right the same day, brings it back */
   var p=lastPlan,low=p&&me.height&&me.age&&me.sex&&v/Math.pow(me.height/100,2)<MIN_LOSS_BMI;
   if(low&&p.goal==='lose'){me.held={d:todayStr,w:me.weight};refit(v,'maintain');return;}
   if(!low&&p&&me.held&&me.held.d===todayStr){var was=me.held.w;delete me.held;refit(Math.abs(v-was)<2?was:v,'lose');}
@@ -60,8 +60,10 @@ $('wBtn').onclick=function(){
 };
 /* what the weight log changes: past two kilos either way, the plates can be fitted again */
 function renderWeightAsk(last){
-  var a=$('wAsk'),p=lastPlan,held=p&&me.held&&me.held.d===todayStr,far=p&&last&&me.height&&me.age&&me.sex&&me.weight&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far);
-  if(held)a.innerHTML='<p>'+L('That is below the usual healthy range for your height, so the fat-loss plan stops here. Your plates now keep you steady. Typed it wrong? Save the right weight and it goes back.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए वज़न घटाने का प्लान यहीं रुकता है। अब थालियाँ वज़न बनाए रखेंगी। ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।')+'</p><p>'+L('If your weight is falling without you trying, please see a doctor.','अगर बिना कोशिश के वज़न घट रहा है, तो डॉक्टर को दिखाइए।')+'</p>';
+  var a=$('wAsk'),p=lastPlan,held=p&&me.held&&me.held.d===todayStr,blind=p&&p.goal==='lose'&&!(me.height&&me.age&&me.sex),under=last&&me.height&&last/Math.pow(me.height/100,2)<UNDER_BMI,far=p&&last&&me.height&&me.age&&me.sex&&me.weight&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far||blind);
+  /* a plan that came by link: this phone has no height to hold a weight against */
+  if(blind)a.innerHTML='<p>'+L('This phone has your plan but not your height, so a weight you log here can\'t change your plates or stop the cut. Answer the questions once on this phone.','इस फ़ोन में आपका प्लान है, पर कद नहीं, इसलिए यहाँ लिखा वज़न न थालियाँ बदल सकता है, न कटौती रोक सकता है। इस फ़ोन पर एक बार सवालों के जवाब दीजिए।')+'</p><button type="button" class="btn wide" data-start>'+L('Answer the questions','सवालों के जवाब दें')+'</button>';
+  else if(held)a.innerHTML='<p>'+(under?L('That is below the usual healthy range for your height, so the fat-loss plan stops here.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।'):L('That is the light end of the healthy range for your height, so the fat-loss plan stops here.','यह आपके कद के हिसाब से ठीक सीमा का हल्का सिरा है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।'))+L(' Your plates now keep you steady. Typed it wrong? Save the right weight and it goes back.',' अब थालियाँ वज़न बनाए रखेंगी। ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।')+'</p><p>'+L('If your weight is falling without you trying, please see a doctor.','अगर बिना कोशिश के वज़न घट रहा है, तो डॉक्टर को दिखाइए।')+'</p>';
   else if(far){a.innerHTML='<p>'+L('Your plates were made for '+me.weight+' kg.','आपकी थालियाँ '+me.weight+' किलो के लिए बनी थीं।')+'</p><button type="button" class="btn wide" id="wFit">'+L('Fit them to '+last+' kg','उन्हें '+last+' किलो के हिसाब से करें')+'</button>';
     $('wFit').onclick=function(){refit(last,p.goal==='lose'&&last/Math.pow(me.height/100,2)<MIN_LOSS_BMI?'maintain':p.goal);buzz(10);toast(L('Done. Your plates now fit '+last+' kg.','हो गया। थालियाँ अब '+last+' किलो के हिसाब से हैं।'));};}
 }
@@ -170,7 +172,7 @@ whenNear(document.querySelectorAll('[data-plate]'),function(el){var d=dishById(e
   markOn();renderPrices();
   whenNear([$('kitchens')],function(){landSel='KL';landTiles();});
   whenNear([$('famDemo')],function(){
-    var who=[[0,L('Aarav, 8','आरव, 8 साल')],[2,L('Riya','रिया')],[3,L('Papa','पापा')]],p={home:'UP',diet:'veg',rule:'none',target:2110,protein:0,lean:0,vd:[]};
+    var who=[[1,L('Dadi','दादी')],[2,L('Mummy','मम्मी')],[3,L('Papa','पापा')]],p={home:'UP',diet:'veg',rule:'none',target:2110,protein:0,lean:0,vd:[]};
     var days=who.map(function(w){return F.buildDay(Object.assign({},p,{target:SIZES[w[0]],put:{'20815-3':'dal-roti-sabzi-dahi'}}),20815).meals[3];});
     $('famDemo').innerHTML='<div class="trio">'+days.map(function(m,k){return '<div>'+disc(plateSVG(all(m),{s:1}))+'<b>'+esc(who[k][1])+'</b><span>'+all(m).slice(0,2).map(function(x){return esc(F.say(x,LANG));}).join('<br>')+'</span></div>';}).join('')+'</div>'+potHtml(days.map(function(m){return {d:{meals:[m]}};}),0);
   });
@@ -195,13 +197,15 @@ document.addEventListener('visibilitychange',function(){
   syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
 if(lastPlan){
+  /* a saved fat-loss plan of somebody this light (from an earlier version) keeps them steady from now on */
+  if(lastPlan.goal==='lose'&&me.height&&me.weight&&me.age&&me.sex&&me.weight/Math.pow(me.height/100,2)<MIN_LOSS_BMI)refit(me.weight,'maintain');
   document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();
   var to=/[?&]tab=(week|kitchens|me)\b/.exec(location.search);if(to)openTab(to[1]); /* a long press on the icon offers these */
 }
 else if(oldPlan)toast(L('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.','हमने प्लानर को और सुरक्षित बनाया है, इसलिए पुराना प्लान अब नहीं दिखता। छह छोटे सवालों से नया बन जाएगा।'));
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
 if(isPremium()&&!lastPlan)payMsg(L('Plus is open on this phone. Make your plan and your week appears.','इस फ़ोन पर Plus चालू है। प्लान बनाइए, आपका हफ़्ता आ जाएगा।'),'ok');
-if(readPending())checkPending({quiet:true});light();
+if(readPending())checkPending({quiet:true});checkTwice();light();
 recheckUnlock();setTimeout(acctStart,1200);
 setTimeout(function(){payHealth().then(function(on){if(on===true&&lastPlan)renderPremium();});},legacyUnlocked()||PAY.guess?0:1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});

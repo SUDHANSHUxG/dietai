@@ -3,9 +3,10 @@
 //   2. Diet AI Plus     POST /pay/order    start a purchase: a Razorpay order, or a subscription (prices are fixed here)
 //                      POST /pay/verify   check Razorpay's signature + the payment, issue an unlock token
 //                      POST /pay/status   "did this get paid?" — for when the UPI app killed the tab
-//                      POST /pay/restore  unlock again from a payment ID (pay_...) on a new phone
+//                      POST /pay/restore  unlock again on a new phone: a payment ID and the phone number or email that paid
 //                      POST /pay/check    is this token ours, and how long does it run? Renewed ones come back longer
 //                      POST /pay/cancel   stop the renewal; what is paid for stays open
+//                      POST /pay/reset    close Plus on every other phone; older codes and links stop working
 //                      POST /pay/gift     open a gift once and start its year
 //   3. accounts        POST /acct/*       optional: a passkey and one locked box per person (see below)
 //   3b. health         GET  /api/health   never shows a secret, only what is switched on
@@ -19,6 +20,12 @@
 //   ADMIN_KEY            secret, not set yet — /funnel answers 401 until it is
 //   RAZORPAY_KEY_ID      secret — rzp_test_... first, rzp_live_... when going live
 //   RAZORPAY_KEY_SECRET  secret — shown once by Razorpay when the key is generated
+//   RAZORPAY_OLD_SECRET  secret, only after changing the key: codes signed with the old one are taken and signed again
+//   SELLER_NAME          text, the registered name of the seller, shown before anybody pays
+//   SELLER_CONTACT       text, the email address (and phone) customers may write to, shown before anybody pays
+//   PLANS_OPEN           text. "test" with test keys: a rehearsal, seen only at dietai.in/?plans=test. "yes" with live keys:
+//                        the plans are sold. Set it last. Without it, or without the two lines above, the site offers only
+//                        the old ₹99 pack.
 //   RENEWALS             text, "on" once Subscriptions is switched on in the Razorpay dashboard. Until then the
 //                        yearly and monthly plans are sold as a single payment that ends by itself.
 // Same names as the ClaimFight worker, so one Razorpay key pair can serve both.
@@ -83,6 +90,14 @@ const keyMode = (env) => {
   return k.startsWith('rzp_live_') ? 'live' : k.startsWith('rzp_test_') ? 'test' : k ? 'unknown' : 'off';
 };
 const paymentsReady = (env) => Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
+const sellerOf = (env) => (env.SELLER_NAME && env.SELLER_CONTACT ? { name: String(env.SELLER_NAME), contact: String(env.SELLER_CONTACT) } : null);
+// true: everybody sees the plans (live keys only, so a test card can never open Plus for the public). 'test': the rehearsal on
+// test keys, seen only by whoever opens the site with ?plans=test. false: only the old ₹99 pack is offered.
+const plansOpen = (env) => {
+  if (!paymentsReady(env) || !sellerOf(env)) return false;
+  const test = keyMode(env) === 'test';
+  return env.PLANS_OPEN === 'yes' ? !test : env.PLANS_OPEN === 'test' && test ? 'test' : false;
+};
 
 // Live keys only answer the real site. Test keys move no money, so any page may use
 // them — that is what lets a Vercel preview or a local check run a full test payment.
@@ -178,18 +193,24 @@ async function settle(env, p) {
 // ---------------------------------------------------------------- unlock tokens
 // Signed with the Razorpay secret, so rotating that key invalidates every token; the page then asks for a new one
 // with the payment ID inside it (/pay/restore re-checks with Razorpay).
-async function issueToken(env, ref, plan, until) {
-  const ts = secs();
+async function issueToken(env, ref, plan, until, ts = secs()) {
   if (plan === 'old') return 'v1.' + ref + '.' + ts + '.' + await hmacHex(env.RAZORPAY_KEY_SECRET, 'dietai-unlock|v1|' + ref + '|' + ts);
   const body = ref + '.' + plan + '.' + until + '.' + ts;
   return 'v2.' + body + '.' + await hmacHex(env.RAZORPAY_KEY_SECRET, 'dietai-unlock|v2|' + body);
 }
+/* what a code says, if this server made it. fromOld: it was signed before the Razorpay key was changed */
 async function readToken(env, token) {
-  const t = String(token || ''), a = TOKEN_RE.exec(t), b = TOKEN2_RE.exec(t);
-  if (a) return safeEqual(await hmacHex(env.RAZORPAY_KEY_SECRET, 'dietai-unlock|v1|' + a[1] + '|' + a[2]), a[3]) ? { ref: a[1], plan: 'old', until: 0 } : null;
-  if (!b) return null;
-  return safeEqual(await hmacHex(env.RAZORPAY_KEY_SECRET, 'dietai-unlock|v2|' + b.slice(1, 5).join('.')), b[5]) ? { ref: b[1], plan: b[2], until: Number(b[3]) } : null;
+  const t = String(token || ''), a = TOKEN_RE.exec(t), b = TOKEN2_RE.exec(t); if (!a && !b) return null;
+  const [msg, sig] = a ? ['v1|' + a[1] + '|' + a[2], a[3]] : ['v2|' + b.slice(1, 5).join('.'), b[5]];
+  for (const secret of [env.RAZORPAY_KEY_SECRET, env.RAZORPAY_OLD_SECRET]) {
+    if (!secret || !safeEqual(await hmacHex(secret, 'dietai-unlock|' + msg), sig)) continue;
+    const fromOld = secret !== env.RAZORPAY_KEY_SECRET;
+    return a ? { ref: a[1], plan: 'old', until: 0, at: Number(a[2]), fromOld } : { ref: b[1], plan: b[2], until: Number(b[3]), at: Number(b[4]), fromOld };
+  }
+  return null;
 }
+/* the owner has closed it everywhere else: codes made before that moment open nothing */
+const closedHere = async (env, t) => { const row = await payDb(env, 'SELECT v FROM pay_meta WHERE k = ?1', 'cut:' + t.ref); return Boolean(row && t.at < Number(row.v)); };
 const giftCode = async (env, id, plan) => 'g1.' + id + '.' + plan + '.' + await hmacHex(env.RAZORPAY_KEY_SECRET, 'dietai-gift|' + id + '|' + plan);
 /* a single payment runs from the moment it was made, so restoring it later gives the same end date */
 const paidUntil = (plan, p) => (plan === 'old' || !PLANS[plan].days ? 0 : (p.created_at || secs()) + PLANS[plan].days * 86400);
@@ -213,6 +234,7 @@ function subUntil(s) {
 async function grantSub(env, s) {
   const plan = s.notes && s.notes.product === 'dietai' && s.notes.plan;
   if (!plan || !Object.hasOwn(PLANS, plan)) return { ok: false, error: 'not_found' };
+  if (await payDb(env, 'SELECT v FROM pay_meta WHERE k = ?1', 'refunded:' + s.id)) return { ok: false, error: 'refunded', plan };
   const live = /^(authenticated|active|pending)$/.test(s.status), stopped = live && await payDb(env, 'SELECT v FROM pay_meta WHERE k = ?1', 'stop:' + s.id);
   const until = stopped ? s.current_end || s.start_at || 0 : subUntil(s), out = { plan, until, renews: live && !stopped, next: !live || stopped ? null : s.status === 'authenticated' ? s.start_at : s.charge_at || s.current_end || null };
   if (s.status === 'created' || until < secs()) return { ok: false, error: s.status === 'created' ? 'not_paid' : 'ended', status: s.status, ...out };
@@ -234,7 +256,24 @@ async function anotherPhone(env, g) {
   await env.EVENTS.prepare('INSERT INTO pay_use (id, n) VALUES (?1, 1) ON CONFLICT(id) DO UPDATE SET n = n + 1').bind(ref).run();
   return g;
 }
-const RESTORE_CODE = { not_found: 404, too_many_phones: 409 };
+const RESTORE_CODE = { not_found: 404, too_many_phones: 409, not_yours: 403, write_us: 403, too_many_requests: 429 };
+/* A payment ID alone is not proof of who paid: it is printed on a receipt that can be forwarded. The phone number or the
+   email typed at Razorpay has to match as well. What is typed here is compared and dropped. Eight wrong tries a day for one
+   payment, whoever makes them. */
+const last10 = (x) => String(x || '').replace(/\D/g, '').slice(-10);
+async function whoseIs(env, p, who) {
+  const w = String(who || '').trim().toLowerCase().slice(0, 120), email = String(p.email || '').toLowerCase(), phone = last10(p.contact);
+  const known = (email && email !== 'void@razorpay.com') || phone.length === 10; if (!known) return 'write_us';
+  const key = 'try:' + p.id + ':' + Math.floor(secs() / 86400), row = await payDb(env, 'SELECT n FROM pay_use WHERE id = ?1', key); if (row && row.n >= 8) return 'too_many_requests';
+  if (w.includes('@') ? email && w === email : last10(w).length === 10 && last10(w) === phone) return null;
+  await env.EVENTS.prepare('INSERT INTO pay_use (id, n) VALUES (?1, 1) ON CONFLICT(id) DO UPDATE SET n = n + 1').bind(key).run();
+  return 'not_yours';
+}
+/* the payment that a subscription was agreed or renewed with */
+async function paymentOfSub(env, id) {
+  const l = await rzp(env, 'GET', '/invoices?subscription_id=' + id), inv = ((l && l.items) || []).find((x) => x.payment_id);
+  return inv ? rzp(env, 'GET', '/payments/' + inv.payment_id) : null;
+}
 /* Razorpay wants a "plan" object for each price. It is made once, the first time somebody chooses it. */
 async function rzpPlan(env, plan) {
   const P = PLANS[plan], key = ['plan', keyMode(env), plan, P.paise].join(':');
@@ -286,6 +325,7 @@ async function readBody(request) {
 }
 
 async function payOrder(request, env) {
+  if (!plansOpen(env)) return json({ error: 'payments_not_configured' }, 503);
   const b = await readBody(request);
   const plan = String(b.plan || ''), P = Object.hasOwn(PLANS, plan) ? PLANS[plan] : null;
   if (!P) return json({ error: 'bad_request' }, 400);
@@ -330,6 +370,7 @@ async function payStatus(request, env) {
   const orderId = String(b.order_id || '');
   if (ID_RE.sub.test(orderId)) {
     const s = await rzp(env, 'GET', '/subscriptions/' + orderId), g = await grantSub(env, s);
+    if (b.look === true) return json({ paid: g.ok, captured: s.status === 'active', payment_id: orderId });
     if (g.ok) await recordSub(env, s, null, 'recovery');
     return json(g.ok ? { paid: true, ...g } : { paid: false, state: s.status === 'created' ? 'no_attempt' : 'failed', reason: null, description: null });
   }
@@ -339,6 +380,8 @@ async function payStatus(request, env) {
   const items = []; let plan = null;
   for (const p of (list && list.items) || []) { const x = await planOf(env, p, order); if (x) { plan = x; items.push(p); } }
   const good = items.find((p) => p.status === 'captured' || p.status === 'authorized');
+  /* look: only tell whether this earlier try was charged as well. A held payment is left alone, so Razorpay gives it back */
+  if (b.look === true) return json({ paid: Boolean(good), captured: Boolean(good && good.status === 'captured' && !isRefunded(good)), payment_id: good ? good.id : null });
   if (good && !isRefunded(good)) {
     const s = await settle(env, good);
     await recordSale(env, s.p, 'recovery', plan);
@@ -355,36 +398,54 @@ async function payStatus(request, env) {
 
 async function payRestore(request, env) {
   const b = await readBody(request);
-  const id = String(b.payment_id || '').trim();
+  const id = String(b.payment_id || '').trim(), say = (g) => json(g, g.ok ? 200 : RESTORE_CODE[g.error] || 410);
   const gone = (e) => e instanceof RzpError && (e.status === 400 || e.status === 404);
   if (ID_RE.sub.test(id)) {
-    let s; try { s = await rzp(env, 'GET', '/subscriptions/' + id); } catch (e) { if (gone(e)) return json({ error: 'not_found' }, 404); throw e; }
-    const g = await anotherPhone(env, await grantSub(env, s)); return json(g, g.ok ? 200 : RESTORE_CODE[g.error] || 410);
+    let s, p; try { s = await rzp(env, 'GET', '/subscriptions/' + id); p = await paymentOfSub(env, id); } catch (e) { if (gone(e)) return json({ error: 'not_found' }, 404); throw e; }
+    const g = await grantSub(env, s); if (!g.ok) return say(g);
+    const no = p ? await whoseIs(env, p, b.who) : 'write_us'; return say(no ? { ok: false, error: no } : await anotherPhone(env, g));
   }
   if (!ID_RE.pay.test(id)) return json({ error: 'bad_request' }, 400);
   let p;
   try { p = await rzp(env, 'GET', '/payments/' + id); } catch (e) { if (gone(e)) return json({ error: 'not_found' }, 404); throw e; }
-  if (isRefunded(p)) return json({ error: 'refunded' }, 410);
   if (p.invoice_id) { // one charge of a renewal: the receipt names the payment, the invoice names the subscription
     let s = null; try { const inv = await rzp(env, 'GET', '/invoices/' + p.invoice_id); if (inv.subscription_id) s = await rzp(env, 'GET', '/subscriptions/' + inv.subscription_id); } catch (e) { if (!gone(e)) throw e; }
-    if (s) { const g = await anotherPhone(env, await grantSub(env, s)); return json(g, g.ok ? 200 : RESTORE_CODE[g.error] || 410); }
+    if (s) { const g = await grantSub(env, s); if (!g.ok) return say(g); const no = await whoseIs(env, p, b.who); return say(no ? { ok: false, error: no } : await anotherPhone(env, g)); }
   }
+  if (isRefunded(p)) return json({ error: 'refunded' }, 410);
   const plan = await planOf(env, p); if (!plan) return json({ error: 'not_found' }, 404);
+  const no = await whoseIs(env, p, b.who); if (no) return say({ ok: false, error: no });
   const s = await settle(env, p);
   if (!s.ok) return json({ error: 'not_paid', status: p.status }, 402);
   await recordSale(env, s.p, 'restore', plan); // first time we hear of a payment-page sale, it counts once
-  const g = await anotherPhone(env, await grant(env, plan, s.p)); return json(g, g.ok ? 200 : RESTORE_CODE[g.error] || 410);
+  return say(await anotherPhone(env, await grant(env, plan, s.p)));
 }
 
-/* Is this token ours? A renewed plan answers with a fresh token that runs to the new date. */
+/* Is this code ours, and does it still count? A renewed plan answers with a fresh code that runs to the new date. A refunded
+   payment, or a code its owner has closed, opens nothing any more. If Razorpay can't be reached, a paid phone stays open. */
 async function payCheck(request, env) {
   const b = await readBody(request);
   const t = await readToken(env, b.token), fresh = b.new_phone === true; // new_phone: a restore link was opened
   if (!t) return json({ ok: false });
+  if (await closedHere(env, t)) return json({ ok: false, error: 'closed' });
   if (t.ref.startsWith('sub_')) { const g = await grantSub(env, await rzp(env, 'GET', '/subscriptions/' + t.ref)); return json(fresh ? await anotherPhone(env, g) : g); }
   if (t.until && t.until < secs()) return json({ ok: false, error: 'ended', plan: t.plan, until: t.until });
-  const g = { ok: true, plan: t.plan, until: t.until, payment_id: t.ref };
-  return json(fresh ? await anotherPhone(env, { ...g, token: String(b.token) }) : g);
+  try { if (isRefunded(await rzp(env, 'GET', '/payments/' + t.ref))) return json({ ok: false, error: 'refunded' }); } catch (e) { if (!(e instanceof RzpError)) throw e; }
+  const g = { ok: true, plan: t.plan, until: t.until, payment_id: t.ref, token: t.fromOld ? await issueToken(env, t.ref, t.plan, t.until) : String(b.token) };
+  return json(fresh ? await anotherPhone(env, g) : g);
+}
+
+/* A lost phone, or a link that went to the wrong person: this phone gets a new code, and every older one stops working. */
+async function payReset(request, env) {
+  const b = await readBody(request), t = await readToken(env, b.token);
+  if (!t) return json({ error: 'bad_request' }, 400);
+  if (await closedHere(env, t)) return json({ ok: false, error: 'closed' }, 409);
+  let until = t.until, more = {};
+  if (t.ref.startsWith('sub_')) { const g = await grantSub(env, await rzp(env, 'GET', '/subscriptions/' + t.ref)); if (!g.ok) return json(g, 410); until = g.until; more = { renews: g.renews, next: g.next }; }
+  const at = Math.max(secs(), t.at + 1);
+  await env.EVENTS.prepare('INSERT OR REPLACE INTO pay_meta (k, v) VALUES (?1, ?2)').bind('cut:' + t.ref, String(at)).run();
+  await env.EVENTS.prepare('INSERT OR REPLACE INTO pay_use (id, n) VALUES (?1, 1)').bind(t.ref).run();
+  return json({ ok: true, token: await issueToken(env, t.ref, t.plan, until, at), plan: t.plan, until, ...more });
 }
 
 /* Stop the renewal. Nothing already paid for is taken away. */
@@ -392,17 +453,38 @@ async function payCancel(request, env) {
   const b = await readBody(request);
   const t = await readToken(env, b.token);
   if (!t || !t.ref.startsWith('sub_')) return json({ error: 'bad_request' }, 400);
+  if (await closedHere(env, t)) return json({ ok: false, error: 'closed' }, 409);
   let s = await rzp(env, 'GET', '/subscriptions/' + t.ref);
   if (/^(authenticated|active|pending)$/.test(s.status)) {
     const free = s.status === 'authenticated';
-    s = await rzp(env, 'POST', '/subscriptions/' + t.ref + '/cancel', { cancel_at_cycle_end: !free });
+    s = await rzp(env, 'POST', '/subscriptions/' + t.ref + '/cancel', { cancel_at_cycle_end: !free }); // throws unless Razorpay takes it
+    if (free && s.status !== 'cancelled') return json({ ok: false, error: 'not_stopped', status: s.status }, 502);
     // until the paid time is over Razorpay still calls it active, so the stop is remembered here
     await payDb(env, 'SELECT 1 FROM pay_meta WHERE k = ?1', 'stop:' + t.ref);
     await env.EVENTS.prepare('INSERT OR REPLACE INTO pay_meta (k, v) VALUES (?1, ?2)').bind('stop:' + t.ref, String(secs())).run();
     await logServer(env, 'renewal_stopped', { sub: t.ref, plan: t.plan, during: free ? 'free days' : 'paid' });
-    if (free) s = { ...s, status: 'cancelled' };
   }
-  const g = await grantSub(env, s); return json({ ...g, ok: true, renews: false });
+  const g = await grantSub(env, s); return json({ ...g, ok: true, stopped: true, renews: false });
+}
+
+/* Once an hour: a refund and a subscription are two separate things at Razorpay, so a plan whose payment was given back in
+   full is cancelled here, at once, and closes. Works the same however often it runs. The ₹5 account check that Razorpay
+   returns by itself is not a refund of a plan. */
+async function tidyRefunds(env) {
+  const list = await rzp(env, 'GET', '/refunds?count=100&from=' + (secs() - 3 * 86400)), done = [];
+  for (const x of (list && list.items) || []) {
+    try {
+      const p = await rzp(env, 'GET', '/payments/' + x.payment_id); if (!p.invoice_id || !isRefunded(p)) continue;
+      const inv = await rzp(env, 'GET', '/invoices/' + p.invoice_id); if (!inv.subscription_id) continue;
+      const s = await rzp(env, 'GET', '/subscriptions/' + inv.subscription_id), plan = s.notes && s.notes.product === 'dietai' && s.notes.plan;
+      if (!plan || !Object.hasOwn(PLANS, plan) || p.amount !== PLANS[plan].paise) continue;
+      if (/^(authenticated|active|pending|halted)$/.test(s.status)) await rzp(env, 'POST', '/subscriptions/' + s.id + '/cancel', { cancel_at_cycle_end: false });
+      if (await payDb(env, 'SELECT v FROM pay_meta WHERE k = ?1', 'refunded:' + s.id)) continue;
+      await env.EVENTS.prepare('INSERT OR REPLACE INTO pay_meta (k, v) VALUES (?1, ?2)').bind('refunded:' + s.id, String(secs())).run();
+      await logServer(env, 'renewal_refunded', { sub: s.id, plan }); done.push(s.id);
+    } catch (e) { /* one that fails is tried again in an hour, for three days */ }
+  }
+  return done;
 }
 
 /* A gift starts when it is opened, not when it is bought. The same link opens again on the same person's new phone,
@@ -421,8 +503,8 @@ async function payGift(request, env) {
   return json({ ok: true, token: await issueToken(env, m[1], m[2], until), plan: m[2], until });
 }
 
-const PAY_ROUTES = { '/pay/order': payOrder, '/pay/verify': payVerify, '/pay/status': payStatus, '/pay/restore': payRestore, '/pay/check': payCheck, '/pay/cancel': payCancel, '/pay/gift': payGift };
-const PAY_LIMITS = { '/pay/order': 20, '/pay/verify': 30, '/pay/status': 120, '/pay/restore': 15, '/pay/check': 60, '/pay/cancel': 10, '/pay/gift': 15 };
+const PAY_ROUTES = { '/pay/order': payOrder, '/pay/verify': payVerify, '/pay/status': payStatus, '/pay/restore': payRestore, '/pay/check': payCheck, '/pay/cancel': payCancel, '/pay/reset': payReset, '/pay/gift': payGift };
+const PAY_LIMITS = { '/pay/order': 20, '/pay/verify': 30, '/pay/status': 120, '/pay/restore': 15, '/pay/check': 60, '/pay/cancel': 10, '/pay/reset': 10, '/pay/gift': 15 };
 
 // ---------------------------------------------------------------- /acct/*
 // Optional accounts without a password, name, email or phone number. A person's phone makes a passkey
@@ -568,7 +650,7 @@ export default {
     if (url.pathname === '/api/health') {
       let db = false;
       try { await env.EVENTS.prepare('SELECT 1').first(); db = true; } catch (e) {}
-      return json({ status: db ? 'ok' : 'DEGRADED', d1Configured: db, payments: { configured: paymentsReady(env), mode: keyMode(env), renewals: paymentsReady(env) && env.RENEWALS === 'on' }, accounts: db }, 200, cors);
+      return json({ status: db ? 'ok' : 'DEGRADED', d1Configured: db, payments: { configured: paymentsReady(env), open: plansOpen(env), mode: keyMode(env), renewals: paymentsReady(env) && env.RENEWALS === 'on', seller: sellerOf(env) }, accounts: db }, 200, cors);
     }
 
     if (url.pathname === '/e' && request.method === 'POST') {
@@ -624,4 +706,6 @@ export default {
 
     return json({ error: 'not found' }, 404);
   },
+  /* Cloudflare → Triggers → Cron, once an hour */
+  async scheduled(event, env, ctx) { if (paymentsReady(env)) ctx.waitUntil(tidyRefunds(env)); },
 };

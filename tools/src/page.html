@@ -7,7 +7,7 @@
 <script>/* the app on the home screen opens in the language chosen last */(function(l){try{var w=JSON.parse(localStorage.getItem('dietai_lang')),h=/^\/hi\//.test(l.pathname);if(/[?&]source=pwa\b/.test(l.search)&&(w==='hi'&&!h||w==='en'&&h))l.replace((h?'/':'/hi/')+l.search+l.hash)}catch(e){}})(location);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title data-hi="Diet AI: मुफ़्त भारतीय डाइट प्लान, आपके राज्य और घर के नियमों के हिसाब से">Diet AI: Free Indian Diet Plan by State, Veg, Jain or Non-Veg</title>
-<meta name="description" content="Free Indian diet plan from your own kitchen. Choose your state and food rules (Jain, no onion-garlic, halal, vegan) and see exact portions for every meal. No sign-up." data-hi="अपनी रसोई का मुफ़्त डाइट प्लान। अपना राज्य और घर के खाने के नियम चुनिए (जैन, बिना प्याज़-लहसुन, हलाल, वीगन) और हर खाने की सही मात्रा देखिए। साइन-अप नहीं।"/>
+<meta name="description" content="Free Indian diet plan from your own kitchen. Choose your state and food rules (Jain, no onion-garlic, halal, vegan) and see exact portions for every meal. No sign-up." data-hi="अपनी रसोई का मुफ़्त डाइट प्लान। अपना राज्य और घर के खाने के नियम चुनिए (जैन, बिना प्याज़-लहसुन, हलाल, वीगन) और हर खाने की नपी मात्रा देखिए। साइन-अप नहीं।"/>
 <meta name="theme-color" content="#BFE0EF" media="(prefers-color-scheme: light)"/>
 <meta name="theme-color" content="#22404D" media="(prefers-color-scheme: dark)"/>
 <link rel="canonical" href="https://dietai.in/"/>
@@ -74,14 +74,14 @@
   </div></section>
 
   <section class="sec" id="cook"><div class="wrap split">
-    <div><h2 data-hi="बनाने वाले तक सही मात्रा पहुँचे">Whoever cooks gets the exact amounts</h2>
+    <div><h2 data-hi="बनाने वाले तक मात्रा पहुँचे">Whoever cooks gets the amounts</h2>
     <p class="lead" data-hi="माँ, पति, पत्नी या जो भी खाना बनाए: एक बार छूकर WhatsApp पर, हिंदी या अंग्रेज़ी में। आपका वज़न और कैलोरी उसमें नहीं जाती।">Your mother, your husband, your wife or your cook: one tap sends it on WhatsApp, in Hindi or English. Your weight and calories stay out of it.</p></div>
     <div class="chat"><div class="msg demo" lang="hi"><!--DEMO--></div></div>
   </div></section>
 
   <section class="sec" id="oneheat"><div class="wrap">
     <h2 data-hi="एक ही खाना, सबकी अपनी थाली">One pot, everybody's own plate</h2>
-    <p class="lead" data-hi="घर में खाना एक बार बनता है। Diet AI बताता है कुल कितना पकाना है, और किसकी थाली में कितना जाएगा।">You cook once. Diet AI says how much to cook in all, and how much goes on whose plate.</p>
+    <p class="lead" data-hi="घर में खाना एक बार बनता है। Diet AI अनुमान देता है कि कुल कितना पकाना है और हर बड़े की थाली में कितना जाएगा।">You cook once. Diet AI estimates how much to cook in all, and how much goes on each adult's plate.</p>
     <div id="famDemo"></div>
   </div></section>
 
@@ -135,7 +135,7 @@
     </div></div>
     <div class="step" data-step="rule"><h2 id="lblRule" data-hi="घर में खाने का कोई नियम है?">Any food rules at home?</h2><p data-hi="यह चुनाव आपके फ़ोन में ही रहता है।">This choice stays on your phone.</p><div class="opts" id="ruleSeg" role="group" aria-labelledby="lblRule"></div>
       <div class="block" id="dayBlock"><b data-hi="किन दिनों नॉन-वेज या अंडा नहीं?">Days without non-veg or egg</b><p class="small" data-hi="जो दिन मानते हैं, उन्हें चुनिए। कोई नहीं तो आगे बढ़िए।">Tap the days you keep. None? Just continue.</p><div class="days" id="daySeg" role="group"></div></div>
-      <div class="block"><b id="lblNo" data-hi="कुछ ऐसा जो आप कभी नहीं खाते?">Anything you never eat?</b><p class="small" data-hi="उससे बना कोई व्यंजन नहीं आएगा। एलर्जी हो तो सामान भी जाँचिए।">No dish with it will come. For an allergy, check the ingredients too.</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div></div>
+      <div class="block"><b id="lblNo" data-hi="कुछ ऐसा जो आप कभी नहीं खाते?">Anything you never eat?</b><p class="small" data-hi="प्लानर उससे बने व्यंजन छोड़ देता है। रेसिपी अलग-अलग होती हैं: एलर्जी हो तो सामान, पैकेट और बर्तन ख़ुद जाँचिए।">The planner leaves out dishes made with it. Recipes differ: for an allergy, check the ingredients, the packet and the pan yourself.</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div></div>
       <div class="stepfoot"><button type="button" class="btn" id="ruleNext" data-hi="आगे">Continue</button></div></div>
     <div class="step" data-step="goal"><h2 id="lblGoal" data-hi="आप क्या चाहते हैं?">What do you want?</h2><p></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
       <button type="button" data-goal="lose"><span><b data-hi="वज़न घटाना">Lose fat</b><span class="d" data-hi="रोज़ की ज़रूरत से करीब 500 कैलोरी कम। वज़न पहले से ठीक हो तो कम कटौती">About 500 kcal a day below what you use. Less if your weight is already healthy</span></span></button>
@@ -160,9 +160,15 @@
       </div>
       <div class="stopbox" id="lowStop" role="status" tabindex="-1" hidden>
         <b data-hi="इसके लिए हम वज़न घटाने का प्लान नहीं बनाएँगे।">We won't make a fat-loss plan for this one.</b>
-        <p data-hi="आपका वज़न आपके कद के हिसाब से सामान्य सीमा से पहले ही कम है। वज़न बनाए रखना या बढ़ाना आपके लिए बेहतर रहेगा।">Your weight is already below the usual healthy range for your height. Staying steady, or building up, will do you more good.</p>
+        <p id="lowWhy"></p>
         <div class="row"><button type="button" class="btn sm" id="lowSteady" data-hi="वज़न बनाए रखें">Keep my weight steady</button><button type="button" class="btn sm" id="lowGain" data-hi="मेरा वज़न बढ़ाएँ">Build me up</button></div>
         <p class="small" data-hi="पक्का नहीं हैं, या खाने या वज़न को लेकर चिंता है? किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए। वे मदद कर सकते हैं।">Not sure, or is food or your weight worrying you? Please talk to a doctor or a registered dietitian. They can help.</p>
+      </div>
+      <div class="stopbox" id="shortStop" role="status" tabindex="-1" hidden>
+        <b data-hi="यह प्लान हम नहीं बनाएँगे।">We won't make this plan.</b>
+        <p id="shortWhy"></p>
+        <div class="row" id="shortFix"></div>
+        <p class="small" data-hi="इनके बिना ही खाना है? तब किसी डॉक्टर या रजिस्टर्ड डाइटीशियन के साथ प्लान बनाइए।">Do you need to stay without them? Then please plan it with a doctor or a registered dietitian.</p>
       </div>
       <div class="stepfoot"><button type="button" class="btn" id="makeBtn" data-hi="मेरी थाली दिखाएँ">Show my plate</button></div></div>
   </div>
@@ -219,14 +225,17 @@
           <div class="plans" id="planList" role="radiogroup" aria-label="Plans"></div>
           <button type="button" class="btn wide" id="payBtn"></button>
           <div id="payStatus" class="paystatus" role="status" aria-live="polite" hidden></div>
-          <p class="paynote" id="payNote"></p>
+          <dl class="terms" id="payNote"></dl>
           <ul class="ticks" id="plusTicks"></ul>
           <button type="button" class="link" id="onceBtn" hidden></button>
           <button type="button" class="link" id="giftBtn"></button>
           <details class="restore" id="restoreBox"><summary data-hi="पहले भुगतान किया है?">Already paid?</summary>
             <label for="restoreId" data-hi="Razorpay रसीद से Payment ID">Payment ID from your Razorpay receipt</label>
-            <div class="restore-row"><input id="restoreId" type="text" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="44"><button type="button" class="btn" id="restoreBtn" data-hi="वापस लाएँ">Restore</button></div>
-            <p class="small" style="margin-top:8px" data-hi="यह pay_ से शुरू होता है और Razorpay के ईमेल या SMS में है।">It starts with pay_ and is in the email or SMS Razorpay sent you.</p></details>
+            <input id="restoreId" type="text" placeholder="pay_XXXXXXXXXXXXXX" aria-describedby="restoreIdHow" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="44">
+            <p class="small" id="restoreIdHow" data-hi="यह pay_ से शुरू होता है और Razorpay के ईमेल या SMS में है।">It starts with pay_ and is in the email or SMS Razorpay sent you.</p>
+            <label for="restoreWho" data-hi="जिस फ़ोन नंबर या ईमेल से भुगतान किया">Phone number or email you paid with</label>
+            <div class="restore-row"><input id="restoreWho" type="text" aria-describedby="restoreWhoHow" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80"><button type="button" class="btn" id="restoreBtn" data-hi="वापस लाएँ">Restore</button></div>
+            <p class="small" id="restoreWhoHow" data-hi="यह सिर्फ़ Razorpay के रिकॉर्ड से मिलाया जाता है, रखा नहीं जाता।">It is only compared with Razorpay's record, and not kept.</p></details>
         </section>
       </div>
       <div id="premUnlocked" hidden>
@@ -272,7 +281,7 @@
       <div class="card" id="moreBox"><h3 data-hi="ज़्यादा प्रोटीन चाहिए?">Want more protein?</h3><p class="small" id="moreText"></p><button type="button" class="link" id="moreBtn"></button></div>
       <div class="card" id="keepBox"><h3 data-hi="हर फ़ोन पर रखें">Keep it on every phone</h3>
         <div id="acctBox" hidden><p class="small" id="acctText"></p><button type="button" class="btn wide" id="acctBtn" style="margin-top:12px"></button><button type="button" class="link" id="acctIn"></button><button type="button" class="link" id="acctOut" hidden></button></div>
-        <div id="linkBox"><p class="small" data-hi="एक निजी लिंक बनाइए और अपने दूसरे फ़ोन पर खोलिए। लिंक में आपका प्लान है, उम्र या वज़न नहीं।">Make a private link and open it on your other phone. It holds your plan, not your age or weight.</p><button type="button" class="link" id="moveBtn" data-hi="लिंक भेजें या कॉपी करें">Send or copy the link</button></div></div>
+        <div id="linkBox"><p class="small" data-hi="लिंक बनाइए और अपने दूसरे फ़ोन पर खोलिए। लिंक जिसके पास है वह आपका राज्य, खाने के नियम, लक्ष्य और कैलोरी देख सकता है, उम्र या वज़न नहीं। इसे सिर्फ़ अपने आप को भेजिए। किसी को Diet AI दिखाना हो तो 'आज' में थाली की तस्वीर भेजिए।">Make a link and open it on your other phone. Whoever has the link can see your state, food rules, goal and calories, but not your age or weight, so send it only to yourself. To show somebody Diet AI, share the picture of a plate from Today instead.</p><button type="button" class="link" id="moveBtn" data-hi="लिंक भेजें या कॉपी करें">Send or copy the link</button></div></div>
       <div class="card"><h3 data-hi="थाली कब देखेंगे?">When will you look at your plate?</h3><p class="small" data-hi="किसी रोज़ की आदत से जोड़ दीजिए। आपके कैलेंडर में रोज़ का रिमाइंडर लग जाएगा।">Tie it to something you already do. It adds a daily reminder to your calendar.</p>
         <div class="opts" id="nudge" style="margin-top:12px"><button type="button" data-h="8"><b data-hi="सुबह की चाय के साथ, 8 बजे">With my morning chai, at 8</b></button><button type="button" data-h="13"><b data-hi="दोपहर के खाने से पहले, 1 बजे">Before lunch, at 1</b></button><button type="button" data-h="21"><b data-hi="रात के खाने के बाद, 9 बजे">After dinner, at 9</b></button></div>
         <button type="button" class="btn quiet wide" id="installBtn" hidden style="margin-top:10px" data-hi="होम स्क्रीन पर लगाएँ">Put Diet AI on my home screen</button></div>

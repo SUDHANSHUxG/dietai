@@ -313,7 +313,10 @@ details.more[open]>summary::after{content:"\2212"}
 .plans strong small{display:block;font-size:14px;font-weight:550;opacity:.75}
 .offer .btn{background:#F5B301;color:#1D2023;min-height:58px;font-size:19.5px;border-radius:29px}
 .offer .btn:active{background:#DDA100}
-.paynote{color:#C9CFDD;font-size:15.5px;line-height:1.38;margin-top:12px}
+.terms{color:#C9CFDD;font-size:15.5px;line-height:1.38;margin-top:14px}
+.terms div{display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.13)}
+.terms div:first-child{border-top:0}
+.terms dt{color:#F6F3EC;font-weight:600}
 .offer .link,.offer summary,.plus .link{color:#F6F3EC}
 .offer .link{display:block;min-height:42px;padding:5px 2px}
 .acts2{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:6px}
@@ -327,6 +330,8 @@ details.more[open]>summary::after{content:"\2212"}
 .restore[open] summary{margin-bottom:6px}
 .restore-row{display:flex;gap:8px}
 .restore-row input{min-width:0}
+.restore label{display:block;margin:16px 0 6px;font-size:15.5px}
+.restore p.small{margin-top:7px}
 .offer .restore .btn{min-height:54px;font-size:17px}
 .offer input{color:#1D2023;background:#F6F3EC!important}
 .offer .small{color:#C9CFDD}

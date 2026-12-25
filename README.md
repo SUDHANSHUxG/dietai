@@ -35,8 +35,10 @@ To make a new food picture: `pip install bpy`, describe the food in `tools/rende
 
 ## Rules that must not be loosened
 
-- No plan under 1,200 kcal for women or 1,500 for men, none for under 18s, no fat-loss plan below BMI 18.5.
+- No plan under 1,200 kcal for women or 1,500 for men, none for under 18s, no calories cut below BMI 20.
+- No plan with a day under 0.83 g of protein per kg (fasting days say it instead). The planner refuses and names the food to let back in.
 - Age, height, weight, state and food rule never leave the phone in a form we can read. `check.js` tests it.
 - No countdowns, no hidden renewals: the offer says what is charged, when, and how to stop. `check.js` reads it.
-- No calories for anybody but the person whose phone it is; children get a plate, never a number.
+- No calories for anybody but the person whose phone it is. No plate is sized for a child or a teenager.
+- Nothing about money that Razorpay has not confirmed: not "no money was taken", not "stopped", not "it comes back".
 - No reward for eating less: plates, kitchens and the week fill up by eating what was planned.

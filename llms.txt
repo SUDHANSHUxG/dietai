@@ -5,10 +5,10 @@
 ## Who it is for
 
 - Adults in India, or anyone who eats Indian food, who want a home-style meal plan for losing fat, staying the same weight or building muscle.
-- Homes with food rules: Jain (no onion, garlic, potato or other roots), no onion or garlic, halal, Sikh homes that avoid halal meat, vegan, days without non-veg such as Tuesday, and vrat (fasting) days. Foods somebody never eats, such as brinjal, mushroom, soya, milk or wheat, can be left out for good. It is not an allergy tool.
-- Families: a child's, small, usual or big plate for each person, all from one pot.
+- Homes with food rules: Jain (no onion, garlic, potato or other roots), no onion or garlic, halal, Sikh homes that avoid halal meat, vegan, days without non-veg such as Tuesday, and vrat (fasting) days. Foods somebody never eats, such as brinjal, mushroom, soya, milk or wheat, can be marked as never on the plate, and dishes made with them are left out. It is not an allergy tool.
+- Families of up to six adults: a small, usual or big plate for each person, all from one pot. Plates for children and teenagers are not sized, because their needs are different.
 - Homes where one person plans and another cooks: the day goes to the kitchen on WhatsApp in Hindi or English, without anybody's weight or calories.
-- It is not meant for anyone under 18, or for anyone who is pregnant or managing a health condition without their doctor's or dietitian's advice. It does not make a fat-loss plan for someone who is already underweight, and it does not plan under 1,200 kcal for women or 1,500 kcal for men.
+- It is not meant for anyone under 18, or for anyone who is pregnant or managing a health condition without their doctor's or dietitian's advice. It does not cut calories for somebody with a BMI under 20, does not plan under 1,200 kcal for women or 1,500 kcal for men, and does not make a plan that would hold less than 0.83 g of protein per kg of body weight.
 
 ## What is free
 
@@ -19,16 +19,16 @@
 ## What is paid
 
 - Plus is optional. It opens every day at once (these seven and the next seven), swaps on any day, one grocery list and a page to print.
-- Plus for one person: ₹799 for a year, ₹149 for a month, or ₹2,499 once and kept for good.
-- Plus for a family of up to six people: ₹1,299 for a year, ₹249 for a month, or ₹3,999 once. One pot is cooked; the app shows everybody's own plate, how much to cook in all, and one grocery list.
+- Plus for one person: ₹799 for a year, ₹149 for a month, or ₹2,499 once, for as long as Diet AI runs.
+- Plus for a family of up to six adults: ₹1,299 for a year, ₹249 for a month, or ₹3,999 once. One pot is cooked; the app estimates each person's plate, how much to cook in all, and one grocery list.
 - A year of Plus can be given to somebody as a gift link.
 - Payment is through Razorpay (UPI, card, netbanking). Whether a plan renews is shown before paying, a renewal can be stopped in two taps, and a full refund is possible within 7 days.
 
 ## How it works out a plan
 
-- Calories: Mifflin-St Jeor equation times activity, minus about 500 kcal to lose fat (about 250 for somebody whose BMI is already under 23, and no fat-loss plan under 18.5) or plus about 300 to build muscle.
+- Calories: Mifflin-St Jeor equation times activity, minus about 500 kcal to lose fat (about 250 for somebody whose BMI is already under 23, and no cut under 20) or plus about 300 to build muscle.
 - Portions: roti and rice are cut or added first; dal, paneer, egg and fish stay close to a full serving. Amounts are rounded to half a roti and a quarter katori, and the day total is added up from those rounded amounts.
-- Protein: aims for about 1.2 g per kg a day when losing fat, 1 g when steady and 1.6 g when building muscle, and builds a day again if it would fall under 0.83 g per kg.
+- Protein: aims for about 1.2 g per kg a day when losing fat, 1 g when steady and 1.6 g when building muscle, and changes the dishes or adds a little food until every day holds at least 0.83 g per kg. Fasting (vrat) days can hold less, and say so.
 
 ## Things to know
 

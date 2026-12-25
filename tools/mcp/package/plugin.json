@@ -11,7 +11,7 @@
       "interface": {
         "displayName": "Diet AI",
         "shortDescription": "Indian home food, planned with exact portions",
-        "longDescription": "Diet AI plans a day of Indian home food for the calories you want to eat. It works from a fixed table of about 350 home dishes of 31 states and territories, so the amounts add up and a food rule is never forgotten: Jain, no onion or garlic, halal, no halal meat, vegan, or vrat fasting food. Each meal is drawn on a steel plate with the amounts in rotis, katoris and grams, and there is a message for whoever cooks, in English or Hindi. General information for healthy adults, not medical advice.",
+        "longDescription": "Diet AI plans a day of Indian home food for the calories you want to eat. It works from a fixed table of about 350 home dishes of 31 states and territories, so the amounts add up and the home's food rule is applied to every dish: Jain, no onion or garlic, halal, no halal meat, vegan, or vrat fasting food. Each meal is drawn on a steel plate with the amounts in rotis, katoris and grams, and there is a message for whoever cooks, in English or Hindi. General information for healthy adults, not medical advice.",
         "developerName": "Diet AI",
         "category": "Health & Fitness",
         "capabilities": ["Read"],

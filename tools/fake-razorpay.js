@@ -30,6 +30,7 @@ function createFakeRazorpay({ keyId, keySecret }) {
   const subs = new Map();
   const invoices = new Map();
   const calls = [];
+  const refunds = [];
   let down = false; const keys = [keyId];
 
   const sign = (orderId, paymentId) => crypto.createHmac('sha256', keySecret).update(orderId + '|' + paymentId).digest('hex');
@@ -74,6 +75,9 @@ function createFakeRazorpay({ keyId, keySecret }) {
       else { s.status = 'cancelled'; s.ended_at = now(); }
       return [200, s];
     }
+    if (method === 'GET' && (m = path.match(/^\/invoices\?subscription_id=(sub_[A-Za-z0-9]+)$/))) { const items = [...invoices.values()].filter((x) => x.subscription_id === m[1]); return [200, { entity: 'collection', count: items.length, items }]; }
+    /* https://razorpay.com/docs/api/refunds/fetch-all/ */
+    if (method === 'GET' && (m = path.match(/^\/refunds\?count=(\d+)&from=(\d+)$/))) { const items = refunds.filter((x) => x.created_at >= Number(m[2])).slice(0, Number(m[1])); return [200, { entity: 'collection', count: items.length, items }]; }
     if (method === 'GET' && (m = path.match(/^\/invoices\/([^/]+)$/))) return invoices.has(m[1]) ? [200, invoices.get(m[1])] : [400, err('The id provided does not exist')];
     if (method === 'GET' && (m = path.match(/^\/orders\/([^/]+)\/payments$/))) {
       if (!orders.has(m[1])) return [400, err('The id provided does not exist')];
@@ -98,6 +102,7 @@ function createFakeRazorpay({ keyId, keySecret }) {
   function addPayment(fields) {
     const p = Object.assign({ id: rid('pay'), entity: 'payment', amount: 9900, currency: 'INR', status: 'captured', order_id: null,
       method: 'upi', amount_refunded: 0, refund_status: null, captured: true, notes: {}, error_reason: null, error_description: null,
+      email: 'buyer@example.com', contact: '+919876543210',
       created_at: now() }, fields);
     payments.set(p.id, p);
     return p;
@@ -108,7 +113,7 @@ function createFakeRazorpay({ keyId, keySecret }) {
     const s = subs.get(subId), P = plans.get(s.plan_id), t = at || now(), len = (P.period === 'yearly' ? 365 : 30) * 86400;
     s.status = 'active'; s.current_start = t; s.current_end = t + len; s.charge_at = t + len; s.paid_count++;
     const inv = { id: rid('inv'), entity: 'invoice', subscription_id: s.id }; invoices.set(inv.id, inv);
-    return addPayment({ amount: P.item.amount, order_id: rid('order'), invoice_id: inv.id, description: 'Recurring Payment', created_at: t });
+    const p = addPayment({ amount: P.item.amount, order_id: rid('order'), invoice_id: inv.id, description: 'Recurring Payment', created_at: t }); inv.payment_id = p.id; return p;
   }
   /* The customer agrees to a subscription. With free days only a token of 5 rupees is taken, and returned. */
   function paySub(id, scenario) {
@@ -117,7 +122,7 @@ function createFakeRazorpay({ keyId, keySecret }) {
     let p;
     if (s.start_at && s.start_at > now()) {
       s.status = 'authenticated'; const inv = { id: rid('inv'), entity: 'invoice', subscription_id: s.id }; invoices.set(inv.id, inv);
-      p = addPayment({ amount: 500, order_id: rid('order'), invoice_id: inv.id, amount_refunded: 500, refund_status: 'full', status: 'refunded' });
+      p = addPayment({ amount: 500, order_id: rid('order'), invoice_id: inv.id, amount_refunded: 500, refund_status: 'full', status: 'refunded' }); inv.payment_id = p.id; refunds.push({ id: rid('rfnd'), entity: 'refund', payment_id: p.id, amount: 500, created_at: now() });
     } else p = charge(id);
     return { payment_id: p.id, signature: crypto.createHmac('sha256', keySecret).update(p.id + '|' + s.id).digest('hex') };
   }
@@ -140,6 +145,9 @@ function createFakeRazorpay({ keyId, keySecret }) {
     return { payment_id: p.id, signature: sign(orderId, p.id) };
   }
 
+  /* the seller gives a payment back in the Razorpay dashboard: nothing else changes there */
+  function refund(paymentId) { const p = payments.get(paymentId); p.amount_refunded = p.amount; p.refund_status = 'full'; p.status = 'refunded'; refunds.push({ id: rid('rfnd'), entity: 'refund', payment_id: p.id, amount: p.amount, created_at: now() }); return p; }
+
   /* Node side: route the Worker's fetch() calls to api.razorpay.com into this fake. */
   function install() {
     const real = globalThis.fetch;
@@ -154,7 +162,7 @@ function createFakeRazorpay({ keyId, keySecret }) {
     return () => { globalThis.fetch = real; };
   }
 
-  return { orders, payments, plans, subs, invoices, calls, sign, api, pay, charge, addPayment, install, alsoKey: (k) => keys.push(k), setDown: (v) => { down = v; } };
+  return { orders, payments, plans, subs, invoices, refunds, calls, sign, api, pay, charge, refund, addPayment, install, alsoKey: (k) => keys.push(k), setDown: (v) => { down = v; } };
 }
 
 /* Browser side. Records how checkout was opened (window.__rzpOpened) so the checks can

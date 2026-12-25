@@ -6,14 +6,14 @@ var IC={share:'M12 15V3.500M7.500 8L12 3.500 16.500 8M5 13v5.500A2 2 0 0 0 7 20.
 function icon(n,s){return '<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="'+(n==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';}
 
 /* ---------- the family ----------
-   One pot, everybody's own plate. Four plate sizes, from the calories ICMR-NIN gives for Indians (2020): a small
-   plate is a woman who mostly sits (1,660), the usual one a man who mostly sits or a woman on her feet (2,110 and
-   2,130), a big one a man on his feet (2,710). A child's is for about 5 to 9 years (1,360 to 1,700). No calories
-   are shown for anybody but the person whose phone it is. */
-var fam=load('dietai_fam',null),SIZES=[1500,1660,2110,2710];
+   One pot, everybody's own plate, for adults only: children and teenagers have different needs, so no plate is sized for
+   them. Three sizes, from the calories ICMR-NIN gives for Indian adults (2020): a small plate is a woman who mostly sits
+   (1,660), the usual one a man who mostly sits or a woman on her feet (2,110 and 2,130), a big one a man on his feet
+   (2,710). Nobody's goal or calorie cut touches another person's plate, and no calories are shown for them. */
+var fam=load('dietai_fam',null),SIZES=[0,1660,2110,2710];
 if(!fam||!Array.isArray(fam.p))fam={on:0,at:0,p:[]};
-fam.p=fam.p.filter(function(w){return w&&w.z>=0&&w.z<4;}).slice(0,5);
-function sizeName(z){return pickL([['Child','बच्चा'],['Small','छोटी'],['Usual','आम'],['Big','बड़ी']][z]);}
+fam.p=fam.p.filter(function(w){return w&&w.z>=1&&w.z<4;}).slice(0,5);
+function sizeName(z){return pickL([0,['Small','छोटी'],['Usual','आम'],['Big','बड़ी']][z]);}
 function whoName(w){return w.n||L('Family','घर');}
 function planFor(w){var q={},k;for(k in lastPlan)q[k]=lastPlan[k];q.lean=lastPlan.target<1700?1:0;q.target=SIZES[w.z];q.protein=q.pmin=q.more=0;q.only=w.v&&lastPlan.diet!=='veg'?'v':'';return q;}
 var dayCache={},dayKey='';
@@ -114,7 +114,8 @@ function renderMeal(){
   renderNow(d);renderFamToday();
 }
 function renderNow(d){
-  var kat=all(d.meals[selSlot]).some(function(x){return x.c.P.u==='katori';})?L('1 katori is a small steel bowl, about 150 ml.','1 कटोरी यानी करीब 150 मिली।'):'',low=d.low&&!d.vrat?((lastPlan.no||[]).indexOf('milk')>=0||lastPlan.rule==='vegan'?L('Protein is a little low today. A handful of roasted chana makes it up.','आज प्रोटीन थोड़ा कम है। मुट्ठी भर भुने चने से पूरा हो जाएगा।'):L('Protein is a little low today. A glass of milk or a handful of roasted chana makes it up.','आज प्रोटीन थोड़ा कम है। एक गिलास दूध या मुट्ठी भर भुने चने से पूरा हो जाएगा।')):'';
+  var kat=all(d.meals[selSlot]).some(function(x){return x.c.P.u==='katori';})?L('1 katori is a small steel bowl, about 150 ml.','1 कटोरी यानी करीब 150 मिली।'):'',low=d.low?(d.vrat?L('A fasting day with these foods left out holds less protein than your other days.','इन चीज़ों के बिना व्रत के दिन में बाकी दिनों से कम प्रोटीन है।'):L('The protein estimate for today is below the daily minimum. Swap a dish for another one, or ask a dietitian.','आज के प्रोटीन का अनुमान रोज़ की न्यूनतम मात्रा से कम है। कोई व्यंजन बदलिए, या डाइटीशियन से पूछिए।'))
+    :d.raised>=40?L('Today is about '+Math.round(d.raised/10)*10+' kcal above your number, so that it holds enough protein.','आज करीब '+Math.round(d.raised/10)*10+' कैलोरी ज़्यादा है, ताकि प्रोटीन पूरा रहे।'):'';
   var m=d.meals[selSlot],st=stateFor(m,TODAY,selSlot),done=!!ate(TODAY,selSlot),jainNight=selSlot===3&&lastPlan.rule==='jain';
   $('now').className='now'+(done?' done':'');
   $('now').innerHTML='<h2>'+esc(titleOf(m))+'</h2>'+
@@ -202,25 +203,25 @@ function renderFamToday(){
     return;
   }
   /* the example: the first meal, from the one on the screen, where the three plates really differ */
-  var have=fam.p.length,days=[0,2,3].map(function(z){return dayFor(TODAY,{z:z}).meals;}),two=function(x){return F.sayAll(all(x).slice(0,2),LANG,1).replace(/ \([^)]*\)/g,'');},
+  var have=fam.p.length,days=[1,2,3].map(function(z){return dayFor(TODAY,{z:z}).meals;}),two=function(x){return F.sayAll(all(x).slice(0,2),LANG,1).replace(/ \([^)]*\)/g,'');},
     at=[selSlot,3,1,0,2].filter(function(s){var t=days.map(function(d){return two(d[s]);});return t[0]!==t[1]&&t[1]!==t[2];})[0];if(at===undefined)at=selSlot;
-  box.innerHTML='<h3>'+L('One pot, everybody\'s own plate','एक ही खाना, सबकी अपनी थाली')+'</h3><p class="small">'+esc(have?L('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.',fam.p.map(whoName).join(', ')+' की थालियाँ परिवार वाले Plus में हैं।'):L('Who else eats at home? Add them and see how much goes on each plate, and how much to cook in all. ','घर में और कौन खाता है? उन्हें जोड़िए और देखिए किसकी थाली में कितना जाएगा और कुल कितना पकाना है। ')+(plansOpen()?L('Today is free.','आज मुफ़्त है।'):L('Free for now.','अभी मुफ़्त है।')))+'</p>'+
-    '<div class="trio">'+days.map(function(d,z){var x=d[at];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc([L('Child','बच्चा'),L('Usual','आम थाली'),L('Big plate','बड़ी थाली')][z])+'</b><span>'+esc(two(x))+'</span></div>';}).join('')+'</div>'+
+  box.innerHTML='<h3>'+L('One pot, everybody\'s own plate','एक ही खाना, सबकी अपनी थाली')+'</h3><p class="small">'+esc(have?L('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.',fam.p.map(whoName).join(', ')+' की थालियाँ परिवार वाले Plus में हैं।'):L('Which other adults eat at home? Add them and see about how much goes on each plate, and how much to cook in all. ','घर में और कौन-कौन बड़े खाते हैं? उन्हें जोड़िए और देखिए हर थाली में करीब कितना जाएगा और कुल कितना पकाना है। ')+(plansOpen()?L('Today is free.','आज मुफ़्त है।'):L('Free for now.','अभी मुफ़्त है।')))+'</p>'+
+    '<div class="trio">'+days.map(function(d,z){var x=d[at];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc([L('Small plate','छोटी थाली'),L('Usual','आम थाली'),L('Big plate','बड़ी थाली')][z])+'</b><span>'+esc(two(x))+'</span></div>';}).join('')+'</div>'+
     '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?L('See the family plan','परिवार का प्लान देखें'):L('Add my family','घर के लोग जोड़ें'))+'</button>';
 }
 $('famToday').addEventListener('click',function(e){var b=e.target.closest('[data-fam]');if(b)famGo(b.dataset.fam);});
 function famGo(a){if(a==='buy'){setWho('home');logEv('week_cta_click',{premium:isPremium(),via:'family'});tabTo('week');showOffer();return;}tabTo('me');if(!fam.p.length)famAdd();var b=$('famBox');b.scrollIntoView({block:'center'});var i=b.querySelector('input');if(i)i.focus({preventScroll:true});}
 /* the list of people, in You */
-var FAM_SAY=[['Mummy','मम्मी'],['Papa','पापा'],['Dadi','दादी'],['Aarav','आरव'],['Riya','रिया']];
+var FAM_SAY=[['Mummy','मम्मी'],['Papa','पापा'],['Dadi','दादी'],['Nana','नाना'],['Bhabhi','भाभी']];
 function renderFamBox(){
   var veg=lastPlan&&lastPlan.diet!=='veg';
-  $('famBox').innerHTML='<h3>'+L('Who eats at home','घर में कौन-कौन खाता है')+'</h3><p class="small">'+L('Names and plate sizes stay on this phone. Up to six people, you included.','नाम और थाली का आकार इसी फ़ोन में रहता है। आपको मिलाकर छह लोग तक।')+'</p><div class="ppl">'+fam.p.map(function(w,i){
-    return '<div data-i="'+i+'"><input type="text" maxlength="24" value="'+esc(w.n||'')+'" placeholder="'+esc(pickL(FAM_SAY[i%5]))+'" aria-label="'+L('Name','नाम')+'" autocomplete="off"><button type="button" class="x" data-x="1" aria-label="'+esc(L('Remove ','हटाएँ ')+whoName(w))+'">×</button><div class="seg" role="group" aria-label="'+L('Plate','थाली')+'">'+[0,1,2,3].map(function(z){return '<button type="button" data-z="'+z+'" class="'+(w.z===z?'on':'')+'" aria-pressed="'+(w.z===z)+'">'+esc(sizeName(z))+'</button>';}).join('')+'</div>'+
+  $('famBox').innerHTML='<h3>'+L('Who eats at home','घर में कौन-कौन खाता है')+'</h3><p class="small">'+L('Up to six adults, you included. A nickname is enough: it stays on this phone'+(ACCT?', in your locked account':'')+' and in the messages you send.','आपको मिलाकर छह बड़े लोग तक। पुकारने का नाम काफ़ी है: वह इसी फ़ोन में'+(ACCT?', आपके ताला लगे अकाउंट में':'')+' और आपके भेजे संदेशों में रहता है।')+'</p><div class="ppl">'+fam.p.map(function(w,i){
+    return '<div data-i="'+i+'"><input type="text" maxlength="24" value="'+esc(w.n||'')+'" placeholder="'+esc(pickL(FAM_SAY[i%5]))+'" aria-label="'+L('Name','नाम')+'" autocomplete="off"><button type="button" class="x" data-x="1" aria-label="'+esc(L('Remove ','हटाएँ ')+whoName(w))+'">×</button><div class="seg" role="group" aria-label="'+L('Plate','थाली')+'">'+[1,2,3].map(function(z){return '<button type="button" data-z="'+z+'" class="'+(w.z===z?'on':'')+'" aria-pressed="'+(w.z===z)+'">'+esc(sizeName(z))+'</button>';}).join('')+'</div>'+
       (veg?'<label class="tick"><input type="checkbox" data-v="1"'+(w.v?' checked':'')+'><span>'+L('Eats veg only','सिर्फ़ शाकाहारी')+'</span></label>':'')+'</div>';}).join('')+'</div>'+
     (fam.p.length<5?'<button type="button" class="btn quiet wide" data-add="1">'+(fam.p.length?L('Add another person','एक और व्यक्ति जोड़ें'):L('Add a person','व्यक्ति जोड़ें'))+'</button>':'')+
-    (fam.p.length?'<p class="small" style="margin-top:12px">'+L('Child is for about 5 to 9 years, and it is where to start, not a limit: let a child eat to hunger. Big is for teenagers and people on their feet all day. Plate sizes follow the ICMR-NIN table for Indians.','बच्चा यानी करीब 5 से 9 साल। यह शुरुआत की मात्रा है, हद नहीं: बच्चे को भूख भर खाने दीजिए। बड़ी थाली किशोरों और दिनभर मेहनत करने वालों के लिए। आकार ICMR-NIN की तालिका के हिसाब से हैं।')+'</p>'+(famOn()?'':'<button type="button" class="link" data-fam="buy">'+L('See the family plan','परिवार का प्लान देखें')+'</button>'):'');
+    (fam.p.length?'<p class="small" style="margin-top:12px">'+L('These are cooking estimates for healthy adults, not a diet for anybody. Children and teenagers have different needs, so their plates are not sized here: cook a little extra for them, and ask a doctor or dietitian if you need amounts.','यह स्वस्थ बड़ों के लिए पकाने का अनुमान है, किसी की डाइट नहीं। बच्चों और किशोरों की ज़रूरत अलग होती है, इसलिए उनकी थाली यहाँ नहीं नापी जाती: उनके लिए थोड़ा ज़्यादा पकाइए, और मात्रा चाहिए तो डॉक्टर या डाइटीशियन से पूछिए।')+'</p>'+(famOn()?'':'<button type="button" class="link" data-fam="buy">'+L('See the family plan','परिवार का प्लान देखें')+'</button>'):'');
 }
-function famAdd(){if(fam.p.length>=5)return;fam.p.push({n:'',z:[2,3,1,0,0][fam.p.length],v:0});if(!fam.on)fam.on=TODAY;famSave();logEv('share_plan',{as:'family',n:fam.p.length+1});}
+function famAdd(){if(fam.p.length>=5)return;fam.p.push({n:'',z:[2,3,1,2,2][fam.p.length],v:0});if(!fam.on)fam.on=TODAY;famSave();logEv('share_plan',{as:'family',n:fam.p.length+1});}
 function famSave(typing){fam.at=Date.now();save('dietai_fam',fam);if(!typing)renderFamBox();if(lastPlan){renderFamToday();renderMsg();renderPremium();}accountTouch();}
 $('famBox').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var r=b.closest('[data-i]'),i=r?+r.dataset.i:-1;
@@ -296,7 +297,7 @@ function renderPremium(){
 /* one day of the coming week: what is on the plates is open to see, how much is not, except today */
 function renderPeek(){
   var d=dayOf(peekDay),open=peekDay===TODAY;
-  $('previewOut').innerHTML='<div class="daycard'+(open?'':' locked')+'"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3>'+minis(d)+(open?dayLines(d,null):'<ul class="menu">'+d.meals.map(function(m,s){return '<li><span>'+esc(pickL(SHORT[s]))+'</span><b>'+esc(titleOf(m))+'</b></li>';}).join('')+'</ul><p class="hid">'+icon('lock',20)+'<span>'+L('Your exact amounts, swaps and the grocery list open with Plus.','आपकी सही मात्रा, बदलाव और किराने की लिस्ट Plus में खुलती है।')+'</span></p>')+'</div>';
+  $('previewOut').innerHTML='<div class="daycard'+(open?'':' locked')+'"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3>'+minis(d)+(open?dayLines(d,null):'<ul class="menu">'+d.meals.map(function(m,s){return '<li><span>'+esc(pickL(SHORT[s]))+'</span><b>'+esc(titleOf(m))+'</b></li>';}).join('')+'</ul><p class="hid">'+icon('lock',20)+'<span>'+L('Your exact amounts, swaps and the grocery list open with Plus.','आपकी नपी मात्रा, बदलाव और किराने की लिस्ट Plus में खुलती है।')+'</span></p>')+'</div>';
 }
 $('strip').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;peekDay=+b.dataset.d;buzz(5);[].forEach.call($('strip').children,function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});renderPeek();});
 function showOffer(){var o=$('offer');if(o.offsetParent)setTimeout(function(){o.scrollIntoView({block:'start',behavior:'smooth'});},60);}
@@ -479,11 +480,13 @@ function renderMe(){
   $('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.light&&!p.floored?'<p class="small" style="grid-column:1/-1">'+L('Your weight is already in the healthy range for your height, so this is a small cut.','आपका वज़न कद के हिसाब से पहले से ठीक है, इसलिए कटौती छोटी है।')+'</p>':'')+(p.floored?'<p class="small" style="grid-column:1/-1">'+L('This is the lowest this planner goes. For less, talk to a doctor or dietitian.','यह प्लानर इससे नीचे नहीं जाता। कम चाहिए तो डॉक्टर या डाइटीशियन से बात कीजिए।')+'</p>':'');
   $('moreBox').hidden=p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?L('Back to the usual amount','पहले जितना ही रखें'):L('Give me more protein','ज़्यादा प्रोटीन दें');
   $('moreText').textContent=p.more?L('More protein is on: '+boostNames()+', on most days.','ज़्यादा प्रोटीन चालू है: ज़्यादातर दिन '+boostNames()+'।'):L('For when you train, or stay hungry. Adds '+boostNames()+' on most days, inside the same calories.','कसरत करते हों या भूख बनी रहती हो तो। उतनी ही कैलोरी में ज़्यादातर दिन '+boostNames()+' जुड़ जाता है।');
-  $('noBox').innerHTML='<h3>'+L('Never on my plate','मेरी थाली में कभी नहीं')+'</h3><p class="small">'+L('No dish with these comes to you, today or later. This is for what you choose not to eat. For an allergy, always check the ingredients and the packet too.','इनसे बना कोई व्यंजन आपको नहीं मिलेगा, न आज, न आगे। यह आपकी पसंद के लिए है। एलर्जी हो तो सामान और पैकेट भी हमेशा जाँचिए।')+'</p><div class="chips" role="group" aria-label="'+L('Never on my plate','मेरी थाली में कभी नहीं')+'">'+noChips(p.diet,p.no||[],p.rule)+'</div>';
+  $('noBox').innerHTML='<h3>'+L('Never on my plate','मेरी थाली में कभी नहीं')+'</h3><p class="small">'+L('The planner leaves out dishes made with these, today and later. This is for what you choose not to eat. Recipes differ: for an allergy, check the ingredients, the packet and the pan yourself.','प्लानर इनसे बने व्यंजन छोड़ देता है, आज भी और आगे भी। यह आपकी पसंद के लिए है। रेसिपी अलग-अलग होती हैं: एलर्जी हो तो सामान, पैकेट और बर्तन ख़ुद जाँचिए।')+'</p><div class="chips" role="group" aria-label="'+L('Never on my plate','मेरी थाली में कभी नहीं')+'">'+noChips(p.diet,p.no||[],p.rule)+'</div>';
   renderPlusCard();renderFamBox();renderWeight();
 }
 $('noBox').addEventListener('click',function(e){
-  var b=e.target.closest('[data-no]');if(!b)return;var k=b.dataset.no;lastPlan.no=flipNo((lastPlan.no||[]).slice(),k);form.no=lastPlan.no.slice();lastPlan.at=Date.now();save('dietai_plan',lastPlan);buzz(8);renderAll();accountTouch();
+  var b=e.target.closest('[data-no]');if(!b)return;var k=b.dataset.no,q={},z;for(z in lastPlan)q[z]=lastPlan[z];q.no=flipNo((lastPlan.no||[]).slice(),k);
+  if(q.no.indexOf(k)>=0&&shortDays(q)){buzz(4);toast(L('Without this too, your days would hold too little protein. Let another food back in first, or ask a dietitian.','इसके बिना दिन में प्रोटीन बहुत कम रह जाएगा। पहले कोई और चीज़ वापस रखिए, या डाइटीशियन से पूछिए।'));return;}
+  lastPlan.no=flipNo((lastPlan.no||[]).slice(),k);form.no=lastPlan.no.slice();lastPlan.at=Date.now();save('dietai_plan',lastPlan);buzz(8);renderAll();accountTouch();
   var n=$('noBox').querySelector('[data-no="'+k+'"]');if(n)n.focus({preventScroll:true});
 });
 $('moreBtn').onclick=function(){
@@ -498,8 +501,8 @@ $('wipeBtn').onclick=function(){
 /* a link that carries the plan to another phone; it sits after the #, which browsers never send to a server */
 function packPlan(){var p=lastPlan;return {h:p.home,d:p.diet,r:p.rule,v:p.vd,g:p.goal,t:p.target,p:p.pusual||p.protein,o:p.more?1:0,w:p.water,m:p.pmin,x:p.pmore,n:p.no||[],k:Object.keys(kit).map(function(s){return [s,kit[s].d,kit[s].i,kit[s].c];})};}
 function unpackPlan(o){
-  if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1000&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
-  lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),no:(Array.isArray(o.n)?o.n:[]).filter(function(x){return Object.prototype.hasOwnProperty.call(F.NEVER,x);}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||0,pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
+  if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1200&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
+  lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),no:(Array.isArray(o.n)?o.n:[]).filter(function(x){return Object.prototype.hasOwnProperty.call(F.NEVER,x);}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||Math.round(o.t*.13/4),pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
   (o.k||[]).forEach(function(k){if(F.STATES[k[0]]&&!kit[k[0]])kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowpk]$/.test(k[3])?k[3]:'y'};});
   if(lastPlan.more)lastPlan.protein=lastPlan.pmore;
   save('dietai_plan',lastPlan);save('dietai_kitchens',kit);form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=lastPlan.vd.slice();form.no=lastPlan.no.slice();form.goal=lastPlan.goal;return true;
@@ -517,6 +520,7 @@ $('moveBtn').onclick=function(){handOver(L('My Diet AI plan. Open this on my oth
   var m=/^#plan=([A-Za-z0-9_-]{20,6000})$/.exec(location.hash);if(!m)return;
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   var o=null;try{o=JSON.parse(unb64(m[1]));}catch(e){}
-  if(lastPlan&&!confirm(L('Replace the plan on this phone with the one in the link?','इस फ़ोन के प्लान की जगह लिंक वाला प्लान रखें?')))return;
+  /* a plan fits one adult's body: whoever opens the link says that it is theirs */
+  if(!confirm(L('This link holds a plan worked out for one adult. Open it only if it is your own plan.','इस लिंक में एक बड़े व्यक्ति के हिसाब से बना प्लान है। इसे तभी खोलिए जब यह आपका अपना प्लान हो।')+(lastPlan?L(' It replaces the plan on this phone.',' यह इस फ़ोन के प्लान की जगह ले लेगा।'):'')))return;
   if(!unpackPlan(o))toast(L("That link didn't open. Copy it again from your other phone.",'लिंक नहीं खुला। दूसरे फ़ोन से फिर कॉपी कीजिए।'));
 })();

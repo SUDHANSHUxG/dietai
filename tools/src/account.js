@@ -20,11 +20,11 @@ function mergeBox(o){
   Object.keys(o.k||{}).forEach(function(s){var a=o.k[s];if(F.STATES[s]&&a&&(!kit[s]||a.i<kit[s].i)){kit[s]={d:String(a.d),i:+a.i||TODAY,c:/^[tbygrowpk]$/.test(a.c)?a.c:'y'};changed=true;}});
   Object.keys(o.e||{}).forEach(function(i){if(!(+i>TODAY-61))return;Object.keys(o.e[i]||{}).forEach(function(s){if(/^[0-3]$/.test(s)&&!(eaten[i]&&eaten[i][s])){eaten[i]=eaten[i]||{};eaten[i][s]=String(o.e[i][s]);changed=true;}});});
   if(o.p&&(!lastPlan||(+o.t||0)>(lastPlan.at||0))){if(unpackPlan(o.p)){lastPlan.at=+o.t||0;save('dietai_plan',lastPlan);changed=true;}}
-  if(o.f&&Array.isArray(o.f.p)&&(+o.f.at||0)>(fam.at||0)){fam={on:fam.on||TODAY-1,at:+o.f.at,p:o.f.p.filter(function(w){return w&&w.z>=0&&w.z<4;}).slice(0,5).map(function(w){return {n:String(w.n||'').slice(0,24),z:+w.z,v:w.v?1:0};})};save('dietai_fam',fam);changed=true;}
+  if(o.f&&Array.isArray(o.f.p)&&(+o.f.at||0)>(fam.at||0)){fam={on:fam.on||TODAY-1,at:+o.f.at,p:o.f.p.filter(function(w){return w&&w.z>=1&&w.z<4;}).slice(0,5).map(function(w){return {n:String(w.n||'').slice(0,24),z:+w.z,v:w.v?1:0};})};save('dietai_fam',fam);changed=true;}
   if(o.u&&TOKEN_FMT.test(o.u)&&!plusNow()){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:o.u,v:0}));}catch(e){}recheckUnlock();changed=true;}
   save('dietai_kitchens',kit);save('dietai_eaten',eaten);return changed;
 }
-function acctSay(){toast(L("That didn't work. Nothing was lost; try again in a minute.",'यह नहीं हो पाया। कुछ खोया नहीं है, एक मिनट बाद फिर कीजिए।'));}
+function acctSay(){toast(L("That didn't work. Your plan is still on this phone; try again in a minute.",'यह नहीं हो पाया। आपका प्लान इस फ़ोन पर है ही, एक मिनट बाद फिर कीजिए।'));}
 /* the challenge is fetched before the tap, because iPhones only open the passkey sheet straight from a tap */
 function acctPrime(){if(!acctOn||acctCh&&Date.now()-acctCh.at<6e5)return Promise.resolve(acctCh);return payApi('/acct/start').then(function(d){acctCh=d.challenge?{c:d.challenge,at:Date.now()}:null;return acctCh;},function(){acctCh=null;});}
 function withCh(fn){var c=acctCh;acctCh=null;if(c)return fn(c.c);return payApi('/acct/start').then(function(d){if(!d.challenge)throw d;return fn(d.challenge);});}
@@ -35,7 +35,7 @@ function acctNew(){
   return withCh(function(c){return navigator.credentials.create({publicKey:{challenge:toBytes(c),rp:{id:rpId(),name:'Diet AI'},user:{id:uid,name:L('My Diet AI plan','मेरा Diet AI प्लान'),displayName:L('My Diet AI plan','मेरा Diet AI प्लान')},
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',requireResidentKey:true,userVerification:'required'},attestation:'none',timeout:180000}});})
   .then(function(cr){var r=cr.response;return lockBox(k,boxOf()).then(function(box){return payApi('/acct/new',{id:cr.id,pk:bytesTo64(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),ad:bytesTo64(r.getAuthenticatorData()),cdj:bytesTo64(r.clientDataJSON),box:box});});})
-  .then(function(d){if(!d.ok)throw d;ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();logEv('account_made');buzz(14);renderAcct();toast(L('Saved. Your plan is safe even if you lose this phone.','सेव हो गया। फ़ोन खो जाए तब भी प्लान सुरक्षित है।'));},acctFail);
+  .then(function(d){if(!d.ok)throw d;ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();logEv('account_made');buzz(14);renderAcct();toast(L('Saved. Another phone that has this passkey can open it.','सेव हो गया। जिस दूसरे फ़ोन में यह पासकी है, उस पर भी खुलेगा।'));},acctFail);
 }
 function acctOpen(){
   return withCh(function(c){return navigator.credentials.get({publicKey:{challenge:toBytes(c),rpId:rpId(),userVerification:'required',timeout:180000}});})
@@ -70,7 +70,7 @@ function acctDelete(){
 function renderAcct(){
   $('acctBox').hidden=!acctOn;$('haveBtn').hidden=!acctOn||!!lastPlan;if(!acctOn){$('askBox').hidden=true;return;}
   $('acctText').textContent=ACCT?L('Saved. On another phone, open dietai.in and tap "I already have a plan".','सेव है। दूसरे फ़ोन पर dietai.in खोलिए और "मेरा प्लान पहले से है" दबाइए।'):
-    L('Save it with your face, fingerprint or screen lock. No password, no email, no phone number. It is locked on your phone first, with a key we never receive.','चेहरे, उँगली या स्क्रीन लॉक से सेव कीजिए। न पासवर्ड, न ईमेल, न फ़ोन नंबर। पहले आपके फ़ोन में ताला लगता है, और उसकी चाबी हमें कभी नहीं मिलती।');
+    L('Save it with your face, fingerprint or screen lock. No password, no email, no phone number. It is locked on your phone first, with a key we never receive. So if the passkey is lost, nobody can open it, not even us.','चेहरे, उँगली या स्क्रीन लॉक से सेव कीजिए। न पासवर्ड, न ईमेल, न फ़ोन नंबर। पहले आपके फ़ोन में ताला लगता है, और उसकी चाबी हमें कभी नहीं मिलती। इसलिए पासकी खो गई तो इसे कोई नहीं खोल सकता, हम भी नहीं।');
   $('acctBtn').hidden=!!ACCT;$('acctBtn').textContent=L('Save my plan','मेरा प्लान सेव करें');
   $('acctIn').hidden=!!ACCT;$('acctIn').textContent=L('I already saved one. Open it here','पहले से सेव है। यहाँ खोलें');
   $('acctOut').hidden=!ACCT;$('acctOut').textContent=L('Delete my account','मेरा अकाउंट मिटाएँ');

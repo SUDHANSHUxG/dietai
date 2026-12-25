@@ -1249,7 +1249,7 @@ function swapped(plan,day,i){
 var sw=plan.sw||{},put=plan.put||{};
 return day.dishes.map(function(c,s){
 var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y&&!hasRefused(y,plan.no))return y;
-var n=sw[i+'-'+s]|0;if(!n)return c.x;
+var n=sw[i+'-'+s]|0;if(!n)return plan.fix&&plan.fix[s]||c.x;
 var others=c.mix.filter(function(x){return x.id!==c.x.id&&!day.dishes.some(function(o){return o!==c&&o.x.id===x.id;});});
 n=n%(others.length+1);return n?others[n-1]:c.x;
 });
@@ -1294,7 +1294,7 @@ if(t===0)b.push(dahi,pan,milk);else if(t===1)b.push(pan,milk,chana,dahi);else b.
 if(more)b.unshift(soya);
 return b;
 }
-var EXTRAS=[{id:'doodh',slot:0,max:2,step:1},{id:'bananaf',slot:2,max:2,step:1},{id:'peanutsg',slot:2,max:60,step:15},{id:'roti',slot:3,max:4,step:1}];
+var EXTRAS=[{id:'roti',slot:1,max:2,step:1},{id:'doodh',slot:0,max:2,step:1},{id:'bananaf',slot:2,max:2,step:1},{id:'peanutsg',slot:2,max:60,step:15},{id:'roti',slot:3,max:4,step:1}];
 function buildDay(plan,i){
 if(plan.vr&&plan.vr[i]&&vratOk(plan)){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
 var W=pickWeek(plan,Math.floor(i/7)),D=W[((i%7)+7)%7],T=plan.target,PT=plan.protein,rule=plan.rule||'none';
@@ -1327,18 +1327,18 @@ adds=next;if(same)break;
 var kA2=0;adds.forEach(function(a){kA2+=a.c.k*a.q;});sizeMeals(meals,T-kA2,adds);
 function total(){var k=0,p=0;meals.forEach(function(m){var s=sum(m.ps);k+=s.k;p+=s.p;});adds.forEach(function(a){k+=a.c.k*a.q;p+=a.c.p*a.q;});return {k:k,p:p};}
 var t=total(),guard=0;
-while(T-t.k>Math.max(60,T*.03)&&guard++<12){
-var did=false;
-for(var e=0;e<EXTRAS.length;e++){
-var E=EXTRAS[e],own=E.id==='roti'&&meals[3].ps.filter(function(x){return x.c.P.grain&&x.c.id===x.c.P.id;})[0];
-if(own)E={id:own.c.id,slot:3,max:own.c.P.u==='pc'?4:3,step:own.c.P.u==='pc'?1:.5};
-var id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=own?own.c:part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
-if(!c2||refused(c2,plan.no)||T-t.k<c2.k*E.step*.6)continue;
-if(have&&have.q>=E.max)continue;
+function at(s){var k=sum(meals[s].ps).k;adds.forEach(function(a){if(a.slot===s)k+=a.c.k*a.q;});return k/SHARE[s];}
+while(T-t.k>Math.max(60,T*.03)&&guard++<24){
+var did=EXTRAS.slice().sort(function(m,n){return at(m.slot)-at(n.slot);}).some(function(E){
+var own=E.id==='roti'&&meals[E.slot].ps.filter(function(x){return x.c.P.grain&&x.c.id===x.c.P.id;})[0];
+if(own)E={id:own.c.id,slot:E.slot,max:own.c.P.u==='pc'?E.max:E.max-1,step:own.c.P.u==='pc'?1:.5};else if(E.slot===1)return false;
+var id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=own?own.c:part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex&&a.slot===E.slot;})[0];
+if(!c2||refused(c2,plan.no)||T-t.k<c2.k*E.step*.6)return false;
+if(have&&have.q>=E.max)return false;
 if(have)have.q+=E.step;else adds.push({id:id,c:inHome(c2,plan.home),q:E.step,slot:E.slot,ex:1});
-did=true;t=total();if(T-t.k<=Math.max(60,T*.03))break;
-}
-if(!did)break;
+return true;
+});
+if(!did)break;t=total();
 }
 meals.forEach(function(m){var gr=m.ps.filter(function(x){return x.c.P.grain;});if(gr.length<2)return;gr.forEach(function(x){
 if(x.c.P.u!=='katori'||x.q>.25)return;var y=gr.filter(function(z){return z!==x&&z.c.P.u==='pc';})[0];if(!y)return;y.q+=y.c.P.step;x.q=0;});m.ps=m.ps.filter(function(x){return x.q>0;});});
@@ -1352,8 +1352,23 @@ return {slot:m.slot,name:nm,hiName:SLOTS[m.slot][2],id:m.x.id,t:m.x.st.length?m.
 })};
 out.totK=out.meals.reduce(function(s,m){return s+m.k;},0);out.totP=out.meals.reduce(function(s,m){return s+m.p;},0);
 out.off=out.totK-T;out.low=!!plan.pmin&&out.totP<plan.pmin;
-if(out.low&&!plan.more){var again={};for(var y in plan)again[y]=plan[y];again.more=1;var o2=buildDay(again,i);if(o2.totP>out.totP)return o2;}
-return out;
+return out.low&&!plan.fixing?enough(plan,i,out,picked,D):out;
+}
+function enough(plan,i,out,picked,D){
+var T=plan.target,best=out,fix={},hand=function(s){return (plan.sw&&plan.sw[i+'-'+s])||(plan.put&&plan.put[i+'-'+s]);};
+function go(f,up){
+var q={},k;for(k in plan)q[k]=plan[k];q.fixing=1;q.more=1;q.fix=f;q.vr=plan.vr;if(up){q.target=Math.round(T*(1+up));q.protein=Math.max(plan.protein,plan.pmin+5);}
+var o=buildDay(q,i);o.target=T;o.off=o.totK-T;if(up)o.raised=Math.max(0,o.off);return o;
+}
+function keep(o){if(!o.low&&best.low||o.low===best.low&&o.totP>best.totP)best=o;return !best.low;}
+if(keep(go(fix)))return best;
+for(var n=0;n<4;n++){var s=[3,1,0,2][n];if(hand(s))continue;
+var top=null,on=picked.map(function(x,j){return (fix[j]||x).id;}),l=D.dishes[s].mix.filter(function(x){return on.indexOf(x.id)<0&&x.p/x.k>picked[s].p/picked[s].k;}).sort(function(a,b){return b.p/b.k-a.p/a.k;}).slice(0,6);
+l.forEach(function(x){var f={},j;for(j in fix)f[j]=fix[j];f[s]=x;var o=go(f);if(!top||o.totP>top.o.totP)top={x:x,o:o};});
+if(top&&top.o.totP>best.totP){fix[s]=top.x;if(keep(top.o))return best;}
+}
+for(var u=1;u<=3;u++)if(keep(go(fix,.04*u)))return best;
+return best;
 }
 function kMin(meals){var k=0;meals.forEach(function(m){m.ps.forEach(function(x){k+=x.c.k*x.b*(x.c.P.grain?.55:SIDE[x.c.id]?1:.85);});});return k;}
 function groceries(days){
@@ -1480,7 +1495,7 @@ return plateSVG; })();
 const INFO = { name: 'diet-ai', title: 'Diet AI', version: '1.0.0', websiteUrl: 'https://dietai.in' };
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const UI_URI = 'ui://diet-ai/day-v1.html';
-const ADULTS = 'For healthy adults only. Do not use it for anyone under 18, pregnant or breastfeeding, underweight and wanting to lose weight, recovering from an eating disorder, or managing a medical condition: suggest a doctor or registered dietitian instead.';
+const ADULTS = 'For healthy adults only. Do not use it for anyone under 18, pregnant or breastfeeding, wanting to lose weight at a BMI under 20, recovering from an eating disorder, or managing a medical condition: suggest a doctor or registered dietitian instead.';
 const INSTRUCTIONS = 'Diet AI plans Indian home food from a fixed table of dishes, so amounts add up and a food rule holds for every meal of the day. Ask for the state or region, veg, egg or non-veg, and any food rule at home before planning. Send only a daily calorie number, never age, height, weight or health details. ' + ADULTS;
 const STATE_NAMES = Object.keys(F.STATES).map((k) => F.STATES[k]);
 const HOMES = ['All India', 'North India', 'South India', 'East India', 'West India', 'Central India', 'North-East India'].concat(STATE_NAMES);
@@ -1490,13 +1505,13 @@ const DIET = { veg: 'veg', veg_and_egg: 'egg', non_veg: 'nonveg' };
 const RULE = { none: 'none', jain: 'jain', no_onion_garlic: 'satvik', halal: 'halal', no_halal_meat: 'sikh', vegan: 'vegan', vrat: 'vrat' };
 const RULE_TEXT = { jain: 'Jain: no onion, garlic, potato or other roots', satvik: 'No onion or garlic', halal: 'Buy halal chicken and mutton', sikh: 'No halal meat', vegan: 'No milk, curd, paneer or ghee', vrat: 'Vrat: no wheat, rice, dal, onion or garlic' };
 const NEVER = { brinjal: 'brinjal', mushroom: 'mushroom', bhindi: 'bhindi', lauki: 'lauki', potato: 'potato', coconut: 'coconut', soya: 'soya', peanuts_and_nuts: 'nuts', milk_curd_paneer: 'milk', wheat: 'wheat', egg: 'egg', chicken: 'chicken', mutton: 'mutton', fish_and_prawns: 'fish' };
-const NOTE = 'General estimate from ordinary home recipes, not medical advice.';
+const NOTE = 'General estimate for a healthy adult from ordinary home recipes, not medical advice.';
 const PLAN_IN = { type: 'object', additionalProperties: false, required: ['daily_kcal', 'home', 'diet'], properties: {
-  daily_kcal: { type: 'integer', minimum: 1200, maximum: 4000, description: 'Calories for the day. If the person does not know their number, estimate it with them first (Mifflin-St Jeor times activity; about 500 less to lose fat, 250 less if BMI is under 23, no cut at all under 18.5, never under 1200 for women or 1500 for men) and pass only the result.' },
+  daily_kcal: { type: 'integer', minimum: 1200, maximum: 4000, description: 'Calories for the day. If the person does not know their number, estimate it with them first (Mifflin-St Jeor times activity; about 500 less to lose fat, 250 less if BMI is under 23, no cut at all under 20, never under 1200 for women or 1500 for men) and pass only the result.' },
   home: { type: 'string', enum: HOMES, description: 'Whose home food to plan from: an Indian state or territory, a region, or All India.' },
   diet: { type: 'string', enum: Object.keys(DIET), description: 'veg, veg_and_egg or non_veg.' },
   food_rule: { type: 'string', enum: Object.keys(RULE), default: 'none', description: 'A food rule the home keeps. jain: no onion, garlic, potato, other roots, egg or meat. vrat: Hindu fasting food for that day. jain, vegan and vrat are vegetarian; halal and no_halal_meat go with non_veg.' },
-  never_eat: { type: 'array', maxItems: 14, items: { type: 'string', enum: Object.keys(NEVER) }, description: 'Foods this person never eats; no meal of the day will hold them. For taste or custom. It is not an allergy check: with an allergy, tell the person to check every ingredient and packet.' },
+  never_eat: { type: 'array', maxItems: 14, items: { type: 'string', enum: Object.keys(NEVER) }, description: 'Foods this person never eats; dishes that our recipes make with them are left out. For taste or custom. It is not an allergy check: with an allergy, tell the person to check every ingredient and packet.' },
   more_protein: { type: 'boolean', default: false, description: 'true adds soya, paneer, eggs or dahi inside the same calories.' },
   other_day: { type: 'integer', minimum: 0, maximum: 60, default: 0, description: '0 is today. Use 1, 2, 3 and so on for the days after it, or when the person wants different dishes.' },
 } };
@@ -1514,7 +1529,7 @@ const ITEM = { type: 'object', properties: { amount: { type: 'string' }, amount_
 const READ = { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true };
 const TOOLS = [
   { name: 'plan_indian_meals', title: 'Plan a day of Indian home food', annotations: Object.assign({ title: 'Plan a day of Indian home food' }, READ),
-    description: 'Builds one full day of Indian home meals (breakfast, lunch, evening snack and dinner) for a daily calorie number, from about 350 home dishes of 31 Indian states and territories. Returns the exact amount of each thing in rotis, katoris, pieces and grams, calories and protein for each meal, and a short message for whoever cooks, in English and Hindi. Keeps food rules: Jain, no onion or garlic, halal, no halal meat, vegan, and vrat fasting food, and leaves out foods the person never eats. Use it when somebody wants an Indian diet plan, meal plan or diet chart, or asks what Indian food to eat today. ' + ADULTS,
+    description: 'Builds one full day of Indian home meals (breakfast, lunch, evening snack and dinner) for a daily calorie number, from about 350 home dishes of 31 Indian states and territories. Returns the exact amount of each thing in rotis, katoris, pieces and grams, calories and protein for each meal, and a short message for whoever cooks, in English and Hindi. Keeps food rules: Jain, no onion or garlic, halal, no halal meat, vegan, and vrat fasting food, and leaves out dishes made with foods the person never eats. Use it when somebody wants an Indian diet plan, meal plan or diet chart, or asks what Indian food to eat today. ' + ADULTS,
     inputSchema: PLAN_IN,
     outputSchema: { type: 'object', required: ['title', 'meals', 'total_kcal', 'total_protein_g', 'open_url'], properties: { title: { type: 'string' }, asked_kcal: { type: 'integer' }, total_kcal: { type: 'integer' }, total_protein_g: { type: 'integer' }, food_rule_text: { type: 'string' },
       meals: { type: 'array', items: { type: 'object', properties: { meal: { type: 'string' }, dish: { type: 'string' }, dish_hindi: { type: 'string' }, from: { type: 'array', items: { type: 'string' } }, items: { type: 'array', items: ITEM }, kcal: { type: 'integer' }, protein_g: { type: 'integer' } } } },
@@ -1563,9 +1578,10 @@ function plan(raw) {
   const meals = d.meals.map((m, s) => { const all = m.ps.concat(m.adds); return { meal: NAMES[s], dish: m.t, dish_hindi: m.hi, from: from(m), items: all.map((x) => ({ amount: F.say(x), amount_hindi: F.say(x, 'hi') })), kcal: m.k, protein_g: m.p }; });
   const line = (m, s, hi) => (hi ? HI[s] + ': ' + m.dish_hindi : m.meal + (rule === 'jain' && s === 3 ? ' (before sunset)' : '') + ': ' + m.dish) + '\n' + m.items.map((x) => (hi ? x.amount_hindi : x.amount)).join(', ');
   const msg = (hi) => [hi ? 'आज का खाना, एक व्यक्ति के लिए' : "Today's food, for one person"].concat(meals.map((m, s) => line(m, s, hi)), RULE_TEXT[rule] && !hi ? [RULE_TEXT[rule] + '.'] : [], no.length ? [(hi ? 'कभी नहीं: ' : 'Never: ') + no.map((k) => F.NEVER[k][hi ? 1 : 0]).join(', ')] : [], [hi ? '1 कटोरी = करीब 150 मिली' : '1 katori = about 150 ml']).join('\n\n');
+  const few = d.totP < p.pmin, note = [NOTE, T < 1500 ? 'Under 1,500 kcal is too little for most men.' : '', d.raised ? `This day is a little over ${T.toLocaleString('en-IN')} kcal so that it holds enough protein.` : '', few ? 'The protein estimate is low for a day of this size' + (rule === 'vrat' ? ', which is usual on a fast' : '') + '. ' + (no.length ? 'Let one of the foods left out back in' : rule === 'vrat' ? 'Eat as usual the next day' : 'Ask for more protein') + ', or ask a dietitian.' : ''].filter(Boolean).join(' ');
   const q = new URLSearchParams({ [F.STATES[home] ? 'state' : 'region']: home, diet: diet, utm_source: 'chatgpt-app' }); if (rule !== 'none') q.set('rule', rule);
-  const out = { title: `${a.home === 'All India' ? 'Indian home food' : 'Home food from ' + a.home}, about ${T.toLocaleString('en-IN')} kcal`, asked_kcal: T, total_kcal: d.totK, total_protein_g: d.totP, food_rule_text: [RULE_TEXT[rule], no.length ? 'Never: ' + no.map((k) => F.NEVER[k][0].toLowerCase()).join(', ') : ''].filter(Boolean).join('. '), meals, kitchen_message: msg(false), kitchen_message_hindi: msg(true), note: NOTE, open_url: 'https://dietai.in/?' + q + '#planner', request: Object.assign({}, a) };
-  const text = [out.title + (out.food_rule_text ? '. ' + out.food_rule_text : '')].concat(meals.map((m) => `${m.meal}: ${m.dish}${m.from.length ? ' (' + m.from[0] + ')' : ''}: ${m.items.map((x) => x.amount).join(', ')}. ${m.kcal} kcal, ${m.protein_g} g protein`), `Day: ${d.totK} kcal, ${d.totP} g protein. ${NOTE}`, 'The person can size this to their own body, privately on their phone, at ' + out.open_url).join('\n');
+  const out = { title: `${a.home === 'All India' ? 'Indian home food' : 'Home food from ' + a.home}, about ${T.toLocaleString('en-IN')} kcal`, asked_kcal: T, total_kcal: d.totK, total_protein_g: d.totP, food_rule_text: [RULE_TEXT[rule], no.length ? 'Left out: ' + no.map((k) => F.NEVER[k][0].toLowerCase()).join(', ') : ''].filter(Boolean).join('. '), meals, kitchen_message: msg(false), kitchen_message_hindi: msg(true), note, open_url: 'https://dietai.in/?' + q + '#planner', request: Object.assign({}, a) };
+  const text = [out.title + (out.food_rule_text ? '. ' + out.food_rule_text : '')].concat(meals.map((m) => `${m.meal}: ${m.dish}${m.from.length ? ' (' + m.from[0] + ')' : ''}: ${m.items.map((x) => x.amount).join(', ')}. ${m.kcal} kcal, ${m.protein_g} g protein`), `Day: ${d.totK} kcal, ${d.totP} g protein. ${note}`, 'The person can size this to their own body, privately on their phone, at ' + out.open_url).join('\n');
   return { content: [{ type: 'text', text }], structuredContent: out, _meta: { plates: d.meals.map((m) => plateSVG(m.ps.concat(m.adds), { label: m.t }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('>', '>' + DEFS)) } };
 }
 function find(raw) {

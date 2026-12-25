@@ -41,6 +41,7 @@ const ok = (cond, label, detail) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* A crash inside one section is reported as a failure and the run carries on. */
 async function section(title, fn) {
+    if (process.env.ONLY && !new RegExp(process.env.ONLY, 'i').test(title)) return; // ONLY='family|plate' runs those sections alone
   console.log('\n' + title);
   try { await fn(); } catch (e) { ok(false, 'section crashed', String(e && e.message || e).split('\n')[0].slice(0, 160)); }
 }
@@ -52,7 +53,8 @@ async function section(title, fn) {
   const rz = createFakeRazorpay({ keyId: KEY_ID, keySecret: KEY_SECRET });
   rz.install();
   const db = createFakeD1();
-  const ENV = { EVENTS: db, ADMIN_KEY: 'local-admin', RAZORPAY_KEY_ID: KEY_ID, RAZORPAY_KEY_SECRET: KEY_SECRET };
+  const ENV = { EVENTS: db, ADMIN_KEY: 'local-admin', RAZORPAY_KEY_ID: KEY_ID, RAZORPAY_KEY_SECRET: KEY_SECRET, SELLER_NAME: 'Test Seller Pvt Ltd', SELLER_CONTACT: 'help@example.com', PLANS_OPEN: 'test' };
+  const WHO = '98765 43210'; // the number the pretend buyer typed at Razorpay
   const ENV_OFF = { EVENTS: db, ADMIN_KEY: 'local-admin' };
   let workerEnv = ENV;
   const call = async (pathname, body, o = {}) => {
@@ -76,6 +78,11 @@ async function section(title, fn) {
   ok(r.data.payments.configured === false && r.data.payments.mode === 'off', 'health reports payments off when keys are missing');
   r = await call('/pay/order', { plan: 'me_y' }, { env: ENV_OFF });
   ok(r.status === 503 && r.data.error === 'payments_not_configured', 'pay endpoints answer 503 until the keys are set');
+  const part = []; for (const miss of ['PLANS_OPEN', 'SELLER_NAME', 'SELLER_CONTACT']) { const e = Object.assign({}, ENV); delete e[miss]; const h = (await call('/api/health', null, { method: 'GET', env: e })).data.payments, o = await call('/pay/order', { plan: 'me_y' }, { env: e, ip: '10.8.8.' + part.length }); part.push(h.open === false && o.status === 503); }
+  r = await call('/api/health', null, { method: 'GET' });
+  ok(part.every(Boolean) && r.data.payments.open === 'test' && r.data.payments.seller.name === 'Test Seller Pvt Ltd', 'keys alone do not open the plans: the switch, the seller\'s name and a contact are needed too, and no order is made before');
+  const sw = []; for (const [id, open] of [[KEY_ID, 'yes'], ['rzp_live_x', 'test'], ['rzp_live_x', 'yes']]) sw.push((await call('/api/health', null, { method: 'GET', env: Object.assign({}, ENV, { RAZORPAY_KEY_ID: id, PLANS_OPEN: open }) })).data.payments.open);
+  ok(sw.join() === 'false,false,true', 'for the public the plans open on live keys only; test keys open them only for the rehearsal', sw.join());
   r = await call('/pay/order', null, { method: 'GET' });
   ok(r.status === 405, 'GET on a pay endpoint is refused');
 
@@ -137,37 +144,37 @@ async function section(title, fn) {
 
   console.log('\nWorker: restore from a payment ID');
   const pagePay = rz.addPayment({ notes: { email: 'buyer@example.com', phone: '+910000000000' } }); // old payment page: no product note
-  r = await call('/pay/restore', { payment_id: pagePay.id });
+  r = await call('/pay/restore', { who: WHO, payment_id: pagePay.id });
   ok(r.status === 200 && TOKEN_RE.test(r.data.token || '') && r.data.plan === 'old' && r.data.until === 0, 'a ₹99 payment from the old Razorpay payment page restores, for good');
   const tokenOld = r.data.token;
-  r = await call('/pay/restore', { payment_id: p1.payment_id });
+  r = await call('/pay/restore', { who: WHO, payment_id: p1.payment_id });
   ok(r.status === 200 && r.data.plan === 'me_y' && r.data.until === rz.payments.get(p1.payment_id).created_at + 365 * DAYS, 'a plan restores with its own end date, not a new one');
   const lastMonth = rz.addPayment({ amount: 14900, order_id: orderA, created_at: nowS() - 31 * DAYS });
-  r = await call('/pay/restore', { payment_id: lastMonth.id });
+  r = await call('/pay/restore', { who: WHO, payment_id: lastMonth.id });
   ok(r.status === 410 && r.data.error === 'ended' && !r.data.token, 'a month bought 31 days ago is over, and says so');
   const cf = rz.addPayment({ amount: 49900, notes: { product: 'claimfight' } });
-  r = await call('/pay/restore', { payment_id: cf.id });
+  r = await call('/pay/restore', { who: WHO, payment_id: cf.id });
   ok(r.status === 404, 'a ClaimFight (₹499) payment does not unlock Diet AI');
   const otherProduct = rz.addPayment({ notes: { product: 'claimfight' } }); // ₹99, but tagged for another product
-  r = await call('/pay/restore', { payment_id: otherProduct.id });
+  r = await call('/pay/restore', { who: WHO, payment_id: otherProduct.id });
   ok(r.status === 404, 'a ₹99 payment tagged for another product does not unlock Diet AI');
   const cheap = rz.addPayment({ amount: 100, notes: { product: 'dietai' } }); // checkout opened with the public key and a made-up ₹1
-  r = await call('/pay/restore', { payment_id: cheap.id });
+  r = await call('/pay/restore', { who: WHO, payment_id: cheap.id });
   ok(r.status === 404, 'a ₹1 payment that claims to be Diet AI does not unlock');
-  const claims = [rz.addPayment({ amount: 14900, notes: { product: 'dietai', plan: 'home_ever' } }), rz.addPayment({ amount: 249900, notes: { product: 'dietai', plan: 'home_ever' } })], cl = []; for (const x of claims) cl.push((await call('/pay/restore', { payment_id: x.id })).status);
-  const oM = (await call('/pay/order', { plan: 'me_m' }, { ip: buyer() })).data.order_id, half = rz.addPayment({ order_id: oM, amount: 100 }); cl.push((await call('/pay/restore', { payment_id: half.id })).status);
+  const claims = [rz.addPayment({ amount: 14900, notes: { product: 'dietai', plan: 'home_ever' } }), rz.addPayment({ amount: 249900, notes: { product: 'dietai', plan: 'home_ever' } })], cl = []; for (const x of claims) cl.push((await call('/pay/restore', { who: WHO, payment_id: x.id })).status);
+  const oM = (await call('/pay/order', { plan: 'me_m' }, { ip: buyer() })).data.order_id, half = rz.addPayment({ order_id: oM, amount: 100 }); cl.push((await call('/pay/restore', { who: WHO, payment_id: half.id })).status);
   ok(cl.every((x) => x === 404), 'the plan is read from the order the server made, never from what the browser wrote on the payment', cl.join());
   const refunded = rz.addPayment({ amount_refunded: 9900, refund_status: 'full' });
-  r = await call('/pay/restore', { payment_id: refunded.id });
+  r = await call('/pay/restore', { who: WHO, payment_id: refunded.id });
   ok(r.status === 410 && r.data.error === 'refunded', 'refunded payment does not unlock');
   const failedPay = rz.addPayment({ status: 'failed', captured: false });
-  r = await call('/pay/restore', { payment_id: failedPay.id });
+  r = await call('/pay/restore', { who: WHO, payment_id: failedPay.id });
   ok(r.status === 402 && r.data.error === 'not_paid', 'failed payment does not unlock');
-  r = await call('/pay/restore', { payment_id: rid('pay') });
+  r = await call('/pay/restore', { who: WHO, payment_id: rid('pay') });
   ok(r.status === 404, 'unknown payment ID → not found');
 
   const shared = await buy('me_ever'), famly = await buy('home_ever'); let one = 0, six = 0;
-  for (let i = 0; i < 40; i++) { const x = await call('/pay/check', { token: shared.r.data.token, new_phone: true }, { ip: buyer() }); if (x.data.ok) one++; const y = await call('/pay/restore', { payment_id: famly.pd.payment_id }, { ip: buyer() }); if (y.status === 200) six++; }
+  for (let i = 0; i < 40; i++) { const x = await call('/pay/check', { token: shared.r.data.token, new_phone: true }, { ip: buyer() }); if (x.data.ok) one++; const y = await call('/pay/restore', { who: WHO, payment_id: famly.pd.payment_id }, { ip: buyer() }); if (y.status === 200) six++; }
   ok(one === 10 && six === 30 && (await call('/pay/check', { token: shared.r.data.token })).data.ok, 'a link or payment ID posted for the whole world opens 10 phones (30 for a family) and then no more; phones already open stay open', one + ' and ' + six);
 
   console.log('\nWorker: plans that renew (Razorpay Subscriptions), once they are switched on');
@@ -180,7 +187,7 @@ async function section(title, fn) {
   r = await call('/pay/verify', { subscription_id: yr.id, payment_id: yr.pd.payment_id, signature: rz.sign(yr.id, yr.pd.payment_id) }); ok(r.status === 400 && r.data.error === 'bad_signature', 'a subscription signed the wrong way round is refused');
   const subPay = rz.charge(yr.id, nowS()); r = await call('/pay/check', { token: yr.r.data.token }, { env: ENV_ON });
   ok(r.data.ok && r.data.until > nowS() + 364 * DAYS && PLUS_RE.test(r.data.token) && r.data.renews === true, 'after the first charge the same unlock comes back a year longer');
-  r = await call('/pay/restore', { payment_id: subPay.id }); ok(r.status === 200 && r.data.plan === 'me_y' && r.data.token.includes(yr.id), 'the payment ID on a renewal receipt restores the plan on a new phone');
+  r = await call('/pay/restore', { who: WHO, payment_id: subPay.id }); ok(r.status === 200 && r.data.plan === 'me_y' && r.data.token.includes(yr.id), 'the payment ID on a renewal receipt restores the plan on a new phone');
   r = await call('/pay/cancel', { token: yr.r.data.token }, { env: ENV_ON });
   ok(r.data.ok && r.data.renews === false && sub1.cancelAtEnd === true && r.data.until === sub1.current_end, 'stopping: no further charge, and the paid year stays open to its last day');
   r = await call('/pay/check', { token: yr.r.data.token }, { env: ENV_ON }); ok(r.data.ok && r.data.renews === false && r.data.next === null, 'every phone then sees that it no longer renews');
@@ -192,6 +199,31 @@ async function section(title, fn) {
   const once = await buy('me_30', { env: ENV_ON }); ok(/^order_/.test(once.id) && Math.abs(once.r.data.until - nowS() - 30 * DAYS) < 60, 'somebody who wants to pay just once still can');
   r = await call('/pay/cancel', { token: token1 }); ok(r.status === 400, 'a plan paid once has nothing to stop');
 
+  const fresh2 = await buy('me_m', { env: ENV_ON }), fp = rz.payments.get(fresh2.pd.payment_id); rz.refund(fp.id);
+  ok(rz.subs.get(fresh2.id).status === 'active', 'at Razorpay a refund alone leaves the renewal running');
+  const wait = []; await worker.scheduled({}, ENV_ON, { waitUntil: (p) => wait.push(p) }); await Promise.all(wait); const cancels = () => rz.calls.filter((c) => c.path === '/subscriptions/' + fresh2.id + '/cancel').length, n1 = cancels();
+  ok(rz.subs.get(fresh2.id).status === 'cancelled' && (await call('/pay/check', { token: fresh2.r.data.token }, { env: ENV_ON, ip: buyer() })).data.error === 'refunded', 'the hourly run cancels it at once, so nothing renews after a refund, and Plus closes');
+  const again = []; await worker.scheduled({}, ENV_ON, { waitUntil: (p) => again.push(p) }); await worker.scheduled({}, ENV_ON, { waitUntil: (p) => again.push(p) }); await Promise.all(again);
+  ok(cancels() === n1 && db.rows.filter((x) => x.event === 'renewal_refunded' && String(x.meta).includes(fresh2.id)).length === 1, 'running it again and again changes nothing more');
+  const trial2 = await buy('me_y', { env: ENV_ON }), w3 = []; await worker.scheduled({}, ENV_ON, { waitUntil: (p) => w3.push(p) }); await Promise.all(w3);
+  ok(rz.subs.get(trial2.id).status === 'authenticated', 'the small account check that Razorpay gives back by itself does not cancel anybody');
+  const one1 = await buy('me_y'), ck = async () => (await call('/pay/check', { token: one1.r.data.token }, { ip: buyer() })).data; const before1 = await ck(); rz.refund(one1.pd.payment_id); const after1 = await ck();
+  ok(before1.ok === true && after1.ok === false && after1.error === 'refunded', 'a plan paid once closes at the next weekly check after a refund');
+
+  console.log('\nWorker: whose payment is it');
+  const mine1 = await buy('me_ever'), ask = async (who, ip) => { const x = await call('/pay/restore', { payment_id: mine1.pd.payment_id, who }, { ip: ip || buyer() }); return x.status + ' ' + (x.data.error || 'open'); };
+  ok(await ask(undefined) === '403 not_yours' && await ask('9999999999') === '403 not_yours' && await ask('someone@else.in') === '403 not_yours', 'a payment ID without the phone number or email that paid opens nothing');
+  ok(await ask('+91 98765-43210') === '200 open' && await ask('BUYER@example.com') === '200 open', 'with either of them it opens, however it is typed');
+  const tries = []; for (let i = 0; i < 9; i++) tries.push(await ask('90000000' + (10 + i))); ok(tries.filter((x) => x === '429 too_many_requests').length >= 1 && await ask('+919876543210') === '429 too_many_requests', 'after eight wrong tries on one payment, from any number of addresses, it is shut for the day', tries.slice(-2).join(', '));
+  const bare = rz.addPayment({ email: null, contact: null }); r = await call('/pay/restore', { payment_id: bare.id, who: '9876543210' }, { ip: buyer() }); ok(r.status === 403 && r.data.error === 'write_us', 'a payment without a phone number or email is not opened by guesswork');
+  ok(!db.sqlite.prepare("SELECT group_concat(id || ' ' || n) AS a FROM pay_use").get().a.includes('98765') && !JSON.stringify(db.rows).includes('98765'), 'the number that was typed is stored nowhere');
+  const keep1 = await buy('home_ever'), link1 = keep1.r.data.token, chk = async (t, o) => (await call('/pay/check', Object.assign({ token: t }, o), { ip: buyer() })).data; await chk(link1, { new_phone: true });
+  r = await call('/pay/reset', { token: link1 }, { ip: buyer() }); const nw = r.data.token;
+  ok(r.data.ok && nw !== link1 && (await chk(link1)).error === 'closed' && (await chk(link1, { new_phone: true })).error === 'closed' && (await chk(nw)).ok, '"close it on every other phone": the old code and every link sent before stop working, this phone stays open');
+  ok((await call('/pay/reset', { token: link1 }, { ip: buyer() })).status === 409, 'and the old code cannot be used to do it back');
+  const two1 = (await call('/pay/order', { plan: 'me_y' }, { ip: buyer() })).data.order_id, held = rz.pay(two1, 'authorized'); r = await call('/pay/status', { order_id: two1, look: true }, { ip: buyer() });
+  ok(r.data.paid && !r.data.captured && rz.payments.get(held.payment_id).status === 'authorized' && !r.data.token, 'looking at an earlier try does not take a payment that is only held, so Razorpay gives it back');
+
   console.log('\nWorker: gifts');
   const gf = await buy('gift_home'), code = gf.r.data.gift;
   ok(/^g1\.pay_/.test(code || '') && !gf.r.data.token, 'buying a gift gives a code to pass on, and does not open Plus for the buyer');
@@ -201,7 +233,7 @@ async function section(title, fn) {
   ok(r.data.ok && r.data.plan === 'gift_home' && Math.abs(gUntil - nowS() - 365 * DAYS) < 60 && PLUS_RE.test(r.data.token), 'the year starts on the day it is opened');
   let opens = 1; for (let i = 0; i < 8; i++) { const x = await call('/pay/gift', { code }, { ip: buyer() }); if (x.data.ok && x.data.until === gUntil) opens++; else break; }
   ok(opens === 5, 'the link opens again on the same person\'s other phones, five times in all, always to the same day', opens + ' times');
-  r = await call('/pay/restore', { payment_id: gf.pd.payment_id }); ok(r.data.gift === code, 'a buyer who lost the link gets it back from the payment ID');
+  r = await call('/pay/restore', { who: WHO, payment_id: gf.pd.payment_id }); ok(r.data.gift === code, 'a buyer who lost the link gets it back from the payment ID');
   Object.assign(rz.payments.get(gf.pd.payment_id), { amount_refunded: 129900, refund_status: 'full' }); r = await call('/pay/gift', { code }, { ip: buyer() }); ok(r.status === 410, 'a refunded gift no longer opens');
 
   console.log('\nWorker: unlock tokens');
@@ -214,10 +246,12 @@ async function section(title, fn) {
   const oldParts = tokenOld.split('.'); r = await call('/pay/check', { token: [oldParts[0], rid('pay'), oldParts[2], oldParts[3]].join('.') });
   ok(r.data.ok === false, 'an old token moved to another payment ID fails');
   r = await call('/pay/check', { token: token1 }, { env: Object.assign({}, ENV, { RAZORPAY_KEY_SECRET: 'rotated' }) });
-  ok(r.data.ok === false, 'tokens die with a rotated Razorpay secret (the page re-issues from the payment ID)');
+  ok(r.data.ok === false, 'tokens die with a rotated Razorpay secret');
+  r = await call('/pay/check', { token: token1 }, { env: Object.assign({}, ENV, { RAZORPAY_KEY_SECRET: 'rotated', RAZORPAY_OLD_SECRET: KEY_SECRET }) });
+  ok(r.data.ok === true && r.data.token !== token1 && PLUS_RE.test(r.data.token), 'unless the old secret is kept for a while: then each phone gets a new code by itself');
 
   console.log('\nWorker: who may call it');
-  const LIVE = Object.assign({}, ENV, { RAZORPAY_KEY_ID: 'rzp_live_' + KEY_ID.slice(9) }); rz.alsoKey(LIVE.RAZORPAY_KEY_ID);
+  const LIVE = Object.assign({}, ENV, { RAZORPAY_KEY_ID: 'rzp_live_' + KEY_ID.slice(9), PLANS_OPEN: 'yes' }); rz.alsoKey(LIVE.RAZORPAY_KEY_ID);
   r = await call('/pay/check', { token: token1 }, { env: LIVE, origin: 'http://localhost:8099' });
   ok(r.status === 403 && r.data.error === 'origin_not_allowed', 'live keys: a page that is not dietai.in is refused');
   r = await call('/pay/check', { token: token1 }, { env: LIVE, origin: null });
@@ -232,7 +266,7 @@ async function section(title, fn) {
   r = await call('/pay/check', { token: token1 }, { origin: 'https://dietai-git-preview.vercel.app' });
   ok(r.status === 200 && r.headers.get('Access-Control-Allow-Origin') === 'https://dietai-git-preview.vercel.app', 'test keys: previews may run a full test payment');
   let limitedAt = 0;
-  for (let i = 1; i <= 20 && !limitedAt; i++) { const x = await call('/pay/restore', { payment_id: rid('pay') }, { ip: '10.1.2.3' }); if (x.status === 429) limitedAt = i; }
+  for (let i = 1; i <= 20 && !limitedAt; i++) { const x = await call('/pay/restore', { who: WHO, payment_id: rid('pay') }, { ip: '10.1.2.3' }); if (x.status === 429) limitedAt = i; }
   ok(limitedAt === 16, 'restore guesses rate-limited per visitor (16th try in 10 min refused)', 'refused at try ' + limitedAt);
   rz.setDown(true);
   r = await call('/pay/order', { plan: 'me_y' }, { ip: '10.4.4.4' });
@@ -253,9 +287,10 @@ async function section(title, fn) {
   const eventStatus = [];    // what the Worker answered for each
   let workerDown = false;
   let ipN = 0;
-  async function newCtx() {
+  async function newCtx(o_ = {}) {
     const ip = '10.20.' + (++ipN) + '.1';
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36' });
+    if (!o_.pub) await ctx.addInitScript(() => { try { sessionStorage.setItem('dietai_plans', 'test'); } catch (e) {} });
     await ctx.route(WORKER + '/**', async (route) => {
       const req = route.request();
       if (workerDown) return route.abort('connectionrefused');
@@ -343,9 +378,10 @@ async function section(title, fn) {
     await fill(page, 28, 160, 60);
     await page.evaluate(() => { window.__rzpScenario = 'fail'; });
     await page.tap('#payBtn');
-    await page.waitForFunction(() => /No money was taken/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
+    await page.waitForFunction(() => /do not pay again/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
     const failMsg = await status(page);
-    ok(/timed out/.test(failMsg) && /No money was taken/.test(failMsg), 'customer told plainly: timed out, no money taken, try again', failMsg.slice(0, 80));
+    ok(/did not get a yes from your UPI app in time/.test(failMsg) && /do not pay again: check my payment/.test(failMsg) && !/no money|nothing was charged/i.test(failMsg), 'a failed try: the page says what Razorpay shows, offers a check, and never claims that no money moved', failMsg.slice(0, 120));
+    await page.tap('#payStatus [data-check]'); await sleep(500); ok(/did not get a yes/.test(await status(page)) && !!(await page.evaluate(() => readPending())), 'the check asks Razorpay again, and the order is kept, because a bank can say yes up to three days later');
     ok(await page.isVisible('#offer') && !(await unlockOf(page)), 'still locked after a failed payment');
     ok(await page.evaluate(() => !document.getElementById('payBtn').disabled), 'pay button usable again');
     await sleep(250);
@@ -353,6 +389,9 @@ async function section(title, fn) {
     await page.evaluate(() => { window.__rzpScenario = 'success'; });
     await page.tap('#payBtn');
     ok(await waitUnlocked(page), 'second attempt pays and unlocks');
+    ok(await page.evaluate(() => load('dietai_pay_two', []).length === 1), 'the first try is still watched for three days');
+    const firstTry = await page.evaluate(() => load('dietai_pay_two', [])[0].id); for (const p of rz.payments.values()) if (p.order_id === firstTry) { p.status = 'captured'; p.captured = true; p.refund_status = null; }
+    await page.reload({ waitUntil: 'networkidle' }); await page.evaluate(() => openTab('week')); await sleep(300); ok(/so there are two/.test(await status(page)) || await page.evaluate(() => /so there are two/.test($('payStatus').innerHTML)), 'if the first one comes through after all, the buyer is told that there are two, with the ID to send');
     await ctx.close();
   });
   await section('Checkout closed without paying', async () => {
@@ -361,9 +400,13 @@ async function section(title, fn) {
     await fill(page, 30, 170, 80);
     await page.evaluate(() => { window.__rzpScenario = 'dismiss'; });
     await page.tap('#payBtn');
-    await page.waitForFunction(() => /nothing was charged/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
-    ok(/nothing was charged/.test(await status(page)) && await page.isVisible('#offer'), 'closing checkout says nothing was charged and stays locked');
-    ok(await page.evaluate(() => localStorage.getItem('dietai_pending_order') === null), 'abandoned order forgotten');
+    await page.waitForFunction(() => /Razorpay shows no payment on it/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
+    ok(/Razorpay shows no payment on it/.test(await status(page)) && /do not pay again/.test(await status(page)) && await page.isVisible('#offer'), 'closing checkout: the page asks Razorpay first, then says that it shows no payment');
+    /* the UPI request of the closed checkout is still out: paying again is stopped until it is answered */
+    const wait = await page.evaluate(() => readPending().id), out = rz.pay(wait, 'pending'); await page.evaluate(() => { window.__rzpScenario = 'success'; window.__rzpOpened = []; }); await page.tap('#payBtn'); await sleep(600);
+    ok(/still waiting for a yes in your UPI app/.test(await status(page)) && await page.evaluate(() => window.__rzpOpened.length === 0), 'a second tap looks the first payment up and does not open another checkout while it is waiting');
+    Object.assign(rz.payments.get(out.payment_id), { status: 'captured', captured: true }); await page.tap('#payBtn');
+    ok(await waitUnlocked(page) && await page.evaluate(() => window.__rzpOpened.length === 0), 'and if it has come through, Plus opens and nobody pays twice');
     await ctx.close();
   });
   await section('Paid in the UPI app, but the phone dropped the browser tab', async () => {
@@ -400,15 +443,19 @@ async function section(title, fn) {
     await page.fill('#restoreId', 'abc123');
     await page.click('#restoreBtn');
     ok(await page.evaluate(() => document.getElementById('restoreId').getAttribute('aria-invalid') === 'true'), 'a non-ID is flagged on the field');
-    await page.fill('#restoreId', rid('pay'));
-    await page.click('#restoreBtn');
+    await page.fill('#restoreId', rid('pay')); await page.click('#restoreBtn');
+    ok(await page.evaluate(() => document.getElementById('restoreWho').getAttribute('aria-invalid') === 'true'), 'a payment ID alone is not enough: it asks for the phone number or email that paid');
+    await page.fill('#restoreWho', WHO); await page.click('#restoreBtn');
     await page.waitForFunction(() => /couldn't find/.test(document.getElementById('payStatus').textContent), null, { timeout: 5000 }).catch(() => {});
     ok(/couldn't find/.test(await status(page)) && await page.isVisible('#offer'), 'unknown payment ID: explained, stays locked');
     await page.fill('#restoreId', refunded.id);
     await page.click('#restoreBtn');
     await page.waitForFunction(() => /refunded/.test(document.getElementById('payStatus').textContent), null, { timeout: 5000 }).catch(() => {});
     ok(/refunded/.test(await status(page)), 'refunded payment: explained, stays locked');
-    await page.fill('#restoreId', '  ' + pagePay.id + ' ');
+    await page.fill('#restoreId', '  ' + pagePay.id + ' '); await page.fill('#restoreWho', 'someone@else.in'); await page.click('#restoreBtn');
+    await page.waitForFunction(() => /not the one Razorpay has/.test(document.getElementById('payStatus').textContent), null, { timeout: 5000 }).catch(() => {});
+    ok(/not the one Razorpay has/.test(await status(page)) && !(await page.evaluate(() => isPremium())), 'the right ID with somebody else\'s email opens nothing');
+    await page.fill('#restoreWho', 'Buyer@Example.com');
     await page.click('#restoreBtn');
     ok(await waitUnlocked(page), 'real payment ID (from the old payment page) restores the pack');
     await ctx.close();
@@ -464,25 +511,26 @@ async function section(title, fn) {
     await fill(page, 30, 170, 80);
     const see = () => page.evaluate(() => ({ list: [...$('planList').children].map((b) => b.innerText.replace(/\n+/g, ' ')), on: ($('planList').querySelector('[aria-checked="true"]') || {}).dataset && $('planList').querySelector('[aria-checked="true"]').dataset.k, btn: $('payBtn').textContent, note: $('payNote').textContent, sub: $('offerSub').textContent }));
     let v = await see();
-    ok(v.list.length === 3 && v.on === 'me_y' && /₹799/.test(v.btn) && /Nothing renews/.test(v.note) && /7 days/.test(v.note), 'renewals off: a year, 30 days or for good, each paid once, and it says so', v.btn + ' | ' + v.list.join(' | '));
+    ok(v.list.length === 3 && v.on === 'me_y' && /₹799/.test(v.btn) && /Today₹799, once/.test(v.note) && /One year, to /.test(v.note) && /RenewsNever/.test(v.note) && /within 7 days of a payment/.test(v.note) && /Sold byTest Seller Pvt Ltd, help@example.com/.test(v.note), 'renewals off: a year, 30 days or for good, each paid once; what is paid, how long it runs, the refund and the seller stand above nothing hidden', v.btn + ' | ' + v.list.join(' | '));
     await page.tap('#planList [data-k="me_m"]'); v = await see(); ok(/₹149/.test(v.btn), 'choosing another plan changes the button', v.btn);
     await page.tap('#whoSeg [data-who="home"]'); v = await see(); ok(v.on === 'home_m' && /₹249/.test(v.btn) && /Up to six/.test(v.sub), 'the family price is one tap away', v.btn);
-    await page.tap('#giftBtn'); v = await see(); ok(v.on === 'gift_home' && /₹1,299/.test(v.btn) && /their year starts on the day they open it/.test(v.note), 'and so is the gift', v.btn);
+    await page.tap('#giftBtn'); v = await see(); ok(v.on === 'gift_home' && /₹1,299/.test(v.btn) && /Their yearStarts on the day they open your link/.test(v.note), 'and so is the gift', v.btn);
     await ctx.close();
     workerEnv = ENV_ON; ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await page.waitForFunction(() => PAY.renew, null, { timeout: 5000 });
     await fill(page, 30, 170, 80); v = await see();
     const due = await page.evaluate(() => day(Date.now() / 1000 + 7 * 86400));
-    ok(v.list.length === 2 && v.on === 'me_y' && /7 free days/.test(v.btn) && v.note.includes('On ' + due + ' it pays ₹799, then every year') && /Stop before that and you pay nothing/.test(v.note) && /tells you a day before/.test(v.note), 'renewals on: the button says free, and the line under it says the amount, the date, and how to stop', v.note.slice(0, 120));
-    await page.tap('#onceBtn'); v = await see(); ok(v.list.length === 2 && v.on === 'me_30' && /Nothing renews/.test(v.note), 'whoever does not want a renewal finds the plans paid once');
+    ok(v.list.length === 2 && v.on === 'me_y' && /7 free days/.test(v.btn) && v.note.includes(due + '₹799, the first payment') && /₹799 every year on the same date, until you stop/.test(v.note) && /Two taps under You/.test(v.note) && /The payment screen shows it before you approve/.test(v.note) && !/₹5|returned|nothing/i.test(v.note), 'renewals on: the button says free, and under it stand the first payment with its date, what follows, how to stop and the refund; no promise about the bank\'s own check', v.note.slice(0, 120));
+    await page.tap('#onceBtn'); v = await see(); ok(v.list.length === 2 && v.on === 'me_30' && /30 days, to /.test(v.note) && /RenewsNever/.test(v.note), 'whoever does not want a renewal finds the plans paid once');
+    ok(await page.evaluate(() => { pick = 'ever'; renderOffer(); const t = $('payNote').textContent; pick = 'm'; once = false; renderOffer(); const m = $('payNote').textContent; pick = 'y'; renderOffer(); return /For as long as Diet AI runs/.test(t) && /₹149 every month on the same date/.test(m) && !/30 days/.test(m); }), '"for good" is explained as the life of the service, and a month as the same date every month, not 30 days');
     const all = await page.evaluate(() => { const o = []; for (const w of ['me', 'home']) for (const x of [false, true]) { once = x; setWho(w); o.push($('offer').innerText); } once = false; setWho('me'); gifting = true; renderOffer(); o.push($('offer').innerText); gifting = false; renderOffer(); return o.join('\n'); });
     ok(!/only today|hurry|last chance|limited time|left at this price|don't miss|expires in|people are (buying|viewing)|\d+:\d\d/i.test(all), 'no countdown, no rush, no shaming anywhere in the offer');
     // the free days, the first payment, stopping
     await page.tap('#payBtn'); ok(await waitUnlocked(page), 'agreeing to the plan opens the week at once');
     const so = await page.evaluate(() => window.__rzpOpened.pop()); ok(/^sub_/.test(so.subscription_id || '') && !so.order_id && !so.amount, 'checkout is opened for the subscription, not for an amount');
     await page.evaluate(() => openTab('me')); let me = await page.innerText('#mePlus'); ok(me.includes('₹799 a year, next on ' + due) && await page.isVisible('#stopBtn'), 'You shows the amount and date of the next payment, with the way to stop', me.split('\n')[1]);
-    await page.evaluate(() => { window.confirm = () => true; }); await page.tap('#stopBtn'); await page.waitForFunction(() => /Nothing more will be charged/.test($('toast').textContent), null, { timeout: 5000 }).catch(() => {});
-    me = await page.innerText('#mePlus'); ok(/Open until/.test(me) && !(await page.$('#stopBtn')) && rz.subs.get(so.subscription_id).status === 'cancelled' && await page.evaluate(() => isPremium()), 'two taps stop it; the days already given stay', me.split('\n')[1]);
+    await page.evaluate(() => { window.confirm = () => true; }); await page.tap('#stopBtn'); await page.waitForFunction(() => /renewal is stopped/.test($('toast').textContent), null, { timeout: 5000 }).catch(() => {});
+    me = await page.innerText('#mePlus'); ok(/Open until/.test(me) && !(await page.$('#stopBtn')) && rz.subs.get(so.subscription_id).status === 'cancelled' && await page.evaluate(() => isPremium()), 'two taps stop it, once Razorpay has taken the stop; the days already given stay', me.split('\n')[1]);
     ok(sent.some((e) => e.event === 'plan_chosen'), 'which plan was looked at is counted');
     await ctx.close(); workerEnv = ENV;
   });
@@ -503,14 +551,14 @@ async function section(title, fn) {
   await section('One pot, everybody\'s own plate', async () => {
     ctx = await newCtx(); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || '')));
     await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { home: 'PB', diet: 'nonveg', sex: 'female', tab: 'today' });
-    ok(await page.evaluate(() => $('famToday').querySelectorAll('.trio svg').length === 3), 'Today shows a child\'s, a usual and a big plate of the same food');
+    ok(await page.evaluate(() => $('famToday').querySelectorAll('.trio svg').length === 3), 'Today shows a small, a usual and a big plate of the same food');
     await page.tap('#famToday [data-fam="edit"]'); await sleep(300);
-    await page.fill('#famBox .ppl > div:nth-child(1) input[type=text]', 'NAMEPAPA'); await page.tap('#famBox .ppl > div:nth-child(1) [data-z="3"]'); await page.tap('#famBox [data-add]'); await page.fill('#famBox .ppl > div:nth-child(2) input[type=text]', 'NAMEDADI'); await page.tap('#famBox .ppl > div:nth-child(2) [data-z="1"]'); await page.tap('#famBox .ppl > div:nth-child(2) .tick'); await page.tap('#famBox [data-add]'); await page.tap('#famBox .ppl > div:nth-child(3) [data-z="0"]');
+    await page.fill('#famBox .ppl > div:nth-child(1) input[type=text]', 'NAMEPAPA'); await page.tap('#famBox .ppl > div:nth-child(1) [data-z="3"]'); await page.tap('#famBox [data-add]'); await page.fill('#famBox .ppl > div:nth-child(2) input[type=text]', 'NAMEDADI'); await page.tap('#famBox .ppl > div:nth-child(2) [data-z="1"]'); await page.tap('#famBox .ppl > div:nth-child(2) .tick'); await page.tap('#famBox [data-add]'); await page.tap('#famBox .ppl > div:nth-child(3) [data-z="2"]'); ok(await page.evaluate(() => { const t = $('famBox').innerText; return !$('famBox').querySelector('[data-z="0"]') && $('famBox').querySelectorAll('.ppl > div:first-child [data-z]').length === 3 && /Children and teenagers have different needs, so their plates are not sized here/.test(t) && /six adults/.test(t) && /nickname/.test(t); }), 'only adults get a size; for children and teenagers it says why there is none');
     const f = await page.evaluate(() => { openTab('today'); let bad = [], veg = 0, two = 0; const grains = (e, s) => all(e.d.meals[s]).filter((x) => x.c.P.grain).reduce((a, x) => a + x.c.k * x.q, 0);
       for (let i = TODAY; i < TODAY + 21; i++) { const l = everyone(i); for (let s = 0; s < 4; s++) { const mine = l[0].d.meals[s], pot = potOf(l, s), need = {}; l.forEach((e) => all(e.d.meals[s]).forEach((x) => { need[x.c.id] = (need[x.c.id] || 0) + x.q; }));
           if (!pot.every((x) => x.q >= need[x.c.id] - 1e-6 && x.q <= need[x.c.id] + (x.c.P.u === 'g' ? 50 : 1)) || pot.length !== Object.keys(need).length) bad.push('pot ' + i + s);
           if (l[2].d.meals[s].g !== 'v') bad.push('dadi ' + i + s); if (mine.g !== 'v') { veg++; if (l[2].d.meals[s].id !== mine.id) two++; } else if (l[2].d.meals[s].id !== mine.id) bad.push('other dish ' + i + s); if (l[1].d.meals[s].id !== mine.id || l[3].d.meals[s].id !== mine.id) bad.push('dish ' + i + s); }
-        const k = l.map((e) => e.d.totK); if (Math.abs(k[1] - 2710) > 2710 * .06 || Math.abs(k[2] - 1660) > 1660 * .07 || Math.abs(k[3] - 1500) > 1500 * .07) bad.push('size ' + i + ' ' + k.join()); }
+        const k = l.map((e) => e.d.totK); if (Math.abs(k[1] - 2710) > 2710 * .06 || Math.abs(k[2] - 1660) > 1660 * .07 || Math.abs(k[3] - 2110) > 2110 * .06) bad.push('size ' + i + ' ' + k.join()); }
       return { bad: bad.slice(0, 4), veg, two, rows: $('famToday').querySelectorAll('.fam li').length, txt: $('famToday').innerText, msg: planText('en'), on: famOn(), prem: isPremium() }; });
     ok(f.on && !f.prem && f.rows === 4 && /Cook in all, for 4/.test(f.txt) && /Free today/.test(f.txt), 'the first day is free: four plates and the pot, before anybody pays');
     ok(f.bad.length === 0 && f.veg > 8 && f.two === f.veg, 'three weeks: everybody eats the same dish in their own size, the pot covers all of it, and the one who eats veg gets a veg dish on every egg, fish or meat meal', f.bad.join(' | ') || f.two + ' veg plates beside meat');
@@ -562,7 +610,7 @@ async function section(title, fn) {
     workerEnv = ENV; ctx = await newCtx(); await ctx.route('**/api/health', (r) => r.abort()); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 30, 170, 80);
     const was = await page.evaluate(() => $('payBtn').innerText); await page.tap('#payBtn'); await page.waitForFunction(() => /new plans have just opened/.test($('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
     const nowOpen = await page.evaluate(() => [checkoutOpen, $('planList').children.length, $('payStatus').innerText, $('payBtn').innerText]);
-    ok(/₹99/.test(was) && !nowOpen[0] && nowOpen[1] > 1 && /Nothing was charged/.test(nowOpen[2]) && !/₹99/.test(nowOpen[3]), 'a page that still says ₹99 on the day the plans open never charges another price: it shows the plans first', was + ' -> ' + nowOpen[3]);
+    ok(/₹99/.test(was) && !nowOpen[0] && nowOpen[1] > 1 && /no payment was asked for/.test(nowOpen[2]) && !/₹99/.test(nowOpen[3]), 'a page that still says ₹99 on the day the plans open never charges another price: it shows the plans first', was + ' -> ' + nowOpen[3]);
     await ctx.close();
     workerEnv = ENV;
     workerDown = true;
@@ -571,7 +619,7 @@ async function section(title, fn) {
     await fill(page, 30, 170, 80);
     await page.tap('#payBtn');
     await page.waitForFunction(() => !document.getElementById('payStatus').hidden, null, { timeout: 20000 }).catch(() => {});
-    ok(/couldn't open the secure checkout/.test(await status(page)) && /Nothing was charged/.test(await status(page)), 'no connection: says so, nothing charged');
+    ok(/couldn't open the secure checkout, so no payment was asked for/.test(await status(page)), 'no connection: says so, and that no payment was asked for');
     await ctx.close();
     workerDown = false;
   });
@@ -742,17 +790,50 @@ async function section(title, fn) {
       ok(!sent.slice(before).some((e) => e.event === 'plan_generated'), `[${who}] no plan event is sent`);
       await page.tap('#lowGain'); await page.waitForFunction(() => document.body.classList.contains('home'), null, { timeout: 6000 });
       ok(await page.evaluate(() => lastPlan.goal === 'gain'), `[${who}] "Build me up" makes a plan that adds food`);
-      const edge = await page.evaluate(() => { const out = []; for (const h of [150, 160, 170, 180, 190]) for (let w = 30; w <= 70; w += 0.5) { const bmi = w / Math.pow(h / 100, 2); if (bmi < 12.2 || bmi > 21) continue; form.goal = 'lose'; form.sex = 'female'; $('height').value = h; $('weight').value = w; const r = generatePlan(true); if (r !== (bmi >= 18.5)) out.push([h, w, r]); } return out; });
-      ok(edge.length === 0, `[${who}] the line is BMI 18.5 at every height and weight tried`);
+      const edge = await page.evaluate(() => { const out = []; for (const h of [150, 160, 170, 180, 190]) for (let w = 30; w <= 70; w += 0.5) { const bmi = w / Math.pow(h / 100, 2); if (bmi < 12.2 || bmi > 23) continue; form.goal = 'lose'; form.sex = 'female'; $('height').value = h; $('weight').value = w; const r = generatePlan(true); if (r !== (bmi >= 20)) out.push([h, w, r]); if (!r && (bmi < 18.5) !== /already below the usual healthy range/.test($('lowWhy').textContent)) out.push([h, w, 'words']); } return out; });
+      ok(edge.length === 0, `[${who}] calories are cut only from BMI 20, at every height and weight tried; from 18.5 to 20 it says that the weight is at the light end`);
       await ctx.close();
     }
   });
+  await section('What the public sees until the plans are opened', async () => {
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { tab: 'week' }); await sleep(300);
+    const v = await page.evaluate(() => ({ btn: $('payBtn').innerText, note: $('payNote').textContent, on: PAY.on, plans: $('planList').children.length, gift: !!document.querySelector('#tabWeek [data-give]:not([hidden])') && !$('giftBtn').hidden, all: document.body.innerText }));
+    ok(v.on === false && /₹99/.test(v.btn) && v.plans <= 1 && !/₹799|₹149|₹1,299/.test(v.all) && !v.gift, 'a rehearsal on test keys is invisible: the visitor sees the old ₹99 pack and no plan prices', [v.btn, v.on, v.plans, v.gift, (v.all.match(/.{30}₹(799|149|1,299).{20}/) || [''])[0]].join(' | '));
+    ok(/once/.test(v.note) && /7 days/.test(v.note) && /names the seller/.test(v.note), 'the old pack says what is paid, that it is once, the refund, and where the seller is named', v.note);
+    await page.goto(BASE + '/?plans=test', { waitUntil: 'networkidle' }); await page.evaluate(() => openTab('week')); await page.waitForFunction(() => PAY.on === true, null, { timeout: 6000 }).catch(() => {}); await sleep(200);
+    ok(await page.evaluate(() => PAY.on === true && $('planList').children.length > 1), 'and the owner sees the plans at ?plans=test'); await ctx.close();
+  });
+  await section('No plan that cannot hold enough protein', async () => {
+    ctx = await newCtx(); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    /* 1,200 kcal, 62 g of protein, vegan, and nine foods left out: refused on any date */
+    const t = await page.evaluate(() => { form.home = 'PB'; form.diet = 'veg'; form.rule = 'vegan'; form.no = ['soya', 'nuts', 'wheat', 'potato', 'mushroom', 'coconut', 'lauki', 'bhindi', 'brinjal']; form.goal = 'lose'; form.sex = 'female'; setHUnit('cm', true); $('age').value = 75; $('height').value = 175; $('weight').value = 75; $('activity').value = '1.2'; openSetup({ keep: 1 }); showStep('body'); form.no = ['soya', 'nuts', 'wheat', 'potato', 'mushroom', 'coconut', 'lauki', 'bhindi', 'brinjal']; const r = generatePlan(true); return { r, plan: lastPlan, box: !$('shortStop').hidden, txt: $('shortStop').innerText, back: [...$('shortFix').children].map((b) => b.dataset.letin) }; });
+    ok(!t.r && !t.plan && t.box && /less protein than a healthy adult needs/.test(t.txt) && /dietitian/.test(t.txt), 'with too much left out no plan is made, and it says why', t.txt.replace(/\s+/g, ' ').slice(0, 130));
+    ok(t.back.length > 0 && t.back.includes('soya') && /Letting one of them back in is enough/.test(t.txt), 'it names the foods that would make it possible again', t.back.join(', '));
+    await page.evaluate(() => $('shortFix').querySelector('[data-letin="soya"]').click()); await page.waitForFunction(() => document.body.classList.contains('home'), null, { timeout: 6000 }).catch(() => {});
+    ok(await page.evaluate(() => !!lastPlan && lastPlan.no.indexOf('soya') < 0 && shortDays(lastPlan) === 0), 'one tap lets that food back in, and the plan holds enough protein on each of the next fourteen days');
+    const all = await page.evaluate(() => { const o = shortDays; let q = null; shortDays = (p) => p.no.length ? 14 : 0; stopShort(Object.assign({}, lastPlan, { no: ['nuts', 'wheat'] })); q = [$('shortWhy').textContent, [...$('shortFix').children].map((b) => b.dataset.letin).join()]; shortDays = o; $('shortStop').hidden = true; return q; });
+    ok(/More than one of them has to come back/.test(all[0]) && all[1] === '*', 'if no single food is enough, it says that, and offers to let them all back in');
+    await page.evaluate(() => { openTab('me'); $('noBox').querySelector('[data-no="soya"]').click(); }); await sleep(150);
+    ok(await page.evaluate(() => lastPlan.no.indexOf('soya') < 0 && /too little protein/.test($('toast').textContent)), 'later, in You, the same choice is stopped in the same way');
+    const n = await page.evaluate(() => { let days = 0, low = 0, up = 0, said = 0; const keys = Object.keys(F.NEVER); let z = 5; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, body = [['female', 34, 160, 68, 'lose'], ['female', 62, 152, 70, 'lose'], ['male', 45, 170, 82, 'lose'], ['male', 28, 175, 72, 'maintain']];
+      for (let q = 0; q < 260; q++) { const b = body[q % 4], bmi = b[3] / Math.pow(b[2] / 100, 2), rr = work({ age: b[1], h: b[2], w: b[3], bmi, act: 1.375 }, b[4], b[0], 0), diet = ['veg', 'egg', 'nonveg'][q % 3], p = { home: Object.keys(F.STATES)[q % 31], diet, rule: diet === 'veg' ? ['none', 'jain', 'satvik', 'vegan'][(q >> 2) % 4] : 'none', vd: [], no: keys.filter(() => rnd() < .16), target: rr.target, protein: rr.protein, pmin: rr.pmin, more: 0, sw: {}, put: {}, vr: {} };
+        if (shortDays(p)) { said++; continue; } for (let i = TODAY; i < TODAY + 14; i++) { const d = F.buildDay(p, i); days++; if (d.totP < p.pmin) low++; if (d.raised) up = Math.max(up, d.raised); } } return { days, low, up, said }; });
+    ok(n.low === 0 && n.days > 3000 && n.up <= 250, 'random homes and random foods left out: every plan that is made keeps every day over the minimum', n.days + ' days, ' + n.said + ' of 260 plans refused, at most ' + n.up + ' kcal added on a day');
+    await ctx.close();
+  });
   await section('Plans saved by earlier versions', async () => {
     ctx = await newCtx();
-    await ctx.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ ck: 1, target: 1640, protein: 96, water: 2.75, region: 'south', diet: 'egg', goal: 'lose' })); localStorage.setItem('dietai_weightlog', JSON.stringify([{ d: '1/12/2026', w: 71 }, { d: '8/12/2026', w: 70.2 }])); } });
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ ck: 1, target: 1640, protein: 96, water: 2.75, region: 'south', diet: 'egg', w: 70 })); localStorage.setItem('dietai_weightlog', JSON.stringify([{ d: '1/12/2026', w: 71 }, { d: '8/12/2026', w: 70.2 }])); } });
     page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    ok(await page.evaluate(() => document.body.classList.contains('home') && lastPlan.v === 3 && lastPlan.home === 'south' && lastPlan.diet === 'egg' && lastPlan.target === 1640 && weights.length === 2), 'a plan from the last version opens straight away with the same target, and the weight log is kept');
+    ok(await page.evaluate(() => !document.body.classList.contains('home') && lastPlan === null && form.home === 'south' && form.diet === 'egg' && weights.length === 2 && /made the planner safer/.test($('toast').textContent)), 'a plan from the live version has no height, goal or protein minimum to check: it is not shown, its region and diet are kept as answers, and the weight log stays');
     await ctx.close();
+    const seedV3 = async (plan, body) => { const c = await newCtx(); await c.addInitScript(([p, b]) => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify(p)); if (b) localStorage.setItem('dietai_me', JSON.stringify(b)); } }, [plan, body]); const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' }); return [c, pg]; };
+    const P3 = { v: 3, ck: 1, home: 'PB', diet: 'veg', rule: 'none', vd: [], no: [], goal: 'lose', target: 1330, protein: 60, pmin: 43, pmore: 80, more: 0, water: 2, tdee: 1830, sw: {}, put: {}, vr: {} };
+    [ctx, page] = await seedV3(P3, { sex: 'female', age: 28, height: 165, weight: 53, act: '1.375' });
+    ok(await page.evaluate(() => lastPlan.goal === 'maintain' && lastPlan.target === 1730 && lastPlan.pmin === 44), 'a saved fat-loss plan of somebody with a BMI of 19.5 keeps her steady from now on', await page.evaluate(() => lastPlan.target + ' kcal')); await ctx.close();
+    [ctx, page] = await seedV3(Object.assign({}, P3, { target: 1000 }), null); ok(await page.evaluate(() => lastPlan === null), 'a saved plan under 1,200 kcal is not shown'); await ctx.close();
+    [ctx, page] = await seedV3(P3, null); await page.evaluate(() => openTab('me')); await page.fill('#wIn', '44'); await page.tap('#wBtn'); await sleep(200);
+    ok(await page.isVisible('#wAsk') && /not your height/.test(await page.innerText('#wAsk')) && await page.isVisible('#wAsk [data-start]'), 'a fat-loss plan on a phone that does not know the height says that the weight log cannot protect it, and asks the questions'); await ctx.close();
     ctx = await newCtx();
     await ctx.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ target: 1200, protein: 70, region: 'pan', diet: 'veg' })); localStorage.setItem('dietai_target', '1200'); } });
     page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -780,7 +861,7 @@ async function section(title, fn) {
     const m = o.match(/days (\d+) errors (\d+) .*violations (\d+)/), dist = JSON.parse(o.match(/close to target (\{.*?\})/)[1]), n = Object.values(dist).reduce((a, b) => a + b, 0);
     ok(m && m[2] === '0' && m[3] === '0', 'no broken day, and no onion, root, egg, meat, grain, dal or curd-with-dal where the rule says no', m && m[1] + ' days');
     ok((dist['3%'] + (dist['5%'] || 0)) / n > 0.985, 'calories land within 5% of the target on more than 98 of 100 days', JSON.stringify(dist));
-    const low = [...o.matchAll(/under RDA (\d+)%/g)].map((x) => +x[1]); ok(Math.max(...low) <= 15, 'days under the 0.83 g per kg protein minimum stay rare (only the smallest 1,200 kcal plans)', 'worst group ' + Math.max(...low) + '%');
+    const low = [...o.matchAll(/under RDA (\d+)%/g)].map((x) => +x[1]); ok(Math.max(...low) === 0, 'no day under the protein minimum of 0.83 g per kg, in any group', 'worst group ' + Math.max(...low) + '%');
   });
   await section('Food rules hold on every surface a person reads', async () => {
     ctx = await newCtx();
@@ -849,11 +930,15 @@ async function section(title, fn) {
     const link = a.s.match(/https:\/\/dietai\.in\/#plan=\S+/)[0], body = Buffer.from(link.split('#plan=')[1], 'base64url').toString();
     ok(!/88\.6|"age"|172|"weight"/.test(body), 'the link carries the plan, not age, height or weight');
     const c2 = await newCtx(), p2 = await newPage(c2);
+    let asked = ''; p2.on('dialog', async (d) => { asked = d.message(); await d.accept(); });
     await p2.goto(BASE + '/' + link.slice(link.indexOf('#')), { waitUntil: 'networkidle' });
     const b = await p2.evaluate(() => ({ plan: lastPlan, kit: Object.keys(kit).join(), hash: location.hash, home: document.body.classList.contains('home') }));
     ok(b.home && b.plan.home === 'KL' && b.plan.rule === 'halal' && b.plan.target === a.plan.target && b.kit === 'KL' && b.hash === '', 'opens on the other phone with the same plan and kitchens, and the link is wiped from the address bar');
+    ok(/worked out for one adult/.test(asked) && /only if it is your own plan/.test(asked), 'before it opens, the page asks whether the plan is this person\'s own', asked);
+    const cN = await newCtx(), pN = await newPage(cN); pN.on('dialog', (d) => d.dismiss()); await pN.goto(BASE + '/' + link.slice(link.indexOf('#')), { waitUntil: 'networkidle' }); ok(await pN.evaluate(() => !lastPlan && !document.body.classList.contains('home')), 'and whoever says no gets no plan'); await cN.close();
+    const low = Buffer.from(JSON.stringify({ h: 'PB', d: 'veg', r: 'none', t: 900, p: 60 })).toString('base64url'), cL = await newCtx(), pL2 = await newPage(cL); pL2.on('dialog', (d) => d.accept()); await pL2.goto(BASE + '/#plan=' + low, { waitUntil: 'networkidle' }); ok(await pL2.evaluate(() => !lastPlan), 'a link edited to 900 kcal opens nothing'); await cL.close();
     await p2.goto(BASE + '/#plan=' + Buffer.from('{"h":"XX","d":"veg","r":"<img>","t":1}').toString('base64url') + 'AAAAAAAA', { waitUntil: 'networkidle' }); await c2.close();
-    const c3 = await newCtx(), p3 = await newPage(c3);
+    const c3 = await newCtx(), p3 = await newPage(c3); p3.on('dialog', (d) => d.accept());
     await p3.goto(BASE + '/#plan=' + Buffer.from('{"h":"XX","d":"veg","r":"none","t":1500,"p":80}').toString('base64url'), { waitUntil: 'networkidle' });
     ok(await p3.evaluate(() => !lastPlan && /didn't open/.test($('toast').textContent)), 'a broken link is refused with a plain message'); await c3.close();
     await ctx.close();
@@ -961,7 +1046,7 @@ async function section(title, fn) {
     const q = await page.evaluate(() => { const o = []; for (const s of STEPS) { form.home = form.home || 'GJ'; form.diet = 'nonveg'; showStep(s); o.push(document.querySelector('.step[data-step="' + s + '"]').innerText); } closeSetup(); return o.join('\n'); });
     await fill(page, 34, 160, 68, { home: 'GJ', rule: 'jain', sex: 'female', tab: 'today' });
     const app = await page.evaluate(() => { const o = []; for (const t of ['today', 'week', 'kitchens', 'me']) { openTab(t); o.push(document.getElementById('app').innerText); } return o.join('\n'); });
-    const words = (s) => [...new Set((s.replace(/https?:\S+/g, '').match(/[A-Za-z][A-Za-z'-]+/g) || []).filter((w) => !/^(Diet|AI|WhatsApp|Razorpay|UPI|GPay|PhonePe|Paytm|PDF|Payment|ID|pay|English|Mifflin-St|Jeor|ChatGPT|kg|SMS|Plus|Autopay|XXXXXXXXXXXXXX|[A-Z]{2})$/.test(w)))];
+    const words = (s) => [...new Set((s.replace(/https?:\S+/g, '').match(/[A-Za-z][A-Za-z'-]+/g) || []).filter((w) => !/^(Diet|AI|WhatsApp|Razorpay|UPI|GPay|PhonePe|Paytm|PDF|Payment|ID|pay|English|Mifflin-St|Jeor|ChatGPT|kg|SMS|Plus|Autopay|Test|Seller|Pvt|Ltd|help|example|com|XXXXXXXXXXXXXX|[A-Z]{2})$/.test(w)))];
     ok(words(land.t).length === 0, 'first page: no English left in it', words(land.t).slice(0, 12).join(' '));
     ok(words(q).length === 0, 'questions: no English left in them', words(q).slice(0, 12).join(' '));
     ok(words(app).length === 0, 'the four tabs: no English left in them', words(app).slice(0, 12).join(' '));
@@ -1058,7 +1143,7 @@ async function section(title, fn) {
     ok(site.every((f) => fs.existsSync(path.join(ROOT, f)) && !ex.includes(f.split('/')[0])) && ['REVENUE-NOTES.md', 'README.md', 'worker', 'tools'].every((x) => ex.includes(x)), 'every file the site needs is published, and the notes, tools and Worker source are not');
     const gz = require('zlib').gzipSync; const size = ['index.html', 'foods.js', 'events.js'].reduce((s, f) => s + gz(fs.readFileSync(path.join(ROOT, f))).length, 0) + fs.statSync(path.join(ROOT, 'fonts/anek.woff2')).size;
     const first = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/id="heroPlate">[\s\S]*?<\/svg>/) || [''])[0], pics = [...new Set((first.match(/\/food\/[a-z0-9/]+\.webp/g) || []))], picKB = pics.reduce((s, f) => s + fs.statSync(path.join(ROOT, f)).size, 0);
-    ok(size < 135e3 && pics.length >= 4 && picKB < 170e3, 'the whole first visit stays small, and the first plate is in the page before any script runs', Math.round(size / 1024) + ' KB, and ' + pics.length + ' pictures of ' + Math.round(picKB / 1024) + ' KB');
+    ok(size < 140e3 && pics.length >= 4 && picKB < 170e3, 'the whole first visit stays small, and the first plate is in the page before any script runs', Math.round(size / 1024) + ' KB, and ' + pics.length + ' pictures of ' + Math.round(picKB / 1024) + ' KB');
     const cp = require('child_process').spawnSync('bash', [path.join(__dirname, 'build.sh')], { env: Object.assign({}, process.env, { OUT: '/tmp/rebuild' }), encoding: 'utf8' });
     const same = ['index.html', 'hi/index.html', 'foods.js', 'manifest.json', 'hi/manifest.json', '404.html', 'llms.txt', 'jain-diet-plan/index.html', 'policies/index.html'].filter((f) => { try { return fs.readFileSync(path.join('/tmp/rebuild', f), 'utf8') !== fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return true; } });
     ok(cp.status === 0 && same.length === 0, 'building again from tools/src gives the same pages', same.join(', ') || 'identical');

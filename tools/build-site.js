@@ -82,7 +82,7 @@ function page(lang){
   h=h.replace('<!--GUIDES-->',directory(hi));
   const url=hi?'https://dietai.in/hi/':'https://dietai.in/';
   const ld=[{'@context':'https://schema.org','@type':'WebApplication',name:'Diet AI',url,inLanguage:hi?'hi':'en-IN',applicationCategory:'HealthApplication',operatingSystem:'Any (runs in the browser)',isAccessibleForFree:true,
-    description:hi?'भारत के 31 राज्यों और प्रदेशों के घर के खाने से मुफ़्त डाइट प्लान, जैन से नॉन-वेज तक, हर खाने की सही मात्रा के साथ।':'Free Indian diet planner: home dishes from 31 states and territories, food rules from Jain to non-veg, and exact portions for each person.',
+    description:hi?'भारत के 31 राज्यों और प्रदेशों के घर के खाने से मुफ़्त डाइट प्लान, जैन से नॉन-वेज तक, हर खाने की नपी मात्रा के साथ।':'Free Indian diet planner: home dishes from 31 states and territories, food rules from Jain to non-veg, and exact portions for each person.',
     offers:{'@type':'Offer',price:'0',priceCurrency:'INR'},featureList:hi?undefined:['Indian meal plans by state','Jain, no onion-garlic, halal, Sikh and vegan food rules','Exact portions in roti, katori and grams','Message for the cook in Hindi or English','Weekly grocery list']},
     {'@context':'https://schema.org','@type':'FAQPage',mainEntity:q.map(f=>({'@type':'Question',name:f[0],acceptedAnswer:{'@type':'Answer',text:f[1]}}))}];
   h=h.replace('<!--LD-->',()=>`<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
@@ -94,7 +94,7 @@ function page(lang){
     h=h.replace('<html lang="en-IN">','<html lang="hi">').replace('<link rel="canonical" href="https://dietai.in/"/>','<link rel="canonical" href="https://dietai.in/hi/"/>').replace('<link rel="manifest" href="/manifest.json"/>','<link rel="manifest" href="/hi/manifest.json"/>')
       .replace('<meta property="og:url" content="https://dietai.in/"/>','<meta property="og:url" content="https://dietai.in/hi/"/>')
       .replace('<meta property="og:title" content="Free Indian diet plan, from your own kitchen"/>','<meta property="og:title" content="आपकी अपनी रसोई का मुफ़्त डाइट प्लान"/>')
-      .replace(/<meta property="og:description" content="[^"]*"\/>/,'<meta property="og:description" content="31 राज्यों और प्रदेशों के 280 घरेलू व्यंजन, जैन से नॉन-वेज तक, आपके लिए सही मात्रा में। मुफ़्त, साइन-अप नहीं।"/>')
+      .replace(/<meta property="og:description" content="[^"]*"\/>/,'<meta property="og:description" content="31 राज्यों और प्रदेशों के 280 घरेलू व्यंजन, जैन से नॉन-वेज तक, आपके लिए नपी मात्रा में। मुफ़्त, साइन-अप नहीं।"/>')
       .replace('<a class="mark" href="/">','<a class="mark" href="/hi/">')
       .replace('href="/hi/" lang="hi" hreflang="hi">हिंदी</a>','href="/" lang="en" hreflang="en-IN">English</a>');
   }
@@ -107,7 +107,7 @@ wr('index.html',page('en'));wr('hi/index.html',page('hi'));
 const SHOTS=[['today','Today\u2019s plate, with your amounts','आज की थाली, आपकी मात्रा के साथ'],['dinner','A new kitchen from another state','दूसरे राज्य की नई रसोई'],['family','One pot, everybody\u2019s own plate','एक ही खाना, सबकी अपनी थाली'],['kitchens','31 kitchens of India','भारत की 31 रसोइयाँ'],['week','The whole week and one grocery list, with Plus','पूरा हफ़्ता और एक किराने की लिस्ट, Plus में']];
 const manifest=hi=>{const at=hi?'/hi/':'/',icon=[{src:'/app-192.png',sizes:'192x192',type:'image/png'}];return JSON.stringify({
   id:at+'?source=pwa',start_url:at+'?source=pwa',scope:'/',lang:hi?'hi':'en-IN',dir:'ltr',
-  name:hi?'Diet AI: अपनी रसोई, सही मात्रा':'Diet AI: your own kitchen, measured',short_name:'Diet AI',
+  name:hi?'Diet AI: अपनी रसोई, नपी मात्रा':'Diet AI: your own kitchen, measured',short_name:'Diet AI',
   description:hi?'आज की थाली, आपकी अपनी रसोई से: रोटी, कटोरी और ग्राम में। मुफ़्त, निजी, साइन-अप नहीं।':'Today\u2019s plate from your own kitchen, in rotis, katoris and grams. Free, private, no sign-up.',
   display:'standalone',orientation:'any',background_color:'#F1F3F3',theme_color:'#F1F3F3',categories:['health','fitness','food'],
   icons:[{src:'/app-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'/app-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'/app-512-maskable.png',sizes:'512x512',type:'image/png',purpose:'maskable'}],

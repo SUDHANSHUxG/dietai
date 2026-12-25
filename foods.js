@@ -1245,7 +1245,7 @@ function swapped(plan,day,i){
 var sw=plan.sw||{},put=plan.put||{};
 return day.dishes.map(function(c,s){
 var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y&&!hasRefused(y,plan.no))return y;
-var n=sw[i+'-'+s]|0;if(!n)return c.x;
+var n=sw[i+'-'+s]|0;if(!n)return plan.fix&&plan.fix[s]||c.x;
 var others=c.mix.filter(function(x){return x.id!==c.x.id&&!day.dishes.some(function(o){return o!==c&&o.x.id===x.id;});});
 n=n%(others.length+1);return n?others[n-1]:c.x;
 });
@@ -1290,7 +1290,7 @@ if(t===0)b.push(dahi,pan,milk);else if(t===1)b.push(pan,milk,chana,dahi);else b.
 if(more)b.unshift(soya);
 return b;
 }
-var EXTRAS=[{id:'doodh',slot:0,max:2,step:1},{id:'bananaf',slot:2,max:2,step:1},{id:'peanutsg',slot:2,max:60,step:15},{id:'roti',slot:3,max:4,step:1}];
+var EXTRAS=[{id:'roti',slot:1,max:2,step:1},{id:'doodh',slot:0,max:2,step:1},{id:'bananaf',slot:2,max:2,step:1},{id:'peanutsg',slot:2,max:60,step:15},{id:'roti',slot:3,max:4,step:1}];
 function buildDay(plan,i){
 if(plan.vr&&plan.vr[i]&&vratOk(plan)){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
 var W=pickWeek(plan,Math.floor(i/7)),D=W[((i%7)+7)%7],T=plan.target,PT=plan.protein,rule=plan.rule||'none';
@@ -1323,18 +1323,18 @@ adds=next;if(same)break;
 var kA2=0;adds.forEach(function(a){kA2+=a.c.k*a.q;});sizeMeals(meals,T-kA2,adds);
 function total(){var k=0,p=0;meals.forEach(function(m){var s=sum(m.ps);k+=s.k;p+=s.p;});adds.forEach(function(a){k+=a.c.k*a.q;p+=a.c.p*a.q;});return {k:k,p:p};}
 var t=total(),guard=0;
-while(T-t.k>Math.max(60,T*.03)&&guard++<12){
-var did=false;
-for(var e=0;e<EXTRAS.length;e++){
-var E=EXTRAS[e],own=E.id==='roti'&&meals[3].ps.filter(function(x){return x.c.P.grain&&x.c.id===x.c.P.id;})[0];
-if(own)E={id:own.c.id,slot:3,max:own.c.P.u==='pc'?4:3,step:own.c.P.u==='pc'?1:.5};
-var id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=own?own.c:part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
-if(!c2||refused(c2,plan.no)||T-t.k<c2.k*E.step*.6)continue;
-if(have&&have.q>=E.max)continue;
+function at(s){var k=sum(meals[s].ps).k;adds.forEach(function(a){if(a.slot===s)k+=a.c.k*a.q;});return k/SHARE[s];}
+while(T-t.k>Math.max(60,T*.03)&&guard++<24){
+var did=EXTRAS.slice().sort(function(m,n){return at(m.slot)-at(n.slot);}).some(function(E){
+var own=E.id==='roti'&&meals[E.slot].ps.filter(function(x){return x.c.P.grain&&x.c.id===x.c.P.id;})[0];
+if(own)E={id:own.c.id,slot:E.slot,max:own.c.P.u==='pc'?E.max:E.max-1,step:own.c.P.u==='pc'?1:.5};else if(E.slot===1)return false;
+var id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=own?own.c:part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex&&a.slot===E.slot;})[0];
+if(!c2||refused(c2,plan.no)||T-t.k<c2.k*E.step*.6)return false;
+if(have&&have.q>=E.max)return false;
 if(have)have.q+=E.step;else adds.push({id:id,c:inHome(c2,plan.home),q:E.step,slot:E.slot,ex:1});
-did=true;t=total();if(T-t.k<=Math.max(60,T*.03))break;
-}
-if(!did)break;
+return true;
+});
+if(!did)break;t=total();
 }
 meals.forEach(function(m){var gr=m.ps.filter(function(x){return x.c.P.grain;});if(gr.length<2)return;gr.forEach(function(x){
 if(x.c.P.u!=='katori'||x.q>.25)return;var y=gr.filter(function(z){return z!==x&&z.c.P.u==='pc';})[0];if(!y)return;y.q+=y.c.P.step;x.q=0;});m.ps=m.ps.filter(function(x){return x.q>0;});});
@@ -1348,8 +1348,23 @@ return {slot:m.slot,name:nm,hiName:SLOTS[m.slot][2],id:m.x.id,t:m.x.st.length?m.
 })};
 out.totK=out.meals.reduce(function(s,m){return s+m.k;},0);out.totP=out.meals.reduce(function(s,m){return s+m.p;},0);
 out.off=out.totK-T;out.low=!!plan.pmin&&out.totP<plan.pmin;
-if(out.low&&!plan.more){var again={};for(var y in plan)again[y]=plan[y];again.more=1;var o2=buildDay(again,i);if(o2.totP>out.totP)return o2;}
-return out;
+return out.low&&!plan.fixing?enough(plan,i,out,picked,D):out;
+}
+function enough(plan,i,out,picked,D){
+var T=plan.target,best=out,fix={},hand=function(s){return (plan.sw&&plan.sw[i+'-'+s])||(plan.put&&plan.put[i+'-'+s]);};
+function go(f,up){
+var q={},k;for(k in plan)q[k]=plan[k];q.fixing=1;q.more=1;q.fix=f;q.vr=plan.vr;if(up){q.target=Math.round(T*(1+up));q.protein=Math.max(plan.protein,plan.pmin+5);}
+var o=buildDay(q,i);o.target=T;o.off=o.totK-T;if(up)o.raised=Math.max(0,o.off);return o;
+}
+function keep(o){if(!o.low&&best.low||o.low===best.low&&o.totP>best.totP)best=o;return !best.low;}
+if(keep(go(fix)))return best;
+for(var n=0;n<4;n++){var s=[3,1,0,2][n];if(hand(s))continue;
+var top=null,on=picked.map(function(x,j){return (fix[j]||x).id;}),l=D.dishes[s].mix.filter(function(x){return on.indexOf(x.id)<0&&x.p/x.k>picked[s].p/picked[s].k;}).sort(function(a,b){return b.p/b.k-a.p/a.k;}).slice(0,6);
+l.forEach(function(x){var f={},j;for(j in fix)f[j]=fix[j];f[s]=x;var o=go(f);if(!top||o.totP>top.o.totP)top={x:x,o:o};});
+if(top&&top.o.totP>best.totP){fix[s]=top.x;if(keep(top.o))return best;}
+}
+for(var u=1;u<=3;u++)if(keep(go(fix,.04*u)))return best;
+return best;
 }
 function kMin(meals){var k=0;meals.forEach(function(m){m.ps.forEach(function(x){k+=x.c.k*x.b*(x.c.P.grain?.55:SIDE[x.c.id]?1:.85);});});return k;}
 function groceries(days){
