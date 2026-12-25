@@ -1,7 +1,7 @@
 /* Diet AI service worker: the app and the pictures of the food open without internet. */
 var CACHE = 'dietai-v13'; /* v13: food pictures, the family, the plans */
 var FOOD = 'dietai-food-1'; /* the pictures stay when the app is updated; raise this number only if the pictures change */
-var ASSETS = ['/', '/hi/', '/foods.js?v=13', '/fonts/anek.woff2', '/fonts/anek-rupee.woff2', '/events.js', '/manifest.json', '/app-192.png', '/app-512.png'];
+var ASSETS = ['/', '/hi/', '/foods.js?v=13', '/fonts/anek.woff2', '/fonts/anek-rupee.woff2', '/events.js', '/manifest.json', '/hi/manifest.json', '/app-192.png', '/app-512.png'];
 var FIRST = ['thali', 'roti', 'rice', 'dal', 'dahi'].map(function (n) { return '/food/' + n + '.webp'; }).concat(['/food/s/thali.webp']);
 
 function fill(name, list) { /* best effort: one missing file does not stop the rest */

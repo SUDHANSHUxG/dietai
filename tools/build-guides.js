@@ -111,14 +111,12 @@ ${HTTPS_JS}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}${o.title.length < 52 ? ' | Diet AI' : ''}</title>
 <meta name="description" content="${esc(o.desc)}">
-<link rel="canonical" href="${url}">
-${(o.alt || []).map(a => `<link rel="alternate" hreflang="${a[0]}" href="${SITE}/${a[1]}/">`).join('')}${o.noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="theme-color" content="#BFE0EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#22404D" media="(prefers-color-scheme: dark)">
+${o.file ? '' : `<link rel="canonical" href="${url}">\n`}${(o.alt || []).map(a => `<link rel="alternate" hreflang="${a[0]}" href="${SITE}/${a[1]}/">`).join('')}${o.noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="theme-color" content="#BFE0EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#22404D" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Diet AI">
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/${o.og || 'og-v3.jpg'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/app-192.png"><link rel="preload" href="/fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/events.js"></script>
-<style>${CSS}</style>
+${o.file ? '' : '<script src="/events.js"></script>\n'}<style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -131,7 +129,7 @@ ${act}</div>${o.fig ? `<figure><div class="disc">${ctx.plateSVG(o.fig.ps.concat(
 <div class="wrap g">
 ${o.body}
 ${faq.length ? `<h2>${w.q}</h2>\n${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join('\n')}` : ''}
-${o.cta && o.fig ? `<section class="end"><div><h2>${w.end}</h2><p>${w.endp}</p><p class="act"><a class="btn" href="${o.cta[1].replace(/&/g, '&amp;')}">${w.make}</a></p></div><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: o.fig.t })}</div></section>` : ''}
+${o.cta && o.fig && !o.file ? `<section class="end"><div><h2>${w.end}</h2><p>${w.endp}</p><p class="act"><a class="btn" href="${o.cta[1].replace(/&/g, '&amp;')}">${w.make}</a></p></div><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: o.fig.t })}</div></section>` : ''}
 ${o.links ? `<h2>${w.more}</h2>\n<div class="links"><!--LINKS ${o.slug}--></div>` : ''}
 ${o.nonote ? '' : '<p class="note">' + w.note + '</p>'}
 </div></main>
@@ -301,6 +299,12 @@ page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privac
     ? `Write to <a href="mailto:${CONTACT}">${CONTACT}</a>. For a payment, add your payment ID, which starts with pay_.`
     : 'Write to the address in the payment receipt Razorpay sends you, and add your payment ID, which starts with pay_. The receipt also names the business you paid.') });
 
+/* what somebody sees at an address that does not exist; GitHub Pages serves 404.html for it */
+page({ slug: '404', file: '404.html', h1: 'This plate is empty', short: 'Page not found', kind: 'lost', noindex: 1, nonote: 1, title: 'Page not found', desc: 'There is no page at this address on dietai.in.',
+  lead: 'There is no page at this address. The link may have lost a letter on the way. Your plan is safe on your phone, and today\u2019s food is one tap away.',
+  cta: ['Open Diet AI', '/'], cta2: null, fig: { t: 'Nothing here yet', ps: [] }, links: 1,
+  body: '<p lang="hi" style="margin-top:34px">इस पते पर कोई पेज नहीं है। शायद लिंक का कोई अक्षर छूट गया। आपका प्लान आपके फ़ोन में सुरक्षित है। <a href="/hi/">Diet AI हिंदी में खोलें</a></p>' });
+
 /* ---------- links between pages, then write everything ---------- */
 const link = p => `<a href="/${p.slug}/">${esc(p.name || p.h1)}</a>`;
 const kinds = { tour: pages.filter(p => p.kind === 'tour'), need: pages.filter(p => p.kind === 'need'), rule: pages.filter(p => p.kind === 'rule'), state: pages.filter(p => p.kind === 'state'), region: pages.filter(p => p.kind === 'region'), kcal: pages.filter(p => p.kind === 'kcal') };
@@ -312,6 +316,7 @@ function related(p) {
 pages.forEach(p => {
   p.html = p.html.replace(`<!--LINKS ${p.slug}-->`, related(p).map(link).join('\n'));
   if (/NaN|undefined|\[(k|p|a|u|up|qp) /.test(p.html.replace(/<script>[\s\S]*?<\/script>/g, ''))) throw new Error('bad text on ' + p.slug + ': ' + p.html.match(/.{60}(NaN|undefined|\[(k|p|a|u|up|qp) ).{40}/)[0]);
+  if (p.file) { fs.writeFileSync(path.join(ROOT, p.file), p.html); return; }
   fs.mkdirSync(path.join(ROOT, p.slug), { recursive: true }); fs.writeFileSync(path.join(ROOT, p.slug, 'index.html'), p.html);
 });
 const front = kinds.tour.concat(kinds.need, kinds.rule, kinds.state, kinds.region, kinds.kcal);

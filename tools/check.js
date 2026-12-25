@@ -659,6 +659,32 @@ async function section(title, fn) {
     await sleep(200); ok(!/"no"|NEVER|dahi, paneer|"nuts"/.test(reqs.join('\n')), 'and it is in no request');
     await ctx.close();
   });
+  await section('The phone\'s Back button', async () => {
+    ctx = await newCtx(); page = await newPage(ctx); await page.goto(BASE + '/policies/'); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const at = () => page.evaluate(() => [$('planner').hidden ? 'closed' : stepNow, curTab, location.pathname].join(' ')), back = async () => { await page.goBack().catch(() => {}); await sleep(250); return at(); }, start = async () => { await page.tap('.hero [data-start]'); await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="PB"]'); await page.tap('#dietSeg [data-diet="veg"]'); await sleep(200); };
+    await start(); const a = [await at(), await back(), await back()]; await page.tap('#stepBack'); await sleep(200); a.push(await at(), await back());
+    ok(a.join() === 'rule today /,diet today /,state today /,home today /,closed today /', 'in the questions Back goes one question back, then closes them, and never leaves the site', a.join(' | '));
+    await start(); await page.tap('#stepClose'); await sleep(250); ok(await at() === 'closed today /', 'Close closes them at once');
+    await start(); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]'); await page.tap('#sexSeg [data-sex="female"]'); await page.fill('#age', '31'); await page.fill('#weight', '66'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3'); await page.tap('#makeBtn'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 }); await sleep(300);
+    await page.tap('.tabbar button:nth-child(2)'); await page.tap('.tabbar button:nth-child(3)'); const b = [await at(), await back()]; ok(b.join() === 'closed kitchens /,closed today /', 'from any tab Back returns to Today', b.join(' | '));
+    await page.tap('.tabbar button:nth-child(4)'); await page.evaluate(() => { document.querySelector('#tabMe [data-start], #editBtn, #tabMe .btn').click(); }); await sleep(250); const c = [await at(), await back()]; ok(c.join() === 'home me /,closed me /', 'changing the answers and going back leaves the plan as it was', c.join(' | '));
+    await page.tap('.tabbar button:nth-child(1)'); await sleep(250); await page.goBack().catch(() => {}); await sleep(400); ok(/policies/.test(page.url()), 'from Today, Back leaves, with no extra presses', page.url());
+    await ctx.close();
+  });
+  await section('On the home screen, and at a wrong address', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    for (const [at, file] of [['/', '/manifest.json'], ['/hi/', '/hi/manifest.json']]) {
+      await page.goto(BASE + at, { waitUntil: 'networkidle' }); const link = await page.getAttribute('link[rel=manifest]', 'href'), m = JSON.parse(await (await page.request.get(BASE + link)).text());
+      const sizes = await page.evaluate(async (l) => { const o = []; for (const x of l) { const i = new Image(); i.src = x.src; try { await i.decode(); o.push(i.naturalWidth + 'x' + i.naturalHeight === x.sizes); } catch (e) { o.push(false); } } return o; }, m.icons.concat(m.screenshots));
+      ok(link === file && m.start_url === at + '?source=pwa' && m.id === m.start_url && m.screenshots.length === 6 && sizes.every(Boolean) && m.shortcuts.length === 2, at + ' installs in its own language, with real screens and two shortcuts', m.name);
+    }
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 30, 160, 60, { tab: 'today' }); await page.goto(BASE + '/?tab=week&source=pwa', { waitUntil: 'networkidle' }); const tab = await page.evaluate(() => curTab);
+    await page.evaluate(() => $('langLink').click()); await page.waitForURL('**/hi/'); await page.goto(BASE + '/?source=pwa', { waitUntil: 'networkidle' }); const hi = page.url(); await page.evaluate(() => $('langLink').click()); await sleep(500); await page.goto(BASE + '/hi/?source=pwa', { waitUntil: 'networkidle' });
+    ok(tab === 'week' && /\/hi\/\?source=pwa$/.test(hi) && !/\/hi\//.test(page.url()), 'a shortcut opens its tab, and the app opens in the language chosen last', tab + ', ' + hi.replace(BASE, '') + ', ' + page.url().replace(BASE, ''));
+    const lost = await (await page.request.get(BASE + '/404.html')).text(), hrefs = [...new Set((lost.match(/href="(\/[^"#]*)"/g) || []).map((x) => x.slice(6, -1)))]; let open = 0; for (const u of hrefs) if ((await page.request.get(BASE + u)).status() === 200) open++;
+    ok(/This plate is empty/.test(lost) && /इस पते पर कोई पेज नहीं है/.test(lost) && /noindex/.test(lost) && !/canonical|events\.js/.test(lost) && open === hrefs.length && open > 15, 'a wrong address gets a page of our own with working links', open + ' of ' + hrefs.length + ' links open');
+    await ctx.close();
+  });
   await section('Bad input is refused, never guessed', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -996,14 +1022,14 @@ async function section(title, fn) {
     ok(/^# Diet AI\n/.test(l.t) && open && /not medical advice/i.test(l.t) && /₹799 for a year/.test(l.t), '/llms.txt: every page it lists opens', links.length + ' links');
     const rb = await get('/robots.txt'); ok(/Disallow: \/\*\?restore=/.test(rb.t) && /Sitemap: https:\/\/dietai\.in\/sitemap\.xml/.test(rb.t), 'robots.txt keeps restore links out of search and points to the sitemap');
     ok((await get('/googlea16ee8de3adc33ae.html')).t.trim() === 'google-site-verification: googlea16ee8de3adc33ae.html', 'Google verification file served');
-    const site = ['index.html', 'hi/index.html', 'foods.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'manifest.json', 'og-v3.jpg', 'og-31.jpg', 'og-31-hi.jpg', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'icon-192.png', 'CNAME', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', '2cae93f145dcf1d71723273726fad40a.txt'];
+    const site = ['index.html', 'hi/index.html', 'foods.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'manifest.json', 'hi/manifest.json', '404.html', 'shots/today.jpg', 'og-v3.jpg', 'og-31.jpg', 'og-31-hi.jpg', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'icon-192.png', 'CNAME', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', '2cae93f145dcf1d71723273726fad40a.txt'];
     const cfg = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8'), ex = ((cfg.match(/^exclude:\n((?:[ \t]+-[^\n]*\n?)+)/m) || [])[1] || '').split('\n').map((x) => x.replace(/^\s*-\s*/, '').trim()).filter(Boolean);
     ok(site.every((f) => fs.existsSync(path.join(ROOT, f)) && !ex.includes(f.split('/')[0])) && ['REVENUE-NOTES.md', 'README.md', 'worker', 'tools'].every((x) => ex.includes(x)), 'every file the site needs is published, and the notes, tools and Worker source are not');
     const gz = require('zlib').gzipSync; const size = ['index.html', 'foods.js', 'events.js'].reduce((s, f) => s + gz(fs.readFileSync(path.join(ROOT, f))).length, 0) + fs.statSync(path.join(ROOT, 'fonts/anek.woff2')).size;
     const first = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/id="heroPlate">[\s\S]*?<\/svg>/) || [''])[0], pics = [...new Set((first.match(/\/food\/[a-z0-9/]+\.webp/g) || []))], picKB = pics.reduce((s, f) => s + fs.statSync(path.join(ROOT, f)).size, 0);
     ok(size < 135e3 && pics.length >= 4 && picKB < 170e3, 'the whole first visit stays small, and the first plate is in the page before any script runs', Math.round(size / 1024) + ' KB, and ' + pics.length + ' pictures of ' + Math.round(picKB / 1024) + ' KB');
     const cp = require('child_process').spawnSync('bash', [path.join(__dirname, 'build.sh')], { env: Object.assign({}, process.env, { OUT: '/tmp/rebuild' }), encoding: 'utf8' });
-    const same = ['index.html', 'hi/index.html', 'foods.js', 'llms.txt', 'jain-diet-plan/index.html', 'policies/index.html'].filter((f) => { try { return fs.readFileSync(path.join('/tmp/rebuild', f), 'utf8') !== fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return true; } });
+    const same = ['index.html', 'hi/index.html', 'foods.js', 'manifest.json', 'hi/manifest.json', '404.html', 'llms.txt', 'jain-diet-plan/index.html', 'policies/index.html'].filter((f) => { try { return fs.readFileSync(path.join('/tmp/rebuild', f), 'utf8') !== fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return true; } });
     ok(cp.status === 0 && same.length === 0, 'building again from tools/src gives the same pages', same.join(', ') || 'identical');
     await ctx.close();
   });

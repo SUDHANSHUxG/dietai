@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script>/* http:// visitors go to https://dietai.in: payments, the unlock and saved plans live there */(function(l){if(l.protocol==='http:'&&/(^|\.)dietai\.in$/i.test(l.hostname))l.replace('https://dietai.in'+l.pathname+l.search+l.hash)})(location);</script>
+<script>/* the app on the home screen opens in the language chosen last */(function(l){try{var w=JSON.parse(localStorage.getItem('dietai_lang')),h=/^\/hi\//.test(l.pathname);if(/[?&]source=pwa\b/.test(l.search)&&(w==='hi'&&!h||w==='en'&&h))l.replace((h?'/':'/hi/')+l.search+l.hash)}catch(e){}})(location);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Diet AI: Free Indian Diet Plan by State, Veg, Jain or Non-Veg</title>
 <meta name="description" content="Free Indian diet plan from your own kitchen. Choose your state and food rules (Jain, no onion-garlic, halal, vegan) and see exact portions for every meal. No sign-up."/>
@@ -860,14 +861,24 @@ $('steps').scrollTop=0;
 var pc=Math.round((STEPS.indexOf(s)+1)/(STEPS.length+.4)*100);$('prog').firstElementChild.style.width=pc+'%';$('prog').setAttribute('aria-valuenow',pc);
 var h=document.querySelector('.step[data-step="'+s+'"] h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none';}
 }
-function go(from){stepBackTo.push(from);showStep(nextStep(from));}
+var qStops=0,tStop=0,popped=0,afterPop=null;
+function addStop(st){try{history.scrollRestoration='manual';history.pushState(st,'');return 1;}catch(e){return 0;}}
+function dropStops(n){if(!n)return;popped++;try{history.go(-n);}catch(e){popped--;}}
+window.addEventListener('popstate',function(e){
+if(popped){popped--;if(!popped&&afterPop){afterPop();afterPop=null;}return;}
+var st=e.state||{},q=st.q||0;
+while(qStops>q){qStops--;stepBack();}
+if(tStop&&!st.t&&!q){tStop=0;if(lastPlan&&curTab!=='today'&&!checkoutOpen)openTab('today');}
+});
+function go(from){stepBackTo.push(from);showStep(nextStep(from));if(qStops)qStops+=addStop({q:qStops+1,t:tStop});}
+function stepBack(){if(stepBackTo.length)showStep(stepBackTo.pop(),true);else closeSetup();}
 function openSetup(opt){
 opt=opt||{};stepBackTo=[];$('planner').hidden=false;document.body.style.overflow='hidden';
 if(lastPlan&&!opt.keep)given={};
 $('lowStop').hidden=true;drawHome();markOn();
-showStep(nextStep('')||'home');
+showStep(nextStep('')||'home');if(!qStops)qStops=addStop({q:1,t:tStop});
 }
-function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;}
+function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);}
 function optBtn(attr,val,on,b,d,pre){return '<button type="button" data-'+attr+'="'+val+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'">'+(pre||'')+'<span><b>'+esc(b)+'</b>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'</span></button>';}
 function platePic(s){var x=s?stateDish(s):F.dish(dishById('dal-roti-sabzi-dahi'),'none');return '<div class="pic disc">'+plateSVG(x.ps,{s:1})+'</div>';}
 function drawGoals(){
@@ -911,7 +922,7 @@ else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=true;buzz(6)
 else if(b.closest('#sexSeg')){form.sex=d.sex;markOn();}
 });
 $('ruleNext').onclick=function(){go('rule');};
-$('stepBack').onclick=function(){if(stepBackTo.length)showStep(stepBackTo.pop(),true);else closeSetup();};
+$('stepBack').onclick=function(){if(stepBackTo.length){stepBack();if(qStops>1){qStops--;dropStops(1);}}else closeSetup();};
 $('stepClose').onclick=closeSetup;
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('planner').hidden)closeSetup();});
 var hUnit=load('dietai_hunit2','ft');
@@ -1089,9 +1100,10 @@ var by={},out=[];list.forEach(function(e){var m=e.d.meals[s];m.ps.concat(m.adds)
 return out.map(function(x){var u=x.c.P.u,st=u==='katori'?.5:u==='g'?50:1;return {c:x.c,q:Math.ceil(x.q/st-.01)*st};});
 }
 function enter(){
+var t=afterPlan||'today';afterPlan=null;if(t==='today'&&tStop&&qStops){tStop=0;qStops++;}
 closeSetup();document.body.classList.add('home');selSlot=null;reelKey='';
 if(lastPlan&&Date.now()-(lastPlan.at||0)<6e4&&nextSlot()===2)selSlot=3;
-payMsg('');renderAll();accountTouch();openTab(afterPlan||'today');afterPlan=null;tourLink();
+payMsg('');renderAll();accountTouch();openTab(t);tourLink();
 }
 function renderAll(){if(!lastPlan)return;renderToday('pop');renderPremium();renderKitchens();renderTour();renderMe();}
 var curTab='today',DARK=window.matchMedia?matchMedia('(prefers-color-scheme:dark)'):{matches:false};
@@ -1103,7 +1115,8 @@ document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0);docume
 light();if(t==='today')toSlide(selSlot,true);
 if(t==='week'){renderPremium();if(isPremium())oncePerVisit('pack_opened');}if(t==='kitchens')renderKitchens();if(t==='me')renderMe();
 }
-[].forEach.call(document.querySelectorAll('.tabbar button'),function(b){b.onclick=function(){buzz(6);openTab(b.dataset.tab);};});
+[].forEach.call(document.querySelectorAll('.tabbar button'),function(b){b.onclick=function(){buzz(6);tabTo(b.dataset.tab);};});
+function tabTo(t){openTab(t);if(t!=='today'){if(!tStop)tStop=addStop({t:1});}else if(tStop){tStop=0;dropStops(1);}}
 var SKY=[['#FFD9AE','#4A3420'],['#BFE0EF','#22404D'],['#FFBE8C','#54301D'],['#161D33','#141A2E']],PAGE=['#F1F3F3','#0F1113'];
 function light(){
 var on=document.body.classList.contains('home')&&curTab==='today',m=selSlot===null?1:selSlot;
@@ -1238,7 +1251,7 @@ box.innerHTML='<h3>'+'One pot, everybody\'s own plate'+'</h3><p class="small">'+
 '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?'See the family plan':'Add my family')+'</button>';
 }
 $('famToday').addEventListener('click',function(e){var b=e.target.closest('[data-fam]');if(b)famGo(b.dataset.fam);});
-function famGo(a){if(a==='buy'){setWho('home');logEv('week_cta_click',{premium:isPremium(),via:'family'});openTab('week');showOffer();return;}openTab('me');if(!fam.p.length)famAdd();var b=$('famBox');b.scrollIntoView({block:'center'});var i=b.querySelector('input');if(i)i.focus({preventScroll:true});}
+function famGo(a){if(a==='buy'){setWho('home');logEv('week_cta_click',{premium:isPremium(),via:'family'});tabTo('week');showOffer();return;}tabTo('me');if(!fam.p.length)famAdd();var b=$('famBox');b.scrollIntoView({block:'center'});var i=b.querySelector('input');if(i)i.focus({preventScroll:true});}
 var FAM_SAY=[['Mummy','मम्मी'],['Papa','पापा'],['Dadi','दादी'],['Aarav','आरव'],['Riya','रिया']];
 function renderFamBox(){
 var veg=lastPlan&&lastPlan.diet!=='veg';
@@ -1298,7 +1311,7 @@ function renderTomorrow(){
 var d=dayOf(TODAY+1),m=null,on=isPremium();
 [3,1,0,2].forEach(function(s){var x=d.meals[s],st=stateFor(x);if(!m&&st&&!kit[st])m=x;});m=m||d.meals[3];var st=stateFor(m);
 $('tomorrow').innerHTML='<h3>'+'Tomorrow'+'</h3><div class="peekday">'+d.meals.map(function(x){return plateOf(x);}).join('')+'</div><p class="small">'+esc(on?d.meals.map(titleOf).join(', '):st?('Something from '+stateName(st)+' is on tomorrow\'s plate: '+titleOf(m)+'.'):'A new plate opens in the morning.')+'</p><button type="button" class="link" id="weekCta">'+(on?'Open my week':'See all seven days and the grocery list')+'</button>';
-$('weekCta').onclick=function(){logEv('week_cta_click',{premium:isPremium()});openTab('week');};
+$('weekCta').onclick=function(){logEv('week_cta_click',{premium:isPremium()});tabTo('week');};
 }
 var weekOff=0,lastWeek=null,peekDay=null,weekFor=load('dietai_weekfor','all');
 function weekDays(off){var a=[];for(var i=0;i<7;i++)a.push(dayOf(TODAY+off*7+i));return a;}
@@ -1407,7 +1420,7 @@ var order=[nextSlot(),3,1,2,0],s=null;order.forEach(function(k){if(s===null&&!at
 order.forEach(function(k){if(s===null&&!ate(TODAY,k))s=k;});
 if(s===null){toast('All four plates are eaten today. Try this one tomorrow.');return;}
 lastPlan.put=lastPlan.put||{};lastPlan.put[TODAY+'-'+s]=d.id;lastPlan.from=lastPlan.from||{};if(st)lastPlan.from[TODAY+'-'+s]=st;tidy();save('dietai_plan',lastPlan);selSlot=s;buzz(10);
-renderToday('pop');openTab('today');toast('On today\'s plate, sized for you.');
+renderToday('pop');tabTo('today');toast('On today\'s plate, sized for you.');
 }
 var FACE='JK:nadru LA:skyu PB:saag HP:madra UK:dalbrown HR:bajrakhichdi DL:chole UP:pulao RJ:gatte GJ:undhiyu MH:misal GA:fishcoco MP:indoripoha CG:kadhipakora WB:fishyellow BR:bharta OD:dalveg JH:mushroom TN:sambar KL:kurma KA:bisibele AP:brinjal TS:biryani AS:fishred AR:thukpa MN:peas ML:jadoh MZ:stew NL:galho SK:soybean TR:bamboo';
 function landTiles(){
@@ -1433,7 +1446,7 @@ var e=eaten[TODAY]||{},hit=null;dayOf(TODAY).meals.forEach(function(m,s){if(e[s]
 }
 function tourLink(){
 if(!wantTour||!lastPlan)return;wantTour=0;
-try{history.replaceState(null,'',location.pathname+(location.search.replace(/([?&])tour=1(&|$)/,'$1').replace(/[?&]$/,'')));}catch(e){}
+var clean=function(){try{history.replaceState(null,'',location.pathname+(location.search.replace(/([?&])tour=1(&|$)/,'$1').replace(/[?&]$/,'')));}catch(e){}};if(popped)afterPop=clean;else clean();
 var t=tourNow();if(t&&t.x&&!eatenFrom(t.st))putToday(t.x.id,t.st);
 }
 function tourHtml(t){
@@ -1460,7 +1473,7 @@ if(!lastPlan)return;var p=lastPlan,sub=[dietName(p.diet)];
 if(p.rule!=='none')sub.push(ruleName(p.rule));
 if((p.vd||[]).length)sub.push('no non-veg on '+p.vd.map(function(d){return pickL(DOW[d]);}).join(', '));
 if(p.goal)sub.push(goalName(p.goal).toLowerCase());
-$('mePlate').innerHTML=plateOf(dayOf(TODAY).meals[nextSlot()]);
+var ms=dayOf(TODAY).meals;$('mePlate').innerHTML=plateOf(ms[1].ps.length>=ms[3].ps.length?ms[1]:ms[3]);
 $('meTitle').textContent=F.REGIONS[p.home]&&p.home==='pan'?'Home food from all over India':(homeName(p.home)+' home food');
 $('meSub').textContent=sub.join(', ');
 var pr=Math.round(weekDays(0).reduce(function(s,d){return s+d.totP;},0)/7),n=[[nf(p.target),'kcal a day'],[pr+' g','protein a day']];
@@ -1804,11 +1817,11 @@ else if(b.id==='stopBtn')stopRenewal(b);
 else if(b.dataset.gift)sendGift(gifts[+b.dataset.gift]);
 else if(b.dataset.give)openGift();
 else if(b.dataset.fam)openFamilyPlan();
-else if(b.dataset.plans){openTab('week');showOffer();}
+else if(b.dataset.plans){tabTo('week');showOffer();}
 });
 var forceOffer=false;
-function openGift(){gifting=true;forceOffer=true;openTab('week');renderOffer();showOffer();}
-function openFamilyPlan(){gifting=false;who='home';forceOffer=true;openTab('week');renderOffer();showOffer();}
+function openGift(){gifting=true;forceOffer=true;tabTo('week');renderOffer();showOffer();}
+function openFamilyPlan(){gifting=false;who='home';forceOffer=true;tabTo('week');renderOffer();showOffer();}
 function stopRenewal(b){
 var u=readUnlock();if(!u)return;
 if(!confirm('Stop the renewal? Nothing more will be charged, and Plus stays open until the time you have.'))return;
@@ -2137,12 +2150,15 @@ if(!lastPlan||!window.caches||(navigator.connection&&navigator.connection.saveDa
 caches.open('dietai-food-1').then(function(c){Object.keys(u).forEach(function(x){c.match(x).then(function(m){if(!m)c.add(x).catch(function(){});});});}).catch(function(){});
 }
 if(location.protocol==='https:')setTimeout(keepFood,6000);
-$('langLink').onclick=function(){try{localStorage.setItem('dietai_msg',JSON.stringify(LANG==='hi'?'en':'hi'));}catch(e){}};
+$('langLink').onclick=function(){var l=LANG==='hi'?'en':'hi';save('dietai_msg',l);save('dietai_lang',l);};
 document.addEventListener('visibilitychange',function(){
 if(document.hidden)return;if(rollDay())renderAll();
 syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
-if(lastPlan){document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();}
+if(lastPlan){
+document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();
+var to=/[?&]tab=(week|kitchens|me)\b/.exec(location.search);if(to)openTab(to[1]);
+}
 else if(oldPlan)toast('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.');
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
 if(isPremium()&&!lastPlan)payMsg('Plus is open on this phone. Make your plan and your week appears.','ok');

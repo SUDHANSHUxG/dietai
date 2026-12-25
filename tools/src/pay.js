@@ -336,12 +336,12 @@ $('mePlus').addEventListener('click',function(e){
   else if(b.dataset.gift)sendGift(gifts[+b.dataset.gift]);
   else if(b.dataset.give)openGift();
   else if(b.dataset.fam)openFamilyPlan();
-  else if(b.dataset.plans){openTab('week');showOffer();}
+  else if(b.dataset.plans){tabTo('week');showOffer();}
 });
 /* somebody who already has Plus can still buy the family plan or a gift: the offer comes back for that */
 var forceOffer=false;
-function openGift(){gifting=true;forceOffer=true;openTab('week');renderOffer();showOffer();}
-function openFamilyPlan(){gifting=false;who='home';forceOffer=true;openTab('week');renderOffer();showOffer();}
+function openGift(){gifting=true;forceOffer=true;tabTo('week');renderOffer();showOffer();}
+function openFamilyPlan(){gifting=false;who='home';forceOffer=true;tabTo('week');renderOffer();showOffer();}
 function stopRenewal(b){
   var u=readUnlock();if(!u)return;
   if(!confirm(L('Stop the renewal? Nothing more will be charged, and Plus stays open until the time you have.','रिन्यू होना रोकें? आगे कुछ नहीं कटेगा, और जितना समय है तब तक Plus खुला रहेगा।')))return;

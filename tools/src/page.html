@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script>/* http:// visitors go to https://dietai.in: payments, the unlock and saved plans live there */(function(l){if(l.protocol==='http:'&&/(^|\.)dietai\.in$/i.test(l.hostname))l.replace('https://dietai.in'+l.pathname+l.search+l.hash)})(location);</script>
+<script>/* the app on the home screen opens in the language chosen last */(function(l){try{var w=JSON.parse(localStorage.getItem('dietai_lang')),h=/^\/hi\//.test(l.pathname);if(/[?&]source=pwa\b/.test(l.search)&&(w==='hi'&&!h||w==='en'&&h))l.replace((h?'/':'/hi/')+l.search+l.hash)}catch(e){}})(location);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title data-hi="Diet AI: मुफ़्त भारतीय डाइट प्लान, आपके राज्य और घर के नियमों के हिसाब से">Diet AI: Free Indian Diet Plan by State, Veg, Jain or Non-Veg</title>
 <meta name="description" content="Free Indian diet plan from your own kitchen. Choose your state and food rules (Jain, no onion-garlic, halal, vegan) and see exact portions for every meal. No sign-up." data-hi="अपनी रसोई का मुफ़्त डाइट प्लान। अपना राज्य और घर के खाने के नियम चुनिए (जैन, बिना प्याज़-लहसुन, हलाल, वीगन) और हर खाने की सही मात्रा देखिए। साइन-अप नहीं।"/>

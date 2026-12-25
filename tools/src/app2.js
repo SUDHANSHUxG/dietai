@@ -33,10 +33,11 @@ function potOf(list,s){
 
 /* ---------- moving around ---------- */
 function enter(){
+  var t=afterPlan||'today';afterPlan=null;if(t==='today'&&tStop&&qStops){tStop=0;qStops++;}
   closeSetup();document.body.classList.add('home');selSlot=null;reelKey='';
   /* a new plan opens on a proper meal, not on the four o'clock snack */
   if(lastPlan&&Date.now()-(lastPlan.at||0)<6e4&&nextSlot()===2)selSlot=3;
-  payMsg('');renderAll();accountTouch();openTab(afterPlan||'today');afterPlan=null;tourLink();
+  payMsg('');renderAll();accountTouch();openTab(t);tourLink();
 }
 function renderAll(){if(!lastPlan)return;renderToday('pop');renderPremium();renderKitchens();renderTour();renderMe();}
 var curTab='today',DARK=window.matchMedia?matchMedia('(prefers-color-scheme:dark)'):{matches:false};
@@ -48,7 +49,9 @@ function openTab(t){
   light();if(t==='today')toSlide(selSlot,true);
   if(t==='week'){renderPremium();if(isPremium())oncePerVisit('pack_opened');}if(t==='kitchens')renderKitchens();if(t==='me')renderMe();
 }
-[].forEach.call(document.querySelectorAll('.tabbar button'),function(b){b.onclick=function(){buzz(6);openTab(b.dataset.tab);};});
+[].forEach.call(document.querySelectorAll('.tabbar button'),function(b){b.onclick=function(){buzz(6);tabTo(b.dataset.tab);};});
+/* a tab somebody opened by hand: Back returns to Today */
+function tabTo(t){openTab(t);if(t!=='today'){if(!tStop)tStop=addStop({t:1});}else if(tStop){tStop=0;dropStops(1);}}
 /* the light of the meal colours the page, and the strip of screen above it on a phone */
 var SKY=[['#FFD9AE','#4A3420'],['#BFE0EF','#22404D'],['#FFBE8C','#54301D'],['#161D33','#141A2E']],PAGE=['#F1F3F3','#0F1113'];
 function light(){
@@ -202,7 +205,7 @@ function renderFamToday(){
     '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?L('See the family plan','परिवार का प्लान देखें'):L('Add my family','घर के लोग जोड़ें'))+'</button>';
 }
 $('famToday').addEventListener('click',function(e){var b=e.target.closest('[data-fam]');if(b)famGo(b.dataset.fam);});
-function famGo(a){if(a==='buy'){setWho('home');logEv('week_cta_click',{premium:isPremium(),via:'family'});openTab('week');showOffer();return;}openTab('me');if(!fam.p.length)famAdd();var b=$('famBox');b.scrollIntoView({block:'center'});var i=b.querySelector('input');if(i)i.focus({preventScroll:true});}
+function famGo(a){if(a==='buy'){setWho('home');logEv('week_cta_click',{premium:isPremium(),via:'family'});tabTo('week');showOffer();return;}tabTo('me');if(!fam.p.length)famAdd();var b=$('famBox');b.scrollIntoView({block:'center'});var i=b.querySelector('input');if(i)i.focus({preventScroll:true});}
 /* the list of people, in You */
 var FAM_SAY=[['Mummy','मम्मी'],['Papa','पापा'],['Dadi','दादी'],['Aarav','आरव'],['Riya','रिया']];
 function renderFamBox(){
@@ -270,7 +273,7 @@ function renderTomorrow(){
   var d=dayOf(TODAY+1),m=null,on=isPremium();
   [3,1,0,2].forEach(function(s){var x=d.meals[s],st=stateFor(x);if(!m&&st&&!kit[st])m=x;});m=m||d.meals[3];var st=stateFor(m);
   $('tomorrow').innerHTML='<h3>'+L('Tomorrow','कल')+'</h3><div class="peekday">'+d.meals.map(function(x){return plateOf(x);}).join('')+'</div><p class="small">'+esc(on?d.meals.map(titleOf).join(', '):st?L('Something from '+stateName(st)+' is on tomorrow\'s plate: '+titleOf(m)+'.','कल की थाली में '+stateName(st)+' का खाना है: '+titleOf(m)+'।'):L('A new plate opens in the morning.','सुबह नई थाली खुलेगी।'))+'</p><button type="button" class="link" id="weekCta">'+(on?L('Open my week','मेरा हफ़्ता खोलें'):L('See all seven days and the grocery list','सातों दिन और किराने की लिस्ट देखें'))+'</button>';
-  $('weekCta').onclick=function(){logEv('week_cta_click',{premium:isPremium()});openTab('week');};
+  $('weekCta').onclick=function(){logEv('week_cta_click',{premium:isPremium()});tabTo('week');};
 }
 
 /* ---------- the week ---------- */
@@ -391,7 +394,7 @@ function putToday(id,st){
   order.forEach(function(k){if(s===null&&!ate(TODAY,k))s=k;}); /* its usual meal is over: the next one still to come */
   if(s===null){toast(L('All four plates are eaten today. Try this one tomorrow.','आज की चारों थालियाँ हो चुकीं। इसे कल खाइए।'));return;}
   lastPlan.put=lastPlan.put||{};lastPlan.put[TODAY+'-'+s]=d.id;lastPlan.from=lastPlan.from||{};if(st)lastPlan.from[TODAY+'-'+s]=st;tidy();save('dietai_plan',lastPlan);selSlot=s;buzz(10);
-  renderToday('pop');openTab('today');toast(L('On today\'s plate, sized for you.','आज की थाली में, आपकी मात्रा के साथ।'));
+  renderToday('pop');tabTo('today');toast(L('On today\'s plate, sized for you.','आज की थाली में, आपकी मात्रा के साथ।'));
 }
 /* the map on the first page is full: this is what the kitchens cook */
 /* one food each state is known for, all of them on its list: nadru yakhni, chana madra, gatte, undhiyu, misal, dalma, bisi bele... */
@@ -423,7 +426,8 @@ function eatenFrom(st){ /* any dish of that state counts, not only the one sugge
 /* /?tour=1 comes from the tour page: the day's dish goes on today's plate, right away or once the plan is made */
 function tourLink(){
   if(!wantTour||!lastPlan)return;wantTour=0;
-  try{history.replaceState(null,'',location.pathname+(location.search.replace(/([?&])tour=1(&|$)/,'$1').replace(/[?&]$/,'')));}catch(e){}
+  /* the address loses its tour=1 on the stop the person came in on, so a reload does not serve the dish twice */
+  var clean=function(){try{history.replaceState(null,'',location.pathname+(location.search.replace(/([?&])tour=1(&|$)/,'$1').replace(/[?&]$/,'')));}catch(e){}};if(popped)afterPop=clean;else clean();
   var t=tourNow();if(t&&t.x&&!eatenFrom(t.st))putToday(t.x.id,t.st);
 }
 function tourHtml(t){
@@ -453,7 +457,7 @@ function renderMe(){
   if(p.rule!=='none')sub.push(ruleName(p.rule));
   if((p.vd||[]).length)sub.push(L('no non-veg on ','नॉन-वेज नहीं: ')+p.vd.map(function(d){return pickL(DOW[d]);}).join(', '));
   if(p.goal)sub.push(goalName(p.goal).toLowerCase());
-  $('mePlate').innerHTML=plateOf(dayOf(TODAY).meals[nextSlot()]);
+  var ms=dayOf(TODAY).meals;$('mePlate').innerHTML=plateOf(ms[1].ps.length>=ms[3].ps.length?ms[1]:ms[3]); /* lunch or dinner: a full plate, not a handful of almonds */
   $('meTitle').textContent=F.REGIONS[p.home]&&p.home==='pan'?L('Home food from all over India','भारत भर का घर का खाना'):L(homeName(p.home)+' home food',homeName(p.home)+' का घर का खाना');
   $('meSub').textContent=sub.join(', ');
   /* what the plates really hold, not a goal they may miss */

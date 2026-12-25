@@ -172,12 +172,15 @@ function keepFood(){
 if(location.protocol==='https:')setTimeout(keepFood,6000);
 
 /* ---------- start ---------- */
-$('langLink').onclick=function(){try{localStorage.setItem('dietai_msg',JSON.stringify(LANG==='hi'?'en':'hi'));}catch(e){}};
+$('langLink').onclick=function(){var l=LANG==='hi'?'en':'hi';save('dietai_msg',l);save('dietai_lang',l);};
 document.addEventListener('visibilitychange',function(){
   if(document.hidden)return;if(rollDay())renderAll();
   syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
-if(lastPlan){document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();}
+if(lastPlan){
+  document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();
+  var to=/[?&]tab=(week|kitchens|me)\b/.exec(location.search);if(to)openTab(to[1]); /* a long press on the icon offers these */
+}
 else if(oldPlan)toast(L('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.','हमने प्लानर को और सुरक्षित बनाया है, इसलिए पुराना प्लान अब नहीं दिखता। छह छोटे सवालों से नया बन जाएगा।'));
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
 if(isPremium()&&!lastPlan)payMsg(L('Plus is open on this phone. Make your plan and your week appears.','इस फ़ोन पर Plus चालू है। प्लान बनाइए, आपका हफ़्ता आ जाएगा।'),'ok');

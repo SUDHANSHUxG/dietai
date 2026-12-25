@@ -1,36 +1,107 @@
 {
-  "name": "Diet AI: your own kitchen, measured",
-  "short_name": "Diet AI",
-  "description": "Today's plate from your own kitchen, in rotis, katoris and grams. Free, private, no sign-up.",
-  "start_url": "/?source=pwa",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#EEF1F3",
-  "theme_color": "#EEF1F3",
-  "categories": [
-    "health",
-    "fitness",
-    "food"
-  ],
-  "icons": [
+ "id": "/?source=pwa",
+ "start_url": "/?source=pwa",
+ "scope": "/",
+ "lang": "en-IN",
+ "dir": "ltr",
+ "name": "Diet AI: your own kitchen, measured",
+ "short_name": "Diet AI",
+ "description": "Today’s plate from your own kitchen, in rotis, katoris and grams. Free, private, no sign-up.",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#F1F3F3",
+ "theme_color": "#F1F3F3",
+ "categories": [
+  "health",
+  "fitness",
+  "food"
+ ],
+ "icons": [
+  {
+   "src": "/app-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/app-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "My week",
+   "url": "/?tab=week&source=pwa",
+   "icons": [
     {
-      "src": "/app-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/app-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/app-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+     "src": "/app-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
     }
-  ]
+   ]
+  },
+  {
+   "name": "Kitchens of India",
+   "url": "/?tab=kitchens&source=pwa",
+   "icons": [
+    {
+     "src": "/app-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/shots/today.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Today’s plate, with your amounts"
+  },
+  {
+   "src": "/shots/dinner.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "A new kitchen from another state"
+  },
+  {
+   "src": "/shots/family.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "One pot, everybody’s own plate"
+  },
+  {
+   "src": "/shots/kitchens.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "31 kitchens of India"
+  },
+  {
+   "src": "/shots/week.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "The whole week and one grocery list, with Plus"
+  },
+  {
+   "src": "/shots/wide.jpg",
+   "sizes": "1440x900",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Today’s plate, with your amounts"
+  }
+ ]
 }

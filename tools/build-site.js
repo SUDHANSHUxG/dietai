@@ -81,7 +81,7 @@ function page(lang){
   h=h.replace(/<(\w+)([^<>]*?) data-hi="([^"]*)"([^<>]*)>([^<]*)<\/\1>/g,(m,t,a,x,b,en)=>{done++;return `<${t}${a}${b}>${hi?x:en}</${t}>`;});
   if(done!==n)throw new Error(`data-hi: ${n} lines, ${done} handled; first left: `+(h.match(/<[^>]*data-hi="[^>]*>.{0,60}/)||[''])[0]);
   if(hi){
-    h=h.replace('<html lang="en-IN">','<html lang="hi">').replace('<link rel="canonical" href="https://dietai.in/"/>','<link rel="canonical" href="https://dietai.in/hi/"/>')
+    h=h.replace('<html lang="en-IN">','<html lang="hi">').replace('<link rel="canonical" href="https://dietai.in/"/>','<link rel="canonical" href="https://dietai.in/hi/"/>').replace('<link rel="manifest" href="/manifest.json"/>','<link rel="manifest" href="/hi/manifest.json"/>')
       .replace('<meta property="og:url" content="https://dietai.in/"/>','<meta property="og:url" content="https://dietai.in/hi/"/>')
       .replace('<meta property="og:title" content="Free Indian diet plan, from your own kitchen"/>','<meta property="og:title" content="आपकी अपनी रसोई का मुफ़्त डाइट प्लान"/>')
       .replace(/<meta property="og:description" content="[^"]*"\/>/,'<meta property="og:description" content="31 राज्यों और प्रदेशों के 280 घरेलू व्यंजन, जैन से नॉन-वेज तक, आपके लिए सही मात्रा में। मुफ़्त, साइन-अप नहीं।"/>')
@@ -93,4 +93,16 @@ function page(lang){
   return h;
 }
 wr('index.html',page('en'));wr('hi/index.html',page('hi'));
+// ---- what a phone shows when the app is put on the home screen ---------------
+const SHOTS=[['today','Today\u2019s plate, with your amounts','आज की थाली, आपकी मात्रा के साथ'],['dinner','A new kitchen from another state','दूसरे राज्य की नई रसोई'],['family','One pot, everybody\u2019s own plate','एक ही खाना, सबकी अपनी थाली'],['kitchens','31 kitchens of India','भारत की 31 रसोइयाँ'],['week','The whole week and one grocery list, with Plus','पूरा हफ़्ता और एक किराने की लिस्ट, Plus में']];
+const manifest=hi=>{const at=hi?'/hi/':'/',icon=[{src:'/app-192.png',sizes:'192x192',type:'image/png'}];return JSON.stringify({
+  id:at+'?source=pwa',start_url:at+'?source=pwa',scope:'/',lang:hi?'hi':'en-IN',dir:'ltr',
+  name:hi?'Diet AI: अपनी रसोई, सही मात्रा':'Diet AI: your own kitchen, measured',short_name:'Diet AI',
+  description:hi?'आज की थाली, आपकी अपनी रसोई से: रोटी, कटोरी और ग्राम में। मुफ़्त, निजी, साइन-अप नहीं।':'Today\u2019s plate from your own kitchen, in rotis, katoris and grams. Free, private, no sign-up.',
+  display:'standalone',orientation:'any',background_color:'#F1F3F3',theme_color:'#F1F3F3',categories:['health','fitness','food'],
+  icons:[{src:'/app-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'/app-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'/app-512-maskable.png',sizes:'512x512',type:'image/png',purpose:'maskable'}],
+  shortcuts:[{name:hi?'मेरा हफ़्ता':'My week',url:at+'?tab=week&source=pwa',icons:icon},{name:hi?'भारत की रसोइयाँ':'Kitchens of India',url:at+'?tab=kitchens&source=pwa',icons:icon}],
+  screenshots:SHOTS.map(s=>({src:'/shots/'+(hi?'hi-':'')+s[0]+'.jpg',sizes:'780x1688',type:'image/jpeg',form_factor:'narrow',label:s[hi?2:1]})).concat([{src:'/shots/'+(hi?'hi-':'')+'wide.jpg',sizes:'1440x900',type:'image/jpeg',form_factor:'wide',label:hi?SHOTS[0][2]:SHOTS[0][1]}])
+},null,1)+'\n';};
+wr('manifest.json',manifest(false));wr('hi/manifest.json',manifest(true));
 console.log('foods.js',foods.length,'index.html',fs.statSync(path.join(OUT,'index.html')).size,'hi/index.html',fs.statSync(path.join(OUT,'hi/index.html')).size);

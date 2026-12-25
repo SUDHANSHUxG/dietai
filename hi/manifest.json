@@ -1,0 +1,107 @@
+{
+ "id": "/hi/?source=pwa",
+ "start_url": "/hi/?source=pwa",
+ "scope": "/",
+ "lang": "hi",
+ "dir": "ltr",
+ "name": "Diet AI: अपनी रसोई, सही मात्रा",
+ "short_name": "Diet AI",
+ "description": "आज की थाली, आपकी अपनी रसोई से: रोटी, कटोरी और ग्राम में। मुफ़्त, निजी, साइन-अप नहीं।",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#F1F3F3",
+ "theme_color": "#F1F3F3",
+ "categories": [
+  "health",
+  "fitness",
+  "food"
+ ],
+ "icons": [
+  {
+   "src": "/app-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/app-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "मेरा हफ़्ता",
+   "url": "/hi/?tab=week&source=pwa",
+   "icons": [
+    {
+     "src": "/app-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "भारत की रसोइयाँ",
+   "url": "/hi/?tab=kitchens&source=pwa",
+   "icons": [
+    {
+     "src": "/app-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/shots/hi-today.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "आज की थाली, आपकी मात्रा के साथ"
+  },
+  {
+   "src": "/shots/hi-dinner.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "दूसरे राज्य की नई रसोई"
+  },
+  {
+   "src": "/shots/hi-family.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "एक ही खाना, सबकी अपनी थाली"
+  },
+  {
+   "src": "/shots/hi-kitchens.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "भारत की 31 रसोइयाँ"
+  },
+  {
+   "src": "/shots/hi-week.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "पूरा हफ़्ता और एक किराने की लिस्ट, Plus में"
+  },
+  {
+   "src": "/shots/hi-wide.jpg",
+   "sizes": "1440x900",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "आज की थाली, आपकी मात्रा के साथ"
+  }
+ ]
+}

@@ -83,14 +83,26 @@ function showStep(s,back){
   var pc=Math.round((STEPS.indexOf(s)+1)/(STEPS.length+.4)*100);$('prog').firstElementChild.style.width=pc+'%';$('prog').setAttribute('aria-valuenow',pc);
   var h=document.querySelector('.step[data-step="'+s+'"] h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none';}
 }
-function go(from){stepBackTo.push(from);showStep(nextStep(from));}
+/* The phone's Back button. Every question and every tab a person opens is a stop of its own: Back goes one question back,
+   then closes the questions, then returns to Today, and only then leaves. */
+var qStops=0,tStop=0,popped=0,afterPop=null;
+function addStop(st){try{history.scrollRestoration='manual';history.pushState(st,'');return 1;}catch(e){return 0;}}
+function dropStops(n){if(!n)return;popped++;try{history.go(-n);}catch(e){popped--;}}
+window.addEventListener('popstate',function(e){
+  if(popped){popped--;if(!popped&&afterPop){afterPop();afterPop=null;}return;}
+  var st=e.state||{},q=st.q||0;
+  while(qStops>q){qStops--;stepBack();}
+  if(tStop&&!st.t&&!q){tStop=0;if(lastPlan&&curTab!=='today'&&!checkoutOpen)openTab('today');}
+});
+function go(from){stepBackTo.push(from);showStep(nextStep(from));if(qStops)qStops+=addStop({q:qStops+1,t:tStop});}
+function stepBack(){if(stepBackTo.length)showStep(stepBackTo.pop(),true);else closeSetup();}
 function openSetup(opt){
   opt=opt||{};stepBackTo=[];$('planner').hidden=false;document.body.style.overflow='hidden';
   if(lastPlan&&!opt.keep)given={};
   $('lowStop').hidden=true;drawHome();markOn();
-  showStep(nextStep('')||'home');
+  showStep(nextStep('')||'home');if(!qStops)qStops=addStop({q:1,t:tStop});
 }
-function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;}
+function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);}
 function optBtn(attr,val,on,b,d,pre){return '<button type="button" data-'+attr+'="'+val+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'">'+(pre||'')+'<span><b>'+esc(b)+'</b>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'</span></button>';}
 /* the state's own plate beside its name; no state: the plate most homes know */
 function platePic(s){var x=s?stateDish(s):F.dish(dishById('dal-roti-sabzi-dahi'),'none');return '<div class="pic disc">'+plateSVG(x.ps,{s:1})+'</div>';}
@@ -137,7 +149,7 @@ document.addEventListener('click',function(e){
   else if(b.closest('#sexSeg')){form.sex=d.sex;markOn();}
 });
 $('ruleNext').onclick=function(){go('rule');};
-$('stepBack').onclick=function(){if(stepBackTo.length)showStep(stepBackTo.pop(),true);else closeSetup();};
+$('stepBack').onclick=function(){if(stepBackTo.length){stepBack();if(qStops>1){qStops--;dropStops(1);}}else closeSetup();};
 $('stepClose').onclick=closeSetup;
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('planner').hidden)closeSetup();});
 
