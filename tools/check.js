@@ -890,6 +890,8 @@ async function section(title, fn) {
       ok(r.status() === 200 && sections && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(t) && /₹99, one time/.test(t)
         && /Email us within 7 days of paying and you get your ₹99 back in full\./.test(t)
         && /Email the address shown under "Contact Us" on the Razorpay payment page/.test(t)
+        && t.includes('<b>Full refund if you ask within 7 days</b>')
+        && !/weight, plans, food log/.test(t)
         && (t.match(/refund/gi) || []).length === 3,
         '/policies/: terms, pricing, privacy, delivery and refunds; the 7-day refund line as on the payment page, no address printed');
       {
@@ -899,6 +901,8 @@ async function section(title, fn) {
         let allOk = links.length >= 10;
         for (const u of paths) if ((await page.request.get(BASE + u)).status() !== 200) allOk = false;
         ok(lr.status() === 200 && /^# Diet AI\n/.test(lt) && allOk, '/llms.txt served, starts with the site name, every page it lists opens (' + links.length + ')');
+        ok(lt.includes("along with that plan's region, diet, goal and calorie target. No name, age, height or weight is sent.") && !/weight, plans, food log/.test(lt),
+          '/llms.txt: says what a plan event carries, as the home page and policies do');
         ok(/₹99/.test(lt) && /not medical advice/i.test(lt) && !/@[a-z0-9-]+\.[a-z]/i.test(lt) && !/\b(users|customers|downloads|sales|rated|guarantee|cure|doctor-approved|clinically)\b/i.test(lt),
           '/llms.txt: price and the not-medical-advice line are there; no address, no user or sales figures, no health promises');
       }
