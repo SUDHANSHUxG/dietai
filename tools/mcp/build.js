@@ -3,7 +3,7 @@
    the picture frame and the MCP server. Run after tools/build-site.js:   node tools/mcp/build.js */
 'use strict';
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..'), rd = (f) => fs.readFileSync(path.join(R, f), 'utf8');
-const foods = rd('foods.js').replace(/^\/\*[\s\S]*?\*\/\n/, ''), plate = rd('tools/mcp/plate-flat.js'), N = Math.floor(require(path.join(R, 'foods.js')).DISHES.length / 10) * 10;
+const foods = rd('foods.js').replace(/^\/\*[\s\S]*?\*\/\n/, ''), plate = rd('tools/mcp/plate-flat.js'), N = Math.floor(require(path.join(R, 'foods.js')).DISHES.length / 10) * 10, FLAGS = require('../src/flags.js');
 /* An assistant shows the plate inside its own page, where pictures from another address may be blocked: here the
    food is drawn, not photographed (plate-flat.js), so the plugin needs nothing from outside. */
 const defs = rd('tools/mcp/plate-defs.svg').trim();
@@ -20,6 +20,6 @@ const WIDGET = ${JSON.stringify(rd('tools/mcp/widget.html'))};
 const plateSVG = (function () { function esc(s) { return String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'); }
 ${plate}
 return plateSVG; })();
-${rd('tools/mcp/server.js').replace(/\{\{DISHES\}\}/g, N)}`;
+${rd('tools/mcp/server.js').replace(/\{\{DISHES\}\}/g, N).replace(/\/\*flag:(\w+)\*\/false/g, (m, k) => String(Boolean(FLAGS[k])))}`;
 fs.writeFileSync(path.join(R, 'worker', 'chatgpt.js'), out);
 console.log('worker/chatgpt.js', Math.round(out.length / 1024) + ' KB');

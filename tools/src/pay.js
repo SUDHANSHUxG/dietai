@@ -22,13 +22,15 @@ var LEGACY_KEY='dietai_premium',PAY_ON_KEY='dietai_pay_on';
 var PAY=load('dietai_pay_state',null)||{on:payKnownOn(),renew:false,guess:1};
 function payKnownOn(){try{return localStorage.getItem(PAY_ON_KEY)==='1';}catch(e){return false;}}
 function legacyUnlocked(){try{return !payKnownOn()&&localStorage.getItem(LEGACY_KEY)==='1';}catch(e){return false;}}
+/* the pages say nothing about the plans until they are built with them (tools/src/flags.js), so neither does this one */
+var SELL=/*flag:plans*/false;
 /* the rehearsal on Razorpay's test keys: the plans show only to whoever opened the page with ?plans=test */
 var TRYING=/[?&]plans=test\b/.test(location.search);try{if(TRYING)sessionStorage.setItem('dietai_plans','test');else TRYING=sessionStorage.getItem('dietai_plans')==='test';}catch(e){}
 var healthAsk=null;
 /* Resolves true (keys are on), false (keys are missing) or null (couldn't tell). */
 function payHealth(){
   return healthAsk||(healthAsk=fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
-    var on=!!(d&&d.payments&&d.payments.configured&&(d.payments.open===true||(d.payments.open==='test'&&TRYING))),was=JSON.stringify([PAY.on,PAY.renew]);
+    var on=!!(d&&d.payments&&d.payments.configured&&((SELL&&d.payments.open===true)||(d.payments.open==='test'&&TRYING))),was=JSON.stringify([PAY.on,PAY.renew]);
     if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
     PAY={on:on,renew:on&&d.payments.renewals===true,seller:on&&d.payments.seller||null};save('dietai_pay_state',PAY);
     if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();if(lastPlan){renderFamToday();renderPlusCard();}}
@@ -84,7 +86,8 @@ function payLabel(){
 }
 /* what the money does, said before anybody pays: today, later, how to stop, how to get it back, and who is selling */
 function payTerms(){
-  if(PAY.on===false)return [[L('Today','आज'),L('₹99, once, on Razorpay\'s page. It names the seller before you pay.','₹99, एक बार, Razorpay के पेज पर। पैसे देने से पहले वहाँ बेचने वाले का नाम दिखता है।')],[L('Renews','रिन्यू'),L('Never','कभी नहीं')],[L('Money back','पैसे वापस'),L('Ask within 7 days of paying','भुगतान के 7 दिन के अंदर माँगिए')]];
+  if(PAY.on===false)return [[L('Today','आज'),L('₹99, once, on Razorpay\'s page','₹99, एक बार, Razorpay के पेज पर')],[L('Open','खुला रहेगा'),L('For as long as Diet AI runs','जब तक Diet AI चलता है')],[L('Renews','रिन्यू'),L('Never','कभी नहीं')],[L('Money back','पैसे वापस'),L('In full, if you ask within 7 days of paying','पूरे, अगर भुगतान के 7 दिन के अंदर माँगें')],
+    [L('Sold by','बेचने वाला'),L('DIETAI Pvt Ltd, as Razorpay\'s page shows it. Its email is there, under Contact Us.','DIETAI Pvt Ltd, जैसा Razorpay के पेज पर लिखा है। उनका ईमेल वहीं है, Contact Us में।')]];
   var k=planKey(),P=PLANS[k],o=[],now=Date.now()/1000,back=[L('Money back','पैसे वापस'),L('In full, if you ask within 7 days of a payment','पूरे, अगर भुगतान के 7 दिन के अंदर माँगें')];
   if(gifting)o.push([L('Today','आज'),L(rs(P.r)+', once',rs(P.r)+', एक बार')],[L('Their year','उनका साल'),L('Starts on the day they open your link','जिस दिन वे आपका लिंक खोलें, उसी दिन से')],[L('Renews','रिन्यू'),L('Never','कभी नहीं')]);
   else if(PAY.renew&&P.every&&!once){
@@ -98,7 +101,7 @@ function payTerms(){
 }
 function renderOffer(){
   var old=PAY.on===false,box=$('planList');if(!box)return;
-  $('offerTitle').textContent=gifting?L('Give a year of Plus','Plus का एक साल तोहफ़े में'):'Diet AI Plus';
+  $('offerTitle').textContent=gifting?L('Give a year of Plus','Plus का एक साल तोहफ़े में'):old?L('The ₹99 week pack','₹99 का हफ़्ते वाला पैक'):'Diet AI Plus';
   $('offerSub').textContent=gifting?L('For parents, a friend who has moved cities, or a couple setting up a kitchen.','माता-पिता के लिए, नए शहर गए दोस्त के लिए, या नई रसोई बसा रहे जोड़े के लिए।'):old?L('Every day at once, with one grocery list.','सारे दिन एक साथ, और एक किराने की लिस्ट।'):who==='home'?L('One pot, and an amount for each plate. Up to six adults.','एक ही खाना, और हर थाली की अपनी मात्रा। छह बड़े लोग तक।'):L('Your whole week, decided and shopped for in one go.','पूरा हफ़्ता तय, और एक ही बार में ख़रीदारी।');
   $('whoSeg').hidden=old;[].forEach.call($('whoSeg').children,function(b){var on=b.dataset.who===who,me_=b.dataset.who==='me';b.textContent=gifting?(me_?L('One person','एक व्यक्ति'):L('A family','पूरा परिवार')):me_?L('Just me','सिर्फ़ मेरे लिए'):L('My family','पूरा घर');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
   var keys=old?[]:gifting?['gift_'+who]:PAY.renew?(once?[who+'_30',who+'_ever']:[who+'_y',who+'_m']):[who+'_y',who+'_m',who+'_ever'];
@@ -109,6 +112,8 @@ function renderOffer(){
   $('payNote').innerHTML=payTerms().map(function(x){return '<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>';}).join('');
   $('onceBtn').hidden=old||gifting||!PAY.renew;$('onceBtn').textContent=once?L('Back to yearly and monthly','सालाना और मासिक पर लौटें'):L('Rather pay just once?','सिर्फ़ एक बार भुगतान करना है?');
   $('giftBtn').hidden=old;$('giftBtn').textContent=gifting?L('Back to Plus for myself','अपने लिए Plus पर लौटें'):L('Give it to somebody','किसी को तोहफ़े में दें');
+  $('restoreForm').hidden=old;$('restoreOld').hidden=!old;
+  $('restoreOld').textContent=L('The pack stays open in the browser you paid with. To open it on another phone, go to You on the first one and tap "Open it on my other phone". Lost it? Write to the seller with your payment ID, which starts with pay_. The address is on Razorpay\'s page, under Contact Us.','जिस ब्राउज़र से भुगतान किया, पैक उसी में खुला रहता है। दूसरे फ़ोन पर खोलने के लिए पहले फ़ोन में "आप" खोलिए और "मेरे दूसरे फ़ोन पर खोलें" दबाइए। पैक खो गया? अपनी Payment ID लिखकर बेचने वाले को ईमेल कीजिए, वह pay_ से शुरू होती है। पता Razorpay के पेज पर है, Contact Us में।');
   var t=[L('Every day at once: these seven and the next seven','सारे दिन एक साथ: ये सात और अगले सात'),L('Swap any dish on any day','किसी भी दिन का कोई भी व्यंजन बदलें'),L('One grocery list, ready for WhatsApp','एक किराने की लिस्ट, WhatsApp के लिए तैयार'),L('Print it, or keep it as a PDF','प्रिंट करें, या PDF रखें')];
   /* the fourth line speaks about this home's own food: nobody offers a Jain family a chicken day */
   var eats=!gifting&&lastPlan?lastPlan.diet:'veg';
@@ -121,7 +126,7 @@ $('onceBtn').onclick=function(){once=!once;pick=once?'30':'y';renderOffer();};
 $('giftBtn').onclick=function(){gifting=!gifting;renderOffer();showOffer();};
 /* the same prices on the first page */
 function renderPrices(){
-  var h=$('priceCols');if(!h)return;var P=PLANS,mo=function(k){return rs(Math.round(P[k].r/12));},free=[L('Free, for as long as you like','मुफ़्त, जब तक चाहें'),L('Today\'s four plates with exact amounts, every day. Every state, every food rule, swaps for today, the message to the kitchen and your map.','हर दिन की चार थालियाँ, नपी मात्रा के साथ। हर राज्य, हर नियम, आज के बदलाव, रसोई का संदेश और आपका नक्शा।'),'₹0'];
+  var h=$('priceCols');if(!h)return;var P=PLANS,mo=function(k){return rs(Math.round(P[k].r/12));},free=[L('Free, for as long as you like','मुफ़्त, जब तक चाहें'),L('Today\'s four plates with estimated amounts, every day. Every state, every food rule, swaps for today, plates for the other adults at home, the message to the kitchen and your map.','हर दिन की चार थालियाँ, अनुमानित मात्रा के साथ। हर राज्य, हर नियम, आज के बदलाव, घर के बाकी बड़ों की थालियाँ, रसोई का संदेश और आपका नक्शा।'),'₹0'];
   var c=PAY.on===false?[free,[L('The week pack','हफ़्ते का पैक'),L('These seven days and the next seven at once, with one grocery list and a page to print. Paid once.','ये सात दिन और अगले सात एक साथ, एक किराने की लिस्ट और प्रिंट के लिए एक पेज। एक बार भुगतान।'),'₹99']]
     :[free,[L('Plus, for one','Plus, एक के लिए'),L('Every day at once, swaps on any day, one grocery list and a page to print. '+rs(P.me_m.r)+' by the month, '+rs(P.me_ever.r)+' once.','सारे दिन एक साथ, किसी भी दिन बदलाव, एक किराने की लिस्ट और प्रिंट। महीने का '+rs(P.me_m.r)+', या एक बार '+rs(P.me_ever.r)+'।'),mo('me_y'),L('a month, '+rs(P.me_y.r)+' for the year','महीना, साल का '+rs(P.me_y.r))],
       [L('Plus, for the family','Plus, परिवार के लिए'),L('Up to six adults: everybody\'s own plate from one pot, and one list for the house. '+rs(P.home_m.r)+' by the month, '+rs(P.home_ever.r)+' once.','छह बड़े लोग तक: एक ही खाने से सबकी अपनी थाली, और पूरे घर की एक लिस्ट। महीने का '+rs(P.home_m.r)+', या एक बार '+rs(P.home_ever.r)+'।'),mo('home_y'),L('a month, '+rs(P.home_y.r)+' for the year','महीना, साल का '+rs(P.home_y.r))]];
@@ -158,6 +163,8 @@ function failText(er){
 /* Razorpay's checkout script is fetched early, when the offer scrolls into view or the finger lands on the
    button, so checkout opens without a wait. */
 var rzpLoading=null;
+/* fetched early, and only where its window will be used: the ₹99 pack is paid on Razorpay's own page */
+function warmRzp(){if(PAY.on!==false||SELL||TRYING)loadRzp().catch(function(){});}
 function loadRzp(){
   if(window.Razorpay)return Promise.resolve();
   if(rzpLoading)return rzpLoading;
@@ -182,11 +189,18 @@ function lastPayment(then){
     then();
   }).catch(function(){payBusy(false);payMsg(L('We could not check your last payment just now, so checkout stays closed. Please try again in a minute.','पिछला पेमेंट अभी जाँच नहीं पाए, इसलिए पेमेंट नहीं खोला। एक मिनट बाद फिर कोशिश कीजिए।'),'warn');});
 }
+function toOldPage(){
+  logEv('checkout_opened',{via:'payment_page'});
+  payMsg(L("Taking you to Razorpay's secure payment page…",'Razorpay के सुरक्षित पेज पर ले जा रहे हैं…'),'ok');
+  setTimeout(function(){location.href=OLD_PAY_PAGE;},150);
+}
 function startCheckout(){if(PAY.on===false)openPay();else lastPayment(openPay);}
 function openPay(){
   var k=planKey(),old=PAY.on===false;logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?regionOf(lastPlan):null,plan:PAY.on===false?'old':k});
   if(isPremium()&&!gifting&&!(who==='home'&&plusPeople()<2)){renderPremium();return;}
-  payMsg('');payBusy(true);
+  payMsg('');
+  if(old&&!SELL&&!TRYING){toOldPage();return;} /* only the ₹99 pack is sold: straight to its page, whatever the server is able to do by now */
+  payBusy(true);
   Promise.all([payApi('/pay/order',{plan:k}),loadRzp()]).then(function(r){
     var o=r[0];
     if(!(o.order_id||o.subscription_id)||!o.key_id)throw o;
@@ -200,11 +214,8 @@ function openPay(){
     var why=(e&&e.error)||(e&&e.message)||'network';
     if(why==='now_open'){healthAsk=null;PAY={on:true,renew:false};payHealth();renderPrices();renderOffer();payMsg(L('The new plans have just opened. Choose the one you want. Checkout was not opened, so no payment was asked for.','नए प्लान अभी खुले हैं। जो चाहिए उसे चुनिए। पेमेंट खोला नहीं गया, इसलिए कोई भुगतान नहीं माँगा गया।'),'ok');return;}
     if(why==='payments_not_configured'&&!payKnownOn()){
-      if(PAY.on!==false){PAY={on:false,renew:false};save('dietai_pay_state',PAY);renderOffer();renderPrices();payMsg(L('Plans open in a few days. For now there is the week pack, paid once.','प्लान कुछ दिन में खुलेंगे। अभी हफ़्ते का पैक है, एक बार भुगतान।'),'warn');return;}
-      logEv('checkout_opened',{via:'payment_page'});
-      payMsg(L("Taking you to Razorpay's secure payment page…",'Razorpay के सुरक्षित पेज पर ले जा रहे हैं…'),'ok');
-      setTimeout(function(){location.href=OLD_PAY_PAGE;},150);
-      return;
+      if(PAY.on!==false){PAY={on:false,renew:false};save('dietai_pay_state',PAY);renderOffer();renderPrices();payMsg(L('The plans are not open. There is the week pack, paid once.','प्लान अभी खुले नहीं हैं। हफ़्ते का पैक है, एक बार भुगतान।'),'warn');return;}
+      toOldPage();return;
     }
     logEv('checkout_error',{why:String(why).slice(0,40)});
     payMsg(why==='payments_not_configured'?SWITCHING
@@ -334,7 +345,7 @@ function restoreById(){
 function copyRestore(){
   var u=readUnlock();if(!u&&!legacyUnlocked())return;
   var url=u?'https://dietai.in'+(LANG==='hi'?'/hi/':'/')+'?restore='+encodeURIComponent(u.t):'https://dietai.in/?premium=unlocked';logEv('restore_copied');
-  handOver(plusPeople()>1?L('Diet AI Plus for our family. Open this on your phone: ','हमारे परिवार का Diet AI Plus। इसे अपने फ़ोन पर खोलें: '):L('My Diet AI Plus. Open this on my other phone: ','मेरा Diet AI Plus। इसे मेरे दूसरे फ़ोन पर खोलें: '),url);
+  handOver(plusPeople()>1?L('Diet AI Plus for our family. Open this on your phone: ','हमारे परिवार का Diet AI Plus। इसे अपने फ़ोन पर खोलें: '):u?L('My Diet AI Plus. Open this on my other phone: ','मेरा Diet AI Plus। इसे मेरे दूसरे फ़ोन पर खोलें: '):L('My Diet AI week pack. Open this on my other phone: ','मेरा Diet AI का हफ़्ते वाला पैक। इसे मेरे दूसरे फ़ोन पर खोलें: '),url);
 }
 /* Re-confirm a saved unlock: once a week, and for a plan that renews from three days before its date. A payment that was
    refunded, a code its owner has closed, or one the server did not make locks Plus again. Offline: keep the unlock. */
@@ -352,6 +363,8 @@ function recheckUnlock(){
 }
 
 /* ---------- your plan, in You ---------- */
+/* while only the ₹99 pack is sold, it goes by its own name and nothing speaks of plans that cannot be bought */
+function packName(){return PAY.on===false&&!plusNow()?L('The ₹99 week pack','₹99 का हफ़्ते वाला पैक'):'Diet AI Plus';}
 var gifts=load('dietai_gifts',[]);if(!Array.isArray(gifts))gifts=[];
 function renderPlusCard(){
   var box=$('mePlus'),u=plusNow(),old=readUnlock(),P=u&&PLANS[u.plan],h='',g=gifts.map(function(x,i){return '<button type="button" class="link" data-gift="'+i+'">'+L('Send your gift link again','तोहफ़े का लिंक फिर भेजें')+'</button>';}).join('');
@@ -360,9 +373,9 @@ function renderPlusCard(){
     var end=u&&u.until?day(u.until-(u.renews?2*86400:0)):'',say=!u||!u.until?L('Open for as long as Diet AI runs. Nothing renews.','जब तक Diet AI चलता है, खुला रहेगा। अपने आप कुछ नहीं कटता।')
       :u.renews?L(rs(P.r)+(P.every==='yearly'?' a year':' a month')+', next on '+(u.next?day(u.next):end)+'. Your bank tells you a day before.',rs(P.r)+(P.every==='yearly'?' साल':' महीना')+', अगला भुगतान '+(u.next?day(u.next):end)+' को। एक दिन पहले बैंक बताएगा।')
       :L('Open until '+end+'. It ends by itself.',end+' तक खुला है। अपने आप ख़त्म होगा।');
-    h='<h3>'+(plusPeople()>1?L('Diet AI Plus, for the family','Diet AI Plus, परिवार के लिए'):'Diet AI Plus')+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?L('Open it on the family\'s phones','घर के बाकी फ़ोन पर खोलें'):L('Open it on my other phone','मेरे दूसरे फ़ोन पर खोलें'))+'</button>'+(u&&PAY.on!==false?'<button type="button" class="link" id="resetBtn">'+L('Close it on every other phone','बाकी सब फ़ोन पर बंद करें')+'</button>':'')+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+L('Stop the renewal','रिन्यू होना रोकें')+'</button>':'')+
+    h='<h3>'+(plusPeople()>1?L('Diet AI Plus, for the family','Diet AI Plus, परिवार के लिए'):packName())+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?L('Open it on the family\'s phones','घर के बाकी फ़ोन पर खोलें'):L('Open it on my other phone','मेरे दूसरे फ़ोन पर खोलें'))+'</button>'+(u&&PAY.on!==false?'<button type="button" class="link" id="resetBtn">'+L('Close it on every other phone','बाकी सब फ़ोन पर बंद करें')+'</button>':'')+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+L('Stop the renewal','रिन्यू होना रोकें')+'</button>':'')+
       (plusPeople()<2&&PAY.on!==false?'<button type="button" class="link" data-fam="buy">'+L('See the family plan','परिवार का प्लान देखें')+'</button>':'')+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+L('Give Plus to somebody','किसी को Plus तोहफ़े में दें')+'</button>':'')+g+'</div>'+(u?'<p class="small">'+L('Whoever has that link can open Plus, so send it only to your own people. Payment ID: ','जिसके पास वह लिंक है, वह Plus खोल सकता है, इसलिए सिर्फ़ अपनों को भेजिए। Payment ID: ')+esc(u.ref)+'</p>':'');
-  }else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?L('Your plan ended on '+day(old.until)+'. Today\'s plate stays free, and your kitchens and plates are all here.','आपका प्लान '+day(old.until)+' को ख़त्म हुआ। आज की थाली मुफ़्त रहेगी, और आपकी रसोइयाँ और थालियाँ यहीं हैं।'):plansOpen()?L('Every day at once, one grocery list, and everybody\'s own plate.','सारे दिन एक साथ, एक किराने की लिस्ट, और सबकी अपनी थाली।'):L('Every day at once, with one grocery list.','सारे दिन एक साथ, और एक किराने की लिस्ट।'))+'</p><button type="button" class="btn wide" data-plans="1">'+(plansOpen()?L('See the plans','प्लान देखें'):L('See the week pack','हफ़्ते का पैक देखें'))+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+L('Give Plus to somebody','किसी को Plus तोहफ़े में दें')+'</button>':'')+g;
+  }else h='<h3>'+packName()+'</h3><p class="small">'+esc(old&&old.until?L('Your plan ended on '+day(old.until)+'. Today\'s plate stays free, and your kitchens and plates are all here.','आपका प्लान '+day(old.until)+' को ख़त्म हुआ। आज की थाली मुफ़्त रहेगी, और आपकी रसोइयाँ और थालियाँ यहीं हैं।'):plansOpen()?L('Every day at once, one grocery list, and everybody\'s own plate.','सारे दिन एक साथ, एक किराने की लिस्ट, और सबकी अपनी थाली।'):L('Every day at once, with one grocery list.','सारे दिन एक साथ, और एक किराने की लिस्ट।'))+'</p><button type="button" class="btn wide" data-plans="1">'+(plansOpen()?L('See the plans','प्लान देखें'):L('See the week pack','हफ़्ते का पैक देखें'))+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+L('Give Plus to somebody','किसी को Plus तोहफ़े में दें')+'</button>':'')+g;
   box.innerHTML=h;
 }
 $('mePlus').addEventListener('click',function(e){
@@ -463,7 +476,7 @@ function openGiftLink(code){
 (function(){
   var pay=$('payBtn');
   pay.addEventListener('click',startCheckout);
-  ['pointerenter','touchstart','focus'].forEach(function(ev){pay.addEventListener(ev,function(){loadRzp().catch(function(){});},{passive:true,once:true});});
+  ['pointerenter','touchstart','focus'].forEach(function(ev){pay.addEventListener(ev,function(){warmRzp();},{passive:true,once:true});});
   /* premium_seen records whether the offer itself was ever on screen. */
   var offer=$('offer');
   if('IntersectionObserver' in window){
@@ -473,7 +486,7 @@ function openGiftLink(code){
       seenIO.disconnect();logEv('premium_seen',{region:regionOf(lastPlan)});
     },{threshold:0.35});
     seenIO.observe(offer);
-    if(!isPremium()){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();loadRzp().catch(function(){});}},{rootMargin:'200px'});io.observe(offer);}
+    if(!isPremium()){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();warmRzp();}},{rootMargin:'200px'});io.observe(offer);}
   }
   $('restoreBtn').addEventListener('click',restoreById);
   $('restoreId').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();restoreById();}});

@@ -19,7 +19,8 @@ function mergeBox(o){
   if(!o||o.v!==1)return false;var changed=false;
   Object.keys(o.k||{}).forEach(function(s){var a=o.k[s];if(F.STATES[s]&&a&&(!kit[s]||a.i<kit[s].i)){kit[s]={d:String(a.d),i:+a.i||TODAY,c:/^[tbygrowpk]$/.test(a.c)?a.c:'y'};changed=true;}});
   Object.keys(o.e||{}).forEach(function(i){if(!(+i>TODAY-61))return;Object.keys(o.e[i]||{}).forEach(function(s){if(/^[0-3]$/.test(s)&&!(eaten[i]&&eaten[i][s])){eaten[i]=eaten[i]||{};eaten[i][s]=String(o.e[i][s]);changed=true;}});});
-  if(o.p&&(!lastPlan||(+o.t||0)>(lastPlan.at||0))){if(unpackPlan(o.p)){lastPlan.at=+o.t||0;save('dietai_plan',lastPlan);changed=true;}}
+  /* the food answers travel, a body never does: this phone works the plan out from its own, or asks */
+  if(o.p&&(!lastPlan||(+o.t||0)>(lastPlan.at||0))){var f=unpackPlan(o.p),b=bodyOf(me);if(f){if(lastPlan&&(lastPlan.plain||b)){lastPlan=lastPlan.plain?plainPlan(f,lastPlan.z):settle(f,lastPlan.goal,lastPlan.more,b);lastPlan.at=+o.t||0;save('dietai_plan',lastPlan);form.goal=lastPlan.goal||null;}changed=true;}}
   if(o.f&&Array.isArray(o.f.p)&&(+o.f.at||0)>(fam.at||0)){fam={on:fam.on||TODAY-1,at:+o.f.at,p:o.f.p.filter(function(w){return w&&w.z>=1&&w.z<4;}).slice(0,5).map(function(w){return {n:String(w.n||'').slice(0,24),z:+w.z,v:w.v?1:0};})};save('dietai_fam',fam);changed=true;}
   if(o.u&&TOKEN_FMT.test(o.u)&&!plusNow()){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:o.u,v:0}));}catch(e){}recheckUnlock();changed=true;}
   save('dietai_kitchens',kit);save('dietai_eaten',eaten);return changed;
@@ -43,7 +44,7 @@ function acctOpen(){
     /* the key stays here; the server only gets the signature */
     return payApi('/acct/in',{id:cr.id,ad:bytesTo64(r.authenticatorData),cdj:bytesTo64(r.clientDataJSON),sig:bytesTo64(r.signature)}).then(function(d){if(!d.ok)throw d;var k=bytesTo64(h.slice(1));return openBox(k,d.box).then(function(o){
       ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();var had=!!lastPlan;mergeBox(o);logEv('account_opened');buzz(14);
-      if(lastPlan){if(had){renderAll();}else enter();toast(L('Welcome back. Your plan is here.','फिर से स्वागत है। आपका प्लान आ गया।'));acctSync();}else openSetup();renderAcct();});});},function(e){throw e;}).catch(acctFail);
+      if(lastPlan){if(had){renderAll();}else enter();toast(L('Welcome back. Your plan is here.','फिर से स्वागत है। आपका प्लान आ गया।'));acctSync();}else if(form.home)askBody(L('Your kitchen is here. Your goal and your body are never in the account, so please answer those once.','आपकी रसोई आ गई। लक्ष्य और शरीर की जानकारी अकाउंट में नहीं होती, इसलिए एक बार यहाँ जवाब दीजिए।'));else openSetup();renderAcct();});});},function(e){throw e;}).catch(acctFail);
 }
 /* after every change, a few seconds later, in the background */
 function accountTouch(){if(lastPlan&&!ACCT)renderAsk();if(!ACCT)return;clearTimeout(acctT);acctT=setTimeout(acctSync,4000);}

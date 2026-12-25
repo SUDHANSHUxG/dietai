@@ -10,6 +10,8 @@ and optional accounts; a second Worker for the ChatGPT plugin.
 |---|---|
 | Food tables and portion maths | `tools/src/foods-data-1..5.js`, `tools/src/foods-engine.js` (built into `foods.js`) |
 | The planner page, English and Hindi | `tools/src/page.html` (Hindi beside every line in `data-hi`), `style.css`, `app1..3.js`, `plate.js`, `pay.js`, `account.js`, `faq.json` |
+| What is open and what is shut | `tools/src/flags.js`: plans, account, ChatGPT plugin, fasting days. Every page, the policies and the search markup only speak of what is on |
+| Who gets amounts for their own body | `LIM`, `stopFor`, `fit` and `work` in `tools/src/app1.js` |
 | Prices of Plus | `tools/src/plans.js` (what is shown, everywhere) and `PLANS` in `worker/index.js` (what is charged); a test compares them |
 | Pictures of the food | `food/*.webp` and the small ones in `food/s/`, made with Blender from `tools/render/`; which food uses which picture, and where it lies on the plate: `plate.js` |
 | Guide pages, calorie chart, policies, llms.txt, sitemap | `tools/build-guides.js`, words in `tools/guide-text.js`, `tools/policies.html`, `tools/llms-head.txt` |
@@ -35,9 +37,21 @@ To make a new food picture: `pip install bpy`, describe the food in `tools/rende
 
 ## Rules that must not be loosened
 
-- No plan under 1,200 kcal for women or 1,500 for men, none for under 18s, no calories cut below BMI 20.
-- No plan with a day under 0.83 g of protein per kg (fasting days say it instead). The planner refuses and names the food to let back in.
+The lines in the first six points may be made tighter by anybody, and looser only after a registered dietitian has read the plans
+they would let through.
+
+- Amounts for a person's own body only for adults with a BMI from 18.5 to under 40 who have ticked the health line. Everybody else sees
+  ordinary home plates: three adult sizes, no calories on the screen.
+- A calorie cut only from 18 to 64 years and a BMI from 23 to under 40, at most 500 kcal and a quarter of what the person uses. Extra
+  calories only at a BMI from 20 to under 30. No plan under 1,200 kcal for women or 1,500 for men.
+- No cut, and nothing under 1,500 kcal, in a Jain or vegan kitchen or one that leaves out two everyday sources of protein.
+- No fasting days (`vrat` in `flags.js`).
+- No day under 0.83 g of protein per kg, or 1 g from the age of 65, also after a swap. If that can't be done, no plan is made.
+- Nobody is ever asked to bring back a food they leave out or to drop a food rule. When a food left out and a goal don't go together,
+  the goal goes.
+- The numbers of a plan are never read from storage, a link or an account. They are worked out from the body answers on that phone.
 - Age, height, weight, state and food rule never leave the phone in a form we can read. `check.js` tests it.
+- Amounts are estimates and are called that.
 - No countdowns, no hidden renewals: the offer says what is charged, when, and how to stop. `check.js` reads it.
 - No calories for anybody but the person whose phone it is. No plate is sized for a child or a teenager.
 - Nothing about money that Razorpay has not confirmed: not "no money was taken", not "stopped", not "it comes back".

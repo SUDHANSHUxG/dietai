@@ -1,16 +1,23 @@
 [
  [
   "Is it really free?",
-  "Yes. Today's four plates with exact amounts, swaps for today, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day, for as long as you like. Plus is optional. It opens every day at once with one grocery list, and for families everybody's own plate.",
+  "Yes. Today's four plates with estimated amounts, swaps for today, plates for the other adults at home, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day, for as long as you like.<!--plans--> Plus is optional. It opens every day at once with one grocery list.<!--/plans--><!--no-plans--> One thing costs money, and only if you want it: ₹99, paid once, opens every day of the week at once with one grocery list and a page to print.<!--/no-plans-->",
   "क्या यह सच में मुफ़्त है?",
-  "हाँ। आज की चारों थालियाँ अपनी मात्रा के साथ, आज के बदलाव, रसोई का संदेश, रसोइयों का नक्शा और खाने, पानी व वज़न का हिसाब रोज़ मुफ़्त है, जब तक आप चाहें। Plus आपकी मर्ज़ी है। उसमें सारे दिन एक साथ और एक किराने की लिस्ट खुलती है, और परिवार के लिए सबकी अपनी थाली।"
+  "हाँ। आज की चारों थालियाँ अनुमानित मात्रा के साथ, आज के बदलाव, घर के बाकी बड़ों की थालियाँ, रसोई का संदेश, रसोइयों का नक्शा और खाने, पानी व वज़न का हिसाब रोज़ मुफ़्त है, जब तक आप चाहें।<!--plans--> Plus आपकी मर्ज़ी है। उसमें सारे दिन एक साथ और एक किराने की लिस्ट खुलती है।<!--/plans--><!--no-plans--> पैसे सिर्फ़ एक चीज़ के लगते हैं, वह भी आप चाहें तो: ₹99, एक बार। उसमें हफ़्ते के सारे दिन एक साथ खुलते हैं, एक किराने की लिस्ट और प्रिंट के पेज के साथ।<!--/no-plans-->"
  ],
  [
   "What does Plus cost, and does it renew by itself?",
   "For one person it is {{me_y}} a year or {{me_m}} a month, and for a family of up to six adults {{home_y}} a year or {{home_m}} a month. You can also pay once: for 30 days, or for as long as Diet AI runs. Before you pay, the page says what you pay today, what is charged later and on which date, and how to stop. You can ask for a full refund within 7 days of a payment.",
   "Plus कितने का है, और क्या यह अपने आप रिन्यू होता है?",
   "एक व्यक्ति के लिए साल का {{me_y}} या महीने का {{me_m}}, और छह बड़े लोगों तक के परिवार के लिए साल का {{home_y}} या महीने का {{home_m}}। एक बार भुगतान भी कर सकते हैं: 30 दिन के लिए, या जब तक Diet AI चलता है तब तक के लिए। पैसे देने से पहले पेज बताता है कि आज कितना देना है, बाद में कितना और किस तारीख़ को कटेगा, और कैसे रोकें। किसी भी भुगतान के 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं।",
-  "pl"
+  "plans"
+ ],
+ [
+  "What do I get for ₹99, and does it renew?",
+  "Every day of the week at once instead of only today, swaps on any day, one grocery list and a page to print. You pay once, on Razorpay's page, and it never renews. You can ask for a full refund within 7 days: the seller's email is on that page, under Contact Us.",
+  "₹99 में क्या मिलता है, और क्या यह रिन्यू होता है?",
+  "सिर्फ़ आज की जगह हफ़्ते के सारे दिन एक साथ, किसी भी दिन बदलाव, एक किराने की लिस्ट और प्रिंट के लिए एक पेज। भुगतान एक बार होता है, Razorpay के पेज पर, और यह कभी रिन्यू नहीं होता। 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं: बेचने वाले का ईमेल उसी पेज पर है, Contact Us में।",
+  "!plans"
  ],
  [
   "Does it have a Jain diet plan without onion, garlic or potato?",
@@ -31,6 +38,12 @@
   "हाँ, छह बड़े लोगों तक। हर एक के लिए छोटी, आम या बड़ी थाली चुनिए। खाना एक बार बनता है, और Diet AI अनुमान देता है कि हर थाली में कितना जाएगा, कुल कितना पकाना है, और एक ही किराने की लिस्ट। जो सिर्फ़ शाकाहारी है, उसे चिकन वाले दिन भी शाकाहारी थाली मिलती है। बच्चों और किशोरों की थाली यह नहीं नापता, क्योंकि उनकी ज़रूरत अलग होती है: उनके लिए थोड़ा ज़्यादा पकाइए, और मात्रा चाहिए तो डॉक्टर या डाइटीशियन से पूछिए।"
  ],
  [
+  "Who gets a calorie cut, and who does not?",
+  "It cuts about 500 kcal a day, never more than a quarter of what you use, and only for a healthy adult of 18 to 64 whose BMI is 23 or more. It does not cut below that, for a BMI of 40 or more, or in a Jain or vegan kitchen or one that leaves out two everyday sources of protein: such plans wait until a dietitian has read them. It adds calories for building muscle only from a BMI of 20 to 30. In all these cases it can still keep you steady or show ordinary home plates; under a BMI of 18.5 and from 40, only the plates.",
+  "कैलोरी किसकी घटती है, और किसकी नहीं?",
+  "यह दिन की करीब 500 कैलोरी घटाता है, आपकी ज़रूरत के चौथाई से ज़्यादा कभी नहीं, और सिर्फ़ 18 से 64 साल के स्वस्थ बड़ों के लिए जिनका BMI 23 या ज़्यादा है। उससे कम BMI पर, 40 या ज़्यादा BMI पर, और जैन या वीगन रसोई में, या जहाँ प्रोटीन की दो रोज़ की चीज़ें छोड़ी गई हों, यह नहीं घटाता: ऐसे प्लान तब तक रुके हैं जब तक कोई डाइटीशियन उन्हें जाँच न ले। मसल बनाने के लिए कैलोरी यह सिर्फ़ 20 से 30 के BMI में बढ़ाता है। इन सब मामलों में यह वज़न बनाए रखने वाला प्लान या घर की आम थालियाँ दिखा सकता है; 18.5 से कम और 40 या ज़्यादा BMI पर सिर्फ़ थालियाँ।"
+ ],
+ [
   "Will I have to eat salads and boiled chicken?",
   "No. The plan is built from everyday home food. Losing weight comes from amounts, so roti and rice are cut first while dal, paneer, egg and fish stay close to a full serving.",
   "क्या मुझे सलाद और उबला चिकन खाना पड़ेगा?",
@@ -44,14 +57,14 @@
  ],
  [
   "Is my data private?",
-  "Your age, height and weight never leave this browser. Your state, food rule and what you eat stay here too, unless you make the optional account, and then they are locked on your phone first, with a key we never receive. We count events without a name or number, such as a page view or that a plan was made, with that plan's region (such as north or south, but not your state), whether it is veg, its goal and its calorie target. There are no ads, and the planner never asks for your name, phone number or email.",
+  "Your age, height and weight never leave this browser. Your state, food rule and what you eat stay here too<!--account-->, unless you make the optional account, and then they are locked on your phone first, with a key we never receive<!--/account-->. We count events without a name or number, such as a page view or that a plan was made, with that plan's region (such as north or south, but not your state), whether it is veg, its goal and its calorie target. There are no ads, and the planner never asks for your name, phone number or email.",
   "क्या मेरी जानकारी निजी रहती है?",
-  "आपकी उम्र, कद और वज़न इस ब्राउज़र से बाहर नहीं जाते। राज्य, घर का नियम और आपका खाना भी यहीं रहता है। अगर आप चाहें तो अकाउंट बना सकते हैं, तब ये पहले आपके फ़ोन में ताला लगाकर भेजे जाते हैं, और उसकी चाबी हमें कभी नहीं मिलती। हम बिना नाम या नंबर की गिनती रखते हैं, जैसे पेज खुला या प्लान बना, और साथ में उस प्लान का इलाका (जैसे उत्तर या दक्षिण, पर आपका राज्य नहीं), वह शाकाहारी है या नहीं, लक्ष्य और कैलोरी। कोई विज्ञापन नहीं है, और प्लानर आपका नाम, फ़ोन नंबर या ईमेल कभी नहीं माँगता।"
+  "आपकी उम्र, कद और वज़न इस ब्राउज़र से बाहर नहीं जाते। राज्य, घर का नियम और आपका खाना भी यहीं रहता है।<!--account--> अगर आप चाहें तो अकाउंट बना सकते हैं, तब ये पहले आपके फ़ोन में ताला लगाकर भेजे जाते हैं, और उसकी चाबी हमें कभी नहीं मिलती।<!--/account--> हम बिना नाम या नंबर की गिनती रखते हैं, जैसे पेज खुला या प्लान बना, और साथ में उस प्लान का इलाका (जैसे उत्तर या दक्षिण, पर आपका राज्य नहीं), वह शाकाहारी है या नहीं, लक्ष्य और कैलोरी। कोई विज्ञापन नहीं है, और प्लानर आपका नाम, फ़ोन नंबर या ईमेल कभी नहीं माँगता।"
  ],
  [
   "Can I use it if I am pregnant, under 18 or have diabetes?",
-  "Please don't rely on it. The formulas are for healthy adults. If you are pregnant, breastfeeding, under 18, or managing diabetes, kidney disease or another condition, ask your doctor or a registered dietitian for a plan made for you.",
+  "Not for a plan of your own. The formulas are for healthy adults. If you are pregnant, breastfeeding, under 18, or managing diabetes, kidney disease, an eating disorder or another condition, ask your doctor or a registered dietitian for a plan made for you.",
   "गर्भावस्था, 18 से कम उम्र या डायबिटीज़ में इस्तेमाल कर सकते हैं?",
-  "कृपया इस पर निर्भर न रहें। ये फ़ॉर्मूले स्वस्थ बड़ों के लिए हैं। गर्भवती हैं, स्तनपान कराती हैं, 18 से कम हैं, या डायबिटीज़, किडनी या कोई और बीमारी है, तो अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से अपने लिए बना प्लान लीजिए।"
+  "अपने प्लान के लिए नहीं। ये फ़ॉर्मूले स्वस्थ बड़ों के लिए हैं। गर्भवती हैं, स्तनपान कराती हैं, 18 से कम हैं, या डायबिटीज़, किडनी, खाने का विकार या कोई और बीमारी है, तो अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से अपने लिए बना प्लान लीजिए।"
  ]
 ]

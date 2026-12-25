@@ -4,7 +4,7 @@
  "scope": "/",
  "lang": "en-IN",
  "dir": "ltr",
- "name": "Diet AI: your own kitchen, measured",
+ "name": "Diet AI: plans from your own kitchen",
  "short_name": "Diet AI",
  "description": "Today’s plate from your own kitchen, in rotis, katoris and grams. Free, private, no sign-up.",
  "display": "standalone",
@@ -94,7 +94,7 @@
    "sizes": "780x1688",
    "type": "image/jpeg",
    "form_factor": "narrow",
-   "label": "The whole week and one grocery list, with Plus"
+   "label": "The whole week and one grocery list, in the ₹99 pack"
   },
   {
    "src": "/shots/wide.jpg",

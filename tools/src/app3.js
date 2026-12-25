@@ -34,6 +34,7 @@ function renderTracker(){
   var k=0,p=0,d=lastPlan?dayOf(TODAY):null;
   if(d)d.meals.forEach(function(m,s){if(ate(TODAY,s)){k+=m.k;p+=m.p;}});
   foods.forEach(function(f){k+=+f.k||0;p+=+f.p||0;});
+  if(lastPlan&&lastPlan.plain)d=null;
   $('log').innerHTML=foods.map(function(f){return '<div class="item"><span class="nm">'+esc(f.n)+'</span><span class="small">'+(+f.k||0)+L(' kcal',' कैलोरी')+'</span><button type="button" data-id="'+(+f.id||0)+'" aria-label="'+esc(L('Remove ','हटाएँ ')+f.n)+'">×</button></div>';}).join('')+
     (d?'<p class="small" style="padding-top:12px" id="sofar">'+L('Eaten so far today: ','आज अब तक: ')+nf(k)+L(' kcal, ',' कैलोरी, ')+p+L(' g protein. Your plan for the day is ',' ग्राम प्रोटीन। पूरे दिन का प्लान: ')+nf(d.totK)+L(' kcal, ',' कैलोरी, ')+d.totP+L(' g.',' ग्राम।')+'</p>':'');
 }
@@ -52,20 +53,26 @@ var weights=loadWeights();
 $('wBtn').onclick=function(){
   rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast(L('Enter a weight from 20 to 400 kg.','20 से 400 किलो के बीच वज़न लिखिए।'));return;}
   var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';
-  /* near or under the line for underweight the fat-loss plan stops by itself; a slip of the finger, put right the same day, brings it back */
-  var p=lastPlan,low=p&&me.height&&me.age&&me.sex&&v/Math.pow(me.height/100,2)<MIN_LOSS_BMI;
-  if(low&&p.goal==='lose'){me.held={d:todayStr,w:me.weight};refit(v,'maintain');return;}
-  if(!low&&p&&me.held&&me.held.d===todayStr){var was=me.held.w;delete me.held;refit(Math.abs(v-was)<2?was:v,'lose');}
+  /* A weight that no longer fits the lines in app1.js changes the plan at once: a cut stops in the healthy range, and below it no
+     amounts are worked out at all. A slip of the finger, put right the same day, brings the plan back. */
+  var p=lastPlan,held=me.held&&me.held.d===todayStr?me.held:null,now=p&&bodyOf(Object.assign({},me,{weight:held&&Math.abs(v-held.w)<2?held.w:v}));
+  if(now&&(held||!p.plain)){
+    var f=foodOf(p),goal=held?held.g:p.goal,why=stopFor(goal,now,f);
+    if(why||held){
+      me.held=why?{d:todayStr,w:held?held.w:me.weight,g:goal,m:held?held.m:p.more,why:why}:null;if(!me.held)delete me.held;
+      me.weight=now.w;$('weight').value=now.w;save('dietai_me',me);change(settle(f,goal,held?held.m:p.more,now));
+    }
+  }
   renderWeight();toast(L('Saved on this phone.','इस फ़ोन में सेव हो गया।'));
 };
 /* what the weight log changes: past two kilos either way, the plates can be fitted again */
 function renderWeightAsk(last){
-  var a=$('wAsk'),p=lastPlan,held=p&&me.held&&me.held.d===todayStr,blind=p&&p.goal==='lose'&&!(me.height&&me.age&&me.sex),under=last&&me.height&&last/Math.pow(me.height/100,2)<UNDER_BMI,far=p&&last&&me.height&&me.age&&me.sex&&me.weight&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far||blind);
-  /* a plan that came by link: this phone has no height to hold a weight against */
-  if(blind)a.innerHTML='<p>'+L('This phone has your plan but not your height, so a weight you log here can\'t change your plates or stop the cut. Answer the questions once on this phone.','इस फ़ोन में आपका प्लान है, पर कद नहीं, इसलिए यहाँ लिखा वज़न न थालियाँ बदल सकता है, न कटौती रोक सकता है। इस फ़ोन पर एक बार सवालों के जवाब दीजिए।')+'</p><button type="button" class="btn wide" data-start>'+L('Answer the questions','सवालों के जवाब दें')+'</button>';
-  else if(held)a.innerHTML='<p>'+(under?L('That is below the usual healthy range for your height, so the fat-loss plan stops here.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।'):L('That is the light end of the healthy range for your height, so the fat-loss plan stops here.','यह आपके कद के हिसाब से ठीक सीमा का हल्का सिरा है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।'))+L(' Your plates now keep you steady. Typed it wrong? Save the right weight and it goes back.',' अब थालियाँ वज़न बनाए रखेंगी। ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।')+'</p><p>'+L('If your weight is falling without you trying, please see a doctor.','अगर बिना कोशिश के वज़न घट रहा है, तो डॉक्टर को दिखाइए।')+'</p>';
+  var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far);
+  if(held)a.innerHTML='<p>'+(held.why==='light'?L('That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।')
+      :held.why==='fine'?L('That is in the healthy range for your height, so the fat-loss plan stops here.','यह आपके कद के हिसाब से ठीक सीमा में है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।')
+      :L('Diet AI does not work out your earlier plan for this weight.','इस वज़न के लिए Diet AI पहले वाला प्लान नहीं निकालता।'))+' '+(p.plain?L('These are ordinary home plates now.','अब ये घर की आम थालियाँ हैं।'):L('Your plates now keep you steady.','अब थालियाँ वज़न बनाए रखेंगी।'))+L(' Typed it wrong? Save the right weight and your plan comes back.',' ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।')+'</p>';
   else if(far){a.innerHTML='<p>'+L('Your plates were made for '+me.weight+' kg.','आपकी थालियाँ '+me.weight+' किलो के लिए बनी थीं।')+'</p><button type="button" class="btn wide" id="wFit">'+L('Fit them to '+last+' kg','उन्हें '+last+' किलो के हिसाब से करें')+'</button>';
-    $('wFit').onclick=function(){refit(last,p.goal==='lose'&&last/Math.pow(me.height/100,2)<MIN_LOSS_BMI?'maintain':p.goal);buzz(10);toast(L('Done. Your plates now fit '+last+' kg.','हो गया। थालियाँ अब '+last+' किलो के हिसाब से हैं।'));};}
+    $('wFit').onclick=function(){var n=bodyOf(Object.assign({},me,{weight:last}));if(!n)return;me.weight=last;$('weight').value=last;save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,n));buzz(10);toast(L('Done. Your plates now fit '+last+' kg.','हो गया। थालियाँ अब '+last+' किलो के हिसाब से हैं।'));};}
 }
 function renderWeight(){
   var s=$('spark'),ws=weights.slice(-30);s.innerHTML='';s.style.display=ws.length>1?'':'none';
@@ -197,14 +204,13 @@ document.addEventListener('visibilitychange',function(){
   syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
 if(lastPlan){
-  /* a saved fat-loss plan of somebody this light (from an earlier version) keeps them steady from now on */
-  if(lastPlan.goal==='lose'&&me.height&&me.weight&&me.age&&me.sex&&me.weight/Math.pow(me.height/100,2)<MIN_LOSS_BMI)refit(me.weight,'maintain');
   document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();
   var to=/[?&]tab=(week|kitchens|me)\b/.exec(location.search);if(to)openTab(to[1]); /* a long press on the icon offers these */
 }
-else if(oldPlan)toast(L('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.','हमने प्लानर को और सुरक्षित बनाया है, इसलिए पुराना प्लान अब नहीं दिखता। छह छोटे सवालों से नया बन जाएगा।'));
+else if(linkCame)askBody(L('Your kitchen is here. Your goal and your body are not in the link, so please answer those once.','आपकी रसोई आ गई। लक्ष्य और शरीर की जानकारी लिंक में नहीं होती, इसलिए एक बार यहाँ जवाब दीजिए।'));
+else if(oldPlan&&oldSaid)askBody(L('We made the planner more careful, so your older plan is not shown any more. Your kitchen is still here: these last two questions make new plates.','हमने प्लानर को और सावधान बनाया है, इसलिए आपका पुराना प्लान अब नहीं दिखता। आपकी रसोई यहीं है: इन आख़िरी दो सवालों से नई थालियाँ बन जाएँगी।'));
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
-if(isPremium()&&!lastPlan)payMsg(L('Plus is open on this phone. Make your plan and your week appears.','इस फ़ोन पर Plus चालू है। प्लान बनाइए, आपका हफ़्ता आ जाएगा।'),'ok');
+if(isPremium()&&!lastPlan)payMsg(L('What you paid for is open on this phone. Make your plan and your week appears.','जिसके पैसे दिए हैं, वह इस फ़ोन पर खुला है। प्लान बनाइए, आपका हफ़्ता आ जाएगा।'),'ok');
 if(readPending())checkPending({quiet:true});checkTwice();light();
 recheckUnlock();setTimeout(acctStart,1200);
 setTimeout(function(){payHealth().then(function(on){if(on===true&&lastPlan)renderPremium();});},legacyUnlocked()||PAY.guess?0:1500);

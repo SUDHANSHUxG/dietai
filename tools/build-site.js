@@ -46,12 +46,14 @@ const foods="/* Diet AI: the food tables and the portion maths. Built by tools/b
 wr('foods.js',foods);
 
 // ---- the page, once in each language ----------------------------------------
-const js=['app1.js','tour.js','plate.js','plans.js','app2.js','pay.js','account.js','app3.js'].map(f=>slim(rd(f))).join('\n');
+const FLAGS=require(path.join(SRC,'flags.js')),flagged=s=>s.replace(/\/\*flag:(\w+)\*\/false/g,(m,k)=>String(Boolean(FLAGS[k])));
+const js=['app1.js','tour.js','plate.js','plans.js','app2.js','pay.js',FLAGS.account?'account.js':'account-off.js','app3.js'].map(f=>slim(flagged(rd(f)))).join('\n');
 const JSL={en:oneLanguage(js,false),hi:oneLanguage(js,true)};
 const css=rd('style.css').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\n\s*/g,'\n').trim();
 /* {{me_y}} in a text is the price in tools/src/plans.js */
 const PLANS=require(path.join(SRC,'plans.js')),priced=s=>s.replace(/\{\{((?:me|home|gift)_[a-z0-9]+)\}\}/g,(m,k)=>'₹'+PLANS[k].r.toLocaleString('en-IN'));
-const faq=JSON.parse(priced(rd('faq.json')));
+/* an entry with a fifth word is only there when that flag is on, or off with a ! before it; <!--plans--> parts work inside a text too */
+const faq=JSON.parse(priced(rd('faq.json'))).filter(f=>!f[4]||(f[4][0]==='!'?!FLAGS[f[4].slice(1)]:FLAGS[f[4]])).map(f=>f.slice(0,4).map(t=>FLAGS.blocks(t)));
 let guides=[];try{guides=JSON.parse(fs.readFileSync(path.join(OUT,'tools','guides.json'),'utf8'));}catch(e){}
 const F=require(path.resolve(OUT,'foods.js')),N=Math.floor(F.DISHES.length/10)*10;
 /* the example message on the first page is a real plan, not written by hand */
@@ -65,7 +67,7 @@ const hero=lang=>{
   return {plate:vm.runInContext('plateSVG(ps,{label:t})',c),cap:`<b>${esc(t)}</b><span>${esc(F.sayAll(b.ps,lang,1))}</span>`};
 };
 /* every guide, grouped like the foot of a good shop: four closed lines on a phone, four open columns on a computer */
-const RULES=['vegetarian-indian-diet-plan','vegan-indian-diet-plan','jain-diet-plan','no-onion-no-garlic-diet-plan','navratri-vrat-diet-plan','halal-indian-diet-plan'],
+const RULES=['vegetarian-indian-diet-plan','vegan-indian-diet-plan','jain-diet-plan','no-onion-no-garlic-diet-plan',...(FLAGS.vrat?['navratri-vrat-diet-plan']:[]),'halal-indian-diet-plan'],
   NEEDS=['indian-diet-plan-for-weight-loss','indian-diet-plan-for-weight-gain','1200-calorie-indian-diet-plan','1500-calorie-indian-diet-plan','1800-calorie-indian-diet-plan','2000-calorie-indian-diet-plan','indian-food-calorie-chart'],
   PARTS=['31-kitchens-in-31-days','north-indian-diet-plan','south-indian-diet-plan','east-indian-diet-plan','west-indian-diet-plan','central-indian-diet-plan','north-east-indian-diet-plan'];
 function directory(hi){
@@ -75,15 +77,15 @@ function directory(hi){
     .map(([t,l])=>`<details open><summary>${t}</summary><ul>${l.map(g=>`<li><a href="/${hi&&g.hs?g.hs:g.slug}/">${esc(name(g))}</a></li>`).join('')}</ul></details>`).join('\n');
 }
 function page(lang){
-  const hi=lang==='hi';let h=rd('page.html'),n=(h.match(/ data-hi="/g)||[]).length,done=0;
-  const q=faq.map(f=>hi?[f[2],f[3],f[4]]:[f[0],f[1],f[4]]);
-  h=h.replace('<!--FAQ-->',q.map(f=>`<details${f[2]?` class="${f[2]}"`:''}><summary>${esc(f[0])}</summary><div class="fa">${esc(f[1])}</div></details>`).join('\n'));
+  const hi=lang==='hi';let h=FLAGS.blocks(rd('page.html')),n=(h.match(/ data-hi="/g)||[]).length,done=0;
+  const q=faq.map(f=>hi?[f[2],f[3]]:[f[0],f[1]]);
+  h=h.replace('<!--FAQ-->',q.map(f=>`<details><summary>${esc(f[0])}</summary><div class="fa">${esc(f[1])}</div></details>`).join('\n'));
   h=h.replace('<!--DEMO-->',demo);const first=hero(lang);h=h.replace('id="heroPlate"></div>',()=>'id="heroPlate">'+first.plate+'</div>').replace('id="heroCap"></div>',()=>'id="heroCap">'+first.cap+'</div>');
   h=h.replace('<!--GUIDES-->',directory(hi));
   const url=hi?'https://dietai.in/hi/':'https://dietai.in/';
   const ld=[{'@context':'https://schema.org','@type':'WebApplication',name:'Diet AI',url,inLanguage:hi?'hi':'en-IN',applicationCategory:'HealthApplication',operatingSystem:'Any (runs in the browser)',isAccessibleForFree:true,
-    description:hi?'भारत के 31 राज्यों और प्रदेशों के घर के खाने से मुफ़्त डाइट प्लान, जैन से नॉन-वेज तक, हर खाने की नपी मात्रा के साथ।':'Free Indian diet planner: home dishes from 31 states and territories, food rules from Jain to non-veg, and exact portions for each person.',
-    offers:{'@type':'Offer',price:'0',priceCurrency:'INR'},featureList:hi?undefined:['Indian meal plans by state','Jain, no onion-garlic, halal, Sikh and vegan food rules','Exact portions in roti, katori and grams','Message for the cook in Hindi or English','Weekly grocery list']},
+    description:hi?'भारत के 31 राज्यों और प्रदेशों के घर के खाने से मुफ़्त डाइट प्लान, जैन से नॉन-वेज तक, हर खाने की अनुमानित मात्रा के साथ।':'Free Indian diet planner: home dishes from 31 states and territories, food rules from Jain to non-veg, and estimated portions for each adult.',
+    offers:{'@type':'Offer',price:'0',priceCurrency:'INR'},featureList:hi?undefined:['Indian meal plans by state','Jain, no onion-garlic, halal, Sikh and vegan food rules','Estimated portions in roti, katori and grams','Message for the cook in Hindi or English','Weekly grocery list']},
     {'@context':'https://schema.org','@type':'FAQPage',mainEntity:q.map(f=>({'@type':'Question',name:f[0],acceptedAnswer:{'@type':'Answer',text:f[1]}}))}];
   h=h.replace('<!--LD-->',()=>`<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
   // the Hindi of every line sits beside it in data-hi
@@ -94,7 +96,7 @@ function page(lang){
     h=h.replace('<html lang="en-IN">','<html lang="hi">').replace('<link rel="canonical" href="https://dietai.in/"/>','<link rel="canonical" href="https://dietai.in/hi/"/>').replace('<link rel="manifest" href="/manifest.json"/>','<link rel="manifest" href="/hi/manifest.json"/>')
       .replace('<meta property="og:url" content="https://dietai.in/"/>','<meta property="og:url" content="https://dietai.in/hi/"/>')
       .replace('<meta property="og:title" content="Free Indian diet plan, from your own kitchen"/>','<meta property="og:title" content="आपकी अपनी रसोई का मुफ़्त डाइट प्लान"/>')
-      .replace(/<meta property="og:description" content="[^"]*"\/>/,'<meta property="og:description" content="31 राज्यों और प्रदेशों के 280 घरेलू व्यंजन, जैन से नॉन-वेज तक, आपके लिए नपी मात्रा में। मुफ़्त, साइन-अप नहीं।"/>')
+      .replace(/<meta property="og:description" content="[^"]*"\/>/,'<meta property="og:description" content="31 राज्यों और प्रदेशों के 280 घरेलू व्यंजन, जैन से नॉन-वेज तक, आपके लिए अनुमानित मात्रा में। मुफ़्त, साइन-अप नहीं।"/>')
       .replace('<a class="mark" href="/">','<a class="mark" href="/hi/">')
       .replace('href="/hi/" lang="hi" hreflang="hi">हिंदी</a>','href="/" lang="en" hreflang="en-IN">English</a>');
   }
@@ -104,10 +106,10 @@ function page(lang){
 }
 wr('index.html',page('en'));wr('hi/index.html',page('hi'));
 // ---- what a phone shows when the app is put on the home screen ---------------
-const SHOTS=[['today','Today\u2019s plate, with your amounts','आज की थाली, आपकी मात्रा के साथ'],['dinner','A new kitchen from another state','दूसरे राज्य की नई रसोई'],['family','One pot, everybody\u2019s own plate','एक ही खाना, सबकी अपनी थाली'],['kitchens','31 kitchens of India','भारत की 31 रसोइयाँ'],['week','The whole week and one grocery list, with Plus','पूरा हफ़्ता और एक किराने की लिस्ट, Plus में']];
+const SHOTS=[['today','Today\u2019s plate, with your amounts','आज की थाली, आपकी मात्रा के साथ'],['dinner','A new kitchen from another state','दूसरे राज्य की नई रसोई'],['family','One pot, everybody\u2019s own plate','एक ही खाना, सबकी अपनी थाली'],['kitchens','31 kitchens of India','भारत की 31 रसोइयाँ'],['week','The whole week and one grocery list, in the \u20b999 pack','पूरा हफ़्ता और एक किराने की लिस्ट, ₹99 के पैक में']];
 const manifest=hi=>{const at=hi?'/hi/':'/',icon=[{src:'/app-192.png',sizes:'192x192',type:'image/png'}];return JSON.stringify({
   id:at+'?source=pwa',start_url:at+'?source=pwa',scope:'/',lang:hi?'hi':'en-IN',dir:'ltr',
-  name:hi?'Diet AI: अपनी रसोई, नपी मात्रा':'Diet AI: your own kitchen, measured',short_name:'Diet AI',
+  name:hi?'Diet AI: आपकी अपनी रसोई का प्लान':'Diet AI: plans from your own kitchen',short_name:'Diet AI',
   description:hi?'आज की थाली, आपकी अपनी रसोई से: रोटी, कटोरी और ग्राम में। मुफ़्त, निजी, साइन-अप नहीं।':'Today\u2019s plate from your own kitchen, in rotis, katoris and grams. Free, private, no sign-up.',
   display:'standalone',orientation:'any',background_color:'#F1F3F3',theme_color:'#F1F3F3',categories:['health','fitness','food'],
   icons:[{src:'/app-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'/app-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'/app-512-maskable.png',sizes:'512x512',type:'image/png',purpose:'maskable'}],

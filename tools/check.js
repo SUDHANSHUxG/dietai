@@ -282,6 +282,9 @@ async function section(title, fn) {
   ok(names.length >= 14 && rejected.length === 0, `all ${names.length} event names in the code are accepted`, rejected.join(',') || names.join(' '));
 
   // ================================================================ Browser
+  /* the same source with everything switched on (tools/src/flags.js): the account and, one day, the plans are tested on it */
+  const ALL = path.join(require('os').tmpdir(), 'dietai-all-on'); fs.rmSync(ALL, { recursive: true, force: true });
+  const allOn = require('child_process').spawnSync('bash', [path.join(__dirname, 'build.sh')], { env: Object.assign({}, process.env, { OUT: ALL, OPEN: 'plans,account,plugin,vrat' }), encoding: 'utf8' });
   const browser = await chromium.launch();
   const sent = [];           // every beacon the page sent to /e
   const eventStatus = [];    // what the Worker answered for each
@@ -306,6 +309,7 @@ async function section(title, fn) {
         await route.fulfill({ status: res.status, headers: h, body: text });
       } catch (e) { console.log('    (route error)', e.message); await route.abort(); }
     });
+    if (o_.all) await ctx.route(BASE + '/**', (r) => { const u = new URL(r.request().url()).pathname, f = path.join(ALL, u.endsWith('/') ? u + 'index.html' : u); return /\.(html|js|json)$/.test(f) && fs.existsSync(f) ? r.fulfill({ path: f }) : r.continue(); });
     await ctx.route('https://checkout.razorpay.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: CHECKOUT_JS }));
     await ctx.route('https://fake-razorpay.test/**', async (r) => {
       const b = JSON.parse(r.request().postData() || '{}');
@@ -324,7 +328,7 @@ async function section(title, fn) {
   }
   /* a plan without walking the questions; the questions themselves have their own section */
   const fill = (page, a, h, w, o = {}) => page.evaluate(([a, h, w, o]) => {
-    form.home = o.home || 'south'; form.diet = o.diet || 'veg'; form.rule = o.rule || 'none'; form.vd = o.vd || []; form.goal = o.goal || 'lose'; form.sex = o.sex || 'male';
+    form.home = o.home || 'south'; form.diet = o.diet || 'veg'; form.rule = o.rule || 'none'; form.vd = o.vd || []; form.no = o.no || []; form.goal = o.goal || (/^(jain|vegan)$/.test(o.rule || '') ? 'maintain' : 'lose'); form.sex = o.sex || 'male'; $('okTick').checked = o.tick !== false;
     setHUnit('cm', true); $('age').value = a; $('height').value = h; $('weight').value = w; $('activity').value = o.act || '1.375';
     const r = generatePlan(true); if (r && o.tab !== 'today') openTab('week'); return r; }, [a, h, w, o]);
   const status = (page) => page.evaluate(() => ['payStatus', 'topNote'].map((id) => document.getElementById(id)).filter((e) => !e.hidden).map((e) => e.textContent).join(' '));
@@ -588,21 +592,21 @@ async function section(title, fn) {
   });
   await section('When payments cannot run', async () => {
     workerEnv = ENV_OFF;
-    ctx = await newCtx(); page = await newPage(ctx);
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx);
     let old = ''; await ctx.route('**://pages.razorpay.com/**', (r) => { old = r.request().url(); r.abort(); });
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => PAY.on === false, null, { timeout: 5000 }); await fill(page, 30, 170, 80);
-    const om = await page.evaluate(() => ({ plans: $('planList').children.length, text: $('offer').innerText + $('priceCols').textContent, faq: getComputedStyle(document.querySelector('.faq .pl')).display, seg: $('whoSeg').hidden, gift: $('giftBtn').hidden }));
-    ok(om.plans === 1 && /₹99/.test(om.text) && !/₹799|₹149|₹1,299/.test(om.text) && om.faq === 'none' && om.seg && om.gift, 'until then only what can really be bought is offered, at its real price, everywhere on the page');
+    const om = await page.evaluate(() => ({ plans: $('planList').children.length, text: $('offer').innerText + $('priceCols').textContent, faq: /₹799|₹149|renews? by itself|gift/i.test($('faq').textContent), seg: $('whoSeg').hidden, gift: $('giftBtn').hidden }));
+    ok(om.plans === 1 && /₹99/.test(om.text) && !/₹799|₹149|₹1,299/.test(om.text) && !om.faq && om.seg && om.gift, 'until then only what can really be bought is offered, at its real price, everywhere on the page');
     const free = await page.evaluate(() => { fam = { on: TODAY - 5, at: 1, p: [{ n: 'Riya', z: 1, v: 0 }] }; renderAll(); const o = [famOn(), $('famToday').innerText, $('mePlus').innerText]; fam = { on: 0, at: 1, p: [] }; renderAll(); return o; });
-    ok(free[0] && /Free for now/.test(free[1]) && !/See the family plan|part of Plus for families\.\s*See/.test(free[1]) && /See the week pack/.test(free[2]) && !/everybody/.test(free[2]), 'and the family plates are free until a family plan can be bought: nobody is sent to a door that is shut');
+    ok(free[0] && !/Free today|part of Plus/.test(free[1]) && !/See the family plan|part of Plus for families\.\s*See/.test(free[1]) && /See the week pack/.test(free[2]) && !/everybody/.test(free[2]), 'and the family plates are free until a family plan can be bought: nobody is sent to a door that is shut');
     await page.tap('#payBtn');
     await page.waitForFunction(() => /Razorpay's secure payment page/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
     ok(/Razorpay's secure payment page/.test(await status(page)), 'until the keys are on the Worker: the buyer is told and sent to the old Razorpay page');
     await sleep(500);
     ok(old === 'https://pages.razorpay.com/dietai-premium', 'and that is where the browser goes', old);
     await ctx.close();
-    ctx = await newCtx(); page = await newPage(ctx);
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx);
     await page.goto(BASE + '/?premium=unlocked', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !document.getElementById('planner').hidden, null, { timeout: 6000 }).catch(() => {});
     ok(await page.evaluate(() => isPremium() && !document.getElementById('planner').hidden), 'a buyer coming back from the old page without a plan: open, and the questions start');
@@ -642,7 +646,7 @@ async function section(title, fn) {
   // ================================================================ The planner
   const DAY = 864e5;
   await section('A Jain Gujarati customer answers the questions with her thumb', async () => {
-    ctx = await newCtx(); page = await newPage(ctx);
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx);
     const out = []; page.on('request', (r) => { if (!r.url().startsWith(BASE)) out.push(new URL(r.url()).host); });
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     ok(out.every((h) => h === new URL(WORKER).host), 'the first page loads nothing from any other company', [...new Set(out)].join(', ') || 'none');
@@ -656,14 +660,20 @@ async function section(title, fn) {
     const rules = await page.evaluate(() => [...document.querySelectorAll('#ruleSeg button')].map((b) => b.dataset.rule));
     ok(rules.join() === 'none,jain,satvik,vegan' && !(await page.isVisible('#dayBlock')), 'veg homes see the veg rules and no "days without non-veg"', rules.join(', '));
     await page.tap('#stepBack'); ok(await page.isVisible('.step[data-step="diet"]'), 'Back goes one question back');
-    await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]');
+    await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#ruleNext');
+    const off = await page.evaluate(() => { const b = document.querySelector('[data-goal=lose]'), t = b.innerText; b.click(); return { dis: b.getAttribute('aria-disabled'), t, step: stepNow, goal: form.goal }; });
+    ok(off.dis === 'true' && /A Jain plate leaves some foods out\. A dietitian has to read such a plan before it also cuts calories/.test(off.t) && off.step === 'goal' && !off.goal, 'a Jain kitchen is not offered a calorie cut; the reason stands on the button, and tapping it does nothing', off.t.replace(/\s+/g, ' '));
+    await page.tap('#goalSeg [data-goal="maintain"]');
     await page.tap('#makeBtn'); await sleep(100);
     ok(/female or male/.test(await page.textContent('#toast')), 'nothing is guessed: it asks for what is missing');
     await page.tap('#sexSeg [data-sex="female"]'); await page.fill('#age', '34'); await page.fill('#weight', '68'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3');
-    await page.tap('#makeBtn');
+    await page.tap('#makeBtn'); await sleep(200);
+    const ask = await page.evaluate(() => ({ why: $('stopBox').dataset.why, open: !$('stopBox').hidden, t: $('stopBox').innerText, plan: lastPlan, saved: localStorage.getItem('dietai_me') }));
+    ok(ask.open && ask.why === 'ask' && /pregnant or breastfeeding/.test(ask.t) && /your doctor or a dietitian/.test(ask.t) && !ask.plan && ask.saved === null, 'without the tick under "None of these is true for me" no amounts are worked out and nothing is saved', ask.t.replace(/\s+/g, ' ').slice(0, 90));
+    await page.tap('.okline'); await page.tap('#makeBtn');
     await page.waitForFunction(() => document.body.classList.contains('home') && document.getElementById('planner').hidden, null, { timeout: 6000 });
     const t = await page.evaluate(() => ({ plan: lastPlan, txt: document.getElementById('now').innerText, st: dayOf(TODAY).meals[selSlot].st, l: dayOf(TODAY).meals[1].st, btn: document.getElementById('ateBtn').getBoundingClientRect().bottom, bar: document.querySelector('.tabbar').getBoundingClientRect().top }));
-    ok(t.plan.home === 'GJ' && t.plan.rule === 'jain' && t.plan.diet === 'veg' && t.plan.goal === 'lose' && t.plan.target === 1350, 'the plan holds exactly her answers', JSON.stringify({ target: t.plan.target, protein: t.plan.protein, pmin: t.plan.pmin }));
+    ok(t.plan.home === 'GJ' && t.plan.rule === 'jain' && t.plan.diet === 'veg' && t.plan.goal === 'maintain' && t.plan.target === 1850, 'the plan holds exactly her answers', JSON.stringify({ target: t.plan.target, protein: t.plan.protein, pmin: t.plan.pmin }));
     ok(t.st.includes('GJ') && t.l.includes('GJ'), 'the first plate she sees, and lunch, are Gujarati');
     ok(t.btn <= t.bar + 1, '"I ate this" is on the first screen, above the tabs', Math.round(t.btn) + ' of ' + Math.round(t.bar));
     ok(sent.filter((e) => e.event === 'plan_generated').every((e) => Object.keys(e.meta).sort().join() === 'diet,goal,region,target'), 'the event about a plan carries region, diet, goal and calories only');
@@ -676,58 +686,63 @@ async function section(title, fn) {
     ok(await page.evaluate(() => { const was = PAY.on; PAY.on = true; setWho('home'); const veg = $('plusTicks').innerText; lastPlan.diet = 'nonveg'; renderOffer(); const non = $('plusTicks').innerText; lastPlan.diet = 'veg'; PAY.on = was; setWho('me'); return !/chicken/i.test(veg) && /usual or big plate/.test(veg) && /chicken day/.test(non); }), 'the family offer speaks about this home\'s own food');
     ok(await page.evaluate(() => { const w = [...document.querySelectorAll('#kitTiles .wait')], bad = /^(fish|ch(coco|curry|stew|thukpa)$|mutton|egg|prawn|jadoh|keema|haleem|kebab|omelette)/; return w.length === 30 && w.every((b) => /url\(/.test(b.style.backgroundImage)) && !Object.values(homeFaces()).some((f) => bad.test(f)); }), 'the other thirty kitchens wait in pale, with food this veg home eats');
     await page.reload({ waitUntil: 'networkidle' });
-    ok(await page.evaluate(() => document.body.classList.contains('home') && count(TODAY) === 1), 'everything is still there after a reload');
-    // swap, vrat, more protein
+    ok(await page.evaluate(() => document.body.classList.contains('home') && count(TODAY) === 1 && lastPlan.target === 1850), 'everything is still there after a reload');
+    // swap, more protein
     const sw = await page.evaluate(() => { const a = dayOf(TODAY).meals.map((m) => m.id); const s = [0, 1, 2, 3].find((k) => !ate(TODAY, k)); selSlot = s; swapMeal(s); const b = dayOf(TODAY).meals; return { changed: a[s] !== b[s].id, rest: a.every((x, i) => i === s || x === b[i].id), off: Math.abs(dayOf(TODAY).totK - lastPlan.target) / lastPlan.target }; });
     ok(sw.changed && sw.rest && sw.off < 0.06, 'Swap changes that meal only, and the day still adds up');
-    ok(!(await page.$('#vratBtn')), 'a Jain home is not offered the vrat plate (its fasts are different)');
     const mp = await page.evaluate(() => { openTab('me'); const a = weekDays(0).reduce((s, d) => s + d.totP, 0) / 7; $('moreBtn').click(); const b = weekDays(0).reduce((s, d) => s + d.totP, 0) / 7, k = weekDays(0).map((d) => d.totK); const r = { a, b, k: Math.max(...k), t: lastPlan.target }; $('moreBtn').click(); return Object.assign(r, { back: weekDays(0).reduce((s, d) => s + d.totP, 0) / 7 }); });
     ok(mp.b > mp.a + 6 && mp.k <= mp.t * 1.06 && Math.abs(mp.back - mp.a) < 0.01, '"Give me more protein" adds protein inside the same calories, and can be undone', `${mp.a.toFixed(0)} g to ${mp.b.toFixed(0)} g`);
+    ok(out.every((h) => h === new URL(WORKER).host), 'and to the end nothing came from any other company', [...new Set(out)].join(', '));
     await ctx.close();
   });
-  await section('A non-veg home in UP that keeps Tuesdays, and a vrat', async () => {
-    ctx = await newCtx(); page = await newPage(ctx);
+  await section('A non-veg home in UP that keeps Tuesdays, and fasting days that are not planned yet', async () => {
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     await page.tap('.hero [data-start]'); await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="UP"]'); await page.tap('#dietSeg [data-diet="nonveg"]');
     const rules = await page.evaluate(() => [...document.querySelectorAll('#ruleSeg button')].map((b) => b.dataset.rule).join());
     ok(rules === 'none,satvik,halal,sikh' && await page.isVisible('#dayBlock'), 'non-veg homes see their own rules and the weekday buttons', rules);
     await page.tap('#daySeg [data-d="1"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="maintain"]'); await page.tap('#sexSeg [data-sex="male"]');
-    await page.fill('#age', '41'); await page.fill('#weight', '74'); await page.fill('#hFt', '5'); await page.fill('#hIn', '8'); await page.tap('#makeBtn');
+    await page.fill('#age', '41'); await page.fill('#weight', '74'); await page.fill('#hFt', '5'); await page.fill('#hIn', '8'); await page.tap('.okline'); await page.tap('#makeBtn');
     await page.waitForFunction(() => document.body.classList.contains('home') && document.getElementById('planner').hidden, null, { timeout: 6000 });
     const r = await page.evaluate(() => { let meat = 0, bad = []; for (let i = TODAY; i < TODAY + 56; i++) { const d = dayOf(i), m = d.meals.some((x) => x.g !== 'v'); if (i % 7 === 1 && m) bad.push(i); if (m) meat++; } return { meat, bad, vd: lastPlan.vd }; });
     ok(r.vd.join() === '1' && r.bad.length === 0 && r.meat >= 30, 'eight weeks: no egg, fish or meat on any Tuesday, plenty on other days', `${r.meat} of 56 days`);
-    const v = await page.evaluate(() => { $('vratBtn').click(); const d = dayOf(TODAY), raw = {}; d.meals.forEach((m) => m.ps.concat(m.adds).forEach((x) => Object.keys(x.c.raw).forEach((k) => { raw[k] = 1; }))); const msg = planText('en'); const o = { vrat: d.vrat, raw: Object.keys(raw), note: /Vrat today: no wheat, rice, dal, onion or garlic/.test(msg), text: document.getElementById('now').innerText, tom: dayOf(TODAY + 1).vrat }; $('vratBtn').click(); o.back = dayOf(TODAY).vrat; return o; });
-    ok(v.vrat === true && v.note && !v.tom && !v.back, '"Keeping a vrat today?" changes today only, tells the kitchen, and can be undone');
-    ok(v.raw.every((k) => !['rice', 'atta', 'toor', 'moongdal', 'chanadal', 'besan', 'onion', 'egg', 'chicken', 'fish', 'mutton', 'soya', 'sooji', 'poha'].includes(k)), 'nothing on a vrat plate is grain, dal, onion, egg or meat', v.raw.join(', '));
-    await ctx.close();
+    ok(!(await page.$('#vratBtn')) && await page.evaluate(() => VRAT === false && !/vrat|fasting|navratri/i.test(document.body.innerText)), 'no fasting plate is offered anywhere');
+    await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('dietai_plan')); p.vr = {}; p.vr[TODAY] = 1; p.vr[TODAY + 1] = 1; localStorage.setItem('dietai_plan', JSON.stringify(p)); }); await page.reload({ waitUntil: 'networkidle' });
+    ok(await page.evaluate(() => !!lastPlan && !dayOf(TODAY).vrat && !dayOf(TODAY + 1).vrat && !Object.keys(lastPlan.vr).length), 'and one saved by an earlier test version is an ordinary day again');
+    await ctx.close(); ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); await page.goto(BASE + '/?rule=vrat#planner', { waitUntil: 'networkidle' });
+    ok(await page.evaluate(() => form.rule !== 'vrat' && !given.rule && foodOf({ home: 'UP', diet: 'veg', rule: 'vrat' }).rule === 'none'), 'nor can a link or a saved answer switch it on'); await ctx.close();
   });
   await section('Foods somebody never eats', async () => {
-    ctx = await newCtx(); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || '')));
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || '')));
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     await page.tap('.hero [data-start]'); await page.tap('#regionSeg [data-region="west"]'); await page.tap('#stateSeg [data-state="MH"]'); await page.tap('#dietSeg [data-diet="veg"]');
     const chips = await page.evaluate(() => { const a = [...$('noSeg').children].map((b) => b.dataset.no); $('ruleSeg').querySelector('[data-rule="jain"]').click(); const b = [...$('noSeg').children].map((x) => x.dataset.no); $('ruleSeg').querySelector('[data-rule="none"]').click(); return { a, b }; });
     ok(!chips.a.includes('chicken') && chips.a.includes('soya') && !chips.b.includes('potato') && !chips.b.includes('brinjal'), 'only foods the diet and the rule could still bring are offered', chips.a.join(', '));
-    await page.tap('#noSeg [data-no="milk"]'); await page.tap('#noSeg [data-no="nuts"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]'); await page.tap('#sexSeg [data-sex="female"]');
-    ok(/healthy adults only/.test(await page.innerText('.step[data-step="body"]')) && /pregnant, breastfeeding/.test(await page.innerText('.step[data-step="body"]')), 'before any plan is made the page says who it is not for');
-    await page.fill('#age', '39'); await page.fill('#weight', '70'); await page.fill('#hFt', '5'); await page.fill('#hIn', '4'); await page.tap('#makeBtn'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 });
-    const z = await page.evaluate(() => { const bad = [], look = (no) => { const b = {}; no.forEach((k) => F.NEVER[k][2].forEach((r) => { b[r] = 1; })); for (let i = TODAY; i < TODAY + 28; i++) dayOf(i).meals.forEach((m) => all(m).forEach((x) => { for (const r in x.c.raw) if (b[r]) bad.push(m.t); })); dishRows('MH', true).concat(dishRows('GJ', true)).forEach((x) => { if (F.hasRefused(x, no)) bad.push('list ' + x.t); }); };
-      look(['milk', 'nuts']); const msg = planText('en'), hi = planText('hi'); openTab('me'); const on = [...$('noBox').querySelectorAll('.on')].map((b) => b.dataset.no); $('noBox').querySelector('[data-no="wheat"]').click(); look(['milk', 'nuts', 'wheat']); const packed = packPlan().n; $('noBox').querySelector('[data-no="milk"]').click(); return { bad: bad.slice(0, 4), msg, hi, on, packed, now: lastPlan.no }; });
-    ok(z.bad.length === 0, 'eight weeks without milk, nuts and then wheat: in no meal, no addition and no list', z.bad.join(' | ')); ok(/Never in this home: milk, dahi, paneer, peanuts and nuts/.test(z.msg) && /इस घर में कभी नहीं/.test(z.hi), 'the kitchen is told');
+    await page.tap('#noSeg [data-no="milk"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]'); await page.tap('#sexSeg [data-sex="female"]');
+    ok(/healthy adults only/.test(await page.innerText('.step[data-step="body"]')) && /pregnancy, breastfeeding, an illness or a medicine/.test(await page.innerText('.step[data-step="body"]')), 'before any plan is made the page says who it is not for');
+    await page.fill('#age', '39'); await page.fill('#weight', '70'); await page.fill('#hFt', '5'); await page.fill('#hIn', '4'); await page.tap('.okline'); await page.tap('#makeBtn'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 });
+    const z = await page.evaluate(() => { const bad = [], o = {}, look = (no) => { const b = {}; no.forEach((k) => F.NEVER[k][2].forEach((r) => { b[r] = 1; })); for (let i = TODAY; i < TODAY + 28; i++) dayOf(i).meals.forEach((m) => all(m).forEach((x) => { for (const r in x.c.raw) if (b[r]) bad.push(m.t); })); dishRows('MH', true).concat(dishRows('GJ', true)).forEach((x) => { if (F.hasRefused(x, no)) bad.push('list ' + x.t); }); }, tap = (k) => $('noBox').querySelector('[data-no="' + k + '"]').click();
+      look(['milk']); o.g1 = lastPlan.goal; o.msg = planText('en'); o.hi = planText('hi'); openTab('me'); tap('nuts'); look(['milk', 'nuts']); o.g2 = lastPlan.goal; o.say = $('toast').textContent; o.on = [...$('noBox').querySelectorAll('.on')].map((b) => b.dataset.no); tap('wheat'); look(['milk', 'nuts', 'wheat']); o.packed = packPlan().n; tap('milk'); o.now = lastPlan.no; o.g3 = lastPlan.goal; o.bad = bad.slice(0, 4); return o; });
+    ok(z.bad.length === 0, 'twelve weeks without milk, then nuts, then wheat: in no meal, no addition and no list', z.bad.join(' | ')); ok(/Never in this home: milk, dahi, paneer/.test(z.msg) && /इस घर में कभी नहीं/.test(z.hi), 'the kitchen is told');
+    ok(z.g1 === 'lose' && z.g2 === 'maintain' && z.g3 === 'maintain' && /^Left out\./.test(z.say) && /your plates now keep you steady/.test(z.say), 'a second protein food left out is left out at once, and it is the calorie cut that goes, not the choice', z.say);
     ok(z.on.join() === 'nuts,milk' && z.packed.join() === 'milk,nuts,wheat' && z.now.join() === 'nuts,wheat', 'You shows the choice, one tap changes it, and it travels to the other phone', z.now.join(', '));
     await sleep(200); ok(!/"no"|NEVER|dahi, paneer|"nuts"/.test(reqs.join('\n')), 'and it is in no request');
     await ctx.close();
   });
-  await section('A smaller cut for light people, and a weight log that does something', async () => {
-    ctx = await newCtx(); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || ''))); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    const cut = await page.evaluate(() => { const o = []; for (const w of [54, 58.5, 59, 75]) { const b = { age: 30, h: 160, w, bmi: w / 2.56, act: 1.55 }, r = work(b, 'lose', 'female', 0); o.push([Math.round(b.bmi * 10) / 10, r.floored ? 'floor' : [250, 500].filter((c) => Math.abs(r.tdee - r.target - c) <= 6)[0] || r.tdee - r.target, r.light]); } return o; });
-    ok(cut.map((x) => x[1] + '/' + x[2]).join() === '250/1,250/1,500/0,500/0', 'BMI under 23: 250 kcal less a day; from 23: 500', JSON.stringify(cut));
+  await section('How much is cut, and a weight log that does something', async () => {
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || ''))); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const cut = await page.evaluate(() => { let most = 0, share = 0, floor = 0, n = 0; for (const sex of ['female', 'male']) for (const age of [18, 30, 45, 64]) for (const h of [145, 155, 165, 175, 185]) for (let w = 40; w < 140; w += 3) for (const act of ACTS) { const b = { age, h, w, bmi: w / Math.pow(h / 100, 2), act, sex }; if (b.bmi < 23 || b.bmi >= 40) continue; const r = work(b, 'lose', 0), use = r.tdee; n++; if (r.target < (sex === 'male' ? 1500 : 1200)) floor++; most = Math.max(most, use - r.target); share = Math.max(share, (use - r.target) / use); } return { n, most: Math.round(most), share: Math.round(share * 1000) / 10, floor }; });
+    const old = await page.evaluate(() => [64, 65, 80].map((age) => work({ age, h: 160, w: 60, bmi: 60 / 2.56, act: 1.375, sex: 'female' }, 'maintain', 0).pmin).join()); ok(old === '50,60,60', 'from 65 on the least protein is 1 g per kg instead of 0.83', old);
+    ok(cut.most <= 506 && cut.share <= 25.4 && cut.floor === 0, 'a cut is never more than 500 kcal or a quarter of what the person uses, and never under 1,200 or 1,500', JSON.stringify(cut));
     await fill(page, 30, 160, 75, { tab: 'today' }); const t0 = await page.evaluate(() => lastPlan.target); await page.evaluate(() => { openTab('me'); $('wIn').value = '74'; $('wBtn').click(); }); const quiet = await page.evaluate(() => $('wAsk').hidden);
     await page.evaluate(() => { $('wIn').value = '71'; $('wBtn').click(); }); const asked = await page.innerText('#wAsk'); await page.tap('#wFit'); const t1 = await page.evaluate(() => [lastPlan.target, me.weight, lastPlan.goal, $('wAsk').hidden]);
     ok(quiet && /made for 75 kg/.test(asked) && t1[0] < t0 && t1[1] === 71 && t1[2] === 'lose' && t1[3], 'a kilo changes nothing; past two kilos one tap fits the plates to the new weight', t0 + ' to ' + t1[0] + ' kcal');
-    await page.evaluate(() => { $('wIn').value = '45'; $('wBtn').click(); }); const low = await page.evaluate(() => [lastPlan.goal, lastPlan.target === Math.round(lastPlan.tdee / 10) * 10, $('wAsk').innerText, JSON.stringify(lastPlan)]);
-    ok(low[0] === 'maintain' && low[1] && /fat-loss plan stops here/.test(low[2]) && /see a doctor/.test(low[2]) && !/\bkcal|45/.test(low[2]) && !/"held"|"w":/.test(low[3]), 'below the healthy range the fat-loss plan stops by itself, and the plan holds no weight');
-    await page.evaluate(() => { $('wIn').value = '70.6'; $('wBtn').click(); }); const back2 = await page.evaluate(() => [lastPlan.goal, me.weight, lastPlan.target]); ok(back2[0] === 'lose' && back2[1] === 71 && back2[2] === t1[0], 'a typing slip put right the same day brings the plan back', back2.join());
-    await sleep(200); ok(!/\b(70\.6|45|71)\b.*kg|"weight"|weightlog/.test(reqs.join('\n')), 'no weight is in any request'); await ctx.close();
+    const log = (w) => page.evaluate((x) => { $('wIn').value = x; $('wBtn').click(); return [lastPlan.plain ? 'plain' : lastPlan.goal, lastPlan.target, me.weight, $('wAsk').hidden ? '' : $('wAsk').innerText.replace(/\s+/g, ' '), JSON.stringify(lastPlan), /\d+ ?(kcal|g)\b/.test($('now').innerText)]; }, w);
+    const fine = await log('58'); ok(fine[0] === 'maintain' && /in the healthy range for your height, so the fat-loss plan stops here/.test(fine[3]) && !/kcal/.test(fine[3]), 'once the weight is in the healthy range the cut stops by itself', fine[3]);
+    const low = await log('45'); ok(low[0] === 'plain' && !low[5] && /below the usual healthy range/.test(low[3]) && /doctor or a registered dietitian/.test(low[3]) && !/\bkcal|45/.test(low[3]) && !/"held"|"w":/.test(low[4]), 'below it no amounts are worked out any more: ordinary home plates without numbers, and who can help', low[3]);
+    await page.reload({ waitUntil: 'networkidle' }); ok(await page.evaluate(() => lastPlan.plain === 1 && !lastPlan.goal), 'and it stays so after a reload'); await page.evaluate(() => openTab('me'));
+    const back2 = await log('70.6'); ok(back2[0] === 'lose' && back2[2] === 71 && back2[1] === t1[0] && back2[3] === '', 'a typing slip put right the same day brings the plan back', back2.slice(0, 3).join());
+    await sleep(200); ok(!/\b(70\.6|45|58|71)\b.*kg|"weight"|weightlog/.test(reqs.join('\n')), 'no weight is in any request'); await ctx.close();
   });
   await section('Hindi amounts, the way they are said at home', async () => {
     const G = require(path.join(ROOT, 'foods.js')), part = (id) => ({ c: G.part(id, 'none') }), say = (id, q) => G.say(Object.assign(part(id), { q }), 'hi');
@@ -740,7 +755,7 @@ async function section(title, fn) {
     await start(); const a = [await at(), await back(), await back()]; await page.tap('#stepBack'); await sleep(200); a.push(await at(), await back());
     ok(a.join() === 'rule today /,diet today /,state today /,home today /,closed today /', 'in the questions Back goes one question back, then closes them, and never leaves the site', a.join(' | '));
     await start(); await page.tap('#stepClose'); await sleep(250); ok(await at() === 'closed today /', 'Close closes them at once');
-    await start(); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]'); await page.tap('#sexSeg [data-sex="female"]'); await page.fill('#age', '31'); await page.fill('#weight', '66'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3'); await page.tap('#makeBtn'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 }); await sleep(300);
+    await start(); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]'); await page.tap('#sexSeg [data-sex="female"]'); await page.fill('#age', '31'); await page.fill('#weight', '66'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3'); await page.tap('.okline'); await page.tap('#makeBtn'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 }); await sleep(300);
     await page.tap('.tabbar button:nth-child(2)'); await page.tap('.tabbar button:nth-child(3)'); const b = [await at(), await back()]; ok(b.join() === 'closed kitchens /,closed today /', 'from any tab Back returns to Today', b.join(' | '));
     await page.tap('.tabbar button:nth-child(4)'); await page.evaluate(() => { document.querySelector('#tabMe [data-start], #editBtn, #tabMe .btn').click(); }); await sleep(250); const c = [await at(), await back()]; ok(c.join() === 'home me /,closed me /', 'changing the answers and going back leaves the plan as it was', c.join(' | '));
     await page.tap('.tabbar button:nth-child(1)'); await sleep(250); await page.goBack().catch(() => {}); await sleep(400); ok(/policies/.test(page.url()), 'from Today, Back leaves, with no extra presses', page.url());
@@ -764,7 +779,7 @@ async function section(title, fn) {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     const bad = await page.evaluate(() => {
-      const out = {}; const go_ = (a, w, f, i) => { localStorage.removeItem('dietai_plan'); lastPlan = null; form.home = 'pan'; form.diet = 'veg'; form.rule = 'none'; form.goal = 'maintain'; form.sex = 'female'; setHUnit('ft', true); $('age').value = a; $('weight').value = w; $('hFt').value = f; $('hIn').value = i; const r = generatePlan(true); return { r, msg: $('toast').textContent, inv: ['age', 'weight', 'hFt', 'hIn'].filter((x) => $(x).getAttribute('aria-invalid') === 'true').join() }; };
+      const out = {}; const go_ = (a, w, f, i) => { localStorage.removeItem('dietai_plan'); lastPlan = null; form.home = 'pan'; form.diet = 'veg'; form.rule = 'none'; form.goal = 'maintain'; form.sex = 'female'; setHUnit('ft', true); $('age').value = a; $('weight').value = w; $('hFt').value = f; $('hIn').value = i; $('okTick').checked = true; const r = generatePlan(true); return { r, msg: $('toast').textContent, inv: ['age', 'weight', 'hFt', 'hIn'].filter((x) => $(x).getAttribute('aria-invalid') === 'true').join() }; };
       out.kid = go_('16', '50', '5', '3'); out.blank = go_('', '60', '5', '3'); out.old = go_('130', '60', '5', '3'); out.w = go_('30', '700', '5', '3'); out.dec = go_('30', '60', '5.7', ''); out.inch = go_('30', '60', '5', '14'); out.odd = go_('30', '300', '3', '1'); out.good = go_('30', '60', '5', '3');
       return out;
     });
@@ -773,7 +788,7 @@ async function section(title, fn) {
     ok(bad.good.r === true, 'and good values pass');
     await ctx.close();
   });
-  await section('Nobody already underweight gets a fat-loss plan (free and paid visitors)', async () => {
+  await section('Who gets amounts for their own body, and who does not (free and paid visitors)', async () => {
     for (const paid of [false, true]) {
       const who = paid ? 'paid' : 'free';
       ctx = await newCtx();
@@ -783,17 +798,37 @@ async function section(title, fn) {
       await fill(page, 24, 165, 60, { sex: 'female', goal: 'maintain', tab: 'today' });
       const before = sent.length;
       await page.evaluate(() => { openSetup({ keep: 1 }); showStep('body'); form.goal = 'lose'; setHUnit('cm', true); $('height').value = 165; $('weight').value = 47; });
-      await page.tap('#makeBtn'); await sleep(300);
-      const r = await page.evaluate(() => ({ stop: !$('lowStop').hidden, home: document.body.classList.contains('home'), saved: localStorage.getItem('dietai_plan'), target: localStorage.getItem('dietai_target'), txt: $('lowStop').innerText, num: /\d/.test($('lowStop').innerText) }));
-      ok(r.stop && !r.home && r.saved === null && r.target === null, `[${who}] stopped before any sum; the old plan is gone from the screen and the phone`);
-      ok(!r.num && /doctor or a registered dietitian/.test(r.txt), `[${who}] no number is shown, and it says who can help`);
+      await page.tap('.okline'); await page.tap('#makeBtn'); await sleep(300);
+      const r = await page.evaluate(() => ({ stop: !$('stopBox').hidden, why: $('stopBox').dataset.why, home: document.body.classList.contains('home'), saved: localStorage.getItem('dietai_plan'), target: localStorage.getItem('dietai_target'), txt: $('stopBox').innerText, to: [...$('stopDo').children].map((b) => b.dataset.to).join() }));
+      ok(r.stop && r.why === 'light' && !r.home && r.saved === null && r.target === null, `[${who}] below the healthy range: stopped before any sum; the old plan is gone from the screen and the phone`);
+      ok(!/\d/.test(r.txt) && /doctor or a registered dietitian/.test(r.txt) && r.to === 'plain', `[${who}] no number is shown, it says who can help, and offers ordinary home plates only`);
       ok(!sent.slice(before).some((e) => e.event === 'plan_generated'), `[${who}] no plan event is sent`);
-      await page.tap('#lowGain'); await page.waitForFunction(() => document.body.classList.contains('home'), null, { timeout: 6000 });
-      ok(await page.evaluate(() => lastPlan.goal === 'gain'), `[${who}] "Build me up" makes a plan that adds food`);
-      const edge = await page.evaluate(() => { const out = []; for (const h of [150, 160, 170, 180, 190]) for (let w = 30; w <= 70; w += 0.5) { const bmi = w / Math.pow(h / 100, 2); if (bmi < 12.2 || bmi > 23) continue; form.goal = 'lose'; form.sex = 'female'; $('height').value = h; $('weight').value = w; const r = generatePlan(true); if (r !== (bmi >= 20)) out.push([h, w, r]); if (!r && (bmi < 18.5) !== /already below the usual healthy range/.test($('lowWhy').textContent)) out.push([h, w, 'words']); } return out; });
-      ok(edge.length === 0, `[${who}] calories are cut only from BMI 20, at every height and weight tried; from 18.5 to 20 it says that the weight is at the light end`);
+      await page.tap('#stopDo [data-to="plain"]'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 }); await sleep(200);
+      ok(await page.evaluate(() => lastPlan.plain === 1 && !/\d+ ?(kcal|g protein)/.test($('now').innerText)) && sent.slice(before).some((e) => e.event === 'plan_generated' && e.meta.goal === 'plain' && !e.meta.target), `[${who}] those plates carry no calories, and are counted as plain ones`);
+      /* every height, weight, goal and a few ages against the lines, worked out here a second time */
+      const edge = await page.evaluate(() => { const out = []; let n = 0; form.home = 'PB'; form.diet = 'veg'; form.rule = 'none'; form.no = []; form.sex = 'female'; setHUnit('cm', true); $('activity').value = '1.375';
+        for (const h of [150, 165, 185]) for (const age of [18, 40, 64, 65, 80]) for (const goal of ['lose', 'maintain', 'gain']) for (let w = 30; w <= 145; w += 2.5) { const bmi = w / Math.pow(h / 100, 2); if (bmi < 12.2 || bmi > 48) continue;
+          const want = bmi < 18.5 ? 'light' : bmi >= 40 ? 'high' : goal === 'lose' && bmi < 23 ? 'fine' : goal === 'lose' && age >= 65 ? 'older' : goal === 'gain' && bmi >= 30 ? 'heavy' : goal === 'gain' && bmi < 20 ? 'near' : '';
+          form.goal = goal; $('age').value = age; $('height').value = h; $('weight').value = w; $('okTick').checked = true; const made = generatePlan(true), got = made ? '' : $('stopBox').dataset.why; n++;
+          if (got !== want || made && (lastPlan.goal !== goal || goal !== 'lose' && lastPlan.target < lastPlan.tdee - 6) || !made && lastPlan && !lastPlan.plain && !fit(foodOf(lastPlan), lastPlan.goal, 0, bodyOf({ ok: 1, sex: 'female', age, height: h, weight: w, act: '1.375' })).p) out.push([h, w, age, goal, got, want].join(' ')); }
+        return { n, out: out.slice(0, 4) }; });
+      ok(edge.out.length === 0, `[${who}] ${edge.n} bodies and goals: a cut only from BMI 23 to under 40 and up to 64 years, building only from BMI 20 to under 30, nothing worked out under 18.5 or from 40; a plan on the phone stays only if it would also be made for the new body`, edge.out.join(' | '));
+      const nar = await page.evaluate(() => { const o = []; for (const [rule, no] of [['jain', []], ['vegan', []], ['none', ['milk', 'soya']], ['none', ['wheat', 'nuts']], ['none', ['milk']], ['satvik', ['soya']]]) { form.rule = rule; form.no = no; form.goal = 'lose'; $('age').value = 34; $('height').value = 160; $('weight').value = 70; $('okTick').checked = true; const made = generatePlan(true), t = $('stopBox').innerText; o.push(made ? 'cut' : $('stopBox').dataset.why + (/bring|back in|give up|allow/i.test(t) || [...$('stopDo').children].some((b) => !/^(maintain|gain|plain)$/.test(b.dataset.to)) ? ' NUDGE' : '')); }
+        form.rule = 'jain'; form.no = []; form.goal = 'maintain'; $('age').value = 78; $('height').value = 150; $('weight').value = 48; $('activity').value = '1.2'; $('okTick').checked = true; const s = generatePlan(true) ? 'made' : $('stopBox').dataset.why; return [o.join(), s]; });
+      ok(nar[0] === 'narrow,narrow,narrow,narrow,cut,cut' && nar[1] === 'small', `[${who}] no cut for Jain, vegan or two protein foods left out, no small days there either, and nobody is asked to give up a rule or a food`, nar.join(' / '));
       await ctx.close();
     }
+  });
+  await section('Ordinary home plates, for whoever would rather not say', async () => {
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || ''))); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.tap('.hero [data-start]'); await page.tap('#regionSeg [data-region="south"]'); await page.tap('#stateSeg [data-state="KL"]'); await page.tap('#dietSeg [data-diet="nonveg"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]'); await page.tap('#plainBtn');
+    await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 });
+    const v = await page.evaluate(() => { const o = { plan: lastPlan, me: localStorage.getItem('dietai_me'), target: localStorage.getItem('dietai_target'), num: [], say: $('now').innerText }; for (const t of ['today', 'week', 'me']) { openTab(t); (document.getElementById('app').innerText.match(/[^\n]*\d[^\n]*(kcal|protein)[^\n]*/gi) || []).forEach((x) => o.num.push(x)); } let low = 0, same = 0; for (const z of [1, 2, 3]) { $('sizeSeg').querySelector('[data-z="' + z + '"]').click(); for (let i = TODAY; i < TODAY + 14; i++) { const d = dayOf(i); if (d.low || d.totP < SIZE_P[z]) low++; if (Math.abs(d.totK - SIZES[z]) > SIZES[z] * .07) same++; } } o.low = low; o.off = same; o.z = lastPlan.z; o.moreHidden = $('moreBox').hidden; return o; });
+    ok(v.plan.plain === 1 && !v.plan.goal && v.me === null && v.target === null, 'no body, no goal: nothing about either is saved');
+    ok(v.num.length === 0 && /An ordinary home plate for a healthy adult, estimated\. It is not worked out for your body, and it is not a diet\./.test(v.say), 'no calories or protein stand on any page, and it says what the plate is', v.num.join(' | '));
+    ok(v.low === 0 && v.off === 0 && v.z === 3 && v.moreHidden, 'small, usual and big plates, two weeks each: none short of protein, each at its size');
+    await page.evaluate(() => openTab('today')); await page.tap('#fitBtn'); await sleep(200); ok(await page.evaluate(() => stepNow === 'goal' && form.home === 'KL' && form.diet === 'nonveg'), '"Work it out for me" asks only for the goal and the body');
+    ok(!/"plain":|"age"|"z":/.test(reqs.join('\n')), 'the size and the answers stay on the phone'); await ctx.close();
   });
   await section('Vitamin B12, for a plate without milk, eggs, fish or meat', async () => {
     ctx = await newCtx(); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -801,56 +836,71 @@ async function section(title, fn) {
     ok(JSON.stringify(v) === JSON.stringify({ vegan: true, veg: false, jain: false, vegNoMilk: true, eggNoMilk: false, eggNone: true, fishOnly: false, allOut: true }), 'whoever chooses a plate without any of them is told that it holds almost no B12, and whom to ask', JSON.stringify(v));
     await fill(page, 34, 160, 68, { diet: 'veg', rule: 'vegan', tab: 'me' }); ok(/B12/.test(await page.innerText('#meNums')), 'and it stays under You'); await ctx.close();
   });
-  await section('What the public sees until the plans are opened', async () => {
-    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { tab: 'week' }); await sleep(300);
-    const v = await page.evaluate(() => ({ btn: $('payBtn').innerText, note: $('payNote').textContent, on: PAY.on, plans: $('planList').children.length, gift: !!document.querySelector('#tabWeek [data-give]:not([hidden])') && !$('giftBtn').hidden, all: document.body.innerText }));
-    ok(v.on === false && /₹99/.test(v.btn) && v.plans <= 1 && !/₹799|₹149|₹1,299/.test(v.all) && !v.gift, 'a rehearsal on test keys is invisible: the visitor sees the old ₹99 pack and no plan prices', [v.btn, v.on, v.plans, v.gift, (v.all.match(/.{30}₹(799|149|1,299).{20}/) || [''])[0]].join(' | '));
-    ok(/once/.test(v.note) && /7 days/.test(v.note) && /names the seller/.test(v.note), 'the old pack says what is paid, that it is once, the refund, and where the seller is named', v.note);
+  await section('What can be bought today: the ₹99 pack, from the button to a second phone', async () => {
+    workerEnv = ENV_OFF; ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); let old = 0; await ctx.route('**://pages.razorpay.com/dietai-premium', (r) => { old++; r.fulfill({ status: 200, contentType: 'text/html', body: '<title>pay</title>' }); });
+    const calls = []; page.on('request', (q) => { if (/\/pay\//.test(q.url()) || /checkout\.razorpay/.test(q.url())) calls.push(q.url()); });
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { tab: 'week' }); await sleep(200);
+    const v = await page.evaluate(() => ({ t: $('offerTitle').innerText, btn: $('payBtn').innerText, note: $('payNote').textContent, plans: $('planList').children.length, gift: $('giftBtn').hidden, form: $('restoreForm').hidden, all: document.body.innerText + document.querySelector('script[type="application/ld+json"]').textContent, restore: $('restoreOld').textContent }));
+    ok(v.t === 'The ₹99 week pack' && /₹99/.test(v.btn) && v.plans === 1 && v.gift && !/₹799|₹149|₹249|₹1,299|a year of Plus|subscri|Autopay|passkey|free days/i.test(v.all), 'the page, its questions and its search markup speak of the ₹99 pack and of nothing that cannot be bought', (v.all.match(/.{30}(₹(799|149|249|1,299)|subscri|Autopay|passkey|free days).{20}/i) || [''])[0]);
+    ok(/Today₹99, once/.test(v.note) && /RenewsNever/.test(v.note) && /within 7 days of paying/.test(v.note) && /DIETAI Pvt Ltd/.test(v.note) && /Contact Us/.test(v.note), 'under the button: what is paid, that it never renews, the refund, the seller and where to write', v.note);
+    ok(v.form && /stays open in the browser you paid with/.test(v.restore) && /payment ID, which starts with pay_/.test(v.restore), '"Already paid?" says what really works, instead of a form that cannot', v.restore);
+    await page.tap('#payBtn'); await page.waitForURL('**/dietai-premium', { timeout: 5000 }).catch(() => {}); ok(old === 1 && calls.length === 0, 'the button goes to Razorpay\'s page, as on the live site, and nothing else is loaded or ordered', calls.join());
+    await sleep(100); ok(sent.some((e) => e.event === 'checkout_opened' && e.meta && e.meta.via === 'payment_page'), 'it is counted the same way');
+    await page.goto(BASE + '/?premium=unlocked&razorpay_payment_id=pay_Test0000000001', { waitUntil: 'networkidle' }); await sleep(300);
+    const back = await page.evaluate(() => ({ prem: isPremium(), tab: curTab, days: document.querySelectorAll('#weekOut details').length, url: location.search, flag: localStorage.getItem('dietai_premium') }));
+    ok(back.prem && back.tab === 'week' && back.days === 7 && !/premium=/.test(back.url) && back.flag === '1', 'coming back from it opens the whole week', JSON.stringify(back)); ok(sent.some((e) => e.event === 'premium_unlocked' && e.meta.via === 'payment_page'), 'and is counted once');
+    await page.reload({ waitUntil: 'networkidle' }); const card = await page.evaluate(() => { openTab('me'); let s = ''; navigator.share = (o) => { s = o.text; return Promise.resolve(); }; $('copyRestoreBtn').click(); return { t: $('mePlus').innerText, s, p: isPremium() }; });
+    ok(card.p && /The ₹99 week pack/.test(card.t) && /Nothing renews/.test(card.t) && !/family plan|Give Plus/.test(card.t) && /https:\/\/dietai\.in\/\?premium=unlocked/.test(card.s), 'it is still open after a reload, and You gives the link for the other phone', card.t.replace(/\s+/g, ' '));
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle' }), page.evaluate(() => { window.confirm = () => true; setTimeout(() => $('wipeBtn').click(), 0); })]); ok(await page.evaluate(() => isPremium() && !lastPlan), 'erasing the plan does not erase what was paid for');
+    await ctx.close();
+    // somebody who bought it on the site as it is today, with the plan of that version still on the phone
+    ctx = await newCtx({ pub: 1 }); await ctx.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_premium', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ target: 1640, protein: 96, water: 2.75, region: 'west', diet: 'veg', w: 70, goal: 'lose' })); } }); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const o1 = await page.evaluate(() => ({ prem: isPremium(), step: $('planner').hidden ? '' : stepNow, note: $('goalNote').textContent, home: form.home, plan: lastPlan })); ok(o1.prem && o1.step === 'goal' && !o1.plan && o1.home === 'west' && /older plan is not shown any more/.test(o1.note), 'a buyer from the live version keeps the pack; the food answers are there, and only the last two questions are asked', o1.note);
+    await page.tap('#goalSeg [data-goal="lose"]'); await page.tap('#sexSeg [data-sex="female"]'); await page.fill('#age', '38'); await page.fill('#weight', '70'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3'); await page.tap('.okline'); await page.tap('#makeBtn'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 });
+    ok(await page.evaluate(() => { openTab('week'); return isPremium() && lastPlan.home === 'west' && document.querySelectorAll('#weekOut details').length === 7; }), 'and the paid week is there again'); await ctx.close();
+    // the server learns to sell plans one day, but this build does not speak of them: nothing changes for the visitor
+    workerEnv = Object.assign({}, ENV, { RAZORPAY_KEY_ID: 'rzp_live_x', PLANS_OPEN: 'yes' }); ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); let old2 = 0; await ctx.route('**://pages.razorpay.com/dietai-premium', (r) => { old2++; r.fulfill({ status: 200, contentType: 'text/html', body: 'pay' }); }); await ctx.addInitScript(() => { if (!sessionStorage.getItem('s') && location.host.indexOf('razorpay') < 0) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_premium', '0'); } });
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { tab: 'week' }); await sleep(300); const o2 = await page.evaluate(() => [PAY.on, $('payBtn').innerText, $('planList').children.length].join('|')); await page.tap('#payBtn'); await page.waitForURL('**/dietai-premium', { timeout: 5000 }).catch(() => {});
+    ok(o2 === 'false|Get the week for ₹99|1' && old2 === 1, 'even if the server opened the plans tomorrow, this build keeps to the ₹99 pack until it is built with them', o2); await ctx.close();
+    workerEnv = ENV; ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { tab: 'week' }); await sleep(300); ok(await page.evaluate(() => PAY.on === false && $('planList').children.length === 1), 'a rehearsal on test keys is invisible to visitors');
     await page.goto(BASE + '/?plans=test', { waitUntil: 'networkidle' }); await page.evaluate(() => openTab('week')); await page.waitForFunction(() => PAY.on === true, null, { timeout: 6000 }).catch(() => {}); await sleep(200);
     ok(await page.evaluate(() => PAY.on === true && $('planList').children.length > 1), 'and the owner sees the plans at ?plans=test'); await ctx.close();
   });
-  await section('No plan that cannot hold enough protein', async () => {
-    ctx = await newCtx(); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    /* 1,200 kcal, 62 g of protein, vegan, and nine foods left out: refused on any date */
-    const t = await page.evaluate(() => { form.home = 'PB'; form.diet = 'veg'; form.rule = 'vegan'; form.no = ['soya', 'nuts', 'wheat', 'potato', 'mushroom', 'coconut', 'lauki', 'bhindi', 'brinjal']; form.goal = 'lose'; form.sex = 'female'; setHUnit('cm', true); $('age').value = 75; $('height').value = 175; $('weight').value = 75; $('activity').value = '1.2'; openSetup({ keep: 1 }); showStep('body'); form.no = ['soya', 'nuts', 'wheat', 'potato', 'mushroom', 'coconut', 'lauki', 'bhindi', 'brinjal']; const r = generatePlan(true); return { r, plan: lastPlan, box: !$('shortStop').hidden, txt: $('shortStop').innerText, back: [...$('shortFix').children].map((b) => b.dataset.letin) }; });
-    ok(!t.r && !t.plan && t.box && /less protein than a healthy adult needs/.test(t.txt) && /dietitian/.test(t.txt), 'with too much left out no plan is made, and it says why', t.txt.replace(/\s+/g, ' ').slice(0, 130));
-    ok(t.back.length > 0 && t.back.includes('soya') && /Letting one of them back in is enough/.test(t.txt), 'it names the foods that would make it possible again', t.back.join(', '));
-    await page.evaluate(() => $('shortFix').querySelector('[data-letin="soya"]').click()); await page.waitForFunction(() => document.body.classList.contains('home'), null, { timeout: 6000 }).catch(() => {});
-    ok(await page.evaluate(() => !!lastPlan && lastPlan.no.indexOf('soya') < 0 && shortDays(lastPlan) === 0), 'one tap lets that food back in, and the plan holds enough protein on each of the next fourteen days');
-    const all = await page.evaluate(() => { const o = shortDays; let q = null; shortDays = (p) => p.no.length ? 14 : 0; stopShort(Object.assign({}, lastPlan, { no: ['nuts', 'wheat'] })); q = [$('shortWhy').textContent, [...$('shortFix').children].map((b) => b.dataset.letin).join()]; shortDays = o; $('shortStop').hidden = true; return q; });
-    ok(/More than one of them has to come back/.test(all[0]) && all[1] === '*', 'if no single food is enough, it says that, and offers to let them all back in');
-    await page.evaluate(() => { openTab('me'); $('noBox').querySelector('[data-no="soya"]').click(); }); await sleep(150);
-    ok(await page.evaluate(() => lastPlan.no.indexOf('soya') < 0 && /too little protein/.test($('toast').textContent)), 'later, in You, the same choice is stopped in the same way');
-    const n = await page.evaluate(() => { let days = 0, low = 0, up = 0, said = 0; const keys = Object.keys(F.NEVER); let z = 5; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, body = [['female', 34, 160, 68, 'lose'], ['female', 62, 152, 70, 'lose'], ['male', 45, 170, 82, 'lose'], ['male', 28, 175, 72, 'maintain']];
-      for (let q = 0; q < 260; q++) { const b = body[q % 4], bmi = b[3] / Math.pow(b[2] / 100, 2), rr = work({ age: b[1], h: b[2], w: b[3], bmi, act: 1.375 }, b[4], b[0], 0), diet = ['veg', 'egg', 'nonveg'][q % 3], p = { home: Object.keys(F.STATES)[q % 31], diet, rule: diet === 'veg' ? ['none', 'jain', 'satvik', 'vegan'][(q >> 2) % 4] : 'none', vd: [], no: keys.filter(() => rnd() < .16), target: rr.target, protein: rr.protein, pmin: rr.pmin, more: 0, sw: {}, put: {}, vr: {} };
-        if (shortDays(p)) { said++; continue; } for (let i = TODAY; i < TODAY + 14; i++) { const d = F.buildDay(p, i); days++; if (d.totP < p.pmin) low++; if (d.raised) up = Math.max(up, d.raised); } } return { days, low, up, said }; });
-    ok(n.low === 0 && n.days > 3000 && n.up <= 250, 'random homes and random foods left out: every plan that is made keeps every day over the minimum', n.days + ' days, ' + n.said + ' of 260 plans refused, at most ' + n.up + ' kcal added on a day');
+  await section('No plan, and no change to one, that cannot hold enough protein', async () => {
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    /* with these lines the engine always finds a way, so its answer is turned to "no" here to see what the page does then */
+    const t = await page.evaluate(() => { const o = shortDays; shortDays = (p) => p.plain ? 0 : 14; form.home = 'PB'; form.diet = 'veg'; form.rule = 'satvik'; form.no = ['soya', 'brinjal']; form.goal = 'lose'; form.sex = 'female'; openSetup({ keep: 1 }); showStep('body'); setHUnit('cm', true); $('age').value = 45; $('height').value = 165; $('weight').value = 80; $('okTick').checked = true; const r = generatePlan(true), out = { r, plan: lastPlan, why: $('stopBox').dataset.why, txt: $('stopBox').innerText, to: [...$('stopDo').children].map((b) => b.dataset.to).join() }; shortDays = o; return out; });
+    ok(!t.r && !t.plan && t.why === 'short' && /We can't make a plan within these limits\./.test(t.txt) && /Keep your food rules and the foods you leave out as they are, and ask a registered dietitian/.test(t.txt) && t.to === 'plain', 'if a day could not hold enough protein no plan is made: the rules stay as they are, a dietitian is named, and no food is offered back', t.txt.replace(/\s+/g, ' '));
+    await page.tap('#stopDo [data-to="plain"]'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 }); ok(await page.evaluate(() => lastPlan.plain === 1 && lastPlan.no.join() === 'soya,brinjal' && lastPlan.rule === 'satvik'), 'the ordinary plates keep the same rule and the same foods left out');
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'hi/index.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'worker/chatgpt.js'), 'utf8'); ok(!/back in is enough|Letting one of them|has to come back|let .{0,30} back in|may stay for the fast/i.test(html), 'no sentence anywhere asks somebody to bring a food back');
+    /* swaps and picks: whatever is tapped, no day on the screen falls under the minimum */
+    const n = await page.evaluate(() => { let z = 7, taps = 0, low = 0, kept = 0, days = 0; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, keys = Object.keys(F.NEVER), body = [['female', 34, 160, 68, 'lose'], ['female', 82, 158, 66, 'maintain'], ['male', 45, 170, 82, 'lose'], ['male', 70, 172, 92, 'maintain']];
+      for (let q = 0; q < 48; q++) { const b = body[q % 4], diet = ['veg', 'egg', 'nonveg'][q % 3], rule = diet === 'veg' ? ['none', 'jain', 'satvik', 'vegan'][(q >> 2) % 4] : 'none', f = foodOf({ home: Object.keys(F.STATES)[q % 31], diet, rule, vd: [], no: keys.filter(() => rnd() < .18) });
+        me = { ok: 1, sex: b[0], age: b[1], height: b[2], weight: b[3], act: '1.2' }; lastPlan = settle(f, b[4], 0, bodyOf(me));
+        for (let k = 0; k < 14; k++) { const i = TODAY + (k % 7), s = k % 4; taps++; const was = dayOf(i).meals[s].id; if (k % 3 === 2 && i === TODAY) { const l = dishRows(Object.keys(F.STATES)[(q * 7 + k) % 31], true); if (l.length) putToday(l[k % l.length].id); } else swapMeal(s, i); if (dayOf(i).meals[s].id === was) kept++; }
+        for (let i = TODAY; i < TODAY + 7; i++) { days++; const d = dayOf(i); if (d.low || d.totP < lastPlan.pmin) low++; if (d.meals.some((m) => F.hasRefused(F.dish(dishById(m.id), lastPlan.rule) || m, f.no))) low++; } }
+      return { taps, days, low, kept }; });
+    ok(n.low === 0 && n.taps > 600, 'swapped by hand again and again: no day under the protein minimum, and no refused food comes in', n.taps + ' taps, ' + n.days + ' days, ' + n.kept + ' taps left the dish as it was');
     await ctx.close();
   });
-  await section('Plans saved by earlier versions', async () => {
-    ctx = await newCtx();
-    await ctx.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ ck: 1, target: 1640, protein: 96, water: 2.75, region: 'south', diet: 'egg', w: 70 })); localStorage.setItem('dietai_weightlog', JSON.stringify([{ d: '1/12/2026', w: 71 }, { d: '8/12/2026', w: 70.2 }])); } });
-    page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    ok(await page.evaluate(() => !document.body.classList.contains('home') && lastPlan === null && form.home === 'south' && form.diet === 'egg' && weights.length === 2 && /made the planner safer/.test($('toast').textContent)), 'a plan from the live version has no height, goal or protein minimum to check: it is not shown, its region and diet are kept as answers, and the weight log stays');
-    await ctx.close();
-    const seedV3 = async (plan, body) => { const c = await newCtx(); await c.addInitScript(([p, b]) => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify(p)); if (b) localStorage.setItem('dietai_me', JSON.stringify(b)); } }, [plan, body]); const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' }); return [c, pg]; };
-    const P3 = { v: 3, ck: 1, home: 'PB', diet: 'veg', rule: 'none', vd: [], no: [], goal: 'lose', target: 1330, protein: 60, pmin: 43, pmore: 80, more: 0, water: 2, tdee: 1830, sw: {}, put: {}, vr: {} };
-    [ctx, page] = await seedV3(P3, { sex: 'female', age: 28, height: 165, weight: 53, act: '1.375' });
-    ok(await page.evaluate(() => lastPlan.goal === 'maintain' && lastPlan.target === 1730 && lastPlan.pmin === 44), 'a saved fat-loss plan of somebody with a BMI of 19.5 keeps her steady from now on', await page.evaluate(() => lastPlan.target + ' kcal')); await ctx.close();
-    [ctx, page] = await seedV3(Object.assign({}, P3, { target: 1000 }), null); ok(await page.evaluate(() => lastPlan === null), 'a saved plan under 1,200 kcal is not shown'); await ctx.close();
-    [ctx, page] = await seedV3(P3, null); await page.evaluate(() => openTab('me')); await page.fill('#wIn', '44'); await page.tap('#wBtn'); await sleep(200);
-    ok(await page.isVisible('#wAsk') && /not your height/.test(await page.innerText('#wAsk')) && await page.isVisible('#wAsk [data-start]'), 'a fat-loss plan on a phone that does not know the height says that the weight log cannot protect it, and asks the questions'); await ctx.close();
-    ctx = await newCtx();
-    await ctx.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ target: 1200, protein: 70, region: 'pan', diet: 'veg' })); localStorage.setItem('dietai_target', '1200'); } });
-    page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    ok(await page.evaluate(() => !document.body.classList.contains('home') && localStorage.getItem('dietai_plan') === null && /made the planner safer/.test($('toast').textContent)), 'a plan from before the underweight check is dropped, and the visitor is told why');
-    await ctx.close();
+  await section('Plans saved by earlier versions, or changed by hand', async () => {
+    const seed = async (plan, body, more) => { const c = await newCtx({ pub: 1 }); await c.addInitScript(([p, b, m]) => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify(p)); if (b) localStorage.setItem('dietai_me', JSON.stringify(b)); for (const k in m || {}) localStorage.setItem(k, JSON.stringify(m[k])); } }, [plan, body, more]); const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' }); return [c, pg]; };
+    [ctx, page] = await seed({ ck: 1, target: 1640, protein: 96, water: 2.75, region: 'south', diet: 'egg', w: 70 }, null, { dietai_weightlog: [{ d: '1/12/2026', w: 71 }, { d: '8/12/2026', w: 70.2 }] });
+    ok(await page.evaluate(() => !document.body.classList.contains('home') && lastPlan === null && form.home === 'south' && form.diet === 'egg' && weights.length === 2 && stepNow === 'goal' && !$('planner').hidden && /older plan is not shown any more/.test($('goalNote').textContent)), 'a plan from the live version is not shown; its region and diet are kept as answers, the goal and the body are asked, and the weight log stays');
+    await page.tap('#stepClose'); await page.reload({ waitUntil: 'networkidle' }); ok(await page.evaluate(() => !lastPlan && form.home === 'south' && stepNow === 'goal'), 'and they are still there the next time, until the questions are answered'); await ctx.close();
+    const P3 = { v: 3, ck: 1, home: 'PB', diet: 'veg', rule: 'jain', vd: [], no: ['soya'], goal: 'lose', target: 1330, protein: 60, pmin: 43, pmore: 80, more: 0, water: 2, tdee: 1830, sw: {}, put: {}, vr: {} }, HER = { sex: 'female', age: 28, height: 165, weight: 72, act: '1.375' };
+    [ctx, page] = await seed(P3, HER); ok(await page.evaluate(() => lastPlan === null && form.rule === 'jain' && form.no.join() === 'soya' && !$('okTick').checked && stepNow === 'goal' && document.querySelector('[data-goal=lose]').getAttribute('aria-disabled') === 'true'), 'an earlier plan with a body, but without the health line ticked, is asked again too; a Jain cut from then is not offered now'); await ctx.close();
+    const P4 = { v: 4, home: 'PB', diet: 'veg', rule: 'none', vd: [], no: [], goal: 'lose', target: 900, protein: 20, pmin: 5, pmore: 5, more: 0, water: 2, tdee: 1000, floored: true, sw: {}, put: {}, from: {}, vr: {}, at: 5 }, OK = Object.assign({ ok: 1 }, HER);
+    const seen = async (p, m) => { const [c, pg] = await seed(p, m), v = await pg.evaluate(() => lastPlan && [lastPlan.plain ? 'plain' + lastPlan.z : lastPlan.goal, lastPlan.target, lastPlan.pmin].join()); await c.close(); return String(v); };
+    const got = [await seen(P4, OK), await seen(P4, Object.assign({}, OK, { weight: 58 })), await seen(P4, Object.assign({}, OK, { weight: 46 })), await seen(P4, Object.assign({}, OK, { age: 70 })), await seen(P4, Object.assign({}, OK, { age: 15 })), await seen(Object.assign({}, P4, { rule: 'vegan' }), OK), await seen(Object.assign({}, P4, { plain: 1, z: 9 }), null), await seen(Object.assign({}, P4, { home: 'XX' }), OK), await seen(P4, null), await seen(Object.assign({}, P4, { goal: 'gain' }), Object.assign({}, OK, { weight: 52 }))];
+    ok(got.join(' ') === 'lose,1500,58 maintain,1800,48 plain1,1660,46 maintain,1710,70 null maintain,1990,58 plain2,2110,54 null null maintain,1720,43', 'the numbers in a saved plan are never believed: they are worked out again from the body on this phone, and a goal that is not allowed for it becomes steady or ordinary plates', got.join(' | '));
+    [ctx, page] = await seed(P4, OK); ok(await page.evaluate(() => { const b = {}; [...document.querySelectorAll('#meNums b')].forEach((x) => { b[x.textContent] = 1; }); openTab('me'); return /1,500/.test($('meNums').innerText) && !/900/.test($('meNums').innerText); }), 'what You shows is the new number'); await ctx.close();
   });
   await section('What is on the screen adds up', async () => {
     ctx = await newCtx();
     await ctx.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
     page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    for (const c of [['GJ', 'veg', 'jain', 'female', 34, 160, 68, 'lose'], ['WB', 'nonveg', 'none', 'male', 45, 170, 82, 'lose'], ['TN', 'veg', 'vegan', 'female', 28, 158, 55, 'maintain'], ['TS', 'nonveg', 'halal', 'male', 30, 176, 70, 'gain'], ['NL', 'egg', 'satvik', 'male', 52, 165, 78, 'lose'], ['pan', 'veg', 'none', 'female', 40, 155, 72, 'lose']]) {
+    for (const c of [['GJ', 'veg', 'jain', 'female', 34, 160, 68, 'maintain'], ['WB', 'nonveg', 'none', 'male', 45, 170, 82, 'lose'], ['TN', 'veg', 'vegan', 'female', 28, 158, 55, 'maintain'], ['TS', 'nonveg', 'halal', 'male', 30, 176, 70, 'gain'], ['NL', 'egg', 'satvik', 'male', 52, 165, 78, 'lose'], ['pan', 'veg', 'none', 'female', 40, 155, 72, 'lose']]) {
       await fill(page, c[4], c[5], c[6], { home: c[0], diet: c[1], rule: c[2], sex: c[3], goal: c[7] });
       const r = await page.evaluate(() => {
         const cards = [...document.querySelectorAll('#weekOut details.daycard')], num = (s) => Number(String(s).replace(/,/g, ''));
@@ -929,24 +979,26 @@ async function section(title, fn) {
     await ctx.close();
   });
   await section('Moving to another phone', async () => {
-    ctx = await newCtx(); page = await newPage(ctx);
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await fill(page, 39, 172, 88.6, { home: 'KL', diet: 'nonveg', rule: 'halal', tab: 'today' });
+    await fill(page, 39, 172, 88.6, { home: 'KL', diet: 'nonveg', rule: 'halal', no: ['mushroom'], tab: 'today' });
     const a = await page.evaluate(() => { kit.KL = { d: 'puttu-and-kadala', i: TODAY, c: 'b' }; let s = ''; navigator.share = (o) => { s = o.text; return Promise.resolve(); }; $('moveBtn').click(); return { s, plan: lastPlan }; });
-    const link = a.s.match(/https:\/\/dietai\.in\/#plan=\S+/)[0], body = Buffer.from(link.split('#plan=')[1], 'base64url').toString();
-    ok(!/88\.6|"age"|172|"weight"/.test(body), 'the link carries the plan, not age, height or weight');
-    const c2 = await newCtx(), p2 = await newPage(c2);
-    let asked = ''; p2.on('dialog', async (d) => { asked = d.message(); await d.accept(); });
-    await p2.goto(BASE + '/' + link.slice(link.indexOf('#')), { waitUntil: 'networkidle' });
-    const b = await p2.evaluate(() => ({ plan: lastPlan, kit: Object.keys(kit).join(), hash: location.hash, home: document.body.classList.contains('home') }));
-    ok(b.home && b.plan.home === 'KL' && b.plan.rule === 'halal' && b.plan.target === a.plan.target && b.kit === 'KL' && b.hash === '', 'opens on the other phone with the same plan and kitchens, and the link is wiped from the address bar');
-    ok(/worked out for one adult/.test(asked) && /only if it is your own plan/.test(asked), 'before it opens, the page asks whether the plan is this person\'s own', asked);
-    const cN = await newCtx(), pN = await newPage(cN); pN.on('dialog', (d) => d.dismiss()); await pN.goto(BASE + '/' + link.slice(link.indexOf('#')), { waitUntil: 'networkidle' }); ok(await pN.evaluate(() => !lastPlan && !document.body.classList.contains('home')), 'and whoever says no gets no plan'); await cN.close();
-    const low = Buffer.from(JSON.stringify({ h: 'PB', d: 'veg', r: 'none', t: 900, p: 60 })).toString('base64url'), cL = await newCtx(), pL2 = await newPage(cL); pL2.on('dialog', (d) => d.accept()); await pL2.goto(BASE + '/#plan=' + low, { waitUntil: 'networkidle' }); ok(await pL2.evaluate(() => !lastPlan), 'a link edited to 900 kcal opens nothing'); await cL.close();
-    const thin = Buffer.from(JSON.stringify({ h: 'PB', d: 'veg', r: 'vegan', t: 1200, p: 79, m: 62, n: ['soya', 'nuts', 'wheat', 'potato', 'mushroom', 'coconut', 'lauki', 'bhindi', 'brinjal'] })).toString('base64url'), cT = await newCtx(), pT = await newPage(cT); pT.on('dialog', (d) => d.accept()); await pT.goto(BASE + '/#plan=' + thin, { waitUntil: 'networkidle' }); ok(await pT.evaluate(() => !lastPlan), 'nor does a link to a plan that could not hold enough protein'); await cT.close();
-    await p2.goto(BASE + '/#plan=' + Buffer.from('{"h":"XX","d":"veg","r":"<img>","t":1}').toString('base64url') + 'AAAAAAAA', { waitUntil: 'networkidle' }); await c2.close();
-    const c3 = await newCtx(), p3 = await newPage(c3); p3.on('dialog', (d) => d.accept());
-    await p3.goto(BASE + '/#plan=' + Buffer.from('{"h":"XX","d":"veg","r":"none","t":1500,"p":80}').toString('base64url'), { waitUntil: 'networkidle' });
+    const link = a.s.match(/https:\/\/dietai\.in\/#plan=\S+/)[0], body = JSON.parse(Buffer.from(link.split('#plan=')[1], 'base64url').toString());
+    ok(Object.keys(body).sort().join() === 'd,h,k,n,r,v' && !/88\.6|172|lose|"t"|"p"/.test(JSON.stringify(body)) && !JSON.stringify(body).includes(String(a.plan.target)), 'the link carries the kitchen and the food rules: no goal, calories, age, height or weight', JSON.stringify(body));
+    const open = async (hash, before) => { const c = await newCtx({ pub: 1 }), p = await newPage(c); p.said = ''; p.on('dialog', async (d) => { p.said = d.message(); await d.accept(); }); if (before) await c.addInitScript(before); await p.goto(BASE + '/' + hash, { waitUntil: 'networkidle' }); return [c, p]; }, hashOf = (o) => '#plan=' + Buffer.from(JSON.stringify(o)).toString('base64url');
+    let [c2, p2] = await open(link.slice(link.indexOf('#')));
+    const b = await p2.evaluate(() => ({ plan: lastPlan, step: $('planner').hidden ? '' : stepNow, home: form.home, diet: form.diet, rule: form.rule, no: form.no.join(), goal: form.goal, kit: Object.keys(kit).join(), hash: location.hash, tick: $('okTick').checked, note: $('goalNote').textContent }));
+    ok(!b.plan && b.step === 'goal' && b.home === 'KL' && b.diet === 'nonveg' && b.rule === 'halal' && b.no === 'mushroom' && !b.goal && b.kit === 'KL' && b.hash === '' && !b.tick && /Your goal and your body are not in the link/.test(b.note), 'the other phone takes the kitchen, asks for its own goal, body and health line, and shows no plan before', b.note);
+    await p2.tap('#goalSeg [data-goal="lose"]'); await p2.tap('#sexSeg [data-sex="female"]'); await p2.fill('#age', '30'); await p2.fill('#weight', '47'); await p2.fill('#hFt', '5'); await p2.fill('#hIn', '5'); await p2.tap('.okline'); await p2.tap('#makeBtn'); await sleep(200);
+    ok(await p2.evaluate(() => !lastPlan && $('stopBox').dataset.why === 'light'), 'so somebody too light for a cut does not get one from another person\'s link'); await c2.close();
+    // links with numbers in them, as earlier versions made them or as somebody could write them
+    const bad = []; for (const o of [{ h: 'PB', d: 'veg', r: 'none', g: 'lose', t: 900, p: 20, m: 5, v: [] }, { h: 'PB', d: 'veg', r: 'vegan', g: 'lose', t: 1200, p: 79, m: 62, n: ['soya', 'nuts', 'wheat'] }, { h: 'PB', d: 'veg', r: 'vrat', t: 4000, p: 1, vr: { 1: 1 }, plain: 0, body: { age: 30 } }, { h: 'PB', d: 'veg', r: 'none', ok: 1, age: 30, height: 160, weight: 80, sex: 'female', act: '1.2' }]) { const [c, p] = await open(hashOf(o)); const x = await p.evaluate(() => [!!lastPlan, localStorage.getItem('dietai_plan'), localStorage.getItem('dietai_me'), form.goal, form.rule, stepNow].join('|')); if (!/^false\|\|\|\|(none|vegan)\|goal$/.test(x)) bad.push(x); await c.close(); }
+    ok(bad.length === 0, 'goal, calories, protein or a body written into a link by anybody: ignored, nothing is saved from them', bad.join(' // '));
+    // a phone that already has a plan: its own body decides what the new kitchen means
+    [c2, p2] = await open(hashOf({ h: 'GJ', d: 'veg', r: 'jain', t: 1200, g: 'lose' }), () => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_me', JSON.stringify({ ok: 1, sex: 'male', age: 40, height: 172, weight: 84, act: '1.375' })); localStorage.setItem('dietai_plan', JSON.stringify({ v: 4, home: 'PB', diet: 'nonveg', rule: 'none', vd: [], no: [], goal: 'lose', target: 1, sw: {}, put: {} })); } });
+    ok(/state, food rules and kitchens from this link/.test(p2.said) && await p2.evaluate(() => lastPlan.home === 'GJ' && lastPlan.rule === 'jain' && lastPlan.goal === 'maintain' && lastPlan.target === lastPlan.tdee - lastPlan.tdee % 10 + (lastPlan.tdee % 10 >= 5 ? 10 : 0) && me.weight === 84), 'a phone with a plan is asked first; then the plan is worked out from its own body, and the cut ends with the Jain kitchen', p2.said); await c2.close();
+    const cN = await newCtx({ pub: 1 }), pN = await newPage(cN); pN.on('dialog', (d) => d.dismiss()); await cN.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ v: 4, plain: 1, z: 2, home: 'PB', diet: 'veg', rule: 'none', vd: [], no: [], sw: {}, put: {} })); } }); await pN.goto(BASE + '/' + link.slice(link.indexOf('#')), { waitUntil: 'networkidle' }); ok(await pN.evaluate(() => lastPlan.home === 'PB' && lastPlan.diet === 'veg'), 'and whoever says no keeps what they have'); await cN.close();
+    const [c3, p3] = await open(hashOf({ h: 'XX', d: 'veg', r: '<img>', t: 1500, p: 80 }));
     ok(await p3.evaluate(() => !lastPlan && /didn't open/.test($('toast').textContent)), 'a broken link is refused with a plain message'); await c3.close();
     await ctx.close();
   });
@@ -955,7 +1007,7 @@ async function section(title, fn) {
     ok(TOUR.length === 31 && new Set(TOUR.map((t) => t[0])).size === 31 && TOUR.every((t) => F.STATES[t[0]] && [t[1], t[2]].filter(Boolean).every((n) => F.DISHES.some((d) => d.t === n && d.st.includes(t[0])))), 'one state a day, and every dish is cooked in the state it stands for');
     combos.forEach(([diet, rule]) => TOUR.forEach((t) => { const tags = F.tagsFor(diet, false); if (!F.DISHES.some((d) => { if (!d.st.includes(t[0])) return false; const x = F.dish(d, rule); return x && tags.includes(x.g); })) hits.push([diet, rule, t[0]].join()); }));
     ok(hits.length === 0, 'every diet and food rule has a dish on each of the 31 days', hits.slice(0, 3).join(' ') || combos.length + ' kinds of home');
-    const at = async (when, url, o) => { const c = await newCtx(), p = await newPage(c); await p.clock.install({ time: new Date(when) }); await p.goto(BASE + url, { waitUntil: 'networkidle' }); if (o) await p.evaluate((x) => { lastPlan = Object.assign({ v: 3, ck: 1, home: 'PB', diet: 'veg', rule: 'none', vd: [], goal: 'maintain', target: 1900, protein: 60, pmin: 50, water: 10, sw: {}, put: {}, vr: {} }, x); save('dietai_plan', lastPlan); }, o); if (o) await p.reload({ waitUntil: 'networkidle' }); return [c, p]; };
+    const at = async (when, url, o) => { const c = await newCtx(), p = await newPage(c); await p.clock.install({ time: new Date(when) }); await p.goto(BASE + url, { waitUntil: 'networkidle' }); if (o) await p.evaluate((x) => { save('dietai_me', { ok: 1, sex: 'female', age: 34, height: 160, weight: 68, act: '1.375' }); save('dietai_plan', Object.assign({ v: 4, home: 'PB', diet: 'veg', rule: 'none', vd: [], no: [], goal: 'maintain', sw: {}, put: {}, from: {} }, x)); }, o); if (o) await p.reload({ waitUntil: 'networkidle' }); return [c, p]; };
     [ctx, page] = await at('2027-01-30T08:00:00+05:30', '/', { diet: 'nonveg' });
     const j = await page.evaluate(() => { const o = { shown: !$('tourToday').hidden, text: $('tourToday').innerText }; $('tourToday').querySelector('[data-tour]').click(); const s = selSlot; o.on = dayOf(TODAY).meals[s].t; o.from = $('now').querySelector('.from').textContent; eat(s); o.kit = Object.keys(kit); renderTour(); o.after = $('tourToday').innerText; return o; });
     ok(j.shown && /Day 30: Sikkim/.test(j.text) && j.on === 'Chicken thukpa' && /Sikkim/.test(j.from), 'on 30 January the Today page offers Sikkim, and one tap puts the dish on the plate', j.on + ', ' + j.from);
@@ -964,8 +1016,6 @@ async function section(title, fn) {
     [ctx, page] = await at('2027-02-10T08:00:00+05:30', '/', { rule: 'jain' });
     const f = await page.evaluate(() => { kit = { KL: { d: 'x', i: TODAY - 9, c: 'g' } }; renderAll(); return { hidden: $('tourToday').hidden, box: $('tourBox').innerText }; });
     ok(f.hidden && /Your next kitchen/.test(f.box) && /Rajasthan/.test(f.box), 'after January it moves to the Kitchens page and offers the next state not eaten from', f.box.split('\n')[2] || f.box);
-    await page.evaluate(() => { lastPlan.rule = 'none'; lastPlan.vr = {}; lastPlan.vr[TODAY] = 1; renderAll(); openTab('kitchens'); $('tourBox').querySelector('[data-tour]').click(); });
-    ok(await page.evaluate(() => dayOf(TODAY).vrat === true && !Object.keys(lastPlan.put).length && /vrat/.test($('toast').textContent)), 'on a vrat day nothing else is put on the plate, and it says why');
     await ctx.close();
     for (const [u, day, st] of [['/31-kitchens-in-31-days/', 'January', 'Gujarat'], ['/hi/31-din-31-rasoi/', 'जनवरी', 'गुजरात']]) {
       [ctx, page] = await at('2027-01-04T12:30:00+05:30', u);
@@ -973,7 +1023,7 @@ async function section(title, fn) {
       ok(g.n === 31 && g.d4.includes('4 ' + day) && g.d4.includes(st) && g.w <= 390 && /^https:\/\/wa\.me\/\?text=/.test(g.wa) && decodeURIComponent(g.wa).includes('https://dietai.in' + u) && (await page.request.get(BASE + new URL(g.og).pathname)).status() === 200, u + ': 31 days, the family invitation carries its own link, the preview picture exists', g.lang);
       await page.tap('.act .btn'); await page.waitForLoadState('networkidle');
       await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="PB"]'); await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="maintain"]'); await page.tap('#sexSeg [data-sex="female"]');
-      await page.fill('#age', '41'); await page.fill('#weight', '60'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3'); await page.tap('#makeBtn'); await page.clock.runFor(4000);
+      await page.fill('#age', '41'); await page.fill('#weight', '60'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3'); await page.tap('.okline'); await page.tap('#makeBtn'); await page.clock.runFor(4000);
       const k = await page.evaluate(() => ({ put: Object.values(lastPlan.put).includes('gujarati-thali'), from: Object.values(lastPlan.from || {}).join(), url: location.href, today: document.getElementById('tabToday').classList.contains('on') }));
       ok(k.put && k.from === 'GJ' && k.today && !/tour=1/.test(k.url), u + ': its button makes the plan and the day\u2019s dish is on the plate', k.from);
       await ctx.close();
@@ -981,7 +1031,7 @@ async function section(title, fn) {
   });
   await section('Accounts: one touch, no password, and a box the server cannot open', async () => {
     const passkey = async (pg) => { const c = await pg.context().newCDPSession(pg); await c.send('WebAuthn.enable'); const { authenticatorId } = await c.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } }); return { c, id: authenticatorId }; };
-    ctx = await newCtx(); page = await newPage(ctx);
+    ctx = await newCtx({ all: 1 }); page = await newPage(ctx);
     const reqs = []; page.on('request', (r) => reqs.push(r.url() + ' ' + (r.postData() || '')));
     const a1 = await passkey(page);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -1000,13 +1050,14 @@ async function section(title, fn) {
     ok(!/jain|66\.4|"RJ"/.test(all), 'neither are the food rule, the state or the weight');
     // the same passkey on a second phone
     const { credentials } = await a1.c.send('WebAuthn.getCredentials', { authenticatorId: a1.id });
-    const cB = await newCtx(), pB = await newPage(cB), a2 = await passkey(pB);
+    const cB = await newCtx({ all: 1 }), pB = await newPage(cB), a2 = await passkey(pB);
     await a2.c.send('WebAuthn.addCredential', { authenticatorId: a2.id, credential: Object.assign({}, credentials[0], { rpId: 'localhost' }) });
     await pB.goto(BASE + '/', { waitUntil: 'networkidle' }); await pB.waitForFunction(() => acctOn && acctCh, null, { timeout: 6000 });
     ok(await pB.isVisible('#haveBtn'), 'a new phone offers "I already have a plan" on the first page');
-    await pB.tap('#haveBtn'); await pB.waitForFunction(() => document.body.classList.contains('home'), null, { timeout: 8000 }).catch(() => {});
-    const A = await page.evaluate(() => ({ t: lastPlan.target, k: Object.keys(kit).sort().join(), n: count(TODAY) })), B = await pB.evaluate(() => ({ home: lastPlan && lastPlan.home, rule: lastPlan && lastPlan.rule, t: lastPlan && lastPlan.target, k: Object.keys(kit).sort().join(), n: count(TODAY), age: $('age').value }));
-    ok(B.home === 'RJ' && B.rule === 'jain' && B.t === A.t && B.k === A.k && B.n === 3 && B.age === '', 'one touch there brings the plan, the food rule, the kitchens and the plates, but not her age', JSON.stringify(B));
+    await pB.tap('#haveBtn'); await pB.waitForFunction(() => !$('planner').hidden && stepNow === 'goal', null, { timeout: 8000 }).catch(() => {});
+    const A = await page.evaluate(() => ({ t: lastPlan.target, k: Object.keys(kit).sort().join(), n: count(TODAY) })), B = await pB.evaluate(() => ({ home: form.home, rule: form.rule, plan: lastPlan, k: Object.keys(kit).sort().join(), n: count(TODAY), age: $('age').value, goal: form.goal, note: $('goalNote').textContent }));
+    ok(B.home === 'RJ' && B.rule === 'jain' && !B.plan && B.k === A.k && B.n === 3 && B.age === '' && !B.goal && /never in the account/.test(B.note), 'one touch there brings the food rule, the kitchens and the plates; the goal and the body are asked on this phone', JSON.stringify(B));
+    await fill(pB, 36, 161, 66.4, { home: 'RJ', rule: 'jain', sex: 'female', tab: 'today' }); ok(await pB.evaluate(() => lastPlan.target) === A.t && await pB.evaluate(() => count(TODAY) === 3), 'and then her plan is the same as on the first one');
     // both phones move on
     await pB.evaluate(() => { eat(3); }); await sleep(1300); await pB.evaluate(() => acctSync()); await page.evaluate(() => { kit.PB = { d: 'x', i: TODAY, c: 'r' }; return acctSync(); }); await sleep(300);
     ok(await page.evaluate(() => count(TODAY) === 4 && !!kit.PB), 'an old phone that saves later gets the newer plates first and adds its own');
@@ -1031,10 +1082,12 @@ async function section(title, fn) {
     ok(db.sqlite.prepare('SELECT COUNT(*) n FROM acct').get().n === 0 && await page.evaluate(() => !ACCT && !!lastPlan), 'deleting removes the row on the server and keeps the plan on the phone');
     await cB.close(); await ctx.close();
     // a server without accounts, or a phone without passkeys, shows nothing at all
-    ctx = await newCtx(); page = await newPage(ctx); await page.route(WORKER + '/api/health', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"payments":{"configured":false}}' })); await passkey(page);
+    ctx = await newCtx({ all: 1 }); page = await newPage(ctx); await page.route(WORKER + '/api/health', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"payments":{"configured":false}}' })); await passkey(page);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await sleep(1600); await fill(page, 36, 161, 66, { tab: 'today' }); await page.evaluate(() => { openTab('me'); });
     ok(!(await page.isVisible('#acctBox')) && await page.isVisible('#linkBox'), 'until the server is updated the account stays hidden and the private link is offered');
     await ctx.close();
+    ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); await passkey(page); const asked = []; page.on('request', (q) => { if (/\/acct\//.test(q.url())) asked.push(q.url()); }); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 36, 161, 66, { tab: 'today' }); await page.evaluate(() => { for (let s = 0; s < 4; s++) eat(s); openTab('me'); }); await sleep(1600);
+    ok(await page.evaluate(() => !document.getElementById('acctBox') && !document.getElementById('askBox') && !document.getElementById('haveBtn') && typeof acctNew === 'undefined' && !/passkey/i.test(document.documentElement.innerHTML)) && asked.length === 0, 'the site as it goes live has no account in it at all, not even its code, also when the server would allow one'); await ctx.close();
   });
   await section('Pictures to share', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
@@ -1053,7 +1106,7 @@ async function section(title, fn) {
     const q = await page.evaluate(() => { const o = []; for (const s of STEPS) { form.home = form.home || 'GJ'; form.diet = 'nonveg'; showStep(s); o.push(document.querySelector('.step[data-step="' + s + '"]').innerText); } closeSetup(); return o.join('\n'); });
     await fill(page, 34, 160, 68, { home: 'GJ', rule: 'jain', sex: 'female', tab: 'today' });
     const app = await page.evaluate(() => { const o = []; for (const t of ['today', 'week', 'kitchens', 'me']) { openTab(t); o.push(document.getElementById('app').innerText); } return o.join('\n'); });
-    const words = (s) => [...new Set((s.replace(/https?:\S+/g, '').match(/[A-Za-z][A-Za-z'-]+/g) || []).filter((w) => !/^(Diet|AI|WhatsApp|Razorpay|UPI|GPay|PhonePe|Paytm|PDF|Payment|ID|pay|English|Mifflin-St|Jeor|ChatGPT|kg|SMS|Plus|Autopay|Test|Seller|Pvt|Ltd|help|example|com|XXXXXXXXXXXXXX|[A-Z]{2})$/.test(w)))];
+    const words = (s) => [...new Set((s.replace(/https?:\S+/g, '').match(/[A-Za-z][A-Za-z'-]+/g) || []).filter((w) => !/^(Diet|AI|WhatsApp|Razorpay|UPI|GPay|PhonePe|Paytm|PDF|Payment|ID|pay|English|Mifflin-St|Jeor|ChatGPT|kg|SMS|Plus|Autopay|Test|Seller|DIETAI|Contact|Us|Pvt|Ltd|help|example|com|XXXXXXXXXXXXXX|[A-Z]{2})$/.test(w)))];
     ok(words(land.t).length === 0, 'first page: no English left in it', words(land.t).slice(0, 12).join(' '));
     ok(words(q).length === 0, 'questions: no English left in them', words(q).slice(0, 12).join(' '));
     ok(words(app).length === 0, 'the four tabs: no English left in them', words(app).slice(0, 12).join(' '));
@@ -1121,11 +1174,13 @@ async function section(title, fn) {
       if (!(r.status() === 200 && i.faq && !i.junk && i.canon === `https://dietai.in/${slug}/` && i.h1 === 1 && i.wide <= 390 && okDays && hits.length === 0 && sm.includes(`https://dietai.in/${slug}/`) && i.title.length <= 75 && i.desc.length <= 175)) bad.push(slug + ' ' + JSON.stringify({ s: r.status(), faq: i.faq, junk: i.junk, h1: i.h1, w: i.wide, okDays, hits: hits.map(String), t: i.title.length, d: i.desc.length }));
     }
     ok(bad.length === 0, `${GUIDES.length} pages: one heading, own title, questions match the search markup, day totals add up and land on the promised number, no loose claims`, bad.slice(0, 4).join(' || '));
-    for (const [slug, want] of [['bengali-diet-plan', { home: 'WB' }], ['jain-diet-plan', { rule: 'jain', diet: 'veg' }], ['south-indian-diet-plan', { home: 'south' }], ['halal-indian-diet-plan', { diet: 'nonveg' }], ['indian-diet-plan-for-weight-gain', { goal: 'gain' }], ['navratri-vrat-diet-plan', { vrat: 1 }]]) {
+    for (const [slug, want] of [['bengali-diet-plan', { home: 'WB' }], ['jain-diet-plan', { rule: 'jain', diet: 'veg' }], ['south-indian-diet-plan', { home: 'south' }], ['halal-indian-diet-plan', { diet: 'nonveg' }], ['indian-diet-plan-for-weight-gain', { goal: 'gain' }]]) {
       await page.goto(`${BASE}/${slug}/`, { waitUntil: 'domcontentloaded' }); await page.tap('.act .btn'); await page.waitForLoadState('networkidle');
       const f = await page.evaluate(() => ({ open: !document.getElementById('planner').hidden, form }));
       ok(f.open && Object.keys(want).every((k) => f.form[k] === want[k]), `/${slug}/: the button opens the questions, already answered`, JSON.stringify(want));
     }
+    const jv = []; for (const g of ['jain-diet-plan', 'vegan-indian-diet-plan']) { await page.goto(`${BASE}/${g}/`, { waitUntil: 'domcontentloaded' }); jv.push(await page.evaluate(() => /Three days at 2,000 kcal/.test(document.body.innerText) && /An ordinary day for many adults, not a diet/.test(document.body.innerText) && !/weight loss|lose weight|1,500 kcal/i.test(document.querySelector('.act').innerText + document.title + document.querySelector('meta[name=description]').content))); }
+    ok(jv.join() === 'true,true' && !GUIDES.some((g) => /vrat|navratri/.test(g)) && (await page.request.get(BASE + '/navratri-vrat-diet-plan/')).status() === 404, 'the Jain and vegan guides show ordinary days, not small ones, and there is no page of fasting plans');
     await page.goto(BASE + '/indian-food-calorie-chart/', { waitUntil: 'domcontentloaded' }); await page.fill('#q', 'rajma');
     ok(await page.evaluate(() => { const v = [...document.querySelectorAll('tbody tr')].filter((r) => r.getClientRects().length); return v.length >= 2 && v.every((r) => /rajma/i.test(r.textContent)); }), 'the calorie chart finds a dish');
     const front = await (await page.request.get(BASE + '/')).text(); ok(GUIDES.every((g) => front.includes(`href="/${g}/"`)), 'the first page links to every guide');
@@ -1139,10 +1194,14 @@ async function section(title, fn) {
     const get = async (u) => { const r = await page.request.get(BASE + u); return { s: r.status(), t: r.status() === 200 ? await r.text() : '' }; };
     for (const u of ['/', '/hi/']) { await page.goto(BASE + u, { waitUntil: 'domcontentloaded' }); ok(await page.evaluate(() => { const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).find((x) => x['@type'] === 'FAQPage').mainEntity, vis = [...document.querySelectorAll('#faq details')].map((d) => [d.querySelector('summary').textContent, d.querySelector('.fa').textContent]); return ld.length === vis.length && ld.every((x, i) => x.name === vis[i][0] && x.acceptedAnswer.text === vis[i][1]); }), u + ' questions match the search markup word for word'); }
     const pol = await get('/policies/');
-    ok(['terms', 'pricing', 'privacy', 'delivery', 'refunds'].every((id) => pol.t.includes(`id="${id}"`)) && Object.keys(PLANS).every((k) => pol.t.includes('₹' + PLANS[k].r.toLocaleString('en-IN'))) && /The ₹99 week pack/.test(pol.t) && /at least 24 hours before each renewal/.test(pol.t) && /Email us within 7 days of a payment, a renewal included, and you get that payment back in full\./.test(pol.t) && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(pol.t.replace(/@(font-face|media)/g, '')), '/policies/: all five parts, every price, how a renewal is stopped, the 7-day refund, no address printed');
-    ok(/state, food rule, fasting days, the people you add/.test(pol.t) && /with its region, diet, goal and calorie target/.test(pol.t), '/policies/: says what stays on the phone and what is counted, as the privacy test above found it');
+    const plain = (t) => t.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<[^>]+>/g, ' ').replace(/\s+/g, ' '), pt = plain(pol.t), SHUT = /₹(799|149|249|1,299|179|299|1,999|2,999)\b|Autopay|passkey|renewal|gift|ChatGPT|vrat|fasting plate|Plus\b/i;
+    ok(['terms', 'pricing', 'privacy', 'delivery', 'refunds'].every((id) => pol.t.includes(`id="${id}"`)) && /₹99, one time/.test(pt) && /It does not renew/.test(pt) && /Email within 7 days of paying and you get your ₹99 back in full\./.test(pt) && /DIETAI Pvt Ltd/.test(pt) && /Contact Us/.test(pt) && !SHUT.test(pt) && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(pol.t.replace(/@(font-face|media)/g, '')), '/policies/: all five parts, the one thing that is sold, its refund, the seller and where to write; nothing about what is not open', (pt.match(SHUT) || [''])[0]);
+    ok(/state, food rule, foods left out, the people you add/.test(pt) && /with its region, diet, goal and calorie target/.test(pt) && /Your goal, calories, age, height and weight are not in it/.test(pt), '/policies/: says what stays on the phone, what is counted and what a link holds, as the tests above found it');
+    ok(/BMI from 18\.5 to under 40/.test(pt) && /ages 18 to 64 and a BMI of 23 or more/.test(pt) && /BMI from 20 to under 30/.test(pt) && /never more than a quarter/.test(pt) && /no cut in a Jain or vegan kitchen/i.test(pt) && /never asks you to bring back a food/.test(pt), '/policies/: the same limits as in the planner');
+    const everywhere = ['/', '/hi/', '/llms.txt', '/manifest.json', '/hi/manifest.json'].concat(GUIDES.map((g) => '/' + g + '/')), said = []; for (const u of everywhere) { const h = (await get(u)).t, t = u.endsWith('/') ? plain(h) + (h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || ['', ''])[1] + (h.match(/<meta (name|property)="[^"]*(description|title)" content="[^"]*"/g) || []).join(' ') : h; const m = t.match(/.{0,30}(₹(799|149|249|1,299)\b|Autopay|passkey|\bvrat\b|navratri|व्रत|नवरात्रि|exact portions|exact amounts|नपी मात्रा).{0,20}/i); if (m) said.push(u + ': ' + m[0]); }
+    ok(said.length === 0, everywhere.length + ' pages and files: no price that cannot be paid, no fasting plan, and no amount called exact', said.slice(0, 4).join(' || '));
     const l = await get('/llms.txt'), links = (l.t.match(/\]\((https:\/\/dietai\.in\/[^)]*)\)/g) || []).map((m) => m.slice(2, -1).replace('https://dietai.in', '')); let open = links.length > 30; for (const u of links) if ((await page.request.get(BASE + u)).status() !== 200) open = false;
-    ok(/^# Diet AI\n/.test(l.t) && open && /not medical advice/i.test(l.t) && /₹799 for a year/.test(l.t), '/llms.txt: every page it lists opens', links.length + ' links');
+    ok(/^# Diet AI\n/.test(l.t) && open && /not medical advice/i.test(l.t) && /the week pack, ₹99, paid once/.test(l.t) && /There is no subscription and no account/.test(l.t), '/llms.txt: every page it lists opens', links.length + ' links');
     const rb = await get('/robots.txt'); ok(/Disallow: \/\*\?restore=/.test(rb.t) && /Sitemap: https:\/\/dietai\.in\/sitemap\.xml/.test(rb.t), 'robots.txt keeps restore links out of search and points to the sitemap');
     ok((await get('/googlea16ee8de3adc33ae.html')).t.trim() === 'google-site-verification: googlea16ee8de3adc33ae.html', 'Google verification file served');
     const site = ['index.html', 'hi/index.html', 'foods.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'manifest.json', 'hi/manifest.json', '404.html', 'shots/today.jpg', 'og-v3.jpg', 'og-31.jpg', 'og-31-hi.jpg', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'icon-192.png', 'CNAME', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', '2cae93f145dcf1d71723273726fad40a.txt'];
@@ -1154,6 +1213,9 @@ async function section(title, fn) {
     const cp = require('child_process').spawnSync('bash', [path.join(__dirname, 'build.sh')], { env: Object.assign({}, process.env, { OUT: '/tmp/rebuild' }), encoding: 'utf8' });
     const same = ['index.html', 'hi/index.html', 'foods.js', 'manifest.json', 'hi/manifest.json', '404.html', 'llms.txt', 'jain-diet-plan/index.html', 'policies/index.html'].filter((f) => { try { return fs.readFileSync(path.join('/tmp/rebuild', f), 'utf8') !== fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return true; } });
     ok(cp.status === 0 && same.length === 0, 'building again from tools/src gives the same pages', same.join(', ') || 'identical');
+    /* the same source with everything switched on: what the pages will say on the day the plans open */
+    const rdo = (f) => { try { return fs.readFileSync(path.join(ALL, f), 'utf8'); } catch (e) { return ''; } }, po = plain(rdo('policies/index.html')), io = rdo('index.html');
+    ok(allOn.status === 0 && Object.keys(PLANS).every((k) => po.includes('₹' + PLANS[k].r.toLocaleString('en-IN'))) && /at least 24 hours before each renewal/.test(po) && /Email us within 7 days of a payment, a renewal included/.test(po) && /passkey/.test(po) && /SELL=true/.test(io) && /VRAT=true/.test(io) && /What does Plus cost/.test(io) && !/<!--\/?(no-)?(plans|account|plugin|vrat)-->/.test(io + rdo('policies/index.html') + rdo('llms.txt') + pol.t + l.t) && !!rdo('navratri-vrat-diet-plan/index.html'), 'and built with the plans switched on, every price, the renewal rules and the account are in the policies again', allOn.stderr.slice(0, 120));
     await ctx.close();
   });
   await section('Only served on https://dietai.in', async () => {

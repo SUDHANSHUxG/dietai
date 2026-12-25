@@ -13,7 +13,7 @@ const SRC = path.join(__dirname, 'src');
 const ctx = { F }; vm.createContext(ctx);
 vm.runInContext('function esc(s){return String(s).replace(/[&<>"\']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}\n' + fs.readFileSync(path.join(SRC, 'plate.js'), 'utf8'), ctx);
 const CONTACT = fs.readFileSync(path.join(__dirname, 'src', 'contact.txt'), 'utf8').trim(); // the address customers write to; empty until there is one
-const PLANS = require('./src/plans.js'), priced = s => s.replace(/\{\{((?:me|home|gift)_[a-z0-9]+)\}\}/g, (m, k) => '\u20b9' + PLANS[k].r.toLocaleString('en-IN')); // {{me_y}}: the price in src/plans.js
+const FLAGS = require('./src/flags.js'), PLANS = require('./src/plans.js'), priced = s => s.replace(/\{\{((?:me|home|gift)_[a-z0-9]+)\}\}/g, (m, k) => '\u20b9' + PLANS[k].r.toLocaleString('en-IN')); // {{me_y}}: the price in src/plans.js
 const DAY0 = 20819; // a Monday
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nf = n => Math.round(n).toLocaleString('en-IN');
@@ -148,7 +148,7 @@ function placePage(home, t) {
   const name = F.STATES[home] || (home === 'pan' ? 'India' : F.REGIONS[home].n + ' India'), h1 = t.h1 || t.adj + ' diet plan', q = F.STATES[home] ? 'state=' + home : 'region=' + home;
   const table = home === 'pan' ? F.DISHES.filter(d => !d.vr && !d.st.length).map(d => F.dish(d, 'none')) : xs;
   page({ slug: t.slug, h1, short: t.adj + ' diet plan', home, kind: F.STATES[home] ? 'state' : 'region', name: home === 'pan' ? 'Indian diet plan for weight loss' : t.adj + ' diet plan', hi: t.hi,
-    title: home === 'pan' ? 'Indian Diet Plan for Weight Loss: Home Food, Exact Portions' : `${h1.replace(' (Kumaon and Garhwal)', '')}: ${table.length} Dishes, 3 Days, Exact Portions`,
+    title: home === 'pan' ? 'Indian Diet Plan for Weight Loss: Home Food in Rotis and Katoris' : `${h1.replace(' (Kumaon and Garhwal)', '')}: ${table.length} Dishes, 3 Days, Portions`,
     desc: `${home === 'pan' ? 'Full days of Indian home food' : `Full days of ${t.adj} home food`} at 1,500 kcal${non.length ? ' and 1,800 kcal' : ''}, in rotis, katoris and grams, with calories and protein for ${table.length} dishes. Free, no sign-up.`,
     lead: t.lead, cta: [home === 'pan' ? 'Make it for my weight' : 'Make it for my weight', `/?${q}&utm_source=guide-${home.toLowerCase()}#planner`], links: 1,
     fig: veg[0].meals[1], body: `<h2>Three vegetarian days at 1,500 kcal</h2>
@@ -161,7 +161,7 @@ ${tips(t.tips)}
 ${dishTable(table, `${table.length} ${home === 'pan' ? 'everyday dishes' : 'dishes from ' + name}, one full plate each`)}`,
     faq: home === 'pan' ? [
       ['Can I lose weight eating rice and roti every day?', 'Yes, if the amounts fit your number. One roti is about [u roti] kcal and one katori of cooked rice about [u rice] kcal. The planner cuts these first and keeps dal, dahi, paneer, egg and fish close to a full serving.'],
-      ['How many calories should I eat to lose weight?', 'It depends on your age, height, weight and day. Diet AI estimates what you use with the Mifflin-St Jeor equation and goes about 500 kcal below it, or about 250 if your weight is already in the healthy range. It does not cut at all at the light end of that range or below it, and never goes under 1,200 for women or 1,500 for men.'],
+      ['How many calories should I eat to lose weight?', 'It depends on your age, height, weight and day. Diet AI estimates what you use with the Mifflin-St Jeor equation and goes about 500 kcal below it, and never more than a quarter of it. It does not cut at all if your BMI is under 23, and never goes under 1,200 for women or 1,500 for men.'],
       ['How much protein do I need?', 'The ICMR-NIN figure for a healthy adult is 0.83 g per kg of body weight a day. When you are losing fat the planner aims for about 1.2 g per kg, from dal, dahi, paneer, milk, chana, egg or fish.'],
       ['Which Indian dinner is light but filling?', 'Dal khichdi with dahi is a good one: [a Dal khichdi and dahi], about [k Dal khichdi and dahi] kcal and [p Dal khichdi and dahi] g of protein.']] : dataFaq(home, t.adj) });
 }
@@ -170,15 +170,17 @@ Object.keys(T.STATES).forEach(s => placePage(s, T.STATES[s]));
 
 /* food rules */
 Object.keys(T.RULES).forEach(rule => {
-  const t = T.RULES[rule], diet = t.diet || 'veg', K = 1500, used = {};
+  if (rule === 'vrat' && !FLAGS.vrat) return;
+  /* a Jain or vegan example is an ordinary day, never a small one: a cut in such a kitchen waits for a dietitian (LIM in app1.js) */
+  const t = T.RULES[rule], diet = t.diet || 'veg', easy = rule === 'jain' || rule === 'vegan', K = easy ? 2000 : 1500, used = {};
   const ds = t.homes.map((h, i) => [h, days(rule === 'vrat' ? 'pan' : h, diet, rule, K, 1, used, i * 2)[0]]);
   let xs = F.DISHES.filter(d => rule === 'vrat' ? true : !d.vr).map(d => F.dish(d, rule)).filter(x => x && (rule === 'halal' ? x.g === 'n' : x.g === 'v') && (rule === 'vrat' || /[BLD]/.test(x.s)));
   const total = xs.length; xs = xs.sort((a, b) => b.p / b.k - a.p / a.k).slice(0, rule === 'vrat' ? 40 : 45);
   page({ slug: t.slug, h1: t.h1, short: t.h1, kind: 'rule', rule, name: t.name, hi: t.hi, title: t.title, desc: t.desc,
-    lead: t.lead, cta: ['Make it for my weight', `/?rule=${rule}&utm_source=guide-${rule}#planner`], links: 1,
+    lead: t.lead, cta: [easy ? `Make my ${t.adj} plan` : 'Make it for my weight', `/?rule=${rule}&utm_source=guide-${rule}#planner`], links: 1,
     fig: ds[0][1].meals[1], body: `${t.swaps ? `<h2>What changes in the kitchen</h2>\n<div class="tw"><table><thead><tr><th scope="col">Instead of</th><th scope="col">Use</th></tr></thead><tbody>${t.swaps.map(s => `<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join('')}</tbody></table></div>` : ''}
-<h2>Three days at 1,500 kcal</h2>
-${ds.map(([h, d], i) => dayTable(d, rule === 'vrat' ? 'Vrat day ' + (i + 1) : `Day ${i + 1}, ${h === 'pan' ? 'from all over India' : 'mostly from ' + F.STATES[h]}`)).join('\n')}
+<h2>Three days at ${nf(K)} kcal</h2>
+${easy ? '<p>An ordinary day for many adults, not a diet. Diet AI does not cut calories in a ' + t.adj + ' kitchen until a dietitian has read such plans.</p>\n' : ''}${ds.map(([h, d], i) => dayTable(d, rule === 'vrat' ? 'Vrat day ' + (i + 1) : `Day ${i + 1}, ${h === 'pan' ? 'from all over India' : 'mostly from ' + F.STATES[h]}`)).join('\n')}
 <h2>Good to know</h2>
 ${tips(t.tips)}
 <h2>${rule === 'vrat' ? 'Vrat dishes, one plate each' : 'Most protein for the calories'}</h2>
@@ -189,7 +191,7 @@ ${dishTable(xs, rule === 'vrat' ? 'Vrat dishes' : t.adj + ' dishes')}`,
 
 /* calorie pages: who gets this number, and three days of it */
 const PROT = { lose: 1.2, maintain: 1 };
-function target(sex, age, h, w, act, goal) { const t = 10 * w + 6.25 * h - 5 * age + (sex === 'male' ? 5 : -161); return Math.round(Math.max(t * act - (goal === 'lose' ? 500 : 0), sex === 'male' ? 1500 : 1200) / 10) * 10; }
+function target(sex, age, h, w, act, goal) { const t = 10 * w + 6.25 * h - 5 * age + (sex === 'male' ? 5 : -161); return Math.round(Math.max(t * act - (goal === 'lose' ? Math.min(500, t * act * .25) : 0), sex === 'male' ? 1500 : 1200) / 10) * 10; }
 const ACT = { 1.2: 'mostly sitting', 1.375: 'some walking', 1.55: '3 to 5 workouts a week' };
 function who(kcal) {
   const out = [];
@@ -211,7 +213,7 @@ function who(kcal) {
     cta: ['Find my own number', `/?utm_source=cal-${k}#planner`], links: 1,
     fig: ds[0][2].meals[1], body: `<h2>Who gets ${nf(k)} kcal</h2>
 ${w.length ? `<p>People the planner sends to about this number:</p><ul class="tips">${w.map(e => `<li><b>${e.sex === 'male' ? 'Man' : 'Woman'}, ${e.age}, ${e.h} cm, ${e.w} kg</b><span>${ACT[e.act]}, ${e.goal === 'lose' ? 'to lose fat' : 'to stay the same weight'}: about ${nf(e.t)} kcal</span></li>`).join('')}</ul>` : ''}
-${k === 1200 ? '<p style="margin-top:12px">Diet AI does not plan under 1,200 kcal for women or 1,500 for men, and it does not cut calories for anyone whose weight is low, or at the light end of the healthy range, for their height. If you are always hungry, tired or dizzy on 1,200, eat more and talk to a doctor.</p>' : ''}
+${k === 1200 ? '<p style="margin-top:12px">Diet AI does not plan under 1,200 kcal for women or 1,500 for men, and it does not cut calories for anyone whose BMI is under 23. If you are always hungry, tired or dizzy on 1,200, eat more and talk to a doctor.</p>' : ''}
 <h2>Three days at ${nf(k)} kcal</h2>
 ${ds.map(([h, d, x], i) => dayTable(x, `Day ${i + 1}, ${h === 'GJ' ? 'Gujarati, veg' : h === 'TN' ? 'Tamil, veg' : 'Bengali, with fish, egg or meat'}`)).join('\n')}
 <h2>If you are still hungry</h2>
@@ -236,7 +238,7 @@ ${tips([['Vegetables first', 'A katori of lauki sabzi is about [u laukik] kcal a
     lead: 'Gaining well is the same plate, bigger, plus training. Milk, banana, peanuts and one more roti do what a tin of mass gainer promises.', cta: ['Make it for my weight', '/?goal=gain&utm_source=guide-gain#planner'], links: 1,
     fig: g[0][2].meals[1], body: `<h2>Three days at 2,800 kcal</h2>\n<p>About right for many young men who train. Yours may differ.</p>\n${g.map(([h, d, x], i) => dayTable(x, `Day ${i + 1}, mostly from ${F.STATES[h]}, ${d === 'veg' ? 'vegetarian' : 'with egg, fish or meat'}`)).join('\n')}
 <h2>Good to know</h2>\n${tips([['About 300 kcal above what you use', 'The planner adds roughly 300 kcal a day to what you burn. Much more than that mostly becomes fat.'], ['Protein at 1.6 g per kg', 'That is what it aims for when you choose Build muscle. Studies of people who lift find little extra gain above it.'], ['Easy calories', 'A glass of milk is about [u doodh] kcal, a banana about [u bananaf] kcal, and 30 g of peanuts about ' + Math.round(F.part('peanutsg', 'none').k * 30) + ' kcal.']])}`,
-    faq: [['Can I gain weight on vegetarian food?', `Yes. Day 2 above is vegetarian: ${nf(g[1][2].totK)} kcal and ${g[1][2].totP} g of protein.`], ['Do I need a mass gainer?', 'Not for the calories. They are mostly sugar and milk powder. Two glasses of milk, two bananas and a handful of peanuts bring about ' + nf(F.part('doodh', 'none').k * 2 + F.part('bananaf', 'none').k * 2 + F.part('peanutsg', 'none').k * 30) + ' kcal.'], ['I am underweight. Is this for me?', 'Build muscle suits you better than a fat-loss plan. If you lost weight without trying, see a doctor first.']] });
+    faq: [['Can I gain weight on vegetarian food?', `Yes. Day 2 above is vegetarian: ${nf(g[1][2].totK)} kcal and ${g[1][2].totP} g of protein.`], ['Do I need a mass gainer?', 'Not for the calories. They are mostly sugar and milk powder. Two glasses of milk, two bananas and a handful of peanuts bring about ' + nf(F.part('doodh', 'none').k * 2 + F.part('bananaf', 'none').k * 2 + F.part('peanutsg', 'none').k * 30) + ' kcal.'], ['I am underweight. Is this for me?', 'Please ask a doctor or a registered dietitian first, above all if you lost weight without trying. Under a BMI of 20 the planner does not add calories, and under 18.5 it does not work out amounts at all. It can show ordinary home plates.']] });
 }
 
 /* the calorie chart: every dish, one plate, searchable */
@@ -277,7 +279,7 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
     faq: [['Do I have to start on 1 January?', 'No. Open it on any day and cook that day\u2019s dish. When January is over, the app suggests the next kitchen you have not eaten from yet.'],
       ['We are vegetarian, or keep Jain food. Does it work for us?', 'Yes. Every one of the 31 days has a vegetarian dish, and each of them can be cooked without onion, garlic, potato or other roots. Choose your food rule once and the app changes the ingredients.'],
       ['What if I cannot get an ingredient?', 'Open that state in the Kitchens tab and pick another of its dishes. Any dish from the state counts for the day.'],
-      ['Is this a weight-loss diet?', 'Only if you want it to be. Everyone gets the same dish, and the amounts follow your own calories. The planner does not cut calories for anyone whose weight is low, or at the light end of the healthy range, for their height, and it is not for anyone under 18.']] });
+      ['Is this a weight-loss diet?', 'Only if you want it to be. Everyone gets the same dish, and the amounts follow your own calories. The planner does not cut calories for anyone whose BMI is under 23, and it is not for anyone under 18.']] });
   page({ slug: HI, lang: 'hi', h1: '31 दिन, 31 रसोइयाँ', short: 'जनवरी का सफ़र', kind: 'tourhi', og: 'og-31-hi.jpg', alt,
     title: '31 दिन, 31 रसोइयाँ: हर राज्य का एक व्यंजन', desc: 'जनवरी में हर दिन एक नए राज्य का घर का खाना: 28 राज्य, दिल्ली, जम्मू-कश्मीर और लद्दाख। हर दिन एक शाकाहारी व्यंजन, जो जैन रसोई में भी बनता है। मुफ़्त।',
     lead: 'जनवरी में 31 दिन होते हैं। भारत के 28 राज्य, और दिल्ली, जम्मू-कश्मीर व लद्दाख मिलाकर 31 रसोइयाँ बनती हैं। हर दिन एक नई रसोई का घर का खाना बनाइए।',
@@ -290,14 +292,14 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
     faq: [['क्या 1 जनवरी से ही शुरू करना ज़रूरी है?', 'नहीं। किसी भी दिन खोलिए और उस दिन का व्यंजन बनाइए। जनवरी के बाद ऐप वह रसोई बताता है जहाँ का आपने अभी नहीं खाया।'],
       ['हम शाकाहारी हैं, या जैन खाना खाते हैं। क्या यह चलेगा?', 'हाँ। 31 में से हर दिन एक शाकाहारी व्यंजन है, और हर एक बिना प्याज़, लहसुन, आलू और ज़मीन के नीचे की सब्ज़ियों के बन सकता है। अपना नियम एक बार चुन लीजिए, सामग्री ऐप बदल देगा।'],
       ['कोई चीज़ न मिले तो?', '"रसोइयाँ" में वह राज्य खोलिए और उसका कोई और व्यंजन चुन लीजिए। उस राज्य का कोई भी व्यंजन उस दिन के लिए गिना जाएगा।'],
-      ['क्या यह वज़न घटाने की डाइट है?', 'आप चाहें तभी। व्यंजन सबके लिए एक है, मात्रा आपकी अपनी कैलोरी से बनती है। जिनका वज़न कद के हिसाब से कम है या ठीक सीमा के हल्के सिरे पर है, उनके लिए यह प्लानर कैलोरी नहीं घटाता। 18 से कम उम्र वालों के लिए यह नहीं है।']] });
+      ['क्या यह वज़न घटाने की डाइट है?', 'आप चाहें तभी। व्यंजन सबके लिए एक है, मात्रा आपकी अपनी कैलोरी से बनती है। जिनका BMI 23 से कम है, उनके लिए यह प्लानर कैलोरी नहीं घटाता। 18 से कम उम्र वालों के लिए यह नहीं है।']] });
 }
 
 /* policies */
 page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privacy and refunds', kind: 'policy', noindex: 0, nonote: 1, title: 'Terms, Privacy and Refunds', desc: 'The terms of use, pricing, privacy, delivery and refund policy of Diet AI (dietai.in).',
-  lead: 'Last updated 25 December 2026.', body: priced(fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim()).replace('{{contact}}', CONTACT
+  lead: 'Last updated 25 December 2026.', body: priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim())).replace('{{contact}}', CONTACT
     ? `Write to <a href="mailto:${CONTACT}">${CONTACT}</a>. For a payment, add your payment ID, which starts with pay_.`
-    : 'Write to the address in the payment receipt Razorpay sends you, and add your payment ID, which starts with pay_. The receipt also names the business you paid.') });
+    : 'Email the address shown under "Contact Us" on <a href="https://pages.razorpay.com/dietai-premium" rel="nofollow noopener">the Razorpay payment page</a>, and add your payment ID, which starts with pay_. That page also names the seller, DIETAI Pvt Ltd.') });
 
 /* what somebody sees at an address that does not exist; GitHub Pages serves 404.html for it */
 page({ slug: '404', file: '404.html', h1: 'This plate is empty', short: 'Page not found', kind: 'lost', noindex: 1, nonote: 1, title: 'Page not found', desc: 'There is no page at this address on dietai.in.',
@@ -325,5 +327,5 @@ fs.writeFileSync(path.join(ROOT, 'tools', 'guides.json'), JSON.stringify(front.m
 const today = new Date().toISOString().slice(0, 10), urls = [['/', '1.0'], ['/hi/', '0.9'], ['/hi/31-din-31-rasoi/', '0.8']].concat(front.map(p => ['/' + p.slug + '/', p.kind === 'kcal' || p.kind === 'region' ? '0.7' : '0.8']));
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 const N = Math.floor(F.DISHES.length / 10) * 10;
-fs.writeFileSync(path.join(ROOT, 'llms.txt'), priced(fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8')).replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);
+fs.writeFileSync(path.join(ROOT, 'llms.txt'), priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8'))).replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);
 console.log(pages.length + ' pages, ' + urls.length + ' URLs in the sitemap, largest ' + Math.max(...pages.map(p => p.html.length)) + ' bytes');

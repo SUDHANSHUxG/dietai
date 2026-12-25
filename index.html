@@ -7,7 +7,7 @@
 <script>/* the app on the home screen opens in the language chosen last */(function(l){try{var w=JSON.parse(localStorage.getItem('dietai_lang')),h=/^\/hi\//.test(l.pathname);if(/[?&]source=pwa\b/.test(l.search)&&(w==='hi'&&!h||w==='en'&&h))l.replace((h?'/':'/hi/')+l.search+l.hash)}catch(e){}})(location);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Diet AI: Free Indian Diet Plan by State, Veg, Jain or Non-Veg</title>
-<meta name="description" content="Free Indian diet plan from your own kitchen. Choose your state and food rules (Jain, no onion-garlic, halal, vegan) and see exact portions for every meal. No sign-up."/>
+<meta name="description" content="Free Indian diet plan from your own kitchen. Choose your state and food rules (Jain, no onion-garlic, halal, vegan) and see estimated portions for every meal. No sign-up."/>
 <meta name="theme-color" content="#BFE0EF" media="(prefers-color-scheme: light)"/>
 <meta name="theme-color" content="#22404D" media="(prefers-color-scheme: dark)"/>
 <link rel="canonical" href="https://dietai.in/"/>
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Diet AI"/>
 <meta property="og:title" content="Free Indian diet plan, from your own kitchen"/>
-<meta property="og:description" content="350 home dishes from 31 states and territories, Jain to non-veg, with exact portions for you. Free, no sign-up."/>
+<meta property="og:description" content="350 home dishes from 31 states and territories, Jain to non-veg, with portions estimated for you. Free, no sign-up."/>
 <meta property="og:url" content="https://dietai.in/"/>
 <meta property="og:image" content="https://dietai.in/og-v3.jpg"/>
 <meta name="twitter:card" content="summary_large_image"/>
@@ -366,7 +366,7 @@ details.more[open]>summary::after{content:"\2212"}
 .menu li{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);line-height:1.25;font-size:17.5px}
 .menu span{color:var(--soft)}
 .menu b{font-weight:650}
-.locked .hid{color:var(--soft);font-size:16.5px;margin-top:12px;display:flex;gap:9px;align-items:center}
+.locked .hid{color:var(--soft);font-size:16.5px;margin-top:12px;display:flex;gap:9px;align-items:center}.locked .hid svg{flex:none}
 .gro{margin-top:14px}
 .gro h3{margin-bottom:2px}
 .gro-cat{font-weight:650;margin-top:18px;color:var(--soft);font-size:16px}
@@ -402,6 +402,8 @@ details.more[open]>summary::after{content:"\2212"}
 .price .big b{font-size:44px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1}
 .price p{color:var(--soft)}
 .tick{display:flex;align-items:center;gap:10px;margin:0;font-weight:550;font-size:16.5px;grid-column:1/-1}
+.okline{align-items:flex-start;margin-top:20px;line-height:1.36}.okline input{margin-top:1px}#plainBtn{margin-top:14px}
+[data-goal][aria-disabled=true]{background:var(--well);box-shadow:none;cursor:default}[data-goal][aria-disabled=true] .pic{filter:grayscale(1);opacity:.6}[data-goal][aria-disabled=true] b{color:var(--soft)}[data-goal].no{animation:no .32s}@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .tick input{appearance:none;-webkit-appearance:none;width:26px;height:26px;min-height:0;border-radius:8px;border:2px solid #9AA5AD;padding:0;flex:none;background:var(--card);cursor:pointer}
 .tick input:checked{border-color:var(--on);background:var(--on) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4.200 4.200L18 8'/%3E%3C/svg%3E") center/80% no-repeat}
 .weekpick{display:grid;gap:9px;margin-top:14px;max-width:420px}
@@ -485,7 +487,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
 .gro h3{font-size:17px}.grocols{columns:3;column-gap:22px;margin-top:6px}.aisle{break-inside:avoid-column;margin-bottom:10px}.gro-cat{margin-top:0;padding-top:6px;font-size:12px;break-after:avoid}.gro-row{padding:3px 0;gap:7px;break-inside:avoid;font-size:12px}
 .gro-row input{width:13px;height:13px;border-radius:3px;border-width:1.5px;border-color:#555}.gro-row input:checked{background:#fff;border-color:#bbb}
 }</style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Diet AI","url":"https://dietai.in/","inLanguage":"en-IN","applicationCategory":"HealthApplication","operatingSystem":"Any (runs in the browser)","isAccessibleForFree":true,"description":"Free Indian diet planner: home dishes from 31 states and territories, food rules from Jain to non-veg, and exact portions for each person.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"featureList":["Indian meal plans by state","Jain, no onion-garlic, halal, Sikh and vegan food rules","Exact portions in roti, katori and grams","Message for the cook in Hindi or English","Weekly grocery list"]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Today's four plates with exact amounts, swaps for today, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day, for as long as you like. Plus is optional. It opens every day at once with one grocery list, and for families everybody's own plate."}},{"@type":"Question","name":"What does Plus cost, and does it renew by itself?","acceptedAnswer":{"@type":"Answer","text":"For one person it is ₹799 a year or ₹149 a month, and for a family of up to six adults ₹1,299 a year or ₹249 a month. You can also pay once: for 30 days, or for as long as Diet AI runs. Before you pay, the page says what you pay today, what is charged later and on which date, and how to stop. You can ask for a full refund within 7 days of a payment."}},{"@type":"Question","name":"Does it have a Jain diet plan without onion, garlic or potato?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Jain and every dish leaves out onion, garlic, potato and other roots, eggs, meat, brinjal, mushroom and sprouts. Raw banana stands in for potato, and curd is not served in the same meal as dal or besan. Practice differs from family to family, so any dish can be swapped."}},{"@type":"Question","name":"Which states' food does it know?","acceptedAnswer":{"@type":"Answer","text":"About 350 home dishes from 28 states, Delhi, Jammu and Kashmir and Ladakh: rajma-chawal, litti-chokha, dalma, undhiyu, ragi mudde, puttu-kadala, masor tenga, galho, skyu and many more, in veg, egg and non-veg versions. Your own state's dishes are served most often."}},{"@type":"Question","name":"Can it plan for my whole family?","acceptedAnswer":{"@type":"Answer","text":"Yes, for up to six adults. Choose a small, usual or big plate for each person. You cook one pot, and Diet AI estimates how much goes on each plate, how much to cook in all, and one grocery list. Somebody who eats only veg gets a veg plate on a chicken day. It does not size plates for children or teenagers, because their needs are different: cook a little extra for them, and ask a doctor or dietitian if you need amounts."}},{"@type":"Question","name":"Will I have to eat salads and boiled chicken?","acceptedAnswer":{"@type":"Answer","text":"No. The plan is built from everyday home food. Losing weight comes from amounts, so roti and rice are cut first while dal, paneer, egg and fish stay close to a full serving."}},{"@type":"Question","name":"How is this different from asking ChatGPT for a diet plan?","acceptedAnswer":{"@type":"Answer","text":"ChatGPT can write you a plan too. Diet AI works from one fixed table of dishes and ingredients, so the amounts on the plate add up to your calories, a food rule holds for the whole week, and the grocery list matches the meals. A dietitian who knows you is better than both."}},{"@type":"Question","name":"Is my data private?","acceptedAnswer":{"@type":"Answer","text":"Your age, height and weight never leave this browser. Your state, food rule and what you eat stay here too, unless you make the optional account, and then they are locked on your phone first, with a key we never receive. We count events without a name or number, such as a page view or that a plan was made, with that plan's region (such as north or south, but not your state), whether it is veg, its goal and its calorie target. There are no ads, and the planner never asks for your name, phone number or email."}},{"@type":"Question","name":"Can I use it if I am pregnant, under 18 or have diabetes?","acceptedAnswer":{"@type":"Answer","text":"Please don't rely on it. The formulas are for healthy adults. If you are pregnant, breastfeeding, under 18, or managing diabetes, kidney disease or another condition, ask your doctor or a registered dietitian for a plan made for you."}}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Diet AI","url":"https://dietai.in/","inLanguage":"en-IN","applicationCategory":"HealthApplication","operatingSystem":"Any (runs in the browser)","isAccessibleForFree":true,"description":"Free Indian diet planner: home dishes from 31 states and territories, food rules from Jain to non-veg, and estimated portions for each adult.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"featureList":["Indian meal plans by state","Jain, no onion-garlic, halal, Sikh and vegan food rules","Estimated portions in roti, katori and grams","Message for the cook in Hindi or English","Weekly grocery list"]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Today's four plates with estimated amounts, swaps for today, plates for the other adults at home, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day, for as long as you like. One thing costs money, and only if you want it: ₹99, paid once, opens every day of the week at once with one grocery list and a page to print."}},{"@type":"Question","name":"What do I get for ₹99, and does it renew?","acceptedAnswer":{"@type":"Answer","text":"Every day of the week at once instead of only today, swaps on any day, one grocery list and a page to print. You pay once, on Razorpay's page, and it never renews. You can ask for a full refund within 7 days: the seller's email is on that page, under Contact Us."}},{"@type":"Question","name":"Does it have a Jain diet plan without onion, garlic or potato?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Jain and every dish leaves out onion, garlic, potato and other roots, eggs, meat, brinjal, mushroom and sprouts. Raw banana stands in for potato, and curd is not served in the same meal as dal or besan. Practice differs from family to family, so any dish can be swapped."}},{"@type":"Question","name":"Which states' food does it know?","acceptedAnswer":{"@type":"Answer","text":"About 350 home dishes from 28 states, Delhi, Jammu and Kashmir and Ladakh: rajma-chawal, litti-chokha, dalma, undhiyu, ragi mudde, puttu-kadala, masor tenga, galho, skyu and many more, in veg, egg and non-veg versions. Your own state's dishes are served most often."}},{"@type":"Question","name":"Can it plan for my whole family?","acceptedAnswer":{"@type":"Answer","text":"Yes, for up to six adults. Choose a small, usual or big plate for each person. You cook one pot, and Diet AI estimates how much goes on each plate, how much to cook in all, and one grocery list. Somebody who eats only veg gets a veg plate on a chicken day. It does not size plates for children or teenagers, because their needs are different: cook a little extra for them, and ask a doctor or dietitian if you need amounts."}},{"@type":"Question","name":"Who gets a calorie cut, and who does not?","acceptedAnswer":{"@type":"Answer","text":"It cuts about 500 kcal a day, never more than a quarter of what you use, and only for a healthy adult of 18 to 64 whose BMI is 23 or more. It does not cut below that, for a BMI of 40 or more, or in a Jain or vegan kitchen or one that leaves out two everyday sources of protein: such plans wait until a dietitian has read them. It adds calories for building muscle only from a BMI of 20 to 30. In all these cases it can still keep you steady or show ordinary home plates; under a BMI of 18.5 and from 40, only the plates."}},{"@type":"Question","name":"Will I have to eat salads and boiled chicken?","acceptedAnswer":{"@type":"Answer","text":"No. The plan is built from everyday home food. Losing weight comes from amounts, so roti and rice are cut first while dal, paneer, egg and fish stay close to a full serving."}},{"@type":"Question","name":"How is this different from asking ChatGPT for a diet plan?","acceptedAnswer":{"@type":"Answer","text":"ChatGPT can write you a plan too. Diet AI works from one fixed table of dishes and ingredients, so the amounts on the plate add up to your calories, a food rule holds for the whole week, and the grocery list matches the meals. A dietitian who knows you is better than both."}},{"@type":"Question","name":"Is my data private?","acceptedAnswer":{"@type":"Answer","text":"Your age, height and weight never leave this browser. Your state, food rule and what you eat stay here too. We count events without a name or number, such as a page view or that a plan was made, with that plan's region (such as north or south, but not your state), whether it is veg, its goal and its calorie target. There are no ads, and the planner never asks for your name, phone number or email."}},{"@type":"Question","name":"Can I use it if I am pregnant, under 18 or have diabetes?","acceptedAnswer":{"@type":"Answer","text":"Not for a plan of your own. The formulas are for healthy adults. If you are pregnant, breastfeeding, under 18, or managing diabetes, kidney disease, an eating disorder or another condition, ask your doctor or a registered dietitian for a plan made for you."}}]}]</script>
 </head>
 <body>
 <header class="bar" id="bar"><div class="wrap">
@@ -500,10 +502,10 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
     <div class="hero-text">
       <div id="topNote" class="paystatus" role="status" aria-live="polite" hidden style="margin:0 0 16px"></div>
       <h1>Free Indian diet plan, from your own kitchen</h1>
-      <p class="lead">Choose your state and your family's food rules. See exactly what goes on your plate: 1½ roti, 1 katori dal, ¾ katori dahi.</p>
+      <p class="lead">Choose your state and your family's food rules. See about how much goes on your plate: 1½ roti, 1 katori dal, ¾ katori dahi.</p>
       <button type="button" class="btn" data-start>Make my plan</button>
       <p class="fine">Free. No sign-up. Nobody will call you.</p>
-      <button type="button" class="link" id="haveBtn" hidden>I already have a plan</button>
+
     </div>
     <div class="hero-plate disc" id="heroPlate"><svg class="plate" viewBox="0 0 360 360" role="img" aria-label="Gujarati thali"><g><image href="/food/thali.webp" x="-1" y="-1" width="362" height="362"/><g class="food"><image href="/food/roti.webp" x="18.4" y="157.8" width="164.3" height="164.3"/><g transform="rotate(67 117.4 232.2)"><image href="/food/roti.webp" x="35.3" y="150" width="164.3" height="164.3"/></g><image href="/food/rice.webp" x="190.3" y="175.3" width="121.5" height="121.5"/><image href="/food/salad.webp" x="143" y="252" width="76" height="76"/><image href="/food/dal.webp" x="35.8" y="35.8" width="152.3" height="152.3"/><image href="/food/lauki.webp" x="171.9" y="35.8" width="152.3" height="152.3"/></g><path class="shine" d="M58 112A140 140 0 0 1 128 50" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0"/></g></svg></div>
     <div class="hero-cap" id="heroCap"><b>Gujarati thali, Gujarat</b><span>2 rotli, 1 katori Gujarati dal, 1 katori dudhi nu shaak (lauki), 1 katori kachumber salad, ½ katori rice</span></div>
@@ -517,7 +519,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <li><button type="button" data-start data-rule="jain"><div class="pic disc" data-plate="gujarati-thali" data-pr="jain"></div><span><b>Jain</b><span>No onion, garlic, potato or other roots</span></span><i>Make a plan</i></button></li>
       <li><button type="button" data-start data-rule="satvik"><div class="pic disc" data-plate="arhar-dal-rice-lauki" data-pr="satvik"></div><span><b>No onion or garlic</b><span>As Vaishnav, Swaminarayan and other homes keep it</span></span><i>Make a plan</i></button></li>
       <li><button type="button" data-start data-rule="days"><div class="pic disc" data-plate="rajma-chawal"></div><span><b>No non-veg on Tuesdays</b><span>Or Saturdays, or Thursdays, whichever days your home keeps</span></span><i>Make a plan</i></button></li>
-      <li><button type="button" data-start data-rule="vrat"><div class="pic disc" data-plate="kuttu-roti-kaddu-dahi" data-pr="vrat"></div><span><b>Vrat and Navratri</b><span>Kuttu, samak, sabudana, makhana. No wheat, rice, dal, onion or garlic</span></span><i>Make a plan</i></button></li>
+
       <li><button type="button" data-start data-rule="halal"><div class="pic disc" data-plate="hyderabadi-biryani-and-raita" data-pr="halal"></div><span><b>Halal</b><span>Meat is marked halal in the list and the message. No pork or alcohol in any dish</span></span><i>Make a plan</i></button></li>
       <li><button type="button" data-start data-rule="sikh"><div class="pic disc" data-plate="makki-roti-and-sarson-saag"></div><span><b>No halal (kutha) meat</b><span>For Sikh homes that keep this</span></span><i>Make a plan</i></button></li>
       <li><button type="button" data-start data-rule="vegan"><div class="pic disc" data-plate="chole-kulche" data-pr="vegan"></div><span><b>Vegan</b><span>No milk, curd, paneer or ghee</span></span><i>Make a plan</i></button></li>
@@ -564,27 +566,28 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
   </div></section>
 
   <section class="sec" id="prices"><div class="wrap">
-    <h2>What is free, and what Plus adds</h2>
+    <h2>What is free, and what ₹99 adds</h2>
     <div class="prices" id="priceCols"></div>
   </div></section>
 
   <section class="sec faq" id="faq"><div class="wrap">
     <h2 style="margin-bottom:18px">Questions people ask</h2>
-<details><summary>Is it really free?</summary><div class="fa">Yes. Today's four plates with exact amounts, swaps for today, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day, for as long as you like. Plus is optional. It opens every day at once with one grocery list, and for families everybody's own plate.</div></details>
-<details class="pl"><summary>What does Plus cost, and does it renew by itself?</summary><div class="fa">For one person it is ₹799 a year or ₹149 a month, and for a family of up to six adults ₹1,299 a year or ₹249 a month. You can also pay once: for 30 days, or for as long as Diet AI runs. Before you pay, the page says what you pay today, what is charged later and on which date, and how to stop. You can ask for a full refund within 7 days of a payment.</div></details>
+<details><summary>Is it really free?</summary><div class="fa">Yes. Today's four plates with estimated amounts, swaps for today, plates for the other adults at home, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day, for as long as you like. One thing costs money, and only if you want it: ₹99, paid once, opens every day of the week at once with one grocery list and a page to print.</div></details>
+<details><summary>What do I get for ₹99, and does it renew?</summary><div class="fa">Every day of the week at once instead of only today, swaps on any day, one grocery list and a page to print. You pay once, on Razorpay's page, and it never renews. You can ask for a full refund within 7 days: the seller's email is on that page, under Contact Us.</div></details>
 <details><summary>Does it have a Jain diet plan without onion, garlic or potato?</summary><div class="fa">Yes. Choose Jain and every dish leaves out onion, garlic, potato and other roots, eggs, meat, brinjal, mushroom and sprouts. Raw banana stands in for potato, and curd is not served in the same meal as dal or besan. Practice differs from family to family, so any dish can be swapped.</div></details>
 <details><summary>Which states' food does it know?</summary><div class="fa">About 350 home dishes from 28 states, Delhi, Jammu and Kashmir and Ladakh: rajma-chawal, litti-chokha, dalma, undhiyu, ragi mudde, puttu-kadala, masor tenga, galho, skyu and many more, in veg, egg and non-veg versions. Your own state's dishes are served most often.</div></details>
 <details><summary>Can it plan for my whole family?</summary><div class="fa">Yes, for up to six adults. Choose a small, usual or big plate for each person. You cook one pot, and Diet AI estimates how much goes on each plate, how much to cook in all, and one grocery list. Somebody who eats only veg gets a veg plate on a chicken day. It does not size plates for children or teenagers, because their needs are different: cook a little extra for them, and ask a doctor or dietitian if you need amounts.</div></details>
+<details><summary>Who gets a calorie cut, and who does not?</summary><div class="fa">It cuts about 500 kcal a day, never more than a quarter of what you use, and only for a healthy adult of 18 to 64 whose BMI is 23 or more. It does not cut below that, for a BMI of 40 or more, or in a Jain or vegan kitchen or one that leaves out two everyday sources of protein: such plans wait until a dietitian has read them. It adds calories for building muscle only from a BMI of 20 to 30. In all these cases it can still keep you steady or show ordinary home plates; under a BMI of 18.5 and from 40, only the plates.</div></details>
 <details><summary>Will I have to eat salads and boiled chicken?</summary><div class="fa">No. The plan is built from everyday home food. Losing weight comes from amounts, so roti and rice are cut first while dal, paneer, egg and fish stay close to a full serving.</div></details>
 <details><summary>How is this different from asking ChatGPT for a diet plan?</summary><div class="fa">ChatGPT can write you a plan too. Diet AI works from one fixed table of dishes and ingredients, so the amounts on the plate add up to your calories, a food rule holds for the whole week, and the grocery list matches the meals. A dietitian who knows you is better than both.</div></details>
-<details><summary>Is my data private?</summary><div class="fa">Your age, height and weight never leave this browser. Your state, food rule and what you eat stay here too, unless you make the optional account, and then they are locked on your phone first, with a key we never receive. We count events without a name or number, such as a page view or that a plan was made, with that plan's region (such as north or south, but not your state), whether it is veg, its goal and its calorie target. There are no ads, and the planner never asks for your name, phone number or email.</div></details>
-<details><summary>Can I use it if I am pregnant, under 18 or have diabetes?</summary><div class="fa">Please don't rely on it. The formulas are for healthy adults. If you are pregnant, breastfeeding, under 18, or managing diabetes, kidney disease or another condition, ask your doctor or a registered dietitian for a plan made for you.</div></details>
+<details><summary>Is my data private?</summary><div class="fa">Your age, height and weight never leave this browser. Your state, food rule and what you eat stay here too. We count events without a name or number, such as a page view or that a plan was made, with that plan's region (such as north or south, but not your state), whether it is veg, its goal and its calorie target. There are no ads, and the planner never asks for your name, phone number or email.</div></details>
+<details><summary>Can I use it if I am pregnant, under 18 or have diabetes?</summary><div class="fa">Not for a plan of your own. The formulas are for healthy adults. If you are pregnant, breastfeeding, under 18, or managing diabetes, kidney disease, an eating disorder or another condition, ask your doctor or a registered dietitian for a plan made for you.</div></details>
   </div></section>
 
   <section class="sec"><div class="wrap">
     <h2>Plans by state, rule and need</h2>
     <div class="faq dir"><details open><summary>By state</summary><ul><li><a href="/andhra-diet-plan/">Andhra diet plan</a></li><li><a href="/assamese-diet-plan/">Assamese diet plan</a></li><li><a href="/bengali-diet-plan/">Bengali diet plan</a></li><li><a href="/bihari-diet-plan/">Bihari diet plan</a></li><li><a href="/goan-diet-plan/">Goan diet plan</a></li><li><a href="/gujarati-diet-plan/">Gujarati diet plan</a></li><li><a href="/karnataka-diet-plan/">Karnataka diet plan</a></li><li><a href="/kashmiri-diet-plan/">Kashmiri diet plan</a></li><li><a href="/kerala-diet-plan/">Kerala diet plan</a></li><li><a href="/maharashtrian-diet-plan/">Maharashtrian diet plan</a></li><li><a href="/madhya-pradesh-diet-plan/">MP diet plan</a></li><li><a href="/odia-diet-plan/">Odia diet plan</a></li><li><a href="/pahadi-diet-plan/">Pahadi diet plan</a></li><li><a href="/punjabi-diet-plan/">Punjabi diet plan</a></li><li><a href="/rajasthani-diet-plan/">Rajasthani diet plan</a></li><li><a href="/tamil-nadu-diet-plan/">Tamil diet plan</a></li><li><a href="/telangana-diet-plan/">Telangana diet plan</a></li><li><a href="/uttar-pradesh-diet-plan/">UP diet plan</a></li></ul></details>
-<details open><summary>By food rule</summary><ul><li><a href="/vegetarian-indian-diet-plan/">Vegetarian diet plan</a></li><li><a href="/vegan-indian-diet-plan/">Vegan Indian diet plan</a></li><li><a href="/jain-diet-plan/">Jain diet plan</a></li><li><a href="/no-onion-no-garlic-diet-plan/">No onion, no garlic plan</a></li><li><a href="/navratri-vrat-diet-plan/">Vrat and Navratri plan</a></li><li><a href="/halal-indian-diet-plan/">Halal Indian diet plan</a></li></ul></details>
+<details open><summary>By food rule</summary><ul><li><a href="/vegetarian-indian-diet-plan/">Vegetarian diet plan</a></li><li><a href="/vegan-indian-diet-plan/">Vegan Indian diet plan</a></li><li><a href="/jain-diet-plan/">Jain diet plan</a></li><li><a href="/no-onion-no-garlic-diet-plan/">No onion, no garlic plan</a></li><li><a href="/halal-indian-diet-plan/">Halal Indian diet plan</a></li></ul></details>
 <details open><summary>By goal and calories</summary><ul><li><a href="/indian-diet-plan-for-weight-loss/">Indian diet plan for weight loss</a></li><li><a href="/indian-diet-plan-for-weight-gain/">Weight gain diet plan</a></li><li><a href="/1200-calorie-indian-diet-plan/">1,200 calorie plan</a></li><li><a href="/1500-calorie-indian-diet-plan/">1,500 calorie plan</a></li><li><a href="/1800-calorie-indian-diet-plan/">1,800 calorie plan</a></li><li><a href="/2000-calorie-indian-diet-plan/">2,000 calorie plan</a></li><li><a href="/indian-food-calorie-chart/">Calorie chart</a></li></ul></details>
 <details open><summary>By region</summary><ul><li><a href="/31-kitchens-in-31-days/">31 kitchens in 31 days</a></li><li><a href="/north-indian-diet-plan/">North Indian diet plan</a></li><li><a href="/south-indian-diet-plan/">South Indian diet plan</a></li><li><a href="/east-indian-diet-plan/">East Indian diet plan</a></li><li><a href="/west-indian-diet-plan/">West Indian diet plan</a></li><li><a href="/central-indian-diet-plan/">Central Indian diet plan</a></li><li><a href="/north-east-indian-diet-plan/">North-East Indian diet plan</a></li></ul></details></div>
   </div></section>
@@ -609,12 +612,12 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="block" id="dayBlock"><b>Days without non-veg or egg</b><p class="small">Tap the days you keep. None? Just continue.</p><div class="days" id="daySeg" role="group"></div></div>
       <div class="block"><b id="lblNo">Anything you never eat?</b><p class="small">The planner leaves out dishes made with it. Recipes differ: for an allergy, check the ingredients, the packet and the pan yourself.</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div><p class="small note" id="b12Note" role="status" hidden></p></div>
       <div class="stepfoot"><button type="button" class="btn" id="ruleNext">Continue</button></div></div>
-    <div class="step" data-step="goal"><h2 id="lblGoal">What do you want?</h2><p></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
-      <button type="button" data-goal="lose"><span><b>Lose fat</b><span class="d">About 500 kcal a day below what you use. Less if your weight is already healthy</span></span></button>
+    <div class="step" data-step="goal"><h2 id="lblGoal">What do you want?</h2><p id="goalNote"></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
+      <button type="button" data-goal="lose"><span><b>Lose fat</b><span class="d">About 500 kcal a day below what you use, and never more than a quarter</span></span></button>
       <button type="button" data-goal="maintain"><span><b>Stay steady</b><span class="d">Eat what you use, eat it better</span></span></button>
       <button type="button" data-goal="gain"><span><b>Build muscle</b><span class="d">About 300 kcal above, with training</span></span></button>
     </div></div>
-    <div class="step" data-step="body"><h2>A little about you</h2><p>To work out portions. All of this stays on your phone. For healthy adults only: if you are pregnant, breastfeeding or managing an illness, ask your doctor or a dietitian instead.</p>
+    <div class="step" data-step="body"><h2>A little about you</h2><p>To estimate your portions. All of this stays on your phone. For healthy adults only.</p>
       <div class="lbl" id="lblSex">For the formula</div>
       <div class="seg" id="sexSeg" role="group" aria-labelledby="lblSex"><button type="button" data-sex="female">Female</button><button type="button" data-sex="male">Male</button></div>
       <div class="fields">
@@ -630,18 +633,14 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
           <option value="1.725">Hard training almost every day</option>
           <option value="1.9">Physical work all day</option></select></div>
       </div>
-      <div class="stopbox" id="lowStop" role="status" tabindex="-1" hidden>
-        <b>We won't make a fat-loss plan for this one.</b>
-        <p id="lowWhy"></p>
-        <div class="row"><button type="button" class="btn sm" id="lowSteady">Keep my weight steady</button><button type="button" class="btn sm" id="lowGain">Build me up</button></div>
-        <p class="small">Not sure, or is food or your weight worrying you? Please talk to a doctor or a registered dietitian. They can help.</p>
+      <label class="tick okline"><input type="checkbox" id="okTick"><span>None of these is true for me: pregnancy, breastfeeding, an illness or a medicine that decides what I eat, or a difficulty with food.</span></label>
+      <div class="stopbox" id="stopBox" role="status" tabindex="-1" hidden>
+        <b id="stopTitle"></b>
+        <p id="stopText"></p>
+        <div class="row" id="stopDo"></div>
+        <p class="small" id="stopHelp">Is food or your weight worrying you? Please talk to a doctor or a registered dietitian. They can help.</p>
       </div>
-      <div class="stopbox" id="shortStop" role="status" tabindex="-1" hidden>
-        <b>We won't make this plan.</b>
-        <p id="shortWhy"></p>
-        <div class="row" id="shortFix"></div>
-        <p class="small">Do you need to stay without them? Then please plan it with a doctor or a registered dietitian.</p>
-      </div>
+      <button type="button" class="link" id="plainBtn">Rather not say? See ordinary home plates</button>
       <div class="stepfoot"><button type="button" class="btn" id="makeBtn">Show my plate</button></div></div>
   </div>
   <div class="making" id="making" hidden><div><div class="pl disc"></div><ul></ul></div></div>
@@ -667,8 +666,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="card" id="famToday"></div>
       <div class="card" id="tourToday" hidden></div>
       <div class="card"><h3 id="weekHead"></h3><div class="week7" id="week7"></div><p class="small" id="weekNote" style="margin-top:12px"></p></div>
-      <div class="card" id="askBox" hidden><h3>Save a copy?</h3><p class="small" id="askText"></p><p class="small">One touch with your face or fingerprint. No password, no email, no number. If the passkey is lost, nobody can open the copy, not even us.</p>
-        <div class="askacts"><button type="button" class="btn sm" id="askYes">Save a copy</button><button type="button" class="link" id="askNo">Not now</button></div></div>
+
       <div class="card" id="tomorrow"></div>
       <div class="card"><h3><span>Water</span> <span class="small" id="waterLbl"></span></h3><div class="glasses" id="glasses"></div></div>
       <details class="card more" id="moreFood"><summary>Ate something else? Add it</summary>
@@ -702,12 +700,14 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
           <button type="button" class="link" id="onceBtn" hidden></button>
           <button type="button" class="link" id="giftBtn"></button>
           <details class="restore" id="restoreBox"><summary>Already paid?</summary>
+            <div id="restoreForm">
             <label for="restoreId">Payment ID from your Razorpay receipt</label>
             <input id="restoreId" type="text" placeholder="pay_XXXXXXXXXXXXXX" aria-describedby="restoreIdHow" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="44">
             <p class="small" id="restoreIdHow">It starts with pay_ and is in the email or SMS Razorpay sent you.</p>
             <label for="restoreWho">Phone number or email you paid with</label>
             <div class="restore-row"><input id="restoreWho" type="text" aria-describedby="restoreWhoHow" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80"><button type="button" class="btn" id="restoreBtn">Restore</button></div>
-            <p class="small" id="restoreWhoHow">It is only compared with Razorpay's record, and not kept.</p></details>
+            <p class="small" id="restoreWhoHow">It is only compared with Razorpay's record, and not kept.</p></div>
+            <p class="small" id="restoreOld" hidden></p></details>
         </section>
       </div>
       <div id="premUnlocked" hidden>
@@ -752,8 +752,8 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
         <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p><div class="wask" id="wAsk" role="status" hidden></div></div>
       <div class="card" id="moreBox"><h3>Want more protein?</h3><p class="small" id="moreText"></p><button type="button" class="link" id="moreBtn"></button></div>
       <div class="card" id="keepBox"><h3>Keep it on every phone</h3>
-        <div id="acctBox" hidden><p class="small" id="acctText"></p><button type="button" class="btn wide" id="acctBtn" style="margin-top:12px"></button><button type="button" class="link" id="acctIn"></button><button type="button" class="link" id="acctOut" hidden></button></div>
-        <div id="linkBox"><p class="small">Make a link and open it on your other phone. Whoever has the link can see your state, food rules, goal and calories, but not your age or weight, so send it only to yourself. To show somebody Diet AI, share the picture of a plate from Today instead.</p><button type="button" class="link" id="moveBtn">Send or copy the link</button></div></div>
+
+        <div id="linkBox"><p class="small">Make a link and open it on your other phone. It carries your state, food rules, foods left out and your kitchens map, and whoever has the link can see those. Your goal, calories, age, height and weight are not in it: the other phone asks for them once.</p><button type="button" class="link" id="moveBtn">Send or copy the link</button></div></div>
       <div class="card"><h3>When will you look at your plate?</h3><p class="small">Tie it to something you already do. It adds a daily reminder to your calendar.</p>
         <div class="opts" id="nudge" style="margin-top:12px"><button type="button" data-h="8"><b>With my morning chai, at 8</b></button><button type="button" data-h="13"><b>Before lunch, at 1</b></button><button type="button" data-h="21"><b>After dinner, at 9</b></button></div>
         <button type="button" class="btn quiet wide" id="installBtn" hidden style="margin-top:10px">Put Diet AI on my home screen</button></div>
@@ -808,19 +808,55 @@ function idxDate(i){return new Date(EPOCH+i*864e5);}
 function dateText(i,short){var d=idxDate(i);return short?d.getUTCDate()+'\u00a0'+pickL(MON[d.getUTCMonth()]).slice(0,LANG==='hi'?9:3):pickL(DOWL[i%7])+', '+d.getUTCDate()+'\u00a0'+pickL(MON[d.getUTCMonth()]);}
 var TODAY=dayIdx();
 function regionOf(p){return F.REGIONS[p.home]?p.home:F.REGION_OF[p.home];}
-var lastPlan=load('dietai_plan',null);
-var oldPlan=false,oldSaid=null;
-if(lastPlan&&!(lastPlan.ck===1&&lastPlan.v===3)){oldSaid={home:lastPlan.region,diet:lastPlan.diet};dropPlan();oldPlan=true;}
-if(lastPlan&&(!(F.REGIONS[lastPlan.home]||F.STATES[lastPlan.home])||!F.RULES[lastPlan.rule]||!(lastPlan.target>=1200&&lastPlan.target<=9000))){lastPlan=null;}
-function dropPlan(){
-try{if(lastPlan&&localStorage.getItem('dietai_target')===String(lastPlan.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');}catch(e){}
-lastPlan=null;
-}
-var eaten=load('dietai_eaten',{}),kit=load('dietai_kitchens',{}),me=load('dietai_me',{});
+var me=load('dietai_me',{}),eaten=load('dietai_eaten',{}),kit=load('dietai_kitchens',{});if(!me||typeof me!=='object')me={};
 Object.keys(eaten).forEach(function(k){if(+k<TODAY-60)delete eaten[k];});
+var LIM={age:18,low:18.5,near:20,cut:23,gain:30,high:40,cutAge:65,narrow:1500},VRAT=false;
+var PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83,PROTEIN_OLD=1,ACTS=[1.2,1.375,1.55,1.725,1.9];
+var SIZES=[0,1660,2110,2710],SIZE_P=[0,46,54,54];
+function foodOf(x){
+if(!x||typeof x!=='object'||!(F.REGIONS[x.home]||F.STATES[x.home]))return null;
+var d=/^(veg|egg|nonveg)$/.test(x.diet)?x.diet:'veg',q=Object.prototype.hasOwnProperty.call(F.RULES,x.rule)&&x.rule!=='vrat'?x.rule:'none';
+if(F.RULES[q].veg)d='veg';if(F.RULES[q].meat&&d!=='nonveg')q='none';var can=noList(d,q);
+return {home:x.home,diet:d,rule:q,vd:d==='veg'||!Array.isArray(x.vd)?[]:x.vd.filter(function(n,i,a){return n>=0&&n<7&&n%1===0&&a.indexOf(n)===i;}).slice(0,6),
+no:Array.isArray(x.no)?x.no.filter(function(k,i,a){return can.indexOf(k)>=0&&a.indexOf(k)===i;}):[]};
+}
+function bodyOf(m){
+var a=+m.age,h=+m.height,w=+m.weight,act=+m.act,b=w/Math.pow(h/100,2);
+if(m.ok!==1||(m.sex!=='male'&&m.sex!=='female')||!(a>=LIM.age&&a<=100)||!(h>=120&&h<=230)||!(w>=30&&w<=300)||ACTS.indexOf(act)<0||!(b>=12&&b<=80))return null;
+return {age:a,h:h,w:w,bmi:b,act:act,sex:m.sex};
+}
+function leftOut(f){
+var no=f.no,n=f.rule==='vegan'?1:0,out=function(k){return no.indexOf(k)>=0;};
+['milk','soya','nuts','wheat'].forEach(function(k){if(out(k))n++;});if(f.diet!=='veg'&&out('egg'))n++;if(f.diet==='nonveg'&&out('chicken')&&out('mutton')&&out('fish'))n++;return n;
+}
+function narrow(f){return f.rule==='jain'||f.rule==='vegan'||leftOut(f)>1;}
+function stopFor(goal,b,f){
+if(b.bmi<LIM.low)return 'light';if(b.bmi>=LIM.high)return 'high';
+if(goal==='lose')return narrow(f)?'narrow':b.bmi<LIM.cut?'fine':b.age>=LIM.cutAge?'older':'';
+if(goal==='gain'&&b.bmi>=LIM.gain)return 'heavy';if(goal==='gain'&&b.bmi<LIM.near)return 'near';
+return narrow(f)&&work(b,goal,0).target<LIM.narrow?'small':'';
+}
+function fit(f,goal,more,b){
+goal=/^(lose|gain)$/.test(goal)?goal:'maintain';var why=stopFor(goal,b,f);if(why)return {stop:why};
+var p=Object.assign({v:4,goal:goal,more:goal!=='gain'&&more?1:0,sw:{},put:{},from:{},vr:{}},f,work(b,goal,goal!=='gain'&&more));
+return shortDays(p)?{stop:'short'}:{p:p};
+}
+function plainPlan(f,z){z=z>=1&&z<=3?+z:2;return Object.assign({v:4,plain:1,z:z,goal:'',target:SIZES[z],protein:0,pmin:SIZE_P[z],pmore:0,more:0,water:2,tdee:0,sw:{},put:{},from:{},vr:{}},f);}
+function settle(f,goal,more,b){var q=fit(f,goal,more,b);if(!q.p&&goal!=='maintain')q=fit(f,'maintain',more,b);return q.p||plainPlan(f,b.sex==='male'?2:1);}
+function carry(p,o){['sw','put','from'].forEach(function(k){if(o[k]&&typeof o[k]==='object')p[k]=o[k];});p.at=o.at||0;if(shortDays(p)){p.sw={};p.put={};p.from={};}return p;}
+function shortDays(p){var n=0;for(var i=TODAY;i<TODAY+14;i++)try{if(F.buildDay(p,i).low)n++;}catch(e){n++;}return n;}
+var oldPlan=false,oldSaid=null,lastPlan=(function(){
+var p=load('dietai_plan',null);if(!p||typeof p!=='object')return null;
+var f=foodOf({home:p.home||p.region,diet:p.diet,rule:p.rule,vd:p.vd,no:p.no}),b=bodyOf(me);oldSaid=f;
+if(p.v===4&&f&&p.plain)return carry(plainPlan(f,p.z),p);
+if(p.v===4&&f&&b)return carry(settle(f,p.goal,p.more,b),p);
+oldPlan=true;return null;
+})();
+function forget(p){try{if(p&&localStorage.getItem('dietai_target')===String(p.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');}catch(e){}}
+function dropPlan(){forget(lastPlan);lastPlan=null;}
 var form={home:null,diet:null,rule:null,vd:[],no:[],goal:null,sex:me.sex||null};
-if(oldSaid){if(F.REGIONS[oldSaid.home])form.home=oldSaid.home;if(/^(veg|egg|nonveg)$/.test(oldSaid.diet))form.diet=oldSaid.diet;}
-if(lastPlan){form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=(lastPlan.vd||[]).slice();form.no=(lastPlan.no||[]).slice();form.goal=lastPlan.goal;}
+if(oldSaid){useFood(oldSaid);if(lastPlan)form.goal=lastPlan.goal||null;}
+function useFood(f){form.home=f.home;form.diet=f.diet;form.rule=f.rule;form.vd=f.vd.slice();form.no=f.no.slice();}
 var given={},wantTour=0;
 (function(){
 var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
@@ -832,7 +868,7 @@ if(u&&F.RULES[u])presetRule(u);
 if(q.get('tour')==='1')wantTour=1;
 })();
 function presetRule(u){
-if(u==='vrat'){form.vrat=1;if(form.diet==='veg'&&(form.rule==='jain'||form.rule==='vegan'))form.rule='none';return;}
+if(u==='vrat')return;
 if(u==='days'){form.diet='nonveg';form.rule='none';form.vd=[1];given.diet=1;return;}
 form.rule=u;given.rule=1;
 if(F.RULES[u].veg){form.diet='veg';given.diet=1;form.vd=[];}
@@ -867,14 +903,21 @@ function stepBack(){if(stepBackTo.length)showStep(stepBackTo.pop(),true);else cl
 function openSetup(opt){
 opt=opt||{};stepBackTo=[];$('planner').hidden=false;document.body.style.overflow='hidden';
 if(lastPlan&&!opt.keep)given={};
-$('lowStop').hidden=$('shortStop').hidden=true;drawHome();markOn();
+clearStop();$('okTick').checked=false;$('goalNote').textContent=opt.note||'';drawHome();markOn();
 showStep(nextStep('')||'home');if(!qStops)qStops=addStop({q:1,t:tStop});
 }
 function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);}
 function optBtn(attr,val,on,b,d,pre){return '<button type="button" data-'+attr+'="'+val+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'">'+(pre||'')+'<span><b>'+esc(b)+'</b>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'</span></button>';}
 function platePic(s){var x=s?stateDish(s):F.dish(dishById('dal-roti-sabzi-dahi'),'none');return '<div class="pic disc">'+plateSVG(x.ps,{s:1})+'</div>';}
+function narrowSay(f){
+return f.rule==='jain'?'A Jain plate leaves some foods out.':f.rule==='vegan'?'A vegan plate leaves some foods out.'
+:'Two or more everyday sources of protein are left out here.';
+}
 function drawGoals(){
-[['lose',1450],['maintain',2000],['gain',2700]].forEach(function(g){var b=document.querySelector('[data-goal='+g[0]+']');if(b.querySelector('.pic'))return;
+var f=foodOf(form),no=!!f&&narrow(f),lose=document.querySelector('[data-goal=lose]'),d=lose.querySelector('.d');if(!d._w)d._w=d.textContent;
+lose.setAttribute('aria-disabled',no?'true':'false');if(no&&form.goal==='lose'){form.goal=null;markOn();}
+d.textContent=no?narrowSay(f)+' A dietitian has to read such a plan before it also cuts calories, and that has not happened yet.':d._w;
+[['lose',1600],['maintain',2000],['gain',2700]].forEach(function(g){var b=document.querySelector('[data-goal='+g[0]+']');if(b.querySelector('.pic'))return;
 var m=F.buildDay({home:'pan',diet:'veg',rule:'none',vd:[],target:g[1],protein:0,put:{'0-1':'dal-roti-sabzi-dahi'}},0).meals[1];b.insertAdjacentHTML('afterbegin','<div class="pic disc">'+plateSVG(all(m),{s:1})+'</div>');});
 }
 function drawHome(){
@@ -916,7 +959,7 @@ else if(b.closest('#dietSeg')){form.diet=d.diet;if(form.diet==='veg')form.vd=[];
 else if(b.closest('#ruleSeg')){form.rule=d.rule;buzz(6);drawRules();}
 else if(b.closest('#noSeg')){flipNo(form.no,d.no);buzz(6);drawRules();}
 else if(b.closest('#daySeg')){var n=+d.d,at=form.vd.indexOf(n);if(at>=0)form.vd.splice(at,1);else if(form.vd.length<6)form.vd.push(n);form.vd.sort();buzz(6);drawRules();}
-else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=$('shortStop').hidden=true;buzz(6);markOn();go('goal');}
+else if(b.closest('#goalSeg')){if(b.getAttribute('aria-disabled')==='true'){buzz(4);b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return;}form.goal=d.goal;clearStop();buzz(6);markOn();go('goal');}
 else if(b.closest('#sexSeg')){form.sex=d.sex;markOn();}
 });
 $('ruleNext').onclick=function(){go('rule');};
@@ -936,13 +979,12 @@ function ftInToCm(){var f=parseFloat($('hFt').value)||0,i=parseFloat($('hIn').va
 $('uFt').onclick=function(){setHUnit('ft');};$('uCm').onclick=function(){setHUnit('cm');};setHUnit(hUnit,true);
 if(me.age)$('age').value=me.age;if(me.weight)$('weight').value=me.weight;if(me.act)$('activity').value=me.act;
 if(me.height){$('height').value=me.height;var tIn=Math.round(me.height/2.54);$('hFt').value=Math.floor(tIn/12);$('hIn').value=tIn%12;}
-var MIN_AGE=18,UNDER_BMI=18.5,MIN_LOSS_BMI=20,LIGHT_BMI=23,PROTEIN={lose:1.2,maintain:1,gain:1.6},PROTEIN_MORE=1.6,PROTEIN_MIN=.83;
 function fieldOk(id,v,lo,hi,msg){if(!(v>=lo&&v<=hi)){markField(id,msg);return false;}return true;}
 function readBody(){
 ['age','height','weight','hFt','hIn'].forEach(function(id){$(id).removeAttribute('aria-invalid');});
 if(!form.sex){toast('Choose female or male. The formula needs it.');return null;}
 var age=parseFloat($('age').value),w=parseFloat($('weight').value);
-if(!fieldOk('age',age,MIN_AGE,100,age<MIN_AGE?"These formulas are for adults. If you're under 18, please ask a doctor or dietitian, because growing bodies need different amounts.":'Enter an age from 18 to 100.'))return null;
+if(!fieldOk('age',age,LIM.age,100,age<LIM.age?"These formulas are for adults. If you're under 18, please ask a doctor or dietitian, because growing bodies need different amounts.":'Enter an age from 18 to 100.'))return null;
 if(!fieldOk('weight',w,30,300,'Weight looks off. Enter it in kilograms, like 68.'))return null;
 if(hUnit==='ft'){
 var fs=$('hFt').value.trim(),is=$('hIn').value.trim(),fv=Number(fs),iv=is===''?0:Number(is);
@@ -954,64 +996,71 @@ var h=parseFloat($('height').value);
 if(!fieldOk(hUnit==='ft'?'hFt':'height',h,120,230,'Height looks off. Please check it.'))return null;
 var bmi=w/Math.pow(h/100,2);
 if(bmi<12||bmi>80){markField('weight',"Those height and weight numbers don't fit together. Please check both.");return null;}
-return {age:age,h:h,w:w,bmi:bmi,act:parseFloat($('activity').value)||1.375};
+return {age:age,h:h,w:w,bmi:bmi,act:parseFloat($('activity').value)||1.375,sex:form.sex};
 }
-function work(b,goal,sex,more){
-var bmr=10*b.w+6.25*b.h-5*b.age+(sex==='male'?5:-161),tdee=bmr*b.act,light=goal==='lose'&&b.bmi<LIGHT_BMI?1:0,t=goal==='lose'?tdee-(light?250:500):goal==='gain'?tdee+300:tdee;
-var floor=sex==='male'?1500:1200,floored=t<floor;if(floored)t=floor;t=Math.round(t/10)*10;
+function work(b,goal,more){
+var bmr=10*b.w+6.25*b.h-5*b.age+(b.sex==='male'?5:-161),tdee=bmr*b.act,t=goal==='lose'?tdee-Math.min(500,tdee*.25):goal==='gain'?tdee+300:tdee;
+var floor=b.sex==='male'?1500:1200,floored=t<floor;if(floored)t=floor;t=Math.round(t/10)*10;
 var ref=b.w;if(b.bmi>25){var ideal=25*Math.pow(b.h/100,2);ref=ideal+.4*(b.w-ideal);}
-var p=Math.min(Math.round((more?PROTEIN_MORE:PROTEIN[goal]||1)*ref),Math.round(t*.35/4));
-return {target:t,protein:p,pmore:Math.min(Math.round(PROTEIN_MORE*ref),Math.round(t*.35/4)),pmin:Math.round(PROTEIN_MIN*ref),tdee:Math.round(tdee),floored:floored,light:light,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
+var most=Math.round(t*.35/4),up=Math.min(Math.round(PROTEIN_MORE*ref),most);
+return {target:t,protein:more?up:Math.min(Math.round((PROTEIN[goal]||1)*ref),most),pmore:up,pmin:Math.round((b.age>=LIM.cutAge?PROTEIN_OLD:PROTEIN_MIN)*ref),tdee:Math.round(tdee),floored:floored,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
 }
-function refit(w,goal){
-var b={age:me.age,h:me.height,w:w,bmi:w/Math.pow(me.height/100,2),act:+me.act||1.375},p=lastPlan,r=work(b,goal,me.sex,p.more);
-['target','protein','pmin','pmore','water','tdee','floored','light'].forEach(function(k){p[k]=r[k];});p.pusual=work(b,goal,me.sex,0).protein;
-p.goal=form.goal=goal;p.at=Date.now();save('dietai_plan',p);me.weight=w;save('dietai_me',me);$('weight').value=w;renderAll();accountTouch();
-}
+function change(p){lastPlan=carry(p,lastPlan||{});lastPlan.at=Date.now();save('dietai_plan',lastPlan);useFood(lastPlan);form.goal=lastPlan.goal||null;renderAll();accountTouch();}
+function clearStop(){$('stopBox').hidden=true;$('plainBtn').hidden=false;}
 function generatePlan(quick){
-var b=readBody();if(!b)return false;
-if(form.goal==='lose'&&b.bmi<MIN_LOSS_BMI){stopLowWeight(b.bmi);return false;}
-$('lowStop').hidden=$('shortStop').hidden=true;
-var more=lastPlan&&lastPlan.more&&form.goal!=='gain'?1:0,r=work(b,form.goal||'maintain',form.sex,more);
-var p={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,light:r.light,sw:{},put:{},vr:{}};
-if(shortDays(p)){stopShort(p,b);return false;}
-me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);lastPlan=p;
-if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
-homeFirst();lastPlan.at=Date.now();
-save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}
-logEv('plan_generated',{region:regionOf(lastPlan),diet:lastPlan.diet,goal:lastPlan.goal,target:r.target});
+clearStop();var b=readBody();if(!b)return false;
+var f=foodOf(form)||foodOf({home:'pan',diet:form.diet,rule:form.rule,vd:form.vd,no:form.no}),g=form.goal||'maintain';
+if(!$('okTick').checked){stop('ask',f,b);return false;}
+var q=fit(f,g,lastPlan&&lastPlan.more,b);
+if(q.stop){
+if(lastPlan&&!lastPlan.plain&&!fit(foodOf(lastPlan),lastPlan.goal,lastPlan.more,b).p){dropPlan();document.body.classList.remove('home');}
+stop(q.stop,f,b);return false;
+}
+me={ok:1,sex:b.sex,age:b.age,height:b.h,weight:b.w,act:String(b.act)};save('dietai_me',me);
+return begin(q.p,quick);
+}
+function goPlain(quick){
+clearStop();var f=foodOf(form)||foodOf({home:'pan',diet:form.diet,rule:form.rule,vd:form.vd,no:form.no});
+return begin(plainPlan(f,lastPlan&&lastPlan.plain?lastPlan.z:form.sex==='female'?1:2),quick);
+}
+function begin(p,quick){
+lastPlan=p;homeFirst();lastPlan.at=Date.now();save('dietai_plan',lastPlan);oldPlan=false;
+try{if(p.plain)localStorage.removeItem('dietai_target');else localStorage.setItem('dietai_target',String(p.target));}catch(e){}
+logEv('plan_generated',{region:regionOf(p),diet:p.diet,goal:p.plain?'plain':p.goal,target:p.plain?null:p.target});
 if(quick===true){enter();return true;}
 making();return true;
 }
 function homeFirst(){
-var h=lastPlan.home;if(!F.STATES[h]||lastPlan.vr[TODAY])return;
+var h=lastPlan.home;if(!F.STATES[h])return;
 var d=F.buildDay(lastPlan,TODAY),on={};d.meals.forEach(function(m){on[m.id]=1;});
 [[nextSlot()],[1],[3]].forEach(function(x){
 var s=x[0],m=d.meals[s];if(m.st.indexOf(h)>=0||lastPlan.put[TODAY+'-'+s])return;
 var tags=F.tagsFor(lastPlan.diet,d.free),c=F.DISHES.filter(function(q){if(q.st[0]!==h||q.s.indexOf(F.SLOTS[s][1])<0||on[q.id])return false;var y=F.dish(q,lastPlan.rule);return y&&tags.indexOf(y.g)>=0&&!F.hasRefused(y,lastPlan.no);})[0];
-if(c){lastPlan.put[TODAY+'-'+s]=c.id;on[c.id]=1;}
+if(!c)return;lastPlan.put[TODAY+'-'+s]=c.id;if(F.buildDay(lastPlan,TODAY).low)delete lastPlan.put[TODAY+'-'+s];else on[c.id]=1;
 });
 }
-function canVrat(){return lastPlan&&/^(none|satvik)$/.test(lastPlan.rule)&&F.vratOk(lastPlan);}
-function stopLowWeight(bmi){
-dropPlan();document.body.classList.remove('home');$('shortStop').hidden=true;
-$('lowWhy').textContent=bmi<UNDER_BMI?'Your weight is already below the usual healthy range for your height. Choose a plan that keeps you steady, or one that builds you up.'
-:'Your weight is at the light end of the healthy range for your height, so Diet AI does not cut calories here. Choose a plan that keeps you steady, or one that builds muscle.';
-var b=$('lowStop');b.hidden=false;b.focus({preventScroll:true});b.scrollIntoView({behavior:'smooth',block:'center'});
+function canVrat(){return VRAT&&!!lastPlan&&/^(none|satvik)$/.test(lastPlan.rule)&&F.vratOk(lastPlan);}
+function stop(code,f,b){
+var S={
+ask:['Is one of these true for you?','If you are pregnant or breastfeeding, or an illness, a medicine or a difficulty with food decides what you eat, please plan with your doctor or a dietitian. If none of them is true, tick the line above.',['plain']],
+light:['We don\'t work out a plan for this weight.','It is below the usual healthy range for your height. That can have a cause that food alone does not fix, so please talk to a doctor or a registered dietitian.',['plain']],
+high:['We don\'t work out a plan for this weight.','At this weight a doctor or a registered dietitian should plan with you, so that it goes well.',['plain']],
+fine:['Your weight is already in the healthy range.','For your height, that is, so Diet AI does not cut calories here. Choose a plan that keeps you steady, or one that builds muscle.',['maintain','gain']],
+older:['From 65 on, losing weight needs a second look.','It can cost muscle, so please plan it with a doctor or a registered dietitian. Diet AI can keep you steady.',['maintain','plain']],
+narrow:['No calorie cut for this kitchen yet.',narrowSay(f)+' A dietitian has to read such a plan before it also cuts calories, and that has not happened yet. Diet AI can keep you steady, with your rules kept.',['maintain','plain']],
+small:['We can\'t work out amounts for you here yet.',narrowSay(f)+' Your body needs few calories, and a dietitian should look at the two together.',['plain']],
+heavy:['No extra calories for this weight.','Choose steady. When you train, switch on more protein under You.',['maintain']],
+near:['Your weight is at the light end for your height.','Before you try to gain, let a doctor or a registered dietitian see why it is light, and plan it with them. Diet AI can keep you steady.',['maintain','plain']],
+short:['We can\'t make a plan within these limits.','Keep your food rules and the foods you leave out as they are, and ask a registered dietitian to plan with you.',['plain']]
+}[code];
+var to=S[2].filter(function(k){return k==='plain'||!!fit(f,k,0,b).p;});if(!to.length)to=['plain'];
+$('stopTitle').textContent=S[0];$('stopText').textContent=S[1];
+$('stopDo').innerHTML=to.map(function(k,i){return '<button type="button" class="btn sm'+(i?' quiet':'')+'" data-to="'+k+'">'+esc(k==='maintain'?'Keep my weight steady':k==='gain'?'Build muscle':'Show me ordinary home plates')+'</button>';}).join('');
+$('stopHelp').hidden=/^(ask|narrow|small|short)$/.test(code);$('plainBtn').hidden=to.indexOf('plain')>=0;
+var x=$('stopBox');x.dataset.why=code;x.hidden=false;x.focus({preventScroll:true});x.scrollIntoView({behavior:'smooth',block:'center'});
 }
-$('lowSteady').onclick=function(){form.goal='maintain';generatePlan();};
-$('lowGain').onclick=function(){form.goal='gain';generatePlan();};
-function shortDays(p){var n=0;for(var i=TODAY;i<TODAY+14;i++)try{var d=F.buildDay(p,i);if(d.low&&!d.vrat)n++;}catch(e){n++;}return n;}
-function stopShort(p,b){
-$('lowStop').hidden=true;
-var no=p.no||[],back=no.filter(function(k){var q={},z;for(z in p)q[z]=p[z];q.no=p.no.filter(function(x){return x!==k;});return !shortDays(q);}),h='';
-$('shortWhy').textContent=no.length?('With all of these foods left out, a day would hold less protein than a healthy adult needs. '+(back.length?'Letting one of them back in is enough:':'More than one of them has to come back:'))
-:'At this number of calories a day would hold less protein than a healthy adult needs.';
-if(!back.length)h='<button type="button" class="btn sm" data-letin="*">'+(no.length?'Let them all back in':'Keep my weight steady')+'</button>';
-back.forEach(function(k){h+='<button type="button" class="btn sm" data-letin="'+k+'">'+esc(('Let '+pickL(F.NEVER[k]).toLowerCase()+' back in'))+'</button>';});
-$('shortFix').innerHTML=h;$('shortStop').hidden=false;$('shortStop').focus({preventScroll:true});$('shortStop').scrollIntoView({behavior:'smooth',block:'center'});
-}
-$('shortFix').onclick=function(e){var k=e.target.dataset.letin;if(!k)return;if(k==='*'){if(form.no.length)form.no=[];else form.goal='maintain';}else form.no=form.no.filter(function(x){return x!==k;});drawRules();$('shortStop').hidden=true;generatePlan();};
+$('stopDo').onclick=function(e){var k=e.target.dataset.to;if(!k)return;if(k==='plain')goPlain();else{form.goal=k;generatePlan();}};
+$('plainBtn').onclick=function(){goPlain();};
 $('makeBtn').onclick=function(){generatePlan();};
 function making(){
 var p=lastPlan,li=['Dishes from '+homeName(p.home)];
@@ -1022,7 +1071,7 @@ else if(p.rule==='halal')li.push('Halal meat only');
 else if(p.rule==='sikh')li.push('No halal meat');
 if(p.no&&p.no.length)li.push('Never: '+p.no.map(function(k){return pickL(F.NEVER[k]).toLowerCase();}).join(', '));
 if(p.vd.length)li.push('Veg on '+p.vd.map(function(d){return pickL(DOWL[d]);}).join(', '));
-li.push('Portions cut to '+nf(p.target)+' kcal');
+li.push(p.plain?'Ordinary plates for an adult':'Amounts estimated for about '+nf(p.target)+' kcal');
 var m=$('making');m.hidden=false;
 var d=F.buildDay(p,TODAY).meals[1];m.querySelector('.pl').innerHTML=plateSVG(d.ps,{cls:'pop'});
 m.querySelector('ul').innerHTML=li.map(function(t,i){return '<li style="animation-delay:'+(i*.32)+'s">'+esc(t)+'</li>';}).join('');
@@ -1098,16 +1147,17 @@ function logEv(ev,meta){try{if(window.dietaiLog)window.dietaiLog(ev,meta);}catch
 var ICON=['🌅','☀️','🍵','🌙'],SHORT=[['Breakfast','नाश्ता'],['Lunch','दोपहर'],['Snack','शाम'],['Dinner','रात']];
 var IC={share:'M12 15V3.500M7.500 8L12 3.500 16.500 8M5 13v5.500A2 2 0 0 0 7 20.500h10a2 2 0 0 0 2-2V13',swap:'M4 9h13.500M13.500 4.500L18 9l-4.500 4.500M20 15.500H6.500M10.500 11.500L6 15.500l4.500 4.500',play:'M8 5.500v13l10.500-6.500z',lock:'M7 10.500V8a5 5 0 0 1 10 0v2.500M5.500 10.500h13v9.500h-13z',plus:'M12 5v14M5 12h14'};
 function icon(n,s){return '<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="'+(n==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';}
-var fam=load('dietai_fam',null),SIZES=[0,1660,2110,2710];
+var fam=load('dietai_fam',null);
 if(!fam||!Array.isArray(fam.p))fam={on:0,at:0,p:[]};
 fam.p=fam.p.filter(function(w){return w&&w.z>=1&&w.z<4;}).slice(0,5);
 function sizeName(z){return pickL([0,['Small','छोटी'],['Usual','आम'],['Big','बड़ी']][z]);}
 function whoName(w){return w.n||'Family';}
 function planFor(w){var q={},k;for(k in lastPlan)q[k]=lastPlan[k];q.lean=lastPlan.target<1700?1:0;q.target=SIZES[w.z];q.protein=q.pmin=q.more=0;q.only=w.v&&lastPlan.diet!=='veg'?'v':'';return q;}
+function sameFood(q,i){q.put=Object.assign({},q.put);dayOf(i).meals.forEach(function(m,s){q.put[i+'-'+s]=m.id;});return q;}
 var dayCache={},dayKey='';
 function dayFor(i,w){
 var k=JSON.stringify(lastPlan);if(k!==dayKey){dayKey=k;dayCache={};}
-var c=i+'/'+(w?w.z+(w.v?'v':''):'');return dayCache[c]||(dayCache[c]=F.buildDay(w?planFor(w):lastPlan,i));
+var c=i+'/'+(w?w.z+(w.v?'v':''):'');return dayCache[c]||(dayCache[c]=F.buildDay(w?sameFood(planFor(w),i):lastPlan,i));
 }
 function dayOf(i){return dayFor(i);}
 function famOn(){return fam.p.length>0&&(plusPeople()>1||fam.on===TODAY||!plansOpen());}
@@ -1160,7 +1210,7 @@ return [n,x.q>1?P.ns:P.n];
 var WHY={soyachunks:['for protein; cook into the dal or sabzi','प्रोटीन के लिए, दाल या सब्ज़ी में पकाएँ']};
 function amounts(m){
 function row(x,why){var b=bits(x),g=/^(.*?) \(([^()]*)\)$/.exec(b[1]),nm=g?g[1]:b[1],sm=why||(g?g[2]:'');return '<li'+(why?' class="add"':'')+'>'+thumb(x)+'<b>'+esc(b[0])+'</b><span>'+esc(nm)+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></li>';}
-return '<ul class="amounts">'+m.ps.map(function(x){return row(x);}).join('')+m.adds.map(function(x){return row(x,x.ex?'to reach your calories':pickL(WHY[x.c.id]||['for protein','प्रोटीन के लिए']));}).join('')+'</ul>';
+return '<ul class="amounts">'+m.ps.map(function(x){return row(x);}).join('')+m.adds.map(function(x){return row(x,x.ex?(lastPlan.plain?'for this size of plate':'to reach your calories'):pickL(WHY[x.c.id]||['for protein','प्रोटीन के लिए']));}).join('')+'</ul>';
 }
 function stateFor(m,i,s){
 if(!m.st.length)return null;var k=i+'-'+s,f=(lastPlan.from||{})[k];
@@ -1185,17 +1235,21 @@ var d=dayOf(TODAY);
 $('meals4').innerHTML=d.meals.map(function(m,s){return '<button type="button" data-s="'+s+'" class="'+(s===selSlot?'on':'')+(ate(TODAY,s)?' ate':'')+'" aria-pressed="'+(s===selSlot)+'">'+esc(pickL(SHORT[s]))+'</button>';}).join('');
 renderNow(d);renderFamToday();
 }
+function plainSay(){return 'An ordinary home plate for a healthy adult, estimated. It is not worked out for your body, and it is not a diet.';}
+function askBody(note){given={home:1,state:1,diet:1,rule:1};if(form.goal==='')form.goal=null;openSetup({keep:1,note:typeof note==='string'?note:''});}
 function renderNow(d){
-var kat=all(d.meals[selSlot]).some(function(x){return x.c.P.u==='katori';})?'1 katori is a small steel bowl, about 150 ml.':'',low=d.low?(d.vrat?'A fasting day with these foods left out holds less protein than your other days.':'The protein estimate for today is below the daily minimum. Swap a dish for another one, or ask a dietitian.')
-:d.raised>=40?('Today is about '+Math.round(d.raised/10)*10+' kcal above your number, so that it holds enough protein.'):'';
-var m=d.meals[selSlot],st=stateFor(m,TODAY,selSlot),done=!!ate(TODAY,selSlot),jainNight=selSlot===3&&lastPlan.rule==='jain';
+var kat=all(d.meals[selSlot]).some(function(x){return x.c.P.u==='katori';})?'1 katori is a small steel bowl, about 150 ml.':'',low=d.low?'The protein estimate for today is below the daily minimum. Please ask a dietitian.'
+:d.raised>=40&&!lastPlan.plain?('Today is about '+Math.round(d.raised/10)*10+' kcal above your number, so that it holds enough protein.'):'';
+var notes=[lastPlan.plain?'':'Estimated amounts.',kat,low].filter(Boolean),m=d.meals[selSlot],st=stateFor(m,TODAY,selSlot),done=!!ate(TODAY,selSlot),jainNight=selSlot===3&&lastPlan.rule==='jain';
 $('now').className='now'+(done?' done':'');
 $('now').innerHTML='<h2>'+esc(titleOf(m))+'</h2>'+
 '<p class="from">'+(st?esc('From '+stateName(st)+'')+(kit[st]||done||st===lastPlan.home?'':' <em>'+'new kitchen for you'+'</em>'):esc(d.vrat?'Vrat food':'Everyday home food'))+(jainNight?', '+'before sunset if you keep chauvihar':'')+'</p>'+
 amounts(m)+'<div class="acts"><button type="button" class="btn ate" id="ateBtn">'+(done?'Eaten. Undo':'I ate this')+'</button>'+(done?'':'<button type="button" class="btn quiet ic" id="swapBtn">'+icon('swap')+'Swap'+'</button>')+'<button type="button" class="btn quiet ic" id="picBtn" aria-label="'+'Share this plate as a picture'+'">'+icon('share',24)+'</button></div>'+
-'<div class="facts" id="portionNote"><div><b>'+nf(m.k)+'</b><span>'+'kcal'+'</span></div><div><b>'+m.p+' g'+'</b><span>'+'protein'+'</span></div><a href="'+esc(howTo(m))+'" target="_blank" rel="noopener" id="howBtn">'+icon('play',18)+'How to make it'+'</a></div>'+
-(kat||low?'<p class="kc">'+[kat,low].filter(Boolean).join(' ')+'</p>':'')+
+'<div class="facts" id="portionNote">'+(lastPlan.plain?'':'<div><b>'+nf(m.k)+'</b><span>'+'kcal'+'</span></div><div><b>'+m.p+' g'+'</b><span>'+'protein'+'</span></div>')+'<a href="'+esc(howTo(m))+'" target="_blank" rel="noopener" id="howBtn">'+icon('play',18)+'How to make it'+'</a></div>'+
+(notes.length?'<p class="kc">'+notes.join(' ')+'</p>':'')+
+(lastPlan.plain?'<p class="kc">'+plainSay()+'</p><button type="button" class="link" id="fitBtn">'+'Work it out for me'+'</button>':'')+
 (d.vrat?'<p class="vrat">'+'Vrat plate today: no wheat, rice, dal, onion or garlic. '+'<button type="button" class="link" id="vratBtn">'+'Back to my usual plate'+'</button></p>':canVrat()?'<button type="button" class="link" id="vratBtn">'+'Keeping a vrat today?'+'</button>':'');
+if($('fitBtn'))$('fitBtn').onclick=askBody;
 $('ateBtn').onclick=function(){done?unEat(selSlot):eat(selSlot);};
 if($('swapBtn'))$('swapBtn').onclick=function(){swapMeal(selSlot);};
 $('picBtn').onclick=shareImage;
@@ -1249,7 +1303,9 @@ setTimeout(function(){if(!done){var nx=null;for(var k=0;k<4;k++){var j=(s+1+k)%4
 function unEat(s){if(eaten[TODAY])delete eaten[TODAY][s];save('dietai_eaten',eaten);renderToday('pop');renderTour();}
 function count(i){return eaten[i]?Object.keys(eaten[i]).length:0;}
 function swapMeal(s,i){
-var today=i===undefined||i===TODAY,k=(today?TODAY:i)+'-'+s;lastPlan.put=lastPlan.put||{};lastPlan.sw=lastPlan.sw||{};delete lastPlan.put[k];lastPlan.sw[k]=(lastPlan.sw[k]|0)+1;
+var today=i===undefined||i===TODAY,at=today?TODAY:i,k=at+'-'+s,put=lastPlan.put[k],sw=lastPlan.sw[k],ok=false,most=F.swapCount(lastPlan,at,s)+1;delete lastPlan.put[k];
+for(var t=0;t<most&&!ok;t++){lastPlan.sw[k]=(lastPlan.sw[k]|0)+1;ok=!F.buildDay(lastPlan,at).low;}
+if(!ok){if(put)lastPlan.put[k]=put;if(sw)lastPlan.sw[k]=sw;else delete lastPlan.sw[k];toast('Any other dish here would leave the day short of protein, so this one stays.');return;}
 tidy();save('dietai_plan',lastPlan);buzz(6);
 if(!today)return;renderToday('pop');var b=$('swapBtn');if(b)b.focus({preventScroll:true});
 }
@@ -1261,13 +1317,13 @@ var box=$('famToday');box.parentNode.classList.toggle('fam-on',famOn());
 if(famOn()){
 var l=everyone(TODAY);
 box.innerHTML='<h3>'+esc(('Everybody\'s '+pickL(SHORT[selSlot]).toLowerCase()))+'</h3><ul class="fam">'+l.map(function(e){return plateRow(e,selSlot);}).join('')+'</ul>'+potHtml(l,selSlot)+
-(plusPeople()>1||!plansOpen()?(plansOpen()?'':'<p class="small" style="margin-top:12px">'+'Free for now. Later this becomes part of Plus for families.'+'</p>')+'<button type="button" class="link" data-fam="edit">'+'Change who eats here'+'</button>':'<p class="small" style="margin-top:12px">'+esc('Free today, so you can see how it works. After that it is part of Plus for families.')+'</p><button type="button" class="link" data-fam="buy">'+'See the family plan'+'</button>');
+(plusPeople()>1||!plansOpen()?'<button type="button" class="link" data-fam="edit">'+'Change who eats here'+'</button>':'<p class="small" style="margin-top:12px">'+esc('Free today, so you can see how it works. After that it is part of Plus for families.')+'</p><button type="button" class="link" data-fam="buy">'+'See the family plan'+'</button>');
 return;
 }
 var have=fam.p.length,days=[1,2,3].map(function(z){return dayFor(TODAY,{z:z}).meals;}),two=function(x){return F.sayAll(all(x).slice(0,2),LANG,1).replace(/ \([^)]*\)/g,'');},
 at=[selSlot,3,1,0,2].filter(function(s){var t=days.map(function(d){return two(d[s]);});return t[0]!==t[1]&&t[1]!==t[2];})[0];if(at===undefined)at=selSlot;
-box.innerHTML='<h3>'+'One pot, everybody\'s own plate'+'</h3><p class="small">'+esc(have?('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.'):'Which other adults eat at home? Add them and see about how much goes on each plate, and how much to cook in all. '+(plansOpen()?'Today is free.':'Free for now.'))+'</p>'+
-'<div class="trio">'+days.map(function(d,z){var x=d[at];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(['Small plate','Usual','Big plate'][z])+'</b><span>'+esc(two(x))+'</span></div>';}).join('')+'</div>'+
+box.innerHTML='<h3>'+'One pot, everybody\'s own plate'+'</h3><p class="small">'+esc(have?('Plates for '+fam.p.map(whoName).join(', ')+' are part of Plus for families.'):'Which other adults eat at home? Add them and see about how much goes on each plate, and how much to cook in all. '+(plansOpen()?'Today is free.':'It is free.'))+'</p>'+
+'<div class="trio">'+days.map(function(d,z){var x=d[at];return '<div>'+disc(plateSVG(all(x),{s:1}))+'<b>'+esc(sizeName(z+1))+'</b><span>'+esc(two(x))+'</span></div>';}).join('')+'</div>'+
 '<button type="button" class="btn quiet wide" data-fam="'+(have?'buy':'edit')+'">'+(have?'See the family plan':'Add my family')+'</button>';
 }
 $('famToday').addEventListener('click',function(e){var b=e.target.closest('[data-fam]');if(b)famGo(b.dataset.fam);});
@@ -1347,15 +1403,15 @@ renderPeek();renderOffer();
 }
 function renderPeek(){
 var d=dayOf(peekDay),open=peekDay===TODAY;
-$('previewOut').innerHTML='<div class="daycard'+(open?'':' locked')+'"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3>'+minis(d)+(open?dayLines(d,null):'<ul class="menu">'+d.meals.map(function(m,s){return '<li><span>'+esc(pickL(SHORT[s]))+'</span><b>'+esc(titleOf(m))+'</b></li>';}).join('')+'</ul><p class="hid">'+icon('lock',20)+'<span>'+'Your exact amounts, swaps and the grocery list open with Plus.'+'</span></p>')+'</div>';
+$('previewOut').innerHTML='<div class="daycard'+(open?'':' locked')+'"><h3>'+esc(relDay(d.i))+'<span>'+dateText(d.i,1)+'</span></h3>'+minis(d)+(open?dayLines(d,null):'<ul class="menu">'+d.meals.map(function(m,s){return '<li><span>'+esc(pickL(SHORT[s]))+'</span><b>'+esc(titleOf(m))+'</b></li>';}).join('')+'</ul><p class="hid">'+icon('lock',20)+'<span>'+('The estimated amounts, swaps and the grocery list open with '+(plansOpen()?'Plus':'the ₹99 pack')+'.')+'</span></p>')+'</div>';
 }
 $('strip').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;peekDay=+b.dataset.d;buzz(5);[].forEach.call($('strip').children,function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});renderPeek();});
 function showOffer(){var o=$('offer');if(o.offsetParent)setTimeout(function(){o.scrollIntoView({block:'start',behavior:'smooth'});},60);}
 function dayLines(d,ev,swap){
 return d.meals.map(function(m,s){
 var list=ev?potOf(ev,s):all(m),also='';if(ev)ev.forEach(function(e){var x=e.d.meals[s];if(x.id!==m.id&&!also)also=titleOf(x);});
-return '<div class="ln"><b>'+esc(pickL(SHORT[s]))+': '+esc(titleOf(m)+(also?', and '+also:''))+'</b><span>'+esc((ev?('For '+ev.length+': '):'')+F.sayAll(list,LANG,1))+(ev?'':' <small>'+nf(m.k)+' kcal'+'</small>')+'</span>'+(swap?'<button type="button" data-sw="'+d.i+'-'+s+'" aria-label="'+esc('Swap '+titleOf(m))+'">'+'Swap'+'</button>':'')+'</div>';}).join('')+
-'<p class="sum">'+(ev?'Your own plate: ':'Your day: ')+nf(d.totK)+' kcal, '+d.totP+' g protein'+'</p>';
+return '<div class="ln"><b>'+esc(pickL(SHORT[s]))+': '+esc(titleOf(m)+(also?', and '+also:''))+'</b><span>'+esc((ev?('For '+ev.length+': '):'')+F.sayAll(list,LANG,1))+(ev||lastPlan.plain?'':' <small>'+nf(m.k)+' kcal'+'</small>')+'</span>'+(swap?'<button type="button" data-sw="'+d.i+'-'+s+'" aria-label="'+esc('Swap '+titleOf(m))+'">'+'Swap'+'</button>':'')+'</div>';}).join('')+
+(lastPlan.plain?'':'<p class="sum">'+(ev?'Your own plate: ':'Your day: ')+nf(d.totK)+' kcal, '+d.totP+' g protein'+'</p>');
 }
 function weekBag(ds){return F.groceries(weekEv()?[].concat.apply([],ds.map(function(d){return everyone(d.i).map(function(e){return e.d;});})):ds);}
 function weekEv(){return fam.p.length>0&&plusPeople()>1&&weekFor==='all';}
@@ -1443,12 +1499,13 @@ $('kitState').innerHTML='<div class="sthead">'+stHead(kitSel)+'</div>'+(gd?'<p c
 $('kitState').addEventListener('click',function(e){var b=e.target.closest('[data-dish]');if(b)putToday(b.dataset.dish,kitSel);});
 function putToday(id,st){
 var d=dishById(id);
-if(lastPlan.vr&&lastPlan.vr[TODAY]&&!F.dish(d,'vrat')){toast('Today is your vrat. Pick this one tomorrow.');return;}
 var order=[nextSlot(),3,1,2,0],s=null;order.forEach(function(k){if(s===null&&!ate(TODAY,k)&&d.s.indexOf(F.SLOTS[k][1])>=0)s=k;});
 order.forEach(function(k){if(s===null&&!ate(TODAY,k))s=k;});
 if(s===null){toast('All four plates are eaten today. Try this one tomorrow.');return;}
-lastPlan.put=lastPlan.put||{};lastPlan.put[TODAY+'-'+s]=d.id;lastPlan.from=lastPlan.from||{};if(st)lastPlan.from[TODAY+'-'+s]=st;tidy();save('dietai_plan',lastPlan);selSlot=s;buzz(10);
-renderToday('pop');tabTo('today');toast('On today\'s plate, sized for you.');
+var was=lastPlan.put[TODAY+'-'+s];lastPlan.put[TODAY+'-'+s]=d.id;
+if(F.buildDay(lastPlan,TODAY).low){if(was)lastPlan.put[TODAY+'-'+s]=was;else delete lastPlan.put[TODAY+'-'+s];toast('With this dish today would hold too little protein. Try it on another day.');return;}
+if(st)lastPlan.from[TODAY+'-'+s]=st;tidy();save('dietai_plan',lastPlan);selSlot=s;buzz(10);
+renderToday('pop');tabTo('today');toast(lastPlan.plain?'On today\'s plate.':'On today\'s plate, in your amount.');
 }
 var FACE='JK:nadru LA:skyu PB:saag HP:madra UK:dalbrown HR:bajrakhichdi DL:chole UP:pulao RJ:gatte GJ:undhiyu MH:misal GA:fishcoco MP:indoripoha CG:kadhipakora WB:fishyellow BR:bharta OD:dalveg JH:mushroom TN:sambar KL:kurma KA:bisibele AP:brinjal TS:biryani AS:fishred AR:thukpa MN:peas ML:jadoh MZ:stew NL:galho SK:soybean TR:bamboo';
 function landTiles(){
@@ -1486,7 +1543,6 @@ return '<h3>'+esc(head)+'</h3><div class="stop">'+disc(plateSVG((hit||t.x).ps,{l
 function renderTour(){
 var t=lastPlan?tourNow():null;if(t&&!t.x)t=null;
 $('tourBox').innerHTML=t?tourHtml(t)+'<a class="link" href="'+'/31-kitchens-in-31-days/'+'">'+'See all 31 dishes'+'</a>':lastPlan&&Object.keys(kit).length>=31?'<h3>'+'All 31 kitchens. Few people can say that.'+'</h3>':'';
-if(t&&t.jan&&lastPlan.vr&&lastPlan.vr[TODAY])t=null;
 $('tourToday').hidden=!(t&&t.jan);if(t&&t.jan)$('tourToday').innerHTML=tourHtml(t);
 }
 ['tourBox','tourToday'].forEach(function(id){$(id).addEventListener('click',function(e){var b=e.target.closest('[data-tour]');if(b)putToday(b.dataset.tour,b.dataset.st);});});
@@ -1500,42 +1556,46 @@ function renderMe(){
 if(!lastPlan)return;var p=lastPlan,sub=p.rule==='vegan'?[]:[dietName(p.diet)];
 if(p.rule!=='none')sub.push(ruleName(p.rule));
 if((p.vd||[]).length)sub.push('no non-veg on '+p.vd.map(function(d){return pickL(DOW[d]);}).join(', '));
-if(p.goal)sub.push(goalName(p.goal).toLowerCase());
+sub.push(p.plain?'ordinary plates':goalName(p.goal).toLowerCase());
 var ms=dayOf(TODAY).meals;$('mePlate').innerHTML=plateOf(ms[1].ps.length>=ms[3].ps.length?ms[1]:ms[3]);
 $('meTitle').textContent=F.REGIONS[p.home]&&p.home==='pan'?'Home food from all over India':(homeName(p.home)+' home food');
 $('meSub').textContent=sub.join(', ');
-var pr=Math.round(weekDays(0).reduce(function(s,d){return s+d.totP;},0)/7),n=[[nf(p.target),'kcal a day'],[pr+' g','protein a day']];
-n.push(p.tdee?[nf(p.tdee),'kcal keep you steady']:[Object.keys(kit).length+' of 31','kitchens tasted']);
-$('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.light&&!p.floored?'<p class="small" style="grid-column:1/-1">'+'Your weight is already in the healthy range for your height, so this is a small cut.'+'</p>':'')+(p.floored?'<p class="small" style="grid-column:1/-1">'+'This is the lowest this planner goes. For less, talk to a doctor or dietitian.'+'</p>':'')+(noB12(p.diet,p.rule,p.no||[])?'<p class="small" style="grid-column:1/-1">'+b12Text()+'</p>':'');
-$('moreBox').hidden=p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?'Back to the usual amount':'Give me more protein';
+if(p.plain)$('meNums').innerHTML='<div style="grid-column:1/-1"><div class="seg" id="sizeSeg" role="group" aria-label="'+'Size of the plate'+'">'+[1,2,3].map(function(z){return '<button type="button" data-z="'+z+'" class="'+(p.z===z?'on':'')+'" aria-pressed="'+(p.z===z)+'">'+esc(sizeName(z))+'</button>';}).join('')+'</div><p class="small" style="margin-top:10px">'+plainSay()+'</p></div>';
+else{
+var pr=Math.round(weekDays(0).reduce(function(s,d){return s+d.totP;},0)/7),n=[[nf(p.target),'kcal a day, estimated'],[pr+' g','protein a day'],[nf(Math.round(p.tdee/10)*10),'kcal keep you steady']];
+$('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.floored?'<p class="small" style="grid-column:1/-1">'+'This is the lowest this planner goes. For less, talk to a doctor or dietitian.'+'</p>':'');
+}
+if(noB12(p.diet,p.rule,p.no||[]))$('meNums').insertAdjacentHTML('beforeend','<p class="small" style="grid-column:1/-1">'+b12Text()+'</p>');
+$('moreBox').hidden=p.plain||p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?'Back to the usual amount':'Give me more protein';
 $('moreText').textContent=p.more?('More protein is on: '+boostNames()+', on most days.'):('For when you train, or stay hungry. Adds '+boostNames()+' on most days, inside the same calories.');
 $('noBox').innerHTML='<h3>'+'Never on my plate'+'</h3><p class="small">'+'The planner leaves out dishes made with these, today and later. This is for what you choose not to eat. Recipes differ: for an allergy, check the ingredients, the packet and the pan yourself.'+'</p><div class="chips" role="group" aria-label="'+'Never on my plate'+'">'+noChips(p.diet,p.no||[],p.rule)+'</div>';
 renderPlusCard();renderFamBox();renderWeight();
 }
+$('meNums').addEventListener('click',function(e){var b=e.target.closest('[data-z]');if(!b||!lastPlan.plain)return;buzz(6);var z=+b.dataset.z;change(plainPlan(foodOf(lastPlan),z));var n=$('meNums').querySelector('[data-z="'+z+'"]');if(n)n.focus({preventScroll:true});});
 $('noBox').addEventListener('click',function(e){
-var b=e.target.closest('[data-no]');if(!b)return;var k=b.dataset.no,q={},z;for(z in lastPlan)q[z]=lastPlan[z];q.no=flipNo((lastPlan.no||[]).slice(),k);
-if(q.no.indexOf(k)>=0&&shortDays(q)){buzz(4);toast('Without this too, your days would hold too little protein. Let another food back in first, or ask a dietitian.');return;}
-lastPlan.no=flipNo((lastPlan.no||[]).slice(),k);form.no=lastPlan.no.slice();lastPlan.at=Date.now();save('dietai_plan',lastPlan);buzz(8);renderAll();accountTouch();
-var n=$('noBox').querySelector('[data-no="'+k+'"]');if(n)n.focus({preventScroll:true});
+var b=e.target.closest('[data-no]');if(!b)return;var k=b.dataset.no,f=foodOf(lastPlan);flipNo(f.no,k);
+if(lastPlan.plain)change(plainPlan(f,lastPlan.z));
+else{
+var goal=lastPlan.goal,q=settle(f,goal,lastPlan.more,bodyOf(me));change(q);
+if(q.plain)toast('Left out. We can\'t work out your own amounts without it, so these are ordinary home plates now.');
+else if(q.goal!==goal)toast('Left out. '+narrowSay(f)+' Diet AI does not cut calories in such a kitchen yet, so your plates now keep you steady.');
+}
+buzz(8);var n=$('noBox').querySelector('[data-no="'+k+'"]');if(n)n.focus({preventScroll:true});
 });
 $('moreBtn').onclick=function(){
-var p=lastPlan;p.more=p.more?0:1;if(!p.pusual)p.pusual=p.protein;p.protein=p.more?p.pmore:p.pusual;p.at=Date.now();save('dietai_plan',p);buzz(8);renderAll();accountTouch();
-toast(p.more?'More protein from the next plate.':'Back to the usual plates.');
+var q=fit(foodOf(lastPlan),lastPlan.goal,!lastPlan.more,bodyOf(me));if(!q.p)return;change(q.p);buzz(8);
+toast(q.p.more?'More protein from the next plate.':'Back to the usual plates.');
 };
 $('wipeBtn').onclick=function(){
-if(!confirm('Erase your plan, plates, family and logs from this phone? Plus stays, because it is tied to your payment.'))return;
+if(!confirm(('Erase your plan, plates, family and logs from this phone?'+(isPremium()?' What you paid for stays open.':''))))return;
 try{Object.keys(localStorage).forEach(function(k){if(/^dietai_/.test(k)&&!/^dietai_(unlock|premium|pay_|pending_order|gifts|ev_|src)/.test(k))localStorage.removeItem(k);});}catch(e){}
 location.href=location.pathname;
 };
-function packPlan(){var p=lastPlan;return {h:p.home,d:p.diet,r:p.rule,v:p.vd,g:p.goal,t:p.target,p:p.pusual||p.protein,o:p.more?1:0,w:p.water,m:p.pmin,x:p.pmore,n:p.no||[],k:Object.keys(kit).map(function(s){return [s,kit[s].d,kit[s].i,kit[s].c];})};}
+function packPlan(){var p=lastPlan;return {h:p.home,d:p.diet,r:p.rule,v:p.vd,n:p.no||[],k:Object.keys(kit).map(function(s){return [s,kit[s].d,kit[s].i,kit[s].c];})};}
 function unpackPlan(o){
-if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1200&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
-var p={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),no:(Array.isArray(o.n)?o.n:[]).filter(function(x){return Object.prototype.hasOwnProperty.call(F.NEVER,x);}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||Math.round(o.t*.13/4),pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
-if(shortDays(p))return false;
-lastPlan=p;
-(o.k||[]).forEach(function(k){if(F.STATES[k[0]]&&!kit[k[0]])kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowpk]$/.test(k[3])?k[3]:'y'};});
-if(lastPlan.more)lastPlan.protein=lastPlan.pmore;
-save('dietai_plan',lastPlan);save('dietai_kitchens',kit);form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=lastPlan.vd.slice();form.no=lastPlan.no.slice();form.goal=lastPlan.goal;return true;
+var f=o&&foodOf({home:o.h,diet:o.d,rule:o.r,vd:o.v,no:o.n});if(!f)return false;
+(Array.isArray(o.k)?o.k:[]).forEach(function(k){if(Array.isArray(k)&&F.STATES[k[0]]&&!kit[k[0]]&&dishById(String(k[1])))kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowpk]$/.test(k[3])?k[3]:'y'};});
+save('dietai_kitchens',kit);useFood(f);return f;
 }
 function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function unb64(s){return decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));}
@@ -1544,13 +1604,17 @@ if(navigator.share){navigator.share({text:text+url}).catch(function(){});return;
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast('Link copied.');},function(){prompt('',url);});return;}
 prompt('',url);
 }
-$('moveBtn').onclick=function(){handOver('My Diet AI plan. Open this on my other phone: ','https://dietai.in'+(LANG==='hi'?'/hi/':'/')+'#plan='+b64(JSON.stringify(packPlan())));};
+$('moveBtn').onclick=function(){handOver('My Diet AI kitchen. Open this on my other phone: ','https://dietai.in'+(LANG==='hi'?'/hi/':'/')+'#plan='+b64(JSON.stringify(packPlan())));};
+var linkCame=0;
 (function(){
 var m=/^#plan=([A-Za-z0-9_-]{20,6000})$/.exec(location.hash);if(!m)return;
 try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 var o=null;try{o=JSON.parse(unb64(m[1]));}catch(e){}
-if(!confirm('This link holds a plan worked out for one adult. Open it only if it is your own plan.'+(lastPlan?' It replaces the plan on this phone.':'')))return;
-if(!unpackPlan(o))toast("That link didn't open. Copy it again from your other phone.");
+if(lastPlan&&!confirm('Use the state, food rules and kitchens from this link on this phone too?'))return;
+var f=unpackPlan(o);if(!f){toast("That link didn't open. Copy it again from your other phone.");return;}
+var b=bodyOf(me);
+if(lastPlan&&(lastPlan.plain||b)){lastPlan=lastPlan.plain?plainPlan(f,lastPlan.z):settle(f,lastPlan.goal,lastPlan.more,b);lastPlan.at=Date.now();save('dietai_plan',lastPlan);form.goal=lastPlan.goal||null;return;}
+linkCame=1;
 })();
 
 var PAY_API='https://dietai-events.sudhanshuxg.workers.dev';
@@ -1567,11 +1631,12 @@ var LEGACY_KEY='dietai_premium',PAY_ON_KEY='dietai_pay_on';
 var PAY=load('dietai_pay_state',null)||{on:payKnownOn(),renew:false,guess:1};
 function payKnownOn(){try{return localStorage.getItem(PAY_ON_KEY)==='1';}catch(e){return false;}}
 function legacyUnlocked(){try{return !payKnownOn()&&localStorage.getItem(LEGACY_KEY)==='1';}catch(e){return false;}}
+var SELL=false;
 var TRYING=/[?&]plans=test\b/.test(location.search);try{if(TRYING)sessionStorage.setItem('dietai_plans','test');else TRYING=sessionStorage.getItem('dietai_plans')==='test';}catch(e){}
 var healthAsk=null;
 function payHealth(){
 return healthAsk||(healthAsk=fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
-var on=!!(d&&d.payments&&d.payments.configured&&(d.payments.open===true||(d.payments.open==='test'&&TRYING))),was=JSON.stringify([PAY.on,PAY.renew]);
+var on=!!(d&&d.payments&&d.payments.configured&&((SELL&&d.payments.open===true)||(d.payments.open==='test'&&TRYING))),was=JSON.stringify([PAY.on,PAY.renew]);
 if(on){try{localStorage.setItem(PAY_ON_KEY,'1');localStorage.removeItem(LEGACY_KEY);}catch(e){}}
 PAY={on:on,renew:on&&d.payments.renewals===true,seller:on&&d.payments.seller||null};save('dietai_pay_state',PAY);
 if(was!==JSON.stringify([PAY.on,PAY.renew])){renderPrices();renderOffer();if(lastPlan){renderFamToday();renderPlusCard();}}
@@ -1619,7 +1684,8 @@ if(p==='m')return PAY.renew?('Get Plus for '+rs(P.r)+' a month'):'Get 30 days fo
 return p==='30'?'Get 30 days for '+rs(P.r):'Keep it for '+rs(P.r);
 }
 function payTerms(){
-if(PAY.on===false)return [['Today','₹99, once, on Razorpay\'s page. It names the seller before you pay.'],['Renews','Never'],['Money back','Ask within 7 days of paying']];
+if(PAY.on===false)return [['Today','₹99, once, on Razorpay\'s page'],['Open','For as long as Diet AI runs'],['Renews','Never'],['Money back','In full, if you ask within 7 days of paying'],
+['Sold by','DIETAI Pvt Ltd, as Razorpay\'s page shows it. Its email is there, under Contact Us.']];
 var k=planKey(),P=PLANS[k],o=[],now=Date.now()/1000,back=['Money back','In full, if you ask within 7 days of a payment'];
 if(gifting)o.push(['Today',(rs(P.r)+', once')],['Their year','Starts on the day they open your link'],['Renews','Never']);
 else if(PAY.renew&&P.every&&!once){
@@ -1633,7 +1699,7 @@ return o;
 }
 function renderOffer(){
 var old=PAY.on===false,box=$('planList');if(!box)return;
-$('offerTitle').textContent=gifting?'Give a year of Plus':'Diet AI Plus';
+$('offerTitle').textContent=gifting?'Give a year of Plus':old?'The ₹99 week pack':'Diet AI Plus';
 $('offerSub').textContent=gifting?'For parents, a friend who has moved cities, or a couple setting up a kitchen.':old?'Every day at once, with one grocery list.':who==='home'?'One pot, and an amount for each plate. Up to six adults.':'Your whole week, decided and shopped for in one go.';
 $('whoSeg').hidden=old;[].forEach.call($('whoSeg').children,function(b){var on=b.dataset.who===who,me_=b.dataset.who==='me';b.textContent=gifting?(me_?'One person':'A family'):me_?'Just me':'My family';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
 var keys=old?[]:gifting?['gift_'+who]:PAY.renew?(once?[who+'_30',who+'_ever']:[who+'_y',who+'_m']):[who+'_y',who+'_m',who+'_ever'];
@@ -1644,6 +1710,8 @@ var b=$('payBtn');if(!b.disabled)b.textContent=payLabel();
 $('payNote').innerHTML=payTerms().map(function(x){return '<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>';}).join('');
 $('onceBtn').hidden=old||gifting||!PAY.renew;$('onceBtn').textContent=once?'Back to yearly and monthly':'Rather pay just once?';
 $('giftBtn').hidden=old;$('giftBtn').textContent=gifting?'Back to Plus for myself':'Give it to somebody';
+$('restoreForm').hidden=old;$('restoreOld').hidden=!old;
+$('restoreOld').textContent='The pack stays open in the browser you paid with. To open it on another phone, go to You on the first one and tap "Open it on my other phone". Lost it? Write to the seller with your payment ID, which starts with pay_. The address is on Razorpay\'s page, under Contact Us.';
 var t=['Every day at once: these seven and the next seven','Swap any dish on any day','One grocery list, ready for WhatsApp','Print it, or keep it as a PDF'];
 var eats=!gifting&&lastPlan?lastPlan.diet:'veg';
 if(who==='home'&&!old)t=['Everybody\'s own plate, from one pot','How much to cook in all, for every meal','One grocery list for the whole house',eats==='nonveg'?'A veg plate for whoever wants one on a chicken day':eats==='egg'?'A veg plate for whoever does not eat egg':'A small, usual or big plate for each adult'].concat(t.slice(0,2));
@@ -1654,7 +1722,7 @@ $('planList').onclick=function(e){var b=e.target.closest('[data-k]');if(!b||gift
 $('onceBtn').onclick=function(){once=!once;pick=once?'30':'y';renderOffer();};
 $('giftBtn').onclick=function(){gifting=!gifting;renderOffer();showOffer();};
 function renderPrices(){
-var h=$('priceCols');if(!h)return;var P=PLANS,mo=function(k){return rs(Math.round(P[k].r/12));},free=['Free, for as long as you like','Today\'s four plates with exact amounts, every day. Every state, every food rule, swaps for today, the message to the kitchen and your map.','₹0'];
+var h=$('priceCols');if(!h)return;var P=PLANS,mo=function(k){return rs(Math.round(P[k].r/12));},free=['Free, for as long as you like','Today\'s four plates with estimated amounts, every day. Every state, every food rule, swaps for today, plates for the other adults at home, the message to the kitchen and your map.','₹0'];
 var c=PAY.on===false?[free,['The week pack','These seven days and the next seven at once, with one grocery list and a page to print. Paid once.','₹99']]
 :[free,['Plus, for one',('Every day at once, swaps on any day, one grocery list and a page to print. '+rs(P.me_m.r)+' by the month, '+rs(P.me_ever.r)+' once.'),mo('me_y'),('a month, '+rs(P.me_y.r)+' for the year')],
 ['Plus, for the family',('Up to six adults: everybody\'s own plate from one pot, and one list for the house. '+rs(P.home_m.r)+' by the month, '+rs(P.home_ever.r)+' once.'),mo('home_y'),('a month, '+rs(P.home_y.r)+' for the year')]];
@@ -1681,6 +1749,7 @@ return 'Razorpay shows that this payment did not go through. '+(er.description?e
 }
 ['payStatus','topNote'].forEach(function(id){$(id).addEventListener('click',function(e){if(e.target.dataset&&e.target.dataset.check)checkPending();});});
 var rzpLoading=null;
+function warmRzp(){if(PAY.on!==false||SELL||TRYING)loadRzp().catch(function(){});}
 function loadRzp(){
 if(window.Razorpay)return Promise.resolve();
 if(rzpLoading)return rzpLoading;
@@ -1703,11 +1772,18 @@ if(d._status>=500||d._status===429)throw d;
 then();
 }).catch(function(){payBusy(false);payMsg('We could not check your last payment just now, so checkout stays closed. Please try again in a minute.','warn');});
 }
+function toOldPage(){
+logEv('checkout_opened',{via:'payment_page'});
+payMsg("Taking you to Razorpay's secure payment page…",'ok');
+setTimeout(function(){location.href=OLD_PAY_PAGE;},150);
+}
 function startCheckout(){if(PAY.on===false)openPay();else lastPayment(openPay);}
 function openPay(){
 var k=planKey(),old=PAY.on===false;logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?regionOf(lastPlan):null,plan:PAY.on===false?'old':k});
 if(isPremium()&&!gifting&&!(who==='home'&&plusPeople()<2)){renderPremium();return;}
-payMsg('');payBusy(true);
+payMsg('');
+if(old&&!SELL&&!TRYING){toOldPage();return;}
+payBusy(true);
 Promise.all([payApi('/pay/order',{plan:k}),loadRzp()]).then(function(r){
 var o=r[0];
 if(!(o.order_id||o.subscription_id)||!o.key_id)throw o;
@@ -1720,11 +1796,8 @@ payBusy(false);
 var why=(e&&e.error)||(e&&e.message)||'network';
 if(why==='now_open'){healthAsk=null;PAY={on:true,renew:false};payHealth();renderPrices();renderOffer();payMsg('The new plans have just opened. Choose the one you want. Checkout was not opened, so no payment was asked for.','ok');return;}
 if(why==='payments_not_configured'&&!payKnownOn()){
-if(PAY.on!==false){PAY={on:false,renew:false};save('dietai_pay_state',PAY);renderOffer();renderPrices();payMsg('Plans open in a few days. For now there is the week pack, paid once.','warn');return;}
-logEv('checkout_opened',{via:'payment_page'});
-payMsg("Taking you to Razorpay's secure payment page…",'ok');
-setTimeout(function(){location.href=OLD_PAY_PAGE;},150);
-return;
+if(PAY.on!==false){PAY={on:false,renew:false};save('dietai_pay_state',PAY);renderOffer();renderPrices();payMsg('The plans are not open. There is the week pack, paid once.','warn');return;}
+toOldPage();return;
 }
 logEv('checkout_error',{why:String(why).slice(0,40)});
 payMsg(why==='payments_not_configured'?SWITCHING
@@ -1841,7 +1914,7 @@ payMsg(d.error==='refunded'?"That payment was refunded, so it can't open Plus."
 function copyRestore(){
 var u=readUnlock();if(!u&&!legacyUnlocked())return;
 var url=u?'https://dietai.in'+(LANG==='hi'?'/hi/':'/')+'?restore='+encodeURIComponent(u.t):'https://dietai.in/?premium=unlocked';logEv('restore_copied');
-handOver(plusPeople()>1?'Diet AI Plus for our family. Open this on your phone: ':'My Diet AI Plus. Open this on my other phone: ',url);
+handOver(plusPeople()>1?'Diet AI Plus for our family. Open this on your phone: ':u?'My Diet AI Plus. Open this on my other phone: ':'My Diet AI week pack. Open this on my other phone: ',url);
 }
 function recheckUnlock(){
 var u=readUnlock();if(!u)return;var sub=u.ref.slice(0,4)==='sub_',late=sub&&u.until*1000-Date.now()<3*864e5&&Date.now()-(+u.v||0)>6*3600e3;
@@ -1855,6 +1928,7 @@ toast(d.error==='refunded'?'That payment was refunded, so Plus has closed. Today
 :'We couldn\'t confirm this purchase. If it is yours, open it again under "Already paid?".');
 },function(){});
 }
+function packName(){return PAY.on===false&&!plusNow()?'The ₹99 week pack':'Diet AI Plus';}
 var gifts=load('dietai_gifts',[]);if(!Array.isArray(gifts))gifts=[];
 function renderPlusCard(){
 var box=$('mePlus'),u=plusNow(),old=readUnlock(),P=u&&PLANS[u.plan],h='',g=gifts.map(function(x,i){return '<button type="button" class="link" data-gift="'+i+'">'+'Send your gift link again'+'</button>';}).join('');
@@ -1863,9 +1937,9 @@ if(isPremium()){
 var end=u&&u.until?day(u.until-(u.renews?2*86400:0)):'',say=!u||!u.until?'Open for as long as Diet AI runs. Nothing renews.'
 :u.renews?(rs(P.r)+(P.every==='yearly'?' a year':' a month')+', next on '+(u.next?day(u.next):end)+'. Your bank tells you a day before.')
 :('Open until '+end+'. It ends by itself.');
-h='<h3>'+(plusPeople()>1?'Diet AI Plus, for the family':'Diet AI Plus')+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?'Open it on the family\'s phones':'Open it on my other phone')+'</button>'+(u&&PAY.on!==false?'<button type="button" class="link" id="resetBtn">'+'Close it on every other phone'+'</button>':'')+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+'Stop the renewal'+'</button>':'')+
+h='<h3>'+(plusPeople()>1?'Diet AI Plus, for the family':packName())+'</h3><p class="small">'+esc(say)+'</p><div class="acts2"><button type="button" class="link" id="copyRestoreBtn">'+(plusPeople()>1?'Open it on the family\'s phones':'Open it on my other phone')+'</button>'+(u&&PAY.on!==false?'<button type="button" class="link" id="resetBtn">'+'Close it on every other phone'+'</button>':'')+(u&&u.renews?'<button type="button" class="link" id="stopBtn">'+'Stop the renewal'+'</button>':'')+
 (plusPeople()<2&&PAY.on!==false?'<button type="button" class="link" data-fam="buy">'+'See the family plan'+'</button>':'')+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'Give Plus to somebody'+'</button>':'')+g+'</div>'+(u?'<p class="small">'+'Whoever has that link can open Plus, so send it only to your own people. Payment ID: '+esc(u.ref)+'</p>':'');
-}else h='<h3>Diet AI Plus</h3><p class="small">'+esc(old&&old.until?('Your plan ended on '+day(old.until)+'. Today\'s plate stays free, and your kitchens and plates are all here.'):plansOpen()?'Every day at once, one grocery list, and everybody\'s own plate.':'Every day at once, with one grocery list.')+'</p><button type="button" class="btn wide" data-plans="1">'+(plansOpen()?'See the plans':'See the week pack')+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'Give Plus to somebody'+'</button>':'')+g;
+}else h='<h3>'+packName()+'</h3><p class="small">'+esc(old&&old.until?('Your plan ended on '+day(old.until)+'. Today\'s plate stays free, and your kitchens and plates are all here.'):plansOpen()?'Every day at once, one grocery list, and everybody\'s own plate.':'Every day at once, with one grocery list.')+'</p><button type="button" class="btn wide" data-plans="1">'+(plansOpen()?'See the plans':'See the week pack')+'</button>'+(PAY.on!==false?'<button type="button" class="link" data-give="1">'+'Give Plus to somebody'+'</button>':'')+g;
 box.innerHTML=h;
 }
 $('mePlus').addEventListener('click',function(e){
@@ -1957,7 +2031,7 @@ renderPremium();toast('Your week is open.');openTab('week');
 (function(){
 var pay=$('payBtn');
 pay.addEventListener('click',startCheckout);
-['pointerenter','touchstart','focus'].forEach(function(ev){pay.addEventListener(ev,function(){loadRzp().catch(function(){});},{passive:true,once:true});});
+['pointerenter','touchstart','focus'].forEach(function(ev){pay.addEventListener(ev,function(){warmRzp();},{passive:true,once:true});});
 var offer=$('offer');
 if('IntersectionObserver' in window){
 var seenIO=new IntersectionObserver(function(es){
@@ -1966,7 +2040,7 @@ try{if(sessionStorage.getItem('dietai_seen'))return;sessionStorage.setItem('diet
 seenIO.disconnect();logEv('premium_seen',{region:regionOf(lastPlan)});
 },{threshold:0.35});
 seenIO.observe(offer);
-if(!isPremium()){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();loadRzp().catch(function(){});}},{rootMargin:'200px'});io.observe(offer);}
+if(!isPremium()){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();warmRzp();}},{rootMargin:'200px'});io.observe(offer);}
 }
 $('restoreBtn').addEventListener('click',restoreById);
 $('restoreId').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();restoreById();}});
@@ -1979,88 +2053,10 @@ if(lastPlan){renderAll();if(on)toast('Your week is open.');}
 window.addEventListener('storage',function(e){if(e.key===UNLOCK_KEY&&e.newValue)syncPremium();});
 window.addEventListener('focus',syncPremium);
 
-var ACCT=load('dietai_acct',null),acctOn=false,acctCh=null,acctT=null;
-if(ACCT&&!(ACCT.s&&ACCT.k))ACCT=null;
-function bytesTo64(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-function toBytes(s){var r=atob(s.replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
-function boxKey(k){return crypto.subtle.importKey('raw',toBytes(k),'AES-GCM',false,['encrypt','decrypt']);}
-function lockBox(k,o){var iv=crypto.getRandomValues(new Uint8Array(12));return boxKey(k).then(function(key){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(o)));}).then(function(c){return bytesTo64(iv)+'.'+bytesTo64(c);});}
-function openBox(k,b){var p=String(b).split('.');return boxKey(k).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(p[0])},key,toBytes(p[1]));}).then(function(c){return JSON.parse(new TextDecoder().decode(c));});}
-function keepAcct(){save('dietai_acct',ACCT);}
-function boxOf(){var u=readUnlock();return {v:1,t:lastPlan&&lastPlan.at||0,p:lastPlan?packPlan():null,k:kit,e:eaten,u:u?u.t:null,f:fam.p.length?{at:fam.at||0,p:fam.p}:null};}
-function mergeBox(o){
-if(!o||o.v!==1)return false;var changed=false;
-Object.keys(o.k||{}).forEach(function(s){var a=o.k[s];if(F.STATES[s]&&a&&(!kit[s]||a.i<kit[s].i)){kit[s]={d:String(a.d),i:+a.i||TODAY,c:/^[tbygrowpk]$/.test(a.c)?a.c:'y'};changed=true;}});
-Object.keys(o.e||{}).forEach(function(i){if(!(+i>TODAY-61))return;Object.keys(o.e[i]||{}).forEach(function(s){if(/^[0-3]$/.test(s)&&!(eaten[i]&&eaten[i][s])){eaten[i]=eaten[i]||{};eaten[i][s]=String(o.e[i][s]);changed=true;}});});
-if(o.p&&(!lastPlan||(+o.t||0)>(lastPlan.at||0))){if(unpackPlan(o.p)){lastPlan.at=+o.t||0;save('dietai_plan',lastPlan);changed=true;}}
-if(o.f&&Array.isArray(o.f.p)&&(+o.f.at||0)>(fam.at||0)){fam={on:fam.on||TODAY-1,at:+o.f.at,p:o.f.p.filter(function(w){return w&&w.z>=1&&w.z<4;}).slice(0,5).map(function(w){return {n:String(w.n||'').slice(0,24),z:+w.z,v:w.v?1:0};})};save('dietai_fam',fam);changed=true;}
-if(o.u&&TOKEN_FMT.test(o.u)&&!plusNow()){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:o.u,v:0}));}catch(e){}recheckUnlock();changed=true;}
-save('dietai_kitchens',kit);save('dietai_eaten',eaten);return changed;
-}
-function acctSay(){toast("That didn't work. Your plan is still on this phone; try again in a minute.");}
-function acctPrime(){if(!acctOn||acctCh&&Date.now()-acctCh.at<6e5)return Promise.resolve(acctCh);return payApi('/acct/start').then(function(d){acctCh=d.challenge?{c:d.challenge,at:Date.now()}:null;return acctCh;},function(){acctCh=null;});}
-function withCh(fn){var c=acctCh;acctCh=null;if(c)return fn(c.c);return payApi('/acct/start').then(function(d){if(!d.challenge)throw d;return fn(d.challenge);});}
-function rpId(){return location.hostname.replace(/^www\./,'');}
-function acctFail(e){acctPrime();if(e&&(e.name==='NotAllowedError'||e.name==='AbortError'))return;if(e&&e.error==='no_account'){toast('That passkey has no plan any more. Make a new one here.');return;}acctSay();}
-function acctNew(){
-var key=crypto.getRandomValues(new Uint8Array(32)),uid=new Uint8Array(33),k=bytesTo64(key);uid[0]=1;uid.set(key,1);
-return withCh(function(c){return navigator.credentials.create({publicKey:{challenge:toBytes(c),rp:{id:rpId(),name:'Diet AI'},user:{id:uid,name:'My Diet AI plan',displayName:'My Diet AI plan'},
-pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',requireResidentKey:true,userVerification:'required'},attestation:'none',timeout:180000}});})
-.then(function(cr){var r=cr.response;return lockBox(k,boxOf()).then(function(box){return payApi('/acct/new',{id:cr.id,pk:bytesTo64(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),ad:bytesTo64(r.getAuthenticatorData()),cdj:bytesTo64(r.clientDataJSON),box:box});});})
-.then(function(d){if(!d.ok)throw d;ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();logEv('account_made');buzz(14);renderAcct();toast('Saved. Another phone that has this passkey can open it.');},acctFail);
-}
-function acctOpen(){
-return withCh(function(c){return navigator.credentials.get({publicKey:{challenge:toBytes(c),rpId:rpId(),userVerification:'required',timeout:180000}});})
-.then(function(cr){var r=cr.response,h=r.userHandle?new Uint8Array(r.userHandle):null;if(!h||h.length!==33||h[0]!==1)throw {error:'no_account'};
-return payApi('/acct/in',{id:cr.id,ad:bytesTo64(r.authenticatorData),cdj:bytesTo64(r.clientDataJSON),sig:bytesTo64(r.signature)}).then(function(d){if(!d.ok)throw d;var k=bytesTo64(h.slice(1));return openBox(k,d.box).then(function(o){
-ACCT={s:d.session,k:k,rev:d.rev,at:Date.now()};keepAcct();var had=!!lastPlan;mergeBox(o);logEv('account_opened');buzz(14);
-if(lastPlan){if(had){renderAll();}else enter();toast('Welcome back. Your plan is here.');acctSync();}else openSetup();renderAcct();});});},function(e){throw e;}).catch(acctFail);
-}
-function accountTouch(){if(lastPlan&&!ACCT)renderAsk();if(!ACCT)return;clearTimeout(acctT);acctT=setTimeout(acctSync,4000);}
-function acctSync(again){
-if(!ACCT)return Promise.resolve();
-return lockBox(ACCT.k,boxOf()).then(function(box){return payApi('/acct/save',{session:ACCT.s,box:box,rev:ACCT.rev});}).then(function(d){
-if(!ACCT)return;
-if(d.ok){ACCT.rev=d.rev;ACCT.at=Date.now();keepAcct();renderAcct();return;}
-if(d.error==='newer'&&!again)return openBox(ACCT.k,d.box).then(function(o){ACCT.rev=d.rev;if(mergeBox(o))renderAll();return acctSync(true);});
-if(d.error==='signed_out'||d.error==='no_account'){ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();}
-},function(){});
-}
-function acctPull(){
-if(!ACCT||Date.now()-(ACCT.at||0)<6e5)return;
-payApi('/acct/load',{session:ACCT.s}).then(function(d){
-if(d.ok)return openBox(ACCT.k,d.box).then(function(o){ACCT.rev=d.rev;ACCT.s=d.session;ACCT.at=Date.now();keepAcct();if(mergeBox(o))renderAll();renderAcct();});
-if(d.error==='signed_out'||d.error==='no_account'){ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();}
-},function(){}).catch(function(){});
-}
-function acctDelete(){
-if(!confirm('Delete your account? This phone keeps your plan.'))return;
-payApi('/acct/delete',{session:ACCT.s}).then(function(d){if(!d.ok&&d.error!=='signed_out')throw d;ACCT=null;try{localStorage.removeItem('dietai_acct');}catch(e){}renderAcct();acctPrime();toast('Deleted. You can also remove the Diet AI passkey in your phone\'s password settings.');}).catch(acctSay);
-}
-function renderAcct(){
-$('acctBox').hidden=!acctOn;$('haveBtn').hidden=!acctOn||!!lastPlan;if(!acctOn){$('askBox').hidden=true;return;}
-$('acctText').textContent=ACCT?'Saved. On another phone, open dietai.in and tap "I already have a plan".':
-'Save it with your face, fingerprint or screen lock. No password, no email, no phone number. It is locked on your phone first, with a key we never receive. So if the passkey is lost, nobody can open it, not even us.';
-$('acctBtn').hidden=!!ACCT;$('acctBtn').textContent='Save my plan';
-$('acctIn').hidden=!!ACCT;$('acctIn').textContent='I already saved one. Open it here';
-$('acctOut').hidden=!ACCT;$('acctOut').textContent='Delete my account';
-$('linkBox').hidden=!!ACCT;renderAsk();
-}
-function renderAsk(){
-var n=0;Object.keys(eaten).forEach(function(i){n+=count(i);});var k=Object.keys(kit).length,no=load('dietai_ask_no',0);
-var show=acctOn&&!ACCT&&!!lastPlan&&n>=3&&Date.now()-no>14*864e5;$('askBox').hidden=!show;if(!show)return;
-$('askText').textContent=(n+' plates and '+k+(k===1?' kitchen':' kitchens')+' are saved on this phone only.');acctPrime();
-}
-$('acctBtn').onclick=$('askYes').onclick=acctNew;$('acctIn').onclick=$('haveBtn').onclick=acctOpen;$('acctOut').onclick=acctDelete;
-$('askNo').onclick=function(){save('dietai_ask_no',Date.now());renderAsk();};
-function acctStart(){
-if(!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&window.crypto&&crypto.subtle))return;
-function on(){acctOn=true;renderAcct();if(!ACCT)acctPrime();else acctPull();}
-PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(ok){
-if(!ok)return;var c=load('dietai_acct_on',null);if(c&&Date.now()-c.at<864e5){if(c.on)on();return;}
-return fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){var y=d&&d.accounts===true;save('dietai_acct_on',{at:Date.now(),on:y});if(y)on();});
-}).catch(function(){});
-}
+var ACCT=null;
+function accountTouch(){}
+function acctPull(){}
+function acctStart(){}
 
 var OUTSIDE=[['Chai with milk and sugar (1 cup)',80,2],['Coffee with milk and sugar (1 cup)',70,2],['Black coffee or green tea (1 cup)',4,0],['Marie biscuits (2)',56,1],['Samosa (1)',250,4],['Vada pav (1)',290,7],['Pakora (4 pieces)',220,5],['Chips (small packet, 30 g)',160,2],['Cold drink (300 ml)',130,0],['Pizza (1 slice)',270,11],['Burger, veg (1)',350,9],['Burger, chicken (1)',430,19,1],['French fries (small)',230,3],['Noodles, fried (1 plate)',480,11],['Gulab jamun (1)',150,2],['Rasgulla (1)',110,2],['Jalebi (2 small)',200,2],['Ice cream (1 scoop)',140,2],['Chocolate (4 squares, 20 g)',107,2],['Whey protein (1 scoop)',120,24],['Peanut butter (1 tablespoon)',95,4],['Namkeen (30 g)',160,4]];
 var QUICK=[],quickFor='';
@@ -2094,6 +2090,7 @@ function renderTracker(){
 var k=0,p=0,d=lastPlan?dayOf(TODAY):null;
 if(d)d.meals.forEach(function(m,s){if(ate(TODAY,s)){k+=m.k;p+=m.p;}});
 foods.forEach(function(f){k+=+f.k||0;p+=+f.p||0;});
+if(lastPlan&&lastPlan.plain)d=null;
 $('log').innerHTML=foods.map(function(f){return '<div class="item"><span class="nm">'+esc(f.n)+'</span><span class="small">'+(+f.k||0)+' kcal'+'</span><button type="button" data-id="'+(+f.id||0)+'" aria-label="'+esc('Remove '+f.n)+'">×</button></div>';}).join('')+
 (d?'<p class="small" style="padding-top:12px" id="sofar">'+'Eaten so far today: '+nf(k)+' kcal, '+p+' g protein. Your plan for the day is '+nf(d.totK)+' kcal, '+d.totP+' g.'+'</p>':'');
 }
@@ -2112,17 +2109,23 @@ var weights=loadWeights();
 $('wBtn').onclick=function(){
 rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast('Enter a weight from 20 to 400 kg.');return;}
 var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';
-var p=lastPlan,low=p&&me.height&&me.age&&me.sex&&v/Math.pow(me.height/100,2)<MIN_LOSS_BMI;
-if(low&&p.goal==='lose'){me.held={d:todayStr,w:me.weight};refit(v,'maintain');return;}
-if(!low&&p&&me.held&&me.held.d===todayStr){var was=me.held.w;delete me.held;refit(Math.abs(v-was)<2?was:v,'lose');}
+var p=lastPlan,held=me.held&&me.held.d===todayStr?me.held:null,now=p&&bodyOf(Object.assign({},me,{weight:held&&Math.abs(v-held.w)<2?held.w:v}));
+if(now&&(held||!p.plain)){
+var f=foodOf(p),goal=held?held.g:p.goal,why=stopFor(goal,now,f);
+if(why||held){
+me.held=why?{d:todayStr,w:held?held.w:me.weight,g:goal,m:held?held.m:p.more,why:why}:null;if(!me.held)delete me.held;
+me.weight=now.w;$('weight').value=now.w;save('dietai_me',me);change(settle(f,goal,held?held.m:p.more,now));
+}
+}
 renderWeight();toast('Saved on this phone.');
 };
 function renderWeightAsk(last){
-var a=$('wAsk'),p=lastPlan,held=p&&me.held&&me.held.d===todayStr,blind=p&&p.goal==='lose'&&!(me.height&&me.age&&me.sex),under=last&&me.height&&last/Math.pow(me.height/100,2)<UNDER_BMI,far=p&&last&&me.height&&me.age&&me.sex&&me.weight&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far||blind);
-if(blind)a.innerHTML='<p>'+'This phone has your plan but not your height, so a weight you log here can\'t change your plates or stop the cut. Answer the questions once on this phone.'+'</p><button type="button" class="btn wide" data-start>'+'Answer the questions'+'</button>';
-else if(held)a.innerHTML='<p>'+(under?'That is below the usual healthy range for your height, so the fat-loss plan stops here.':'That is the light end of the healthy range for your height, so the fat-loss plan stops here.')+' Your plates now keep you steady. Typed it wrong? Save the right weight and it goes back.'+'</p><p>'+'If your weight is falling without you trying, please see a doctor.'+'</p>';
+var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far);
+if(held)a.innerHTML='<p>'+(held.why==='light'?'That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.'
+:held.why==='fine'?'That is in the healthy range for your height, so the fat-loss plan stops here.'
+:'Diet AI does not work out your earlier plan for this weight.')+' '+(p.plain?'These are ordinary home plates now.':'Your plates now keep you steady.')+' Typed it wrong? Save the right weight and your plan comes back.'+'</p>';
 else if(far){a.innerHTML='<p>'+('Your plates were made for '+me.weight+' kg.')+'</p><button type="button" class="btn wide" id="wFit">'+('Fit them to '+last+' kg')+'</button>';
-$('wFit').onclick=function(){refit(last,p.goal==='lose'&&last/Math.pow(me.height/100,2)<MIN_LOSS_BMI?'maintain':p.goal);buzz(10);toast(('Done. Your plates now fit '+last+' kg.'));};}
+$('wFit').onclick=function(){var n=bodyOf(Object.assign({},me,{weight:last}));if(!n)return;me.weight=last;$('weight').value=last;save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,n));buzz(10);toast(('Done. Your plates now fit '+last+' kg.'));};}
 }
 function renderWeight(){
 var s=$('spark'),ws=weights.slice(-30);s.innerHTML='';s.style.display=ws.length>1?'':'none';
@@ -2235,13 +2238,13 @@ if(document.hidden)return;if(rollDay())renderAll();
 syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
 if(lastPlan){
-if(lastPlan.goal==='lose'&&me.height&&me.weight&&me.age&&me.sex&&me.weight/Math.pow(me.height/100,2)<MIN_LOSS_BMI)refit(me.weight,'maintain');
 document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();
 var to=/[?&]tab=(week|kitchens|me)\b/.exec(location.search);if(to)openTab(to[1]);
 }
-else if(oldPlan)toast('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.');
+else if(linkCame)askBody('Your kitchen is here. Your goal and your body are not in the link, so please answer those once.');
+else if(oldPlan&&oldSaid)askBody('We made the planner more careful, so your older plan is not shown any more. Your kitchen is still here: these last two questions make new plates.');
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
-if(isPremium()&&!lastPlan)payMsg('Plus is open on this phone. Make your plan and your week appears.','ok');
+if(isPremium()&&!lastPlan)payMsg('What you paid for is open on this phone. Make your plan and your week appears.','ok');
 if(readPending())checkPending({quiet:true});checkTwice();light();
 recheckUnlock();setTimeout(acctStart,1200);
 setTimeout(function(){payHealth().then(function(on){if(on===true&&lastPlan)renderPremium();});},legacyUnlocked()||PAY.guess?0:1500);

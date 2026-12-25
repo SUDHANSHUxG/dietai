@@ -4,7 +4,7 @@
  "scope": "/",
  "lang": "hi",
  "dir": "ltr",
- "name": "Diet AI: अपनी रसोई, नपी मात्रा",
+ "name": "Diet AI: आपकी अपनी रसोई का प्लान",
  "short_name": "Diet AI",
  "description": "आज की थाली, आपकी अपनी रसोई से: रोटी, कटोरी और ग्राम में। मुफ़्त, निजी, साइन-अप नहीं।",
  "display": "standalone",
@@ -94,7 +94,7 @@
    "sizes": "780x1688",
    "type": "image/jpeg",
    "form_factor": "narrow",
-   "label": "पूरा हफ़्ता और एक किराने की लिस्ट, Plus में"
+   "label": "पूरा हफ़्ता और एक किराने की लिस्ट, ₹99 के पैक में"
   },
   {
    "src": "/shots/hi-wide.jpg",

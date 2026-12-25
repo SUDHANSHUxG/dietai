@@ -2,16 +2,16 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "diet-ai",
   "version": "1.0.0",
-  "description": "Plans a day of Indian home food for a calorie number, with the exact amount of each thing and the home's food rules kept.",
+  "description": "Plans a day of Indian home food for a calorie number, with the estimated amount of each thing and the home's food rules kept.",
   "author": { "name": "Diet AI", "url": "https://dietai.in" },
   "homepage": "https://dietai.in",
-  "keywords": ["indian diet plan", "diet chart", "jain", "satvik", "halal", "vrat", "meal plan", "calories"],
+  "keywords": ["indian diet plan", "diet chart", "jain", "satvik", "halal", "vegan", "meal plan", "calories"],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Diet AI",
-        "shortDescription": "Indian home food, planned with exact portions",
-        "longDescription": "Diet AI plans a day of Indian home food for the calories you want to eat. It works from a fixed table of about 350 home dishes of 31 states and territories, so the amounts add up and the home's food rule is applied to every dish: Jain, no onion or garlic, halal, no halal meat, vegan, or vrat fasting food. Each meal is drawn on a steel plate with the amounts in rotis, katoris and grams, and there is a message for whoever cooks, in English or Hindi. General information for healthy adults, not medical advice.",
+        "shortDescription": "Indian home food, planned in rotis and katoris",
+        "longDescription": "Diet AI plans a day of Indian home food for the calories you want to eat. It works from a fixed table of about 350 home dishes of 31 states and territories, so the amounts add up and the home's food rule is applied to every dish: Jain, no onion or garlic, halal, no halal meat, or vegan. Each meal is drawn on a steel plate with the amounts in rotis, katoris and grams, and there is a message for whoever cooks, in English or Hindi. General information for healthy adults, not medical advice.",
         "developerName": "Diet AI",
         "category": "Health & Fitness",
         "capabilities": ["Read"],
@@ -19,7 +19,7 @@
         "supportURL": "https://dietai.in/policies/#refunds",
         "privacyPolicyURL": "https://dietai.in/policies/#privacy",
         "termsOfServiceURL": "https://dietai.in/policies/#terms",
-        "defaultPrompt": ["Plan a Jain day of Gujarati food at 1,500 kcal", "What should I eat today? Bengali, non-veg, 1,800 kcal", "Calories in rajma chawal, one plate"],
+        "defaultPrompt": ["Plan a Jain day of Gujarati food at 2,000 kcal", "What should I eat today? Bengali, non-veg, 1,800 kcal", "Calories in rajma chawal, one plate"],
         "brandColor": "#0B6B3A",
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/logo.png"
