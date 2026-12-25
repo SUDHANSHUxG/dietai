@@ -114,7 +114,7 @@ function renderWeek7(){
   for(var i=mon;i<mon+7;i++){var n=count(i);h+='<div class="'+(n===4?'full ':'')+(i===TODAY?'today':'')+'"><div class="pp" style="--f:'+n*25+'"></div>'+esc(pickL(DOW[i%7]))+'</div>';}
   for(i=TODAY-6;i<=TODAY;i++)if(count(i))days++;
   $('weekHead').textContent=L('This week','यह हफ़्ता');$('week7').innerHTML=h;
-  $('weekNote').textContent=!days?L('Tap "I ate this" after a meal and the week starts to fill.','खाने के बाद "मैंने यह खाया" दबाइए, हफ़्ता भरने लगेगा।'):days===7?L('Seven days running. Your kitchen has a rhythm now.','लगातार सात दिन। अब यह आपकी आदत है।'):L('You showed up on '+days+' of the last 7 days. A missed day changes nothing, so just carry on.','पिछले 7 दिनों में '+days+' दिन आप आए। एक दिन छूटने से कुछ नहीं बिगड़ता, बस आगे बढ़िए।');
+  $('weekNote').textContent=!days?L('Tap "I ate this" after a meal and the week starts to fill.','खाने के बाद "मैंने यह खाया" दबाइए, हफ़्ता भरने लगेगा।'):Object.keys(eaten).filter(function(i){return count(i);}).length===1&&count(TODAY)?L('Day one. A new plate opens tomorrow morning.','पहला दिन। कल सुबह नई थाली खुलेगी।'):days===7?L('Seven days running. Your kitchen has a rhythm now.','लगातार सात दिन। अब यह आपकी आदत है।'):L('You showed up on '+days+' of the last 7 days. A missed day changes nothing, so just carry on.','पिछले 7 दिनों में '+days+' दिन आप आए। एक दिन छूटने से कुछ नहीं बिगड़ता, बस आगे बढ़िए।');
 }
 function renderTomorrow(){
   var d=dayOf2(TODAY+1),m=null;
