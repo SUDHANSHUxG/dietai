@@ -157,6 +157,10 @@ select option{background:#fff;color:var(--ink)}
 .ftin span{font-size:13px;color:var(--muted);font-weight:700}
 .pace{margin-top:10px;padding:11px 13px;border-radius:12px;background:rgba(15,122,74,.08);border:1px solid rgba(15,122,74,.18);font-size:13.5px}
 .pace:empty{display:none}
+.stopbox{margin-top:16px;padding:16px 16px 14px;border-radius:16px;background:#fff4e2;border:1px solid rgba(240,138,28,.45);color:var(--ink)}
+.stopbox p{margin:8px 0 0;font-size:14.5px;line-height:1.5}
+.stopbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.stopbtns .btn{flex:1 1 150px;min-height:44px;background:#0d7a45;color:#fff}
 @media(max-width:400px){.meal{gap:10px;padding:12px}.meal .ic{width:36px;height:36px;font-size:17px}}
 .meal .mk{margin-left:auto;font-weight:800;color:var(--g1);white-space:nowrap;font-size:13.5px;text-align:right}
 .hint{font-size:13px;color:var(--muted);margin-top:10px}
@@ -505,6 +509,13 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
 
       <div style="margin-top:20px">
         <button class="btn btn-primary" style="width:100%" onclick="generatePlan()">⚡ Generate my plan</button>
+      </div>
+
+      <div class="stopbox" id="lowStop" role="status" tabindex="-1" hidden>
+        <b>We won't make a fat-loss plan for this one.</b>
+        <p>Your weight is already below the usual healthy range for your height, so losing more is not something Diet AI will plan for. A plan that keeps you steady, or builds you up, will do you more good.</p>
+        <div class="stopbtns"><button type="button" class="btn" onclick="switchGoal('maintain')">Keep my weight steady</button><button type="button" class="btn" onclick="switchGoal('gain')">Build me up</button></div>
+        <p class="hint">Not sure, or is food or your weight worrying you? Please talk to a doctor or a registered dietitian. They can help.</p>
       </div>
 
       <div class="results" id="planResults">
@@ -884,6 +895,23 @@ function buildDay(dayIdx,target,protein,rg,dt){
 /* The planner's formulas (Mifflin-St Jeor, a fixed deficit) are adult formulas;
    the disclaimer already sends under-18s to a doctor. One constant to change. */
 var MIN_AGE=18;
+/* No fat-loss plan below this BMI (the WHO and Indian cut-off for underweight). Until Dec 2026
+   the planner printed a warning and still handed over a 500 kcal deficit. Now it stops before
+   working anything out, and forgets any plan already on screen or saved on this phone, so
+   an old deficit plan can't sit next to the message, in the free Monday or in the paid week. */
+var MIN_LOSS_BMI=18.5;
+function stopLowWeight(){
+  lastPlan=null;lastWeek=null;lastGroBag=null;swapOff=[0,0,0,0];
+  try{localStorage.removeItem('dietai_plan');}catch(e){}
+  $('planResults').classList.remove('show');
+  $('mealPlan').innerHTML='';$('weekOut').innerHTML='';$('cheatSheet').innerHTML='';$('weekActions').style.display='none';
+  renderPremium();
+  var b=$('lowStop');b.hidden=false;b.focus({preventScroll:true});b.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function switchGoal(g){
+  var b=document.querySelector('#goalSeg button[data-goal="'+g+'"]');if(b)b.click();
+  generatePlan();
+}
 function markField(id,msg){var el=$(id);if(el){el.setAttribute('aria-invalid','true');el.focus();}toast(msg);}
 function fieldOk(id,v,lo,hi,msg){if(v<lo||v>hi){markField(id,msg);return false;}return true;}
 /* Height in feet and inches: most people here know "5 ft 7", not "170 cm". The cm box
@@ -961,6 +989,8 @@ function generatePlan(){
   if(!fieldOk('weight',w,30,300,'Weight looks off — enter it in kilograms, e.g. 72.'))return;
   var bmiChk=w/Math.pow(h/100,2);
   if(bmiChk<12||bmiChk>80){markField('weight','Those height and weight numbers don\'t fit together — please check both.');return;}
+  if(goal==='lose'&&bmiChk<MIN_LOSS_BMI){stopLowWeight();return;}
+  $('lowStop').hidden=true;
   var bmr=10*w+6.25*h-5*age+(sex==='male'?5:-161);
   var tdee=bmr*act,target=tdee,lbl="calories to maintain";
   if(goal==='lose'){target=tdee-500;lbl="calories/day for fat loss (about 500 below maintenance)";}
@@ -1004,7 +1034,8 @@ function generatePlan(){
 
   /* A new region or food preference starts from the default dishes again. */
   if(!lastPlan||lastPlan.region!==region||lastPlan.diet!==diet)swapOff=[0,0,0,0];
-  $('rPace').textContent=(goal==='lose'&&bmiChk<18.5)?'Your BMI is already under 18.5, so losing more weight is not advised. Try the Maintain or Build muscle goal, and check with a doctor if you are unsure.':(goal==='lose'&&!floored)?'On paper, 500 kcal a day below maintenance is roughly 0.4 to 0.5 kg a week. Real results vary and usually slow down, so judge it over 3 to 4 weeks, not days.':((goal==='gain'&&!floored)?'On paper, 300 kcal a day above maintenance is roughly 0.25 kg a week. Pair it with strength training.':'');
+  $('rPace').textContent=(goal==='lose'&&!floored)?'On paper, 500 kcal a day below maintenance is roughly 0.4 to 0.5 kg a week. Real results vary and usually slow down, so judge it over 3 to 4 weeks, not days.':((goal==='gain'&&!floored)?'On paper, 300 kcal a day above maintenance is roughly 0.25 kg a week. Pair it with strength training.':'');
+  if(goal==='lose'&&bmiChk<20)$('rPace').textContent=(($('rPace').textContent+' ').trimStart())+'You are close to the low end of the range for your height. Switch to Maintain before you reach '+Math.ceil(MIN_LOSS_BMI*Math.pow(h/100,2))+' kg.';
   lastPlan={target:target,protein:protein,carbs:carbs,fat:fat,water:waterL,region:region,diet:diet,w:w,sw:swapOff.slice()};
   try{localStorage.setItem('dietai_plan',JSON.stringify(lastPlan));}catch(e){}
   renderDayPlan();

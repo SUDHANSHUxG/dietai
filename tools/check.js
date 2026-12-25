@@ -585,6 +585,59 @@ async function section(title, fn) {
       generatePlan(); return { age18: !!lastPlan && lastPlan.w === 65, flagged: document.querySelectorAll('[aria-invalid="true"]').length }; });
     ok(good.age18 && good.flagged === 0, 'accepts a valid 18-year-old and clears the error state');
   });
+  await section('Nobody already underweight gets a fat-loss plan (free and paid visitors)', async () => {
+    const setBody = (pg, b) => pg.evaluate((x) => { goal = x.goal; sex = x.sex; region = 'south'; diet = 'veg';
+      document.querySelectorAll('#goalSeg button').forEach((e) => { const on = e.dataset.goal === x.goal; e.classList.toggle('on', on); e.setAttribute('aria-pressed', String(on)); });
+      document.getElementById('age').value = x.age; document.getElementById('height').value = x.h; document.getElementById('weight').value = x.w; document.getElementById('activity').value = '1.375'; }, b);
+    const seen = (pg) => pg.evaluate(() => ({ plan: lastPlan, saved: localStorage.getItem('dietai_plan'), shown: document.getElementById('planResults').classList.contains('show'),
+      stop: !document.getElementById('lowStop').hidden, kcal: document.getElementById('rKcal').textContent, meals: document.getElementById('mealPlan').textContent,
+      week: document.getElementById('weekOut').textContent, preview: document.getElementById('previewOut').textContent, stopText: document.getElementById('lowStop').textContent }));
+    for (const paid of [false, true]) {
+      const who = paid ? 'paid' : 'free', c = await newCtx();
+      if (paid) await c.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
+      const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
+      /* a normal fat-loss plan is on screen and saved first, so there is something stale to clear */
+      await setBody(pg, { goal: 'lose', sex: 'female', age: 30, h: 170, w: 72 });
+      await pg.click('button:has-text("Generate my plan")');
+      const first = await seen(pg);
+      ok(first.plan && first.shown && !first.stop && first.saved, `[${who}] a healthy body still gets its fat-loss plan`, String(first.plan && first.plan.target));
+      const events = await pg.evaluate(() => { window.__ev = []; const o = window.logEv; window.logEv = (n, m) => { window.__ev.push(n); return o(n, m); }; return true; });
+      await setBody(pg, { goal: 'lose', sex: 'female', age: 30, h: 170, w: 50 });       // BMI 17.3, the case from the audit
+      await pg.click('button:has-text("Generate my plan")');
+      const s1 = await seen(pg);
+      ok(events && s1.stop && !s1.plan && !s1.shown && !s1.saved, `[${who}] BMI 17.3 + Lose fat: no plan is made, shown or saved`, JSON.stringify({ stop: s1.stop, plan: s1.plan, saved: s1.saved }));
+      ok(!/kcal/.test(s1.meals + s1.week + s1.preview), `[${who}] the earlier plan is gone from the day, the week and the free Monday`);
+      ok(await pg.evaluate(() => !window.__ev.includes('plan_generated')), `[${who}] a stopped plan is not counted as a plan made`);
+      ok(!/\d/.test(s1.stopText) && /doctor/.test(s1.stopText), `[${who}] the message has no numbers in it and points to a doctor`);
+      ok(await pg.evaluate(() => document.activeElement && document.activeElement.id === 'lowStop'), `[${who}] the message gets the focus, so a screen reader reads it`);
+      await pg.reload({ waitUntil: 'networkidle' });
+      ok(await pg.evaluate(() => !lastPlan && !localStorage.getItem('dietai_plan')), `[${who}] nothing comes back after a reload`);
+      await setBody(pg, { goal: 'lose', sex: 'female', age: 30, h: 170, w: 50 });
+      await pg.click('button:has-text("Generate my plan")');
+      await pg.click('#lowStop button:has-text("Keep my weight steady")');
+      const m = await pg.evaluate(() => ({ goal, t: lastPlan && lastPlan.target, need: Math.round((10 * 50 + 6.25 * 170 - 5 * 30 - 161) * 1.375 / 10) * 10, stop: !document.getElementById('lowStop').hidden,
+        on: document.querySelector('#goalSeg button.on').dataset.goal }));
+      ok(m.goal === 'maintain' && m.on === 'maintain' && !m.stop && m.t === m.need, `[${who}] one tap gives a plan that keeps the weight steady`, JSON.stringify(m));
+      await setBody(pg, { goal: 'lose', sex: 'male', age: 25, h: 180, w: 55 });
+      await pg.click('button:has-text("Generate my plan")');
+      await pg.click('#lowStop button:has-text("Build me up")');
+      ok(await pg.evaluate(() => goal === 'gain' && lastPlan.target > (10 * 55 + 6.25 * 180 - 5 * 25 + 5) * 1.375), `[${who}] the other tap gives a plan above maintenance`);
+      await c.close();
+    }
+    /* the exact edge, in both height units, for both sexes */
+    const c = await newCtx(), pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const edge = await pg.evaluate(() => { const out = [], t = window.toast; window.toast = () => {};
+      const go = (sx, h, w, g) => { sex = sx; goal = g; lastPlan = null; document.getElementById('age').value = 30; document.getElementById('height').value = h; document.getElementById('weight').value = w; generatePlan(); return !!lastPlan; };
+      for (const sx of ['male', 'female']) for (const h of [150, 165, 180, 200]) { const cut = 18.5 * (h / 100) * (h / 100);
+        for (const w of [cut - 5, cut - 0.1, cut + 0.1, cut + 5]) { const made = go(sx, h, w, 'lose'); if (made !== (w >= cut)) out.push(`${sx} ${h} ${w.toFixed(1)}`); }
+        if (!go(sx, h, cut - 3, 'maintain') || !go(sx, h, cut - 3, 'gain')) out.push(`${sx} ${h} other goals`); }
+      setHUnit('ft'); document.getElementById('hFt').value = 5; document.getElementById('hIn').value = 7; goal = 'lose'; lastPlan = null; document.getElementById('weight').value = 50; generatePlan(); if (lastPlan) out.push('feet and inches');
+      setHUnit('cm'); window.toast = t; return out; });
+    ok(edge.length === 0, 'the line sits exactly at BMI 18.5: below it no fat-loss plan, at or above it yes, other goals always', edge.join(' | ') || '36 bodies');
+    const near = await pg.evaluate(() => { goal = 'lose'; sex = 'female'; document.getElementById('height').value = 170; document.getElementById('weight').value = 55; generatePlan(); return document.getElementById('rPace').textContent; });
+    ok(/before you reach 54 kg/.test(near), 'close to the low end, the plan says where to stop', near.slice(-90));
+    await c.close();
+  });
   await section('Tracker starts a new day at midnight, even in a tab left open', async () => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const g = await c.newPage();
