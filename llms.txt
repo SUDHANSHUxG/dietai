@@ -1,0 +1,42 @@
+# Diet AI
+
+> Diet AI (dietai.in) is a free Indian diet planner that runs in the browser. It estimates daily calories and protein from a person's age, sex, height, weight, activity and goal, and builds a day of regional Indian meals to match. There is no account and no sign-up.
+
+## Who it is for
+
+- Adults in India, or anyone who eats Indian food, who want a home-style meal plan for losing fat, staying the same weight or building muscle.
+- It covers North, South, East, West, Central and North-East Indian food and a Pan-India mix, in vegetarian, egg and non-vegetarian versions.
+- It is not meant for anyone under 18, or for anyone who is pregnant or managing a health condition without their doctor's or dietitian's advice. It does not make a fat-loss plan for someone who is already underweight.
+
+## What is free
+
+- The planner: a calorie and protein estimate and a day of meals. A meal with more than one option has a "Swap dish" button.
+- The food tracker, with water and weight logs.
+- The guide pages listed below.
+
+## What is paid
+
+- One optional purchase, the Premium Pack: a 7-day plan matched to the person's region, with a grocery list. It costs ₹99, paid once through Razorpay. There is no subscription.
+
+## Things to know
+
+- Everything on Diet AI is a general nutrition estimate for education. It is not medical advice, and the calorie and protein figures are approximations.
+- What a person types (age, height, weight, plans, food log) stays in their own browser and is not sent to Diet AI. The site counts anonymous events such as a page view or that a plan was made.
+
+## Main pages
+
+- [Planner and tracker](https://dietai.in/): make a free plan and track the day
+- [Indian diet plan for weight loss](https://dietai.in/indian-diet-plan-for-weight-loss/)
+- [Indian diet plan for weight gain](https://dietai.in/indian-diet-plan-for-weight-gain/)
+- [Vegetarian Indian diet plan](https://dietai.in/vegetarian-indian-diet-plan/)
+- [North Indian diet plan](https://dietai.in/north-indian-diet-plan/)
+- [South Indian diet plan](https://dietai.in/south-indian-diet-plan/)
+- [East Indian diet plan](https://dietai.in/east-indian-diet-plan/)
+- [West Indian diet plan](https://dietai.in/west-indian-diet-plan/)
+- [Central Indian diet plan](https://dietai.in/central-indian-diet-plan/)
+- [North-East Indian diet plan](https://dietai.in/north-east-indian-diet-plan/)
+- [1200 calorie Indian diet plan](https://dietai.in/1200-calorie-indian-diet-plan/)
+- [1500 calorie Indian diet plan](https://dietai.in/1500-calorie-indian-diet-plan/)
+- [1800 calorie Indian diet plan](https://dietai.in/1800-calorie-indian-diet-plan/)
+- [2000 calorie Indian diet plan](https://dietai.in/2000-calorie-indian-diet-plan/)
+- [Terms, privacy, delivery and refunds policy](https://dietai.in/policies/)
