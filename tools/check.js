@@ -883,9 +883,25 @@ async function section(title, fn) {
     ok(sm.includes('https://dietai.in/indian-diet-plan-for-weight-gain/'), 'sitemap lists the weight-gain page');
     {
       const r = await page.request.get(BASE + '/policies/'); const t = await r.text();
-      const sections = ['terms', 'pricing', 'privacy', 'delivery'].every((id) => t.includes(`id="${id}"`));
-      ok(r.status() === 200 && sections && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(t) && !/refund/i.test(t) && /₹99, one time/.test(t),
-        '/policies/: terms, pricing, privacy and delivery; no email and no refund promise (owner chose to wait)');
+      const sections = ['terms', 'pricing', 'privacy', 'delivery', 'refunds'].every((id) => t.includes(`id="${id}"`));
+      /* 25 Dec 2026, a proposal waiting for the owner's yes: the refund line repeats what the Razorpay
+         payment page already promises ("Email us within 7 days for a full refund"), and the contact
+         line points to that page's "Contact Us" instead of printing an address on dietai.in. */
+      ok(r.status() === 200 && sections && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(t) && /₹99, one time/.test(t)
+        && /Email us within 7 days of paying and you get your ₹99 back in full\./.test(t)
+        && /Email the address shown under "Contact Us" on the Razorpay payment page/.test(t)
+        && (t.match(/refund/gi) || []).length === 3,
+        '/policies/: terms, pricing, privacy, delivery and refunds; the 7-day refund line as on the payment page, no address printed');
+      {
+        const lr = await page.request.get(BASE + '/llms.txt'); const lt = await lr.text();
+        const links = (lt.match(/\]\((https:\/\/dietai\.in\/[^)]*)\)/g) || []).map((m) => m.slice(2, -1));
+        const paths = links.map((u) => u.replace('https://dietai.in', ''));
+        let allOk = links.length >= 10;
+        for (const u of paths) if ((await page.request.get(BASE + u)).status() !== 200) allOk = false;
+        ok(lr.status() === 200 && /^# Diet AI\n/.test(lt) && allOk, '/llms.txt served, starts with the site name, every page it lists opens (' + links.length + ')');
+        ok(/₹99/.test(lt) && /not medical advice/i.test(lt) && !/@[a-z0-9-]+\.[a-z]/i.test(lt) && !/\b(users|customers|downloads|sales|rated|guarantee|cure|doctor-approved|clinically)\b/i.test(lt),
+          '/llms.txt: price and the not-medical-advice line are there; no address, no user or sales figures, no health promises');
+      }
       const linksPol = async (u) => (await (await page.request.get(BASE + u)).text()).includes('href="/policies/"');
       ok(await linksPol('/') && await linksPol('/north-indian-diet-plan/') && await linksPol('/1200-calorie-indian-diet-plan/') && await linksPol('/vegetarian-indian-diet-plan/') && await linksPol('/indian-diet-plan-for-weight-gain/'),
         'every page links to the policies page');
@@ -940,7 +956,7 @@ async function section(title, fn) {
     const cfg = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8');
     const ex = ((cfg.match(/^exclude:\n((?:[ \t]+-[^\n]*\n?)+)/m) || [])[1] || '').split('\n').map((l) => l.replace(/^\s*-\s*/, '').trim()).filter(Boolean);
     ok(['REVENUE-NOTES.md', 'README.md', 'worker', 'tools'].every((x) => ex.includes(x)), 'GitHub Pages build leaves out the notes, README, Worker source and tools', ex.join(', '));
-    const site = ['index.html', 'sitemap.xml', 'robots.txt', 'sw.js', 'events.js', 'premium.js', 'manifest.json', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'CNAME', 'googlea16ee8de3adc33ae.html', '2cae93f145dcf1d71723273726fad40a.txt', ...GUIDES, ...CAL_PAGES.map((k) => k + '-calorie-indian-diet-plan'), 'vegetarian-indian-diet-plan', 'indian-diet-plan-for-weight-gain', 'policies'];
+    const site = ['index.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'premium.js', 'manifest.json', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'CNAME', 'googlea16ee8de3adc33ae.html', '2cae93f145dcf1d71723273726fad40a.txt', ...GUIDES, ...CAL_PAGES.map((k) => k + '-calorie-indian-diet-plan'), 'vegetarian-indian-diet-plan', 'indian-diet-plan-for-weight-gain', 'policies'];
     ok(site.every((f) => !ex.includes(f) && fs.existsSync(path.join(ROOT, f))), 'every page and file the site needs is still published (' + site.length + ')');
     ok(!/^(include|baseurl|permalink|plugins):/m.test(cfg), 'the config changes nothing else about the build');
   });
