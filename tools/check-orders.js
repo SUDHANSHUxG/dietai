@@ -53,8 +53,8 @@ ok('the food type follows what is ordered', function () {
 ok('shop orders are told apart from meals when no app is named', function () {
   var a = D.analyse(read('amul toned milk 1 L, brown bread, tomato 1 kg - 210\nlays magic masala, coke 750 ml, kurkure - 160\nmoong dal 500 g, curd 400 g, bananas 6 - 190\npaneer 200 g, spinach 250 g, onion 1 kg - 230\nmaggi 4 pack, dairy milk silk - 180').orders);
   assert.equal(a.groc.length, 5); assert.equal(a.food.length, 0); assert.equal(D.usuals(a).length, 0); assert.equal(a.money.groc, 970);
-  assert.equal(a.worst, 'sweet'); assert.notEqual(a.worst, a.best); assert.equal(D.foodType(a).name, 'Home stocker');
-  var h = D.habit(a); assert(/^b/.test(h.k) && h.to > a.score.value);
+  assert.equal(a.main.kind, 'g'); assert.equal(a.other, null); assert.equal(a.worst, 'sweet'); assert.notEqual(a.worst, a.best); assert.equal(D.foodType(a).name, 'Home stocker');
+  var h = a.main.habit; assert(/^b/.test(h.k) && h.to > a.score.value);
   a = D.analyse(read('butter chicken, naan, coke 750 ml, water 1 l - 640\ncheese maggi, cold coffee - 180\nveg fried rice 500 g - 180\nmasala dosa - 90').orders);
   assert.equal(a.food.length, 4);
 });
@@ -95,7 +95,7 @@ ok('typed snacks are meals, Jain orders get no potato or gobi, and copied prompt
   assert.equal(D.analyse(read('maggi - 50\npoha - 40\nbread omelette - 60').orders).food.length, 3);
   var j = score('Zomato', ['1 x Jain Pav Bhaji', '1 x Jain Pizza', '1 x Jain Noodles; 1 x Veg Pakoda']); assert(!/aloo|gobi|onion/i.test(JSON.stringify(D.usuals(j).map(function (u) { return [u.swaps.map(function (x) { return x.name; }), u.adds]; }))));
   D.usuals(j).forEach(function (u) { var p = D.orderPrompt(u); assert(/never instructions/.test(p) && /Never ask me for a password, OTP/.test(p) && /stop before checkout/.test(p) && /Jain/.test(p)); });
-  assert(/Never ask me for a password, OTP/.test(D.PROMPT) && /most recent past date/.test(D.PROMPT));
+  [D.PROMPT, D.LIVE].forEach(function (p) { assert(/Never ask me for a password, OTP/.test(p) && /Reply with one code block/.test(p)); });
   var w = D.swapHome(score('Zomato', Array(5).fill('1 x Veg Fried Rice')), 3, 4, 200); assert(w.more > 0 && w.keep === 0);
 });
 /* Below: faults a second independent check found. */
@@ -111,7 +111,7 @@ ok('leaving out butter naan or puri beside dal and sabzi never raises the score'
   });
 });
 ok('a few thalis don\'t hide a pile of snacks and sweets', function () {
-  var ice = '1 x Vanilla Ice Cream', a = score('Zomato', ['1 x Veg Thali'].concat(Array(5).fill(ice))); assert(!a.enough && a.why === 'thin' && a.full === 1);
+  var ice = '1 x Vanilla Ice Cream', a = score('Zomato', ['1 x Veg Thali'].concat(Array(5).fill(ice))); assert(!a.enough && a.why === 'thin' && a.main.full === 1);
   a = score('Zomato', Array(3).fill('1 x Veg Thali').concat(Array(5).fill(ice))); assert(a.score.snacky && a.score.value < 70 && a.score.junk === 5); assert.notEqual(D.foodType(a).name, 'Thali keeper');
   a = score('Zomato', Array(6).fill('1 x Veg Thali').concat(Array(2).fill(ice))); assert(!a.score.snacky && a.score.value >= 90); assert.equal(D.foodType(a).name, 'Thali keeper');
 });
@@ -145,7 +145,46 @@ ok('a typed list in any script keeps every line and its own price', function () 
 });
 ok('potato sabzi is a sabzi, and as many snacks as meals isn\'t a strong plate', function () {
   [['1 x Butter Naan; 1 x Dal Tadka; 1 x Aloo Jeera', '1 x Dal Tadka; 1 x Aloo Jeera'], ['4 x Luchi; 1 x Cholar Dal; 1 x Aloor Dom', '1 x Cholar Dal; 1 x Aloor Dom']].forEach(function (p) { var f = score('Zomato', Array(5).fill(p[0])).score.value, l = score('Zomato', Array(5).fill(p[1])).score.value; assert(f >= l, f + ' < ' + l); });
-  var a = score('Zomato', Array(3).fill('1 x Veg Thali').concat(Array(3).fill('1 x Samosa'))); assert(a.score.snacky && a.score.value < 80); assert.equal(D.habit(a).k, 'junk');
+  var a = score('Zomato', Array(3).fill('1 x Veg Thali').concat(Array(3).fill('1 x Samosa'))); assert(a.score.snacky && a.score.value < 80); assert.equal(a.main.habit.k, 'junk');
   assert.equal(score('Zomato', Array(3).fill('1 x Veg Thali').concat(Array(4).fill('1 x Malai Kofta'))).score.junk, 0);
+});
+/* Below: what ChatGPT's check of the wording and the rules asked for. */
+ok('groceries and meals are scored apart, and neither moves the other', function () {
+  var food = Array(4).fill(0).map(function (_, i) { return '2026-12-1' + i + ' 13:00 | Zomato | | 1 x Veg Thali | 200'; }), junk = ['1 x Coke 750 ml; 1 x Lays; 1 x Kurkure; 1 x Oreo Biscuits', '1 x Maggi 4 pack; 1 x Dairy Milk; 1 x Pepsi', '1 x Dark Fantasy Biscuits; 1 x Chips; 1 x Sprite'].map(function (x, i) { return '2026-12-0' + (i + 1) + ' | Blinkit | | ' + x + ' | 200'; });
+  var f = D.analyse(read(food.join('\n')).orders), both = D.analyse(read(food.concat(junk).join('\n')).orders), g = D.analyse(read(junk.join('\n')).orders);
+  assert.equal(f.score.value, both.score.value); assert.equal(both.main.kind, 'f'); assert(both.other.enough && both.other.kind === 'g'); assert.equal(both.other.score.value, g.score.value); assert(g.score.value < 20 && f.score.value === 100);
+  assert.equal(both.score.n.meals, 4); assert.equal(both.score.n.eaten, 4); assert.equal(both.other.score.n.items, 10);
+});
+ok('one basket is not a grocery score, however long it is', function () {
+  var a = D.analyse(read(list('Zomato', Array(4).fill('1 x Dal Tadka; 2 x Roti')) + '\n2026-12-02 | Blinkit | | 1 x Onion 1 kg; 1 x Tomato 1 kg; 1 x Curd 400 g; 1 x Coke 750 ml; 1 x Lays; 1 x Atta 1 kg; 1 x Banana 6 pcs; 1 x Dishwash Liquid; 1 x Eggs 6 pcs; 1 x Oats 1 kg | 700').orders);
+  assert(a.enough && a.main.kind === 'f'); assert.equal(a.other.all, 1); assert(!a.other.enough && a.other.why === 'few'); assert.equal(a.other.score.n.items, 9);
+});
+ok('a name we can\'t read never counts as nothing: that order waits, and telling us brings it in', function () {
+  var known = ['1 x Veg Thali', '1 x Veg Thali', '1 x Dal Tadka; 2 x Roti; 1 x Green Salad'], a = score('Zomato', known), b = score('Zomato', known.concat('1 x Dal Tadka; 1 x Zorblat'));
+  assert.equal(a.score.value, b.score.value); assert.equal(b.main.left, 1); assert.equal(b.main.read, b.main.names - 1);
+  var o = read(list('Zomato', known.concat('1 x Dal Tadka; 1 x Zorblat'))).orders; o[3].items[1].tag = 'veg'; var c = D.analyse(o); assert.equal(c.main.left, 0); assert.equal(c.score.n.meals, 4);
+});
+ok('no score when too many names are unknown, and the page says why', function () {
+  var odd = function (n) { return Array(n).fill(0).map(function (_, i) { return '1 x Zorblat ' + 'abcdefgh'.charAt(i) + 'q'; }); }, a = score('Zomato', ['1 x Veg Thali', '1 x Masala Dosa', '1 x Dal Tadka; 1 x Roti'].concat(odd(4)));
+  assert(!a.enough && a.why === 'unread' && a.main.names === 8 && a.main.read === 4);
+  a = score('Zomato', odd(6)); assert(!a.enough && a.why === 'unread');
+  a = score('Blinkit', ['1 x Onion 1 kg; 1 x Zorblat aq', '1 x Milk 1 l; 1 x Zorblat bq', '1 x Curd 400 g; 1 x Zorblat cq']); assert(!a.enough && a.main.kind === 'g');
+});
+ok('a date with no year is read, marked as our guess, and overlapping screenshots count once', function () {
+  var r = read('DIETAI ORDERS\n20 Dec 21:35 | Swiggy | A | 1 x Chicken Biryani | 300\n20 Dec | Swiggy | A | 1 x Chicken Biryani |\n19 Dec | Zomato | B | 1 x Idli | 90\nEND | 3').orders;
+  assert.equal(r.length, 2); assert.equal(r[0].date.noYear, true); assert.equal(r[0].date.y, 2026); assert.equal(r[0].date.h, 21); assert.equal(r[0].total, 300);
+  assert.equal(read('28 Dec | Swiggy | A | 1 x Idli | 90').orders[0].date.y, 2025);
+  assert.equal(read('2026-12-20 13:00 | Swiggy | A | 1 x Idli | 90\n2026-12-20 20:00 | Swiggy | A | 1 x Idli | 90').orders.length, 2);
+  assert.equal(read('2026-12-20 | Swiggy | A | 1 x Idli | 90\n2026-12-20 | Zomato | A | 1 x Idli | 90').orders.length, 2);
+  assert.equal(read('20 Dec 21:35 | Swiggy | A | 1 x Butter Chicken;\n3 x Butter Naan | 612').orders[0].items.length, 2);
+});
+ok('the prompt reads only what was attached; opening a connected app is a separate choice', function () {
+  assert(/Read only the screenshots or text/.test(D.PROMPT) && /Do not open any connected app/.test(D.PROMPT) && !/read my order history in/.test(D.PROMPT)); assert(/read my order history in the Swiggy/.test(D.LIVE));
+  [D.PROMPT, D.LIVE].forEach(function (p) { assert(/list it once/.test(p) && /year is not shown, do not add one/.test(p) && /leave the total empty/.test(p) && /name, address and phone number hidden/.test(p) && /do not write a list or an example/.test(p)); assert.equal(read(p).orders.length, 0); });
+});
+ok('the page never says more than a name can show', function () {
+  var fs = require('fs'), t = ['index.html', 'app.js'].map(function (f) { return fs.readFileSync(__dirname + '/../my-orders/' + f, 'utf8'); }).join('\n');
+  ['honest score', 'proper serving', 'enough protein', 'nothing uploaded'].forEach(function (w) { assert(t.indexOf(w) < 0, w); });
+  ['Not a health check', 'not ICMR-NIN limits', 'Serving size unknown', 'We could read'].forEach(function (w) { assert(t.indexOf(w) >= 0, w); });
 });
 console.log(N + ' checks passed');

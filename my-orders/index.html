@@ -5,14 +5,14 @@
 <script>/* http:// visitors go to https://dietai.in */(function(l){if(l.protocol==='http:'&&/(^|\.)dietai\.in$/i.test(l.hostname))l.replace('https://dietai.in'+l.pathname+l.search+l.hash)})(location);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Score your Swiggy, Zomato and Blinkit orders | Diet AI</title>
-<meta name="description" content="Bring in your food and grocery orders and get one honest score out of 100, what you spend, and a better next order. Read on your phone, nothing uploaded.">
+<meta name="description" content="Bring in your food and grocery orders and get a score out of 100 for what you order, what you spend, and a better next order. DietAI reads your list on your phone and doesn't upload it.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://dietai.in/my-orders/">
 <meta name="theme-color" content="#fff8ee">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Diet AI">
 <meta property="og:title" content="What do your food orders really say?">
-<meta property="og:description" content="One honest score for your Swiggy, Zomato and Blinkit orders, what they cost you, and a better next order.">
+<meta property="og:description" content="A score for your Swiggy, Zomato and Blinkit orders, what they cost you, and a better next order.">
 <meta property="og:url" content="https://dietai.in/my-orders/">
 <meta property="og:image" content="https://dietai.in/og-india.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -84,6 +84,9 @@ textarea::placeholder{color:#8a7765}
 .tag{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(13,122,69,.1);color:var(--g2);margin-bottom:8px}
 .tag.mid{background:#ffeccc;color:#7a3a06}
 .good{margin-top:8px;color:#3f2d1d}
+.own{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:8px}
+.own b{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.own .tag{margin:0 0 0 4px}
 .bars{display:grid;gap:13px;margin-top:4px}
 .bar .t{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:700}
 .bar .t span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -140,14 +143,14 @@ footer p+p{margin-top:8px}
 
 <main class="wrap">
   <h1>What do your food orders really say?</h1>
-  <p class="lede">Bring in your Swiggy, Zomato, Blinkit, Zepto, Bistro or Swish orders. Get one honest score, what they cost you, and a better next order.</p>
-  <p class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7a45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Your orders are read on this device. DietAI doesn't upload them, save them or ask for any app's password.</span></p>
+  <p class="lede">Bring in your Swiggy, Zomato, Blinkit, Zepto, Bistro or Swish orders. Get a score, see what you spend, and get a better next order.</p>
+  <p class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7a45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>The order list you paste is read on this device. DietAI doesn't upload it, save it or ask for any app's password.</span></p>
 
   <div id="last" class="banner" hidden></div>
 
   <section class="card top" id="s1" aria-label="Get your orders out">
     <div class="step"><b aria-hidden="true">1</b><h2>Screenshot your orders</h2></div>
-    <p class="sub">Open "Your orders" in any food or grocery app and take 3 or 4 screenshots. Crop out your address and phone number.</p>
+    <p class="sub">Open "Your orders" in any food or grocery app and take 3 or 4 screenshots. Crop out your name, address and phone number.</p>
     <div class="step two"><b aria-hidden="true">2</b><h2>Send them to your AI app</h2></div>
     <p class="sub">Tap yours. Our prompt is copied for you: attach the screenshots, paste it and send.</p>
     <div class="row3">
@@ -156,10 +159,12 @@ footer p+p{margin-top:8px}
       <a class="btn main" data-open href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
     </div>
     <div class="stack"><button class="btn ghost wide" id="copy" type="button">Another app? Copy the prompt</button></div>
+    <p class="small" style="margin-top:12px">Your screenshots go to that AI app, not to DietAI. Its own privacy terms apply, and its own limits or plan. Even a shop's name and a time can hint at who you are, so crop anything you'd rather keep private.</p>
     <details>
       <summary>Skip screenshots: connect Swiggy or Zomato once</summary>
       <div>
-        <p>Then your AI app reads your orders by itself, and you only send the prompt.</p>
+        <p>Then your AI app opens your order history by itself, and you only send this prompt.</p>
+        <p><button class="btn ghost sm" id="live" type="button">Copy the prompt for connected apps</button></p>
         <p><b>ChatGPT:</b> add Swiggy's own <a href="https://chatgpt.com/plugins/plugin_asdk_app_6a3de8146ae4819186b6799a5d907074" target="_blank" rel="noopener">food</a> or <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ac4a11bbd3481918ec1ccd4e2c2b169" target="_blank" rel="noopener">Instamart</a> plugin, or find Zomato in ChatGPT's plugins, and sign in. Then type @Swiggy or @Zomato before you paste the prompt.</p>
         <p><b>Claude:</b> open Settings, then Connectors. Pick Zomato from the list, or add Swiggy as a custom connector with the address <code>https://mcp.swiggy.com/food</code>.</p>
         <p>You sign in with Swiggy or Zomato themselves. DietAI never sees it. Swiggy shows its last 15 food orders and about 15 days of Instamart.</p>
@@ -188,6 +193,7 @@ footer p+p{margin-top:8px}
 
     <section class="card top" id="score" aria-labelledby="real" tabindex="-1"></section>
 
+    <section class="card" id="other" aria-labelledby="h-ot" hidden></section>
     <section class="card" id="unread" aria-labelledby="h-un" hidden></section>
 
     <section class="card" id="money" aria-labelledby="h-mo" hidden></section>
@@ -200,7 +206,7 @@ footer p+p{margin-top:8px}
 
     <div class="acts" id="acts"></div>
     <p class="small" id="plannote"></p>
-    <p class="small" id="savenote" style="margin-top:8px" hidden>Saving keeps only the date, the score and the number of orders, on this device. A challenge keeps only which habit, how many you've ticked, and whether you eat veg, egg or non-veg. Your orders are never saved.</p>
+    <p class="small" id="savenote" style="margin-top:8px" hidden>Saving keeps only the date, the score and whether it was for meals or groceries, on this device. A challenge keeps only which habit, how many you've ticked, and whether you eat veg, egg or non-veg. Your orders are never saved.</p>
 
     <details>
       <summary>How the score works, and what it can't see</summary>

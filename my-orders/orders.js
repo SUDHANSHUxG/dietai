@@ -413,11 +413,12 @@
     rest = s.replace(x[0], ' ');
     if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
     var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    if (y == null) { y = now.getFullYear(); if (Date.UTC(y, m - 1, d) > today + 864e5) y--; }
+    var noYear = y == null;                                  /* our own guess, marked as one: the latest such day */
+    if (noYear) { y = now.getFullYear(); if (Date.UTC(y, m - 1, d) > today + 864e5) y--; }
     var u = new Date(Date.UTC(y, m - 1, d));
     if (u.getUTCMonth() !== m - 1) return null;
     if (u.getTime() > today + 864e5 || y < now.getFullYear() - 10) return null;
-    var out = { y: y, m: m, d: d, h: null, mi: null, day: Math.round(u.getTime() / 864e5) };
+    var out = { y: y, m: m, d: d, h: null, mi: null, day: Math.round(u.getTime() / 864e5), noYear: noYear };
     var t = /(?:^|\D)(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(am|pm|a\.m|p\.m)?/.exec(rest) || /(?:^|\D)(\d{1,2})()\s*(am|pm)\b/.exec(rest);
     if (t) {
       var h = +t[1], mi = t[2] ? +t[2] : 0, ap = t[3] ? t[3].charAt(0) : '';
@@ -643,7 +644,7 @@
     var out = [], pipes = function (s) { return (s.match(/\|/g) || []).length; };
     for (var i = 0; i < lines.length; i++) {
       var prev = out.length ? out[out.length - 1] : '', L = lines[i];
-      if (/^\s*[-*•]?\s*(?:\d{1,3}[.)]\s*)?20\d\d-\d/.test(prev) && L.trim() && pipes(prev) >= 2 && pipes(prev) < 4 && pipes(prev) + pipes(L) <= 4 && prev.length < 2000 &&
+      if (/^\s*[-*•]?\s*(?:\d{1,3}[.)]\s*)?(?:20\d\d-\d|\d{1,2} (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* .*\|)/i.test(prev) && L.trim() && pipes(prev) >= 2 && pipes(prev) < 4 && pipes(prev) + pipes(L) <= 4 && prev.length < 2000 &&
           !STARTDATE.test(L) && !/^\W*(?:end|dietai)\b/i.test(L) && (/[;,|]\s*$/.test(prev) || pipes(L) > 0) && !/^\s*```/.test(L)) out[out.length - 1] = prev + ' ' + L.trim();
       else out.push(L);
     }
@@ -701,18 +702,21 @@
         if (REFUSED.test(text.slice(0, 4000).replace(/[’‘]/g, "'")) && !list.some(function (o) { return o.total != null || o.date; })) { list = []; res.refused = true; }
       }
     }
-    var seen = {};
+    var same = {}, fits = function (x, y) { return x == null || x === '' || y == null || y === '' || x === y; };
     for (i = 0; i < list.length; i++) {
-      var ord = list[i];
+      var ord = list[i], old = null, k;
       if (ord.cancelled) { res.cancelled++; continue; }
       if (!ord.items.length) continue;
       if (ord.date) {
-        var key = [ord.date.day, ord.date.h, ord.date.mi, ord.total, ord.items.map(function (x) { return x.name.toLowerCase() + x.qty; }).sort().join('|')].join('~');
-        if (seen[key]) { res.dupes++; continue; }
-        seen[key] = 1;
+        /* two screenshots can overlap: the same day and dishes, with nothing that disagrees, is one order */
+        k = ord.date.day + '~' + ord.items.map(function (x) { return x.name.toLowerCase() + x.qty; }).sort().join('|');
+        old = (same[k] || []).filter(function (o) { return fits(o.date.h, ord.date.h) && fits(o.date.mi, ord.date.mi) && fits(o.total, ord.total) && fits(o.app, ord.app || ord.appText); })[0];
+        if (old) { res.dupes++; if (old.date.h == null) old.date = ord.date; if (old.total == null) old.total = ord.total; if (!old.place) old.place = ord.place; if (!old.app && ord.app) { old.app = ord.app; old.grocery = ord.grocery; } continue; }
       }
-      if (res.orders.length < MAX_ORDERS) res.orders.push({ date: ord.date, app: ord.app || ord.appText || '', grocery: ord.grocery, place: ord.place, items: ord.items, total: ord.total });
-      else res.cut = true;
+      if (res.orders.length < MAX_ORDERS) {
+        old = { date: ord.date, app: ord.app || ord.appText || '', grocery: ord.grocery, place: ord.place, items: ord.items, total: ord.total };
+        res.orders.push(old); if (k) (same[k] = same[k] || []).push(old);
+      } else res.cut = true;
     }
     if (claims && claims.length) {
       var got = res.orders.length + res.cancelled + res.dupes, sum = claims.reduce(function (x, y) { return x + y; }, 0);
@@ -800,85 +804,115 @@
   /* nothing but a snack, a sweet or a drink */
   function isJunk(p) { return p.counted > 0 && !p.meal && p.parts.every(function (x) { return x.p.snack || x.p.drink || x.p.t > 0; }); }
 
-  function scorePlates(food, groc) {
-    var meals = food.filter(function (p) { return p.meal; }), eaten = food.filter(function (p) { return p.counted; });
-    var pool = [], i, gr = meals.map(grain);       /* leaving out the roti or rice never helps */
-    var gb = groc.filter(function (p) { return p.counted; });
-    for (i = 0; i < gb.length; i++) pool = pool.concat(perItem(gb[i].parts));
-    var pg = pool.filter(function (p) { return p.g != null; }), G = gb.length;
-    /* [value 0..1, weight] from food orders and from the grocery pool */
-    var mix = function (a, wa, b, wb) { return wa + wb ? (a * wa + b * wb) / (wa + wb) : null; };
-    var enough = pool.length >= 3, gw = enough ? G : 0, from = {};
-    /* and which of the two pulls this part down the most, so the words match the orders */
-    var both = function (k, a, wa, b, wb) { from[k] = !wb || (wa && (1 - a) * wa >= (1 - b) * wb && (a < 1 || wa >= wb)) ? 'f' : 'g'; return mix(a, wa, b, wb); };
-    var f = {
-      veg: both('veg', up(avg(meals, function (p) { return p.v; }), .8), meals.length, up(avg(pool, function (p) { return p.v >= .5 ? 1 : 0; }), 1 / 3), gw),
-      pro: both('pro', up(avg(meals, function (p) { return p.p; }), .8), meals.length, up(avg(pool, function (p) { return p.p >= .5 ? 1 : 0; }), .2), gw),
-      whole: both('whole', up(avg(gr, function (g) { return g; }), .75), meals.length, up(avg(pg, function (p) { return p.g; }), .75), pg.length ? G : 0),
-      fried: both('fried', down(avg(eaten, function (p) { return p.r; }), .2, .8), eaten.length, 1, 0),
-      sweet: both('sweet', down(avg(eaten, function (p) { return p.t; }), .2, .8), eaten.length, down(avg(pool, function (p) { return p.t; }), .15, .5), gw)
-    };
+  function total(f, extra) {
     var got = 0, max = 0, parts = [];
-    for (i = 0; i < PARTS.length; i++) {
+    for (var i = 0; i < PARTS.length; i++) {
       var P = PARTS[i], x = f[P.k];
-      parts.push({ k: P.k, name: P.name, max: P.max, from: from[P.k], share: x, pts: x == null ? null : Math.round(x * P.max) });
+      parts.push({ k: P.k, name: P.name, max: P.max, share: x, pts: x == null ? null : Math.round(x * P.max) });
       if (x != null) { got += x * P.max; max += P.max; }
     }
+    extra.parts = parts; extra.covered = max; extra.value = max ? Math.round(got / max * 100) : null;
+    return extra;
+  }
+
+  /* Food orders, meal by meal. */
+  function scoreMeals(plates) {
+    var meals = plates.filter(function (p) { return p.meal; }), eaten = plates.filter(function (p) { return p.counted; }), gr = meals.map(grain);       /* leaving out the roti or rice never helps */
+    var on = function (a, x) { return a.length ? x : null; };
+    var s = total({
+      veg: on(meals, up(avg(meals, function (p) { return p.v; }), .8)),
+      pro: on(meals, up(avg(meals, function (p) { return p.p; }), .8)),
+      whole: on(meals, up(avg(gr, function (g) { return g; }), .75)),
+      fried: on(eaten, down(avg(eaten, function (p) { return p.r; }), .2, .8)),
+      sweet: on(eaten, down(avg(eaten, function (p) { return p.t; }), .2, .8))
+    }, { n: { meals: meals.length, eaten: eaten.length } });
     /* vegetables with nothing else aren't a full meal: never a high score for eating too little */
-    var capL = false, light = cnt(meals, function (p) { return p.v > 0 && p.p < .5 && !p.grains.length; }), value = max ? Math.round(got / max * 100) : null;
-    if (meals.length && light > meals.length / 2 && value > 55) { value = 55; capL = true; }
+    var light = cnt(meals, function (p) { return p.v > 0 && p.p < .5 && !p.grains.length; }), capL = false;
+    s.light = meals.length > 0 && light > meals.length / 2;
+    if (s.light && s.value > 55) { s.value = 55; capL = true; }
     /* two thalis and six ice creams don't make a home-style eater: when snacks, sweets and drinks are over a third of food orders, the score has a ceiling */
-    var junk = cnt(eaten, isJunk), top = eaten.length ? Math.max(40, Math.round(100 - Math.max(0, junk / eaten.length - 1 / 3) * 150)) : 100, capped = value != null && value > top;
-    if (capped) value = top;
-    return {
-      value: value, covered: max, parts: parts, light: meals.length > 0 && light > meals.length / 2, snacky: capped, lightcap: capL && !capped, junk: junk,
-      n: { meals: meals.length, eaten: eaten.length, basket: G, basketItems: pool.length },
-      c: {
-        vegFull: cnt(meals, function (p) { return p.v >= 1; }), vegSome: cnt(meals, function (p) { return p.v > 0 && p.v < 1; }),
-        proFull: cnt(meals, function (p) { return p.p >= 1; }), proSome: cnt(meals, function (p) { return p.p > 0 && p.p < 1; }),
-        whole: cnt(gr, function (g) { return g === 1; }), rice: cnt(gr, function (g) { return g === .5; }), maida: cnt(meals, function (p) { return p.grains.length && grain(p) === 0; }), none: cnt(meals, function (p) { return !p.grains.length; }),
-        full: cnt(meals, balanced),
-        fried: cnt(eaten, function (p) { return p.r > 0; }), sweet: cnt(eaten, function (p) { return p.t > 0; }),
-        bVeg: cnt(pool, function (p) { return p.v >= .5; }), bPro: cnt(pool, function (p) { return p.p >= .5; }), bSweet: cnt(pool, function (p) { return p.t > 0; }),
-        bWhole: cnt(pg, function (p) { return p.g === 1; }), bGrain: pg.length
-      }
+    s.junk = cnt(eaten, isJunk);
+    var top = eaten.length ? Math.max(40, Math.round(100 - Math.max(0, s.junk / eaten.length - 1 / 3) * 150)) : 100;
+    s.snacky = s.value != null && s.value > top;
+    if (s.snacky) s.value = top;
+    s.lightcap = capL && !s.snacky;
+    s.c = {
+      vegFull: cnt(meals, function (p) { return p.v >= 1; }), vegSome: cnt(meals, function (p) { return p.v > 0 && p.v < 1; }),
+      proFull: cnt(meals, function (p) { return p.p >= 1; }), proSome: cnt(meals, function (p) { return p.p > 0 && p.p < 1; }),
+      whole: cnt(gr, function (g) { return g === 1; }), rice: cnt(gr, function (g) { return g === .5; }), maida: cnt(meals, function (p) { return p.grains.length && grain(p) === 0; }), none: cnt(meals, function (p) { return !p.grains.length; }),
+      full: cnt(meals, balanced),
+      fried: cnt(eaten, function (p) { return p.r > 0; }), sweet: cnt(eaten, function (p) { return p.t > 0; })
     };
+    return s;
+  }
+
+  /* Groceries, product by product. A basket shows what was bought, not a meal, so the two are never added up. */
+  function scoreBaskets(plates) {
+    var pool = [], full = plates.filter(function (p) { return p.counted; });
+    for (var i = 0; i < full.length; i++) pool = pool.concat(perItem(full[i].parts));
+    var pg = pool.filter(function (p) { return p.g != null; }), on = function (a, x) { return a.length ? x : null; };
+    return total({
+      veg: on(pool, up(avg(pool, function (p) { return p.v >= .5 ? 1 : 0; }), 1 / 3)),
+      pro: on(pool, up(avg(pool, function (p) { return p.p >= .5 ? 1 : 0; }), .2)),
+      whole: on(pg, up(avg(pg, function (p) { return p.g; }), .75)),
+      fried: null,
+      sweet: on(pool, down(avg(pool, function (p) { return p.t; }), .15, .5))
+    }, {
+      n: { baskets: full.length, items: pool.length },
+      c: { veg: cnt(pool, function (p) { return p.v >= .5; }), pro: cnt(pool, function (p) { return p.p >= .5; }), sweet: cnt(pool, function (p) { return p.t > 0; }), whole: cnt(pg, function (p) { return p.g === 1; }), grain: pg.length }
+    });
   }
 
   var HOME = function () { return { v: 1, p: 1, r: 0, t: 0, grains: [1, .5], counted: 1, unknown: [], foods: 1, meal: true, diet: 'v', parts: [] }; };
   var worth = function (p) { return p.v * 30 + p.p * 20 + grain(p) * 15 + (1 - p.r) * 20 + (1 - p.t) * 15; };
 
+  var MINMEALS = 3, MINBASKETS = 3, MINITEMS = 8, MINREAD = .6;
+
+  /* One side of the story: food orders ('f') or groceries ('g'), each with its own score.
+     A name we can't read never counts against anyone. A food order with one in it stays out of
+     the score until the person says what it is; in a basket only that product stays out. */
+  function side(kind, plates, orders) {
+    var f = kind === 'f', o = { kind: kind, all: plates.length, plates: [], orders: [], names: 0, read: 0 }, seen = {}, i;
+    for (i = 0; i < plates.length; i++) if (!f || !plates[i].unknown.length) { o.plates.push(plates[i]); o.orders.push(orders[i]); }
+    orders.forEach(function (x) { x.items.forEach(function (it) { var k = it.name.toLowerCase(), c; if (seen[k]) return; seen[k] = 1; c = classify(it.name, it.tag); if (c.known && !c.food) return; o.names++; if (c.known) o.read++; }); });
+    o.left = plates.length - o.plates.length;
+    var s = o.score = f ? scoreMeals(o.plates) : scoreBaskets(o.plates), known = o.names ? o.read / o.names : 0;
+    o.full = f ? s.n.meals : s.n.baskets;
+    var fewRead = known < MINREAD || o.left > plates.length / 2, thin = f ? o.full < MINMEALS : o.full < MINBASKETS || s.n.items < MINITEMS;
+    o.why = plates.length < 3 ? 'few' : fewRead || (thin && f && o.full + o.left >= MINMEALS) || (thin && !f && s.n.items + o.names - o.read >= MINITEMS && o.names > o.read) ? 'unread' : thin || s.value == null || s.covered < 60 ? 'thin' : '';
+    o.enough = !o.why;
+    o.confidence = !o.enough ? 'none' : o.plates.length >= 15 && known >= .85 ? 'good' : o.plates.length >= 7 && known >= .7 ? 'fair' : 'rough';
+    o.habit = o.best = o.worst = null;
+    if (!o.enough) return o;
+    var lost = -1, kept = -1, h = o.habit = f ? habitMeals(o) : habitBaskets(o), c = s.c, n = s.n;
+    s.parts.forEach(function (P) { if (P.share == null || (P.k === 'whole' && P.share >= .6)) return;      /* rice, idli and dosa are normal food, never the headline */ var l = (1 - P.share) * P.max; if (l > lost && l >= 3) { lost = l; o.worst = P.k; } });
+    /* when two parts are nearly as weak, the headline names the one the tip below it fixes */
+    if (h) s.parts.forEach(function (H) { var l = (1 - H.share) * H.max; if (H.k === h.k.replace(/^b/, '') && H.share != null && l >= 3 && l >= lost * .5 && !(H.k === 'whole' && H.share >= .6)) o.worst = H.k; });
+    /* praise only what the counts back up */
+    var fair = f ? { veg: c.vegFull + c.vegSome >= n.meals * .6, pro: c.proFull >= n.meals * .7, whole: c.whole > n.meals / 2, fried: c.fried <= n.eaten / 4, sweet: c.sweet <= n.eaten / 4 }
+      : { veg: c.veg >= n.items / 3, pro: c.pro >= n.items / 5, whole: c.grain && c.whole > c.grain / 2, sweet: c.sweet <= n.items * .15 };
+    s.parts.forEach(function (B) { if (B.k !== o.worst && fair[B.k] && B.share * B.max > kept) { kept = B.share * B.max; o.best = B.k; } });
+    return o;
+  }
+
   function analyse(orders) {
-    var food = [], groc = [], foodO = [], grocO = [], unknown = [], items = 0, i;
+    var food = [], groc = [], foodO = [], grocO = [], i;
     for (i = 0; i < orders.length; i++) {
       var pl = plate(orders[i]);
-      items += pl.foods;
       if (!pl.foods) continue;
-      unknown = unknown.concat(pl.unknown);
       if (isGrocery(orders[i], pl)) { groc.push(pl); grocO.push(orders[i]); } else { food.push(pl); foodO.push(orders[i]); }
     }
-    var s = scorePlates(food, groc), a = { score: s, food: food, groc: groc, foodOrders: foodO, grocOrders: grocO, unknown: unknown, items: items };
-    var known = items ? 1 - unknown.length / items : 0, size = cnt(food.concat(groc), function (p) { return p.parts.length > 0; }), full = cnt(food, function (p) { return p.meal; }) + groc.length;
-    /* no number on too little: fewer than 3 orders, or half the names unread */
-    a.enough = size >= 3 && full >= 3 && s.value != null && s.covered >= 60 && known >= .5;
-    a.size = size; a.full = full; a.why = size < 3 ? 'few' : known < .5 ? 'unread' : a.enough ? '' : 'thin';
-    a.confidence = !a.enough ? 'none' : size >= 15 && known >= .85 ? 'good' : size >= 7 && known >= .7 ? 'fair' : 'rough';
+    var a = { food: food, groc: groc, foodOrders: foodO, grocOrders: grocO, meals: side('f', food, foodO), shop: side('g', groc, grocO) };
+    /* the headline is about meals; groceries take it only when there is no score for meals */
+    a.main = a.meals.enough ? a.meals : a.shop.enough ? a.shop : food.length ? a.meals : a.shop;
+    a.other = a.main === a.meals ? a.shop : a.meals;
+    if (!a.other.all) a.other = null;
+    a.enough = a.main.enough; a.score = a.main.score; a.why = a.main.why; a.worst = a.main.worst; a.best = a.main.best;
     a.jain = orders.some(function (o) { return o.items.some(function (it) { return /\bjain\b/i.test(it.name); }); });
     a.diet = food.concat(groc).reduce(function (d, p) { return p.diet === 'n' || d === 'n' ? 'n' : p.diet === 'e' || d === 'e' ? 'e' : 'v'; }, 'v');
     a.region = regionOf(food.concat(groc));
     a.money = money(foodO, grocO);
     a.pattern = pattern(foodO, food);
-    a.best = a.worst = null;
-    var lost = -1, kept = -1;
-    for (i = 0; i < s.parts.length; i++) { var P = s.parts[i]; if (P.share == null) continue; var l = (1 - P.share) * P.max; if (P.k === 'whole' && P.share >= .6) continue;      /* rice, idli and dosa are normal food, never the headline */ if (l > lost && l >= 3) { lost = l; a.worst = P.k; } }
-    /* when two parts are nearly as weak, the headline names the one the tip below it fixes */
-    var hb = a.enough ? habit(a) : null, hk = hb && (hb.k.length > 1 && /^b(?:sweet|whole|veg|pro)$/.test(hb.k) ? hb.k.slice(1) : hb.k);
-    for (i = 0; hk && i < s.parts.length; i++) { var H = s.parts[i], hl = (1 - H.share) * H.max; if (H.k === hk && H.share != null && hl >= 3 && hl >= lost * .5 && !(hk === 'whole' && H.share >= .6) && (H.from === 'g') === (hk !== hb.k)) a.worst = hk; }
-    /* praise only what the counts back up */
-    var c = s.c, M = s.n.meals, E = s.n.eaten, N = s.n.basketItems, g = groc.length > food.length;
-    var fair = g ? { veg: c.bVeg >= N / 3, pro: c.bPro >= N / 5, whole: c.bGrain && c.bWhole > c.bGrain / 2, sweet: c.bSweet <= N * .15 }
-      : { veg: M && c.vegFull + c.vegSome >= M * .6, pro: M && c.proFull >= M * .7, whole: M && c.whole > M / 2, fried: E && c.fried <= E / 4, sweet: E && c.sweet <= E / 4 };
-    for (i = 0; i < s.parts.length; i++) { var B = s.parts[i]; if (B.k !== a.worst && fair[B.k] && B.share * B.max > kept) { kept = B.share * B.max; a.best = B.k; } }
     return a;
   }
 
@@ -889,8 +923,8 @@
   }
 
   function money(foodO, grocO) {
-    var m = { food: 0, foodN: 0, groc: 0, grocN: 0, avg: null, days: null, perWeek: null }, i, lo = Infinity, hi = -Infinity, dated = 0;
-    for (i = 0; i < foodO.length; i++) { if (foodO[i].total) { m.food += foodO[i].total; m.foodN++; } if (foodO[i].date) { dated++; lo = Math.min(lo, foodO[i].date.day); hi = Math.max(hi, foodO[i].date.day); } }
+    var m = { food: 0, foodN: 0, groc: 0, grocN: 0, avg: null, days: null, perWeek: null, noYear: false }, i, lo = Infinity, hi = -Infinity, dated = 0;
+    for (i = 0; i < foodO.length; i++) { if (foodO[i].total) { m.food += foodO[i].total; m.foodN++; } if (foodO[i].date) { dated++; if (foodO[i].date.noYear) m.noYear = true; lo = Math.min(lo, foodO[i].date.day); hi = Math.max(hi, foodO[i].date.day); } }
     for (i = 0; i < grocO.length; i++) if (grocO[i].total) { m.groc += grocO[i].total; m.grocN++; }
     if (m.foodN) m.avg = m.food / m.foodN;
     if (dated >= 3 && dated === foodO.length && hi - lo >= 13) { m.days = hi - lo + 1; if (m.foodN === foodO.length) m.perWeek = m.food / m.days * 7; }
@@ -916,12 +950,12 @@
   /* Cook k of these food orders at home instead, the ones that would gain most first.
      Fewer orders never raises the score by itself: each one is replaced by a full home thali. */
   function swapHome(a, k, people, rate) {
-    var order = a.food.map(function (p, i) { return i; }).filter(function (i) { return a.food[i].counted; })
-      .sort(function (x, y) { return worth(a.food[x]) - worth(a.food[y]); }).slice(0, k), was = 0;
-    var plates = a.food.slice();
-    for (var i = 0; i < order.length; i++) { plates[order[i]] = HOME(); was += a.foodOrders[order[i]].total || a.money.avg || 0; }
+    var all = a.meals.plates, order = all.map(function (p, i) { return i; }).filter(function (i) { return all[i].counted; })
+      .sort(function (x, y) { return worth(all[x]) - worth(all[y]); }).slice(0, k), was = 0;
+    var plates = all.slice();
+    for (var i = 0; i < order.length; i++) { plates[order[i]] = HOME(); was += a.meals.orders[order[i]].total || a.money.avg || 0; }
     var cost = order.length * people * rate;
-    return { score: scorePlates(plates, a.groc).value, was: was, cost: cost, keep: Math.max(0, was - cost), more: Math.max(0, cost - was), k: order.length };
+    return { score: scoreMeals(plates).value, was: was, cost: cost, keep: Math.max(0, was - cost), more: Math.max(0, cost - was), k: order.length };
   }
 
   /* A friendly name for how someone orders, from their own orders only. Never a judgement. */
@@ -942,45 +976,51 @@
   function foodType(a) {
     var f = a.food, p = a.pattern, best = null, top = 0, i, n;
     if (!a.enough) return null;
-    if (a.groc.length > f.length) return { k: 'home', name: 'Home stocker', line: 'You buy groceries more than you order meals.' };
-    if (a.score.value >= 80 && a.score.c.full >= a.score.n.eaten * .6) return { k: 'thali', name: 'Thali keeper', line: 'You order out and still eat like home.' };
+    if (a.main.kind === 'g' && a.groc.length > f.length) return { k: 'home', name: 'Home stocker', line: 'You buy groceries more than you order meals.' };
+    if (a.main.kind === 'f' && a.score.value >= 80 && a.score.c.full >= a.score.n.eaten * .6) return { k: 'thali', name: 'Thali keeper', line: 'You order out and still eat like home.' };
     if (p.timed >= 4 && p.late / p.timed >= .5) return { k: 'late', name: 'Midnight muncher', line: 'Your best cravings arrive after 10 pm.' };
     for (i = 0; i < TYPES.length; i++) { n = cnt(f, function (x) { return TYPES[i][1].test(plain(x.names, TYPES[i][0])); }); if (n > top) { top = n; best = TYPES[i]; } }
     if (best && top >= 2 && top / f.length >= .3) return { k: best[0], name: best[2], line: best[3] };
     return { k: 'mix', name: 'Little bit of everything', line: 'Your orders go all over the map.' };
   }
 
-  /* What one habit is worth: the same orders, with one thing changed in half of those that lack it. */
-  function habit(a) {
+  /* What one habit is worth: the same orders, with one thing changed in half of those that lack it.
+     It is this score worked out again, not a promise about health. */
+  var worthIt = function (best, now) { return best && best.to >= now + 2 ? best : null; };          /* a tiny gain isn't worth a habit */
+  function habitMeals(o) {
     var tries = [
       { k: 'veg', need: function (p) { return p.meal && p.v < 1; }, fix: function (p) { p.v = 1; } },
       { k: 'pro', need: function (p) { return p.meal && p.p < 1; }, fix: function (p) { p.p = 1; } },
       { k: 'whole', need: function (p) { return p.meal && grain(p) < 1; }, fix: function (p) { p.grains = [1]; } },
       { k: 'fried', need: function (p) { return p.r > 0; }, fix: function (p) { p.r = 0; } },
       { k: 'sweet', need: function (p) { return p.t > 0; }, fix: function (p) { p.t = 0; } },
-      { k: 'junk', need: function (p) { return a.score.snacky && isJunk(p); }, fix: function (p) { var h = HOME(); for (var k in h) p[k] = h[k]; } }
+      { k: 'junk', need: function (p) { return o.score.snacky && isJunk(p); }, fix: function (p) { var h = HOME(); for (var k in h) p[k] = h[k]; } }
     ], best = null;
     for (var i = 0; i < tries.length; i++) {
-      var hit = a.food.filter(tries[i].need).length, todo = Math.ceil(hit / 2), n = 0;
+      var hit = o.plates.filter(tries[i].need).length, todo = Math.ceil(hit / 2), n = 0;
       if (!hit) continue;
-      var plates = a.food.map(function (p) {
+      var plates = o.plates.map(function (p) {
         if (n >= todo || !tries[i].need(p)) return p;
         n++; var q = {}; for (var k in p) q[k] = p[k]; tries[i].fix(q); return q;
       });
-      var v = scorePlates(plates, a.groc).value;
+      var v = scoreMeals(plates).value;
       if (!best || v > best.to) best = { k: tries[i].k, n: todo, to: v };
     }
-    if (a.score.n.basketItems >= 3) ['sweet', 'whole', 'veg', 'pro'].forEach(function (k) { var b = basketTry(a, k); if (b && (!best || b.to > best.to)) best = b; });
-    return best && best.to >= a.score.value + 2 ? best : null; /* a tiny gain isn't worth a habit */
+    return worthIt(best, o.score.value);
   }
 
   /* The same groceries with a few packets swapped, or a few good things added. */
-  function basketTry(a, k) {
-    var N = a.score.n.basketItems, c = a.score.c, NEW = { sweet: { v: 1, p: 0, r: 0, t: 0, g: null }, whole: { v: 0, p: 0, r: 0, t: 0, g: 1 }, veg: { v: 1, p: 0, r: 0, t: 0, g: null }, pro: { v: 0, p: 1, r: 0, t: 0, g: null } }[k], n = 0, todo;
+  function habitBaskets(o) {
+    var best = null;
+    ['sweet', 'whole', 'veg', 'pro'].forEach(function (k) { var b = basketTry(o, k); if (b && (!best || b.to > best.to)) best = b; });
+    return worthIt(best, o.score.value);
+  }
+  function basketTry(o, k) {
+    var N = o.score.n.items, c = o.score.c, NEW = { sweet: { v: 1, p: 0, r: 0, t: 0, g: null }, whole: { v: 0, p: 0, r: 0, t: 0, g: 1 }, veg: { v: 1, p: 0, r: 0, t: 0, g: null }, pro: { v: 0, p: 1, r: 0, t: 0, g: null } }[k], n = 0, todo;
     var need = k === 'sweet' ? function (p) { return p.t > 0; } : function (p) { return p.g != null && p.g < 1 && p.t < 1; };
-    var plates = a.groc.map(function (p) { var q = {}; for (var x in p) q[x] = p[x]; q.parts = p.parts.slice(); return q; });
+    var plates = o.plates.map(function (p) { var q = {}; for (var x in p) q[x] = p[x]; q.parts = p.parts.slice(); return q; });
     if (k === 'veg' || k === 'pro') {
-      todo = Math.min(4, Math.ceil(k === 'veg' ? (N / 3 - c.bVeg) * 1.5 : (N / 5 - c.bPro) * 1.25));
+      todo = Math.min(4, Math.ceil(k === 'veg' ? (N / 3 - c.veg) * 1.5 : (N / 5 - c.pro) * 1.25));
       if (todo < 1) return null;
       for (; n < todo; n++) plates[0].parts.push({ p: NEW, item: {} });
       plates[0].counted++;
@@ -991,7 +1031,7 @@
       if (!todo) return null;
       plates.forEach(function (q) { q.parts = q.parts.map(function (x) { return hit.indexOf(x.item) < 0 ? x : { p: NEW, item: x.item }; }); });
     }
-    return { k: 'b' + k, n: todo, to: scorePlates(a.food, plates).value };
+    return { k: 'b' + k, n: todo, to: scoreBaskets(plates).value };
   }
 
   /* ------------------------------------------------------------ the next order
@@ -1089,38 +1129,50 @@
       'Pick the nearest pack sizes and plain, everyday brands. Use fresh vegetables and fruit in season.\n' + CARE;
   }
 
-  var PROMPT = 'Please list my recent food and grocery orders so I can check them in DietAI, an Indian diet planner.\n\n' +
-    'Where to look:\n' +
-    '1. If you can open Swiggy, Instamart, Zomato or Zepto in this chat, read my order history there. Go back as far as it lets you, up to 60 orders. Only read. Do not add to a cart, reorder or place anything.\n' +
-    '2. If I attached screenshots or pasted text of my orders from any app (Blinkit, Bistro, Swish or another), read those too.\n' +
-    'If you have neither, do not write a list or an example. Just ask me for screenshots of my order pages. Never ask me for a password, OTP or card number.\n\n' +
-    'Rules:\n' +
-    '- Only list orders you can really see. Never guess, fill a gap or make up an example. If you cannot see something, leave that space empty.\n' +
-    '- If the year is not shown, use the most recent past date. If the time is not shown, write only the date.\n' +
-    '- Leave out cancelled orders and anything that is not food or drink. Keep an order that was only partly refunded.\n' +
-    '- Leave out my name, address, phone number, payment details and order numbers.\n' +
-    '- Copy each dish or product name as it is written, in English letters, with how many.\n\n' +
-    'Reply with one code block and nothing else. One order on each line, newest first, in this shape:\n\n' +
-    'DIETAI ORDERS\n' +
-    'YYYY-MM-DD HH:MM | app | restaurant or store | 1 x item one; 2 x item two | total paid in rupees\n' +
-    'END | number of orders listed\n\n' +
-    'The middle line only shows the shape. Do not copy it into your answer.';
+  /* Two versions of one prompt. The first reads only what the person attached. The second opens a
+     connected app, and the person has to pick it. */
+  function ask(live) {
+    return 'Please list my recent food and grocery orders so I can check them in DietAI, an Indian diet planner.\n\n' +
+      'Where to look:\n' +
+      (live ? '- I want you to read my order history in the Swiggy, Instamart, Zomato or Zepto app connected to this chat. Go back as far as it lets you, up to 60 orders. Only read. Do not add to a cart, reorder or place anything.\n' +
+          '- If I also attached screenshots or pasted orders, read those too.\n' +
+          '- If no such app is connected and I attached nothing, do not write a list or an example. Say so, and ask me for screenshots of my order pages with my name, address and phone number hidden.\n'
+        : '- Read only the screenshots or text of my orders that I put in this chat. Do not open any connected app or look anywhere else.\n' +
+          '- If I put none here, do not write a list or an example. Just ask me for screenshots of my order pages, with my name, address and phone number hidden.\n') +
+      '- Never ask me for a password, OTP or card number.\n\n' +
+      'Rules:\n' +
+      '- Only list orders you can really see. Never guess, fill a gap or make up an example. If something is not shown, leave that space empty.\n' +
+      '- If the same order shows up twice, for example on two screenshots, list it once.\n' +
+      '- If the year is not shown, do not add one. Write the date like 20 Dec. If the time is not shown, write only the date.\n' +
+      '- Leave out cancelled orders and anything that is not food or drink.\n' +
+      '- Keep an order that was partly refunded. Write what I paid in the end only if you can see it. If you cannot, leave the total empty.\n' +
+      '- Leave out my name, address, phone number, payment details and order numbers.\n' +
+      '- Copy each dish or product name as it is written, in English letters, with how many.\n\n' +
+      'Reply with one code block and nothing else. One order on each line, newest first, in this shape:\n\n' +
+      'DIETAI ORDERS\n' +
+      'YYYY-MM-DD HH:MM | app | restaurant or store | 1 x item one; 2 x item two | total paid in rupees\n' +
+      'END | number of orders listed\n\n' +
+      'The middle line only shows the shape. Do not copy it into your answer.';
+  }
+  var PROMPT = ask(false), LIVE = ask(true);
 
   var SAMPLE = 'DIETAI ORDERS\n' +
     '2026-12-20 21:35 | Swiggy | Punjabi Rasoi | 1 x Butter Chicken; 3 x Butter Naan; 1 x Coke 750 ml | 612\n' +
     '2026-12-19 13:10 | Zomato | Udupi Corner | 2 x Masala Dosa; 1 x Medu Vada; 1 x Filter Coffee | 318\n' +
+    '2026-12-18 09:15 | Zepto | | 1 x Amul Toned Milk 1 l; 1 x Maggi 4 pack; 1 x Coke 750 ml; 1 x Spinach 250 g; 1 x Curd 400 g | 268\n' +
     '2026-12-17 22:48 | Zomato | Biryani Darbar | 2 x Chicken Biryani; 1 x Gulab Jamun (2 pcs) | 498\n' +
     '2026-12-15 20:20 | Swiggy | Pizza Adda | 1 x Farmhouse Pizza; 1 x Garlic Bread; 1 x Choco Lava Cake | 734\n' +
     '2026-12-14 11:05 | Blinkit | | 1 x Amul Toned Milk 1 l; 1 x Eggs (6 pcs); 1 x Brown Bread; 1 x Onion 1 kg; 1 x Tomato 500 g; 1 x Lay\'s Magic Masala; 1 x Dark Fantasy Biscuits; 1 x Banana 6 pcs | 412\n' +
     '2026-12-13 13:25 | Swiggy | Punjabi Rasoi | 1 x Dal Makhani; 2 x Butter Naan; 1 x Jeera Rice | 455\n' +
     '2026-12-11 22:15 | Bistro | Bistro | 1 x Paneer Roll; 1 x Cold Coffee | 229\n' +
     '2026-12-10 13:40 | Swish | Swish | 1 x Rajma Chawal Bowl; 1 x Masala Chaas | 189\n' +
+    '2026-12-09 18:30 | Blinkit | | 1 x Aashirvaad Atta 1 kg; 1 x Potato 1 kg; 1 x Kurkure; 1 x Oreo Biscuits; 1 x Apple 4 pcs | 356\n' +
     '2026-12-08 21:05 | Zomato | Biryani Darbar | 2 x Chicken Biryani; 1 x Gobi Manchurian | 459\n' +
     '2026-12-06 20:50 | Swiggy | Biryani Darbar | 1 x Chicken Biryani; 1 x Raita | 326\n' +
-    'END | 10';
+    'END | 12';
 
   return {
-    parse: parse, classify: classify, plate: plate, analyse: analyse, swapHome: swapHome, habit: habit, foodType: foodType, usuals: usuals, basket: basket,
-    orderPrompt: orderPrompt, basketPrompt: basketPrompt, parseDate: parseDate, PROMPT: PROMPT, SAMPLE: SAMPLE, THALI: THALI, PARTS: PARTS, TAGS: TAGS
+    parse: parse, classify: classify, plate: plate, analyse: analyse, swapHome: swapHome, foodType: foodType, usuals: usuals, basket: basket,
+    orderPrompt: orderPrompt, basketPrompt: basketPrompt, parseDate: parseDate, PROMPT: PROMPT, LIVE: LIVE, NEED: { meals: MINMEALS, baskets: MINBASKETS, items: MINITEMS }, SAMPLE: SAMPLE, THALI: THALI, PARTS: PARTS, TAGS: TAGS
   };
 });
