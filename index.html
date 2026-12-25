@@ -790,7 +790,7 @@ function pickL(a){return a[LANG==='hi'?1:0];}
 var EPOCH=Date.UTC(1970,0,5);
 function dayIdx(d){d=d||new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5);}
 function idxDate(i){return new Date(EPOCH+i*864e5);}
-function dateText(i,short){var d=idxDate(i);return short?d.getUTCDate()+' '+pickL(MON[d.getUTCMonth()]).slice(0,LANG==='hi'?9:3):pickL(DOWL[i%7])+', '+d.getUTCDate()+' '+pickL(MON[d.getUTCMonth()]);}
+function dateText(i,short){var d=idxDate(i);return short?d.getUTCDate()+'\u00a0'+pickL(MON[d.getUTCMonth()]).slice(0,LANG==='hi'?9:3):pickL(DOWL[i%7])+', '+d.getUTCDate()+'\u00a0'+pickL(MON[d.getUTCMonth()]);}
 var TODAY=dayIdx();
 function regionOf(p){return F.REGIONS[p.home]?p.home:F.REGION_OF[p.home];}
 var lastPlan=load('dietai_plan',null);
@@ -1549,7 +1549,7 @@ function clearPending(){try{localStorage.removeItem(PENDING_KEY);}catch(e){}}
 if(payKnownOn()){try{localStorage.removeItem(LEGACY_KEY);}catch(e){}}
 var who='me',pick='y',once=false,gifting=false;
 function rs(n){return '₹'+n.toLocaleString('en-IN');}
-function day(sec){var d=new Date(sec*1000);return d.getDate()+' '+pickL(MON[d.getMonth()])+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}
+function day(sec){var d=new Date(sec*1000);return d.getDate()+'\u00a0'+pickL(MON[d.getMonth()])+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}
 function planKey(){return gifting?'gift_'+who:who+'_'+pick;}
 function freeDays(k){return PAY.renew&&PLANS[k].free||0;}
 function setWho(w){who=w;renderOffer();}
@@ -1594,7 +1594,8 @@ $('payNote').textContent=payNote();
 $('onceBtn').hidden=old||gifting||!PAY.renew;$('onceBtn').textContent=once?'Back to yearly and monthly':'Rather pay just once?';
 $('giftBtn').hidden=old;$('giftBtn').textContent=gifting?'Back to Plus for myself':'Give it to somebody';
 var t=['Every day at once: these seven and the next seven','Swap any dish on any day','One grocery list, ready for WhatsApp','Print it, or keep it as a PDF'];
-if(who==='home'&&!old)t=['Everybody\'s own plate, from one pot','How much to cook in all, for every meal','One grocery list for the whole house','A veg plate for whoever wants one on a chicken day'].concat(t.slice(0,2));
+var eats=!gifting&&lastPlan?lastPlan.diet:'veg';
+if(who==='home'&&!old)t=['Everybody\'s own plate, from one pot','How much to cook in all, for every meal','One grocery list for the whole house',eats==='nonveg'?'A veg plate for whoever wants one on a chicken day':eats==='egg'?'A veg plate for whoever does not eat egg':'A child\'s, small, usual or big plate for each'].concat(t.slice(0,2));
 $('plusTicks').innerHTML=t.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
 }
 $('whoSeg').onclick=function(e){var b=e.target.closest('button');if(b){buzz(5);setWho(b.dataset.who);}};
@@ -1990,15 +1991,16 @@ return fetch(PAY_API+'/api/health',{cache:'no-store'}).then(function(r){return r
 }).catch(function(){});
 }
 
-var OUTSIDE=[['Chai with milk and sugar (1 cup)',80,2],['Coffee with milk and sugar (1 cup)',70,2],['Black coffee or green tea (1 cup)',4,0],['Marie biscuits (2)',56,1],['Samosa (1)',250,4],['Vada pav (1)',290,7],['Pakora (4 pieces)',220,5],['Chips (small packet, 30 g)',160,2],['Cold drink (300 ml)',130,0],['Pizza (1 slice)',270,11],['Burger, veg (1)',350,9],['Burger, chicken (1)',430,19],['French fries (small)',230,3],['Noodles, fried (1 plate)',480,11],['Gulab jamun (1)',150,2],['Rasgulla (1)',110,2],['Jalebi (2 small)',200,2],['Ice cream (1 scoop)',140,2],['Chocolate (4 squares, 20 g)',107,2],['Whey protein (1 scoop)',120,24],['Peanut butter (1 tablespoon)',95,4],['Namkeen (30 g)',160,4]];
-var QUICK=[];
-(function(){
-Object.keys(F.PARTS).forEach(function(id){var c=F.part(id,'none'),q=c.P.u==='g'?100:1,n=F.say({c:c,q:q},LANG);QUICK.push([n,Math.round(c.k*q),Math.round(c.p*q)]);});
-F.DISHES.forEach(function(d){var x=F.dish(d,'none');QUICK.push([(LANG==='hi'?x.hi:x.t)+' (1 plate)',x.k,Math.round(x.p)]);});
-QUICK=OUTSIDE.concat(QUICK);
+var OUTSIDE=[['Chai with milk and sugar (1 cup)',80,2],['Coffee with milk and sugar (1 cup)',70,2],['Black coffee or green tea (1 cup)',4,0],['Marie biscuits (2)',56,1],['Samosa (1)',250,4],['Vada pav (1)',290,7],['Pakora (4 pieces)',220,5],['Chips (small packet, 30 g)',160,2],['Cold drink (300 ml)',130,0],['Pizza (1 slice)',270,11],['Burger, veg (1)',350,9],['Burger, chicken (1)',430,19,1],['French fries (small)',230,3],['Noodles, fried (1 plate)',480,11],['Gulab jamun (1)',150,2],['Rasgulla (1)',110,2],['Jalebi (2 small)',200,2],['Ice cream (1 scoop)',140,2],['Chocolate (4 squares, 20 g)',107,2],['Whey protein (1 scoop)',120,24],['Peanut butter (1 tablespoon)',95,4],['Namkeen (30 g)',160,4]];
+var QUICK=[],quickFor='';
+function quickFoods(){
+var t=lastPlan?F.tagsFor(lastPlan.diet):'ven';if(t===quickFor)return;quickFor=t;QUICK=OUTSIDE.filter(function(f){return !f[3]||t==='ven';});
+Object.keys(F.PARTS).forEach(function(id){var c=F.part(id,'none'),q=c.P.u==='g'?100:1;if(/M/.test(c.f)&&t!=='ven'||/E/.test(c.f)&&t==='v')return;QUICK.push([F.say({c:c,q:q},LANG),Math.round(c.k*q),Math.round(c.p*q)]);});
+F.DISHES.forEach(function(d){var x=F.dish(d,'none');if(t.indexOf(x.g)<0)return;QUICK.push([(LANG==='hi'?x.hi:x.t)+' (1 plate)',x.k,Math.round(x.p)]);});
 $('foodDB').innerHTML=QUICK.map(function(f){return '<option value="'+esc(f[0])+'">';}).join('');
-})();
-$('fName').addEventListener('input',function(){var v=this.value,f=QUICK.filter(function(x){return x[0]===v;})[0];if(f){$('fCal').value=f[1];$('fProt').value=f[2];}});
+}
+$('fName').addEventListener('focus',quickFoods);
+$('fName').addEventListener('input',function(){quickFoods();var v=this.value,f=QUICK.filter(function(x){return x[0]===v;})[0];if(f){$('fCal').value=f[1];$('fProt').value=f[2];}});
 var foods=load('dietai_foods',[]);if(!Array.isArray(foods))foods=[];
 var todayStr=new Date().toLocaleDateString();
 try{if(localStorage.getItem('dietai_day')!==todayStr){foods=[];localStorage.setItem('dietai_day',todayStr);localStorage.setItem('dietai_foods','[]');}}catch(e){}

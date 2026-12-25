@@ -48,7 +48,7 @@ if(payKnownOn()){try{localStorage.removeItem(LEGACY_KEY);}catch(e){}}
 /* ---------- the offer ---------- */
 var who='me',pick='y',once=false,gifting=false;
 function rs(n){return '₹'+n.toLocaleString('en-IN');}
-function day(sec){var d=new Date(sec*1000);return d.getDate()+' '+pickL(MON[d.getMonth()])+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}
+function day(sec){var d=new Date(sec*1000);return d.getDate()+'\u00a0'+pickL(MON[d.getMonth()])+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}
 function planKey(){return gifting?'gift_'+who:who+'_'+pick;}
 function freeDays(k){return PAY.renew&&PLANS[k].free||0;}
 function setWho(w){who=w;renderOffer();}
@@ -94,7 +94,9 @@ function renderOffer(){
   $('onceBtn').hidden=old||gifting||!PAY.renew;$('onceBtn').textContent=once?L('Back to yearly and monthly','सालाना और मासिक पर लौटें'):L('Rather pay just once?','सिर्फ़ एक बार भुगतान करना है?');
   $('giftBtn').hidden=old;$('giftBtn').textContent=gifting?L('Back to Plus for myself','अपने लिए Plus पर लौटें'):L('Give it to somebody','किसी को तोहफ़े में दें');
   var t=[L('Every day at once: these seven and the next seven','सारे दिन एक साथ: ये सात और अगले सात'),L('Swap any dish on any day','किसी भी दिन का कोई भी व्यंजन बदलें'),L('One grocery list, ready for WhatsApp','एक किराने की लिस्ट, WhatsApp के लिए तैयार'),L('Print it, or keep it as a PDF','प्रिंट करें, या PDF रखें')];
-  if(who==='home'&&!old)t=[L('Everybody\'s own plate, from one pot','एक ही खाने से सबकी अपनी थाली'),L('How much to cook in all, for every meal','हर खाने के लिए कुल कितना पकाना है'),L('One grocery list for the whole house','पूरे घर की एक किराने की लिस्ट'),L('A veg plate for whoever wants one on a chicken day','चिकन वाले दिन भी जिसे चाहिए उसकी शाकाहारी थाली')].concat(t.slice(0,2));
+  /* the fourth line speaks about this home's own food: nobody offers a Jain family a chicken day */
+  var eats=!gifting&&lastPlan?lastPlan.diet:'veg';
+  if(who==='home'&&!old)t=[L('Everybody\'s own plate, from one pot','एक ही खाने से सबकी अपनी थाली'),L('How much to cook in all, for every meal','हर खाने के लिए कुल कितना पकाना है'),L('One grocery list for the whole house','पूरे घर की एक किराने की लिस्ट'),eats==='nonveg'?L('A veg plate for whoever wants one on a chicken day','चिकन वाले दिन भी जिसे चाहिए उसकी शाकाहारी थाली'):eats==='egg'?L('A veg plate for whoever does not eat egg','जो अंडा नहीं खाते, उनकी शाकाहारी थाली'):L('A child\'s, small, usual or big plate for each','हर किसी के लिए बच्चे की, छोटी, आम या बड़ी थाली')].concat(t.slice(0,2));
   $('plusTicks').innerHTML=t.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
 }
 $('whoSeg').onclick=function(e){var b=e.target.closest('button');if(b){buzz(5);setWho(b.dataset.who);}};

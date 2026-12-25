@@ -1,13 +1,16 @@
 /* ---------- something else you ate, water, weight ---------- */
-var OUTSIDE=[['Chai with milk and sugar (1 cup)',80,2],['Coffee with milk and sugar (1 cup)',70,2],['Black coffee or green tea (1 cup)',4,0],['Marie biscuits (2)',56,1],['Samosa (1)',250,4],['Vada pav (1)',290,7],['Pakora (4 pieces)',220,5],['Chips (small packet, 30 g)',160,2],['Cold drink (300 ml)',130,0],['Pizza (1 slice)',270,11],['Burger, veg (1)',350,9],['Burger, chicken (1)',430,19],['French fries (small)',230,3],['Noodles, fried (1 plate)',480,11],['Gulab jamun (1)',150,2],['Rasgulla (1)',110,2],['Jalebi (2 small)',200,2],['Ice cream (1 scoop)',140,2],['Chocolate (4 squares, 20 g)',107,2],['Whey protein (1 scoop)',120,24],['Peanut butter (1 tablespoon)',95,4],['Namkeen (30 g)',160,4]];
-var QUICK=[];
-(function(){
-  Object.keys(F.PARTS).forEach(function(id){var c=F.part(id,'none'),q=c.P.u==='g'?100:1,n=F.say({c:c,q:q},LANG);QUICK.push([n,Math.round(c.k*q),Math.round(c.p*q)]);});
-  F.DISHES.forEach(function(d){var x=F.dish(d,'none');QUICK.push([(LANG==='hi'?x.hi:x.t)+L(' (1 plate)',' (1 थाली)'),x.k,Math.round(x.p)]);});
-  QUICK=OUTSIDE.concat(QUICK);
+/* what is eaten outside; the last 1 marks meat */
+var OUTSIDE=[[L('Chai with milk and sugar (1 cup)','दूध-चीनी वाली चाय (1 कप)'),80,2],[L('Coffee with milk and sugar (1 cup)','दूध-चीनी वाली कॉफ़ी (1 कप)'),70,2],[L('Black coffee or green tea (1 cup)','ब्लैक कॉफ़ी या ग्रीन टी (1 कप)'),4,0],[L('Marie biscuits (2)','मैरी बिस्किट (2)'),56,1],[L('Samosa (1)','समोसा (1)'),250,4],[L('Vada pav (1)','वड़ा पाव (1)'),290,7],[L('Pakora (4 pieces)','पकौड़े (4)'),220,5],[L('Chips (small packet, 30 g)','चिप्स (छोटा पैकेट, 30 ग्राम)'),160,2],[L('Cold drink (300 ml)','कोल्ड ड्रिंक (300 मिली)'),130,0],[L('Pizza (1 slice)','पिज़्ज़ा (1 स्लाइस)'),270,11],[L('Burger, veg (1)','वेज बर्गर (1)'),350,9],[L('Burger, chicken (1)','चिकन बर्गर (1)'),430,19,1],[L('French fries (small)','फ़्रेंच फ़्राइज़ (छोटा)'),230,3],[L('Noodles, fried (1 plate)','चाउमीन (1 प्लेट)'),480,11],[L('Gulab jamun (1)','गुलाब जामुन (1)'),150,2],[L('Rasgulla (1)','रसगुल्ला (1)'),110,2],[L('Jalebi (2 small)','जलेबी (2 छोटी)'),200,2],[L('Ice cream (1 scoop)','आइसक्रीम (1 स्कूप)'),140,2],[L('Chocolate (4 squares, 20 g)','चॉकलेट (4 टुकड़े, 20 ग्राम)'),107,2],[L('Whey protein (1 scoop)','व्हे प्रोटीन (1 स्कूप)'),120,24],[L('Peanut butter (1 tablespoon)','पीनट बटर (1 बड़ा चम्मच)'),95,4],[L('Namkeen (30 g)','नमकीन (30 ग्राम)'),160,4]];
+var QUICK=[],quickFor='';
+/* the names offered while somebody types, made when the box is first touched: a veg home is not offered chicken, nor an egg */
+function quickFoods(){
+  var t=lastPlan?F.tagsFor(lastPlan.diet):'ven';if(t===quickFor)return;quickFor=t;QUICK=OUTSIDE.filter(function(f){return !f[3]||t==='ven';});
+  Object.keys(F.PARTS).forEach(function(id){var c=F.part(id,'none'),q=c.P.u==='g'?100:1;if(/M/.test(c.f)&&t!=='ven'||/E/.test(c.f)&&t==='v')return;QUICK.push([F.say({c:c,q:q},LANG),Math.round(c.k*q),Math.round(c.p*q)]);});
+  F.DISHES.forEach(function(d){var x=F.dish(d,'none');if(t.indexOf(x.g)<0)return;QUICK.push([(LANG==='hi'?x.hi:x.t)+L(' (1 plate)',' (1 थाली)'),x.k,Math.round(x.p)]);});
   $('foodDB').innerHTML=QUICK.map(function(f){return '<option value="'+esc(f[0])+'">';}).join('');
-})();
-$('fName').addEventListener('input',function(){var v=this.value,f=QUICK.filter(function(x){return x[0]===v;})[0];if(f){$('fCal').value=f[1];$('fProt').value=f[2];}});
+}
+$('fName').addEventListener('focus',quickFoods);
+$('fName').addEventListener('input',function(){quickFoods();var v=this.value,f=QUICK.filter(function(x){return x[0]===v;})[0];if(f){$('fCal').value=f[1];$('fProt').value=f[2];}});
 var foods=load('dietai_foods',[]);if(!Array.isArray(foods))foods=[];
 var todayStr=new Date().toLocaleDateString();
 try{if(localStorage.getItem('dietai_day')!==todayStr){foods=[];localStorage.setItem('dietai_day',todayStr);localStorage.setItem('dietai_foods','[]');}}catch(e){}

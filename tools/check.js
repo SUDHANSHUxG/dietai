@@ -624,6 +624,8 @@ async function section(title, fn) {
     ok(/New kitchen: Gujarat/.test(await page.textContent('#toast')), 'the first dish from a state opens that kitchen');
     await sleep(1400);
     ok(await page.evaluate(() => count(TODAY) === 1 && Object.keys(kit).join() === 'GJ' && document.querySelectorAll('#kitTiles .got').length === 1), 'the plate is marked eaten, and the map has one coloured square');
+    ok(await page.evaluate(() => { quickFoods(); const o = [...document.querySelectorAll('#foodDB option')].map((x) => x.value).join('|'); return /Samosa/.test(o) && !/chicken|mutton|fish|boiled egg|-egg/i.test(o); }), 'while she types what else she ate, a veg home is offered no chicken, fish or egg');
+    ok(await page.evaluate(() => { const was = PAY.on; PAY.on = true; setWho('home'); const veg = $('plusTicks').innerText; lastPlan.diet = 'nonveg'; renderOffer(); const non = $('plusTicks').innerText; lastPlan.diet = 'veg'; PAY.on = was; setWho('me'); return !/chicken/i.test(veg) && /usual or big plate/.test(veg) && /chicken day/.test(non); }), 'the family offer speaks about this home\'s own food');
     ok(await page.evaluate(() => { const w = [...document.querySelectorAll('#kitTiles .wait')], bad = /^(fish|ch(coco|curry|stew|thukpa)$|mutton|egg|prawn|jadoh|keema|haleem|kebab|omelette)/; return w.length === 30 && w.every((b) => /url\(/.test(b.style.backgroundImage)) && !Object.values(homeFaces()).some((f) => bad.test(f)); }), 'the other thirty kitchens wait in pale, with food this veg home eats');
     await page.reload({ waitUntil: 'networkidle' });
     ok(await page.evaluate(() => document.body.classList.contains('home') && count(TODAY) === 1), 'everything is still there after a reload');

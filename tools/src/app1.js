@@ -27,7 +27,7 @@ function pickL(a){return a[LANG==='hi'?1:0];}
 var EPOCH=Date.UTC(1970,0,5);
 function dayIdx(d){d=d||new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5);}
 function idxDate(i){return new Date(EPOCH+i*864e5);}
-function dateText(i,short){var d=idxDate(i);return short?d.getUTCDate()+' '+pickL(MON[d.getUTCMonth()]).slice(0,LANG==='hi'?9:3):pickL(DOWL[i%7])+', '+d.getUTCDate()+' '+pickL(MON[d.getUTCMonth()]);}
+function dateText(i,short){var d=idxDate(i);return short?d.getUTCDate()+'\u00a0'+pickL(MON[d.getUTCMonth()]).slice(0,LANG==='hi'?9:3):pickL(DOWL[i%7])+', '+d.getUTCDate()+'\u00a0'+pickL(MON[d.getUTCMonth()]);}
 var TODAY=dayIdx();
 
 /* ---------- what is saved on this phone ---------- */
