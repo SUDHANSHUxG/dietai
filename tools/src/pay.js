@@ -17,7 +17,8 @@ function plusNow(){var u=readUnlock();return u&&(!u.until||u.until*1000>Date.now
    flag stops counting and the plans below are sold through the checked flow. No second deploy needed. */
 var OLD_PAY_PAGE='https://pages.razorpay.com/dietai-premium';
 var LEGACY_KEY='dietai_premium',PAY_ON_KEY='dietai_pay_on';
-var PAY=load('dietai_pay_state',null)||{on:null,renew:false};
+/* until the server has said that the plans are open, nobody is shown a price that cannot be bought yet */
+var PAY=load('dietai_pay_state',null)||{on:payKnownOn(),renew:false,guess:1};
 function payKnownOn(){try{return localStorage.getItem(PAY_ON_KEY)==='1';}catch(e){return false;}}
 function legacyUnlocked(){try{return !payKnownOn()&&localStorage.getItem(LEGACY_KEY)==='1';}catch(e){return false;}}
 var healthAsk=null;
@@ -37,7 +38,7 @@ function plusPeople(){var u=plusNow();return u?((PLANS[u.plan]||{}).home?6:1):le
 function saveUnlock(d){
   var t=typeof d==='string'?{token:d}:d,o={t:t.token,v:Date.now()},was=readUnlock(),same=was&&was.ref===tokenBits(o.t).ref;
   if(t.renews!==undefined){o.r=t.renews&&!(same&&was.renews===false);o.n=o.r?t.next:null;}else if(same&&was.renews!==undefined){o.r=was.renews;o.n=was.next;}
-  try{localStorage.setItem(UNLOCK_KEY,JSON.stringify(o));localStorage.removeItem(PENDING_KEY);}catch(e){}}
+  wasPlus=true;try{localStorage.setItem(UNLOCK_KEY,JSON.stringify(o));localStorage.removeItem(PENDING_KEY);}catch(e){}}
 function dropUnlock(){try{localStorage.removeItem(UNLOCK_KEY);}catch(e){}}
 function readPending(){try{var p=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');return p&&/^(order|sub)_[A-Za-z0-9]{6,40}$/.test(p.id)?p:null;}catch(e){return null;}}
 function clearPending(){try{localStorage.removeItem(PENDING_KEY);}catch(e){}}
@@ -150,12 +151,13 @@ function loadRzp(){
 
 var checkoutOpen=false;
 function startCheckout(){
-  var k=planKey();logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?regionOf(lastPlan):null,plan:PAY.on===false?'old':k});
+  var k=planKey(),old=PAY.on===false;logEv('premium_click',{hasPlan:!!lastPlan,region:lastPlan?regionOf(lastPlan):null,plan:PAY.on===false?'old':k});
   if(isPremium()&&!gifting&&!(who==='home'&&plusPeople()<2)){renderPremium();return;}
   payMsg('');payBusy(true);
   Promise.all([payApi('/pay/order',{plan:k}),loadRzp()]).then(function(r){
     var o=r[0];
     if(!(o.order_id||o.subscription_id)||!o.key_id)throw o;
+    if(old)throw {error:'now_open'}; /* the page still showed the week pack, but the plans have opened: show them, charge nothing */
     /* the server decides the price; if this page is older than a price change, say so instead of charging it */
     if(o.amount!==PLANS[k].r*100||o.plan!==k)throw {error:'old_page'};
     try{localStorage.setItem(PENDING_KEY,JSON.stringify({id:o.subscription_id||o.order_id,at:Date.now()}));}catch(e){}
@@ -163,6 +165,7 @@ function startCheckout(){
   }).catch(function(e){
     payBusy(false);
     var why=(e&&e.error)||(e&&e.message)||'network';
+    if(why==='now_open'){healthAsk=null;PAY={on:true,renew:false};payHealth();renderPrices();renderOffer();payMsg(L('The new plans have just opened. Choose the one you want. <b>Nothing was charged.</b>','नए प्लान अभी खुले हैं। जो चाहिए उसे चुनिए। <b>कोई पैसा नहीं कटा।</b>'),'ok');return;}
     if(why==='payments_not_configured'&&!payKnownOn()){
       if(PAY.on!==false){PAY={on:false,renew:false};save('dietai_pay_state',PAY);renderOffer();renderPrices();payMsg(L('Plans open in a few days. For now there is the week pack, paid once.','प्लान कुछ दिन में खुलेंगे। अभी हफ़्ते का पैक है, एक बार भुगतान।'),'warn');return;}
       logEv('checkout_opened',{via:'payment_page'});
@@ -434,9 +437,9 @@ function openGiftLink(code){
   $('restoreId').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();restoreById();}});
 })();
 /* Another tab (a restore link, or the same site open twice) unlocking shows up here too. */
-var wasPlus=null;
+var wasPlus=isPremium();
 function syncPremium(){
-  var on=isPremium();if(wasPlus===null)wasPlus=on;if(on===wasPlus)return;wasPlus=on;
+  var on=isPremium();if(on===wasPlus)return;wasPlus=on;
   if(lastPlan){renderAll();if(on)toast(L('Your week is open.','आपका हफ़्ता खुल गया।'));}
 }
 window.addEventListener('storage',function(e){if(e.key===UNLOCK_KEY&&e.newValue)syncPremium();});

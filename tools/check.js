@@ -557,6 +557,11 @@ async function section(title, fn) {
     await page.waitForFunction(() => !document.getElementById('planner').hidden, null, { timeout: 6000 }).catch(() => {});
     ok(await page.evaluate(() => isPremium() && !document.getElementById('planner').hidden), 'a buyer coming back from the old page without a plan: open, and the questions start');
     await ctx.close();
+    workerEnv = ENV; ctx = await newCtx(); await ctx.route('**/api/health', (r) => r.abort()); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 30, 170, 80);
+    const was = await page.evaluate(() => $('payBtn').innerText); await page.tap('#payBtn'); await page.waitForFunction(() => /new plans have just opened/.test($('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
+    const nowOpen = await page.evaluate(() => [checkoutOpen, $('planList').children.length, $('payStatus').innerText, $('payBtn').innerText]);
+    ok(/₹99/.test(was) && !nowOpen[0] && nowOpen[1] > 1 && /Nothing was charged/.test(nowOpen[2]) && !/₹99/.test(nowOpen[3]), 'a page that still says ₹99 on the day the plans open never charges another price: it shows the plans first', was + ' -> ' + nowOpen[3]);
+    await ctx.close();
     workerEnv = ENV;
     workerDown = true;
     ctx = await newCtx(); page = await newPage(ctx);
