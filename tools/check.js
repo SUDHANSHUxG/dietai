@@ -624,6 +624,27 @@ async function section(title, fn) {
       ok(await pg.evaluate(() => goal === 'gain' && lastPlan.target > (10 * 55 + 6.25 * 180 - 5 * 25 + 5) * 1.375), `[${who}] the other tap gives a plan above maintenance`);
       await c.close();
     }
+    /* plans saved on a phone before 25 Dec 2026: they hold no height or goal, so none is shown again (found by the second audit) */
+    for (const paid of [false, true]) {
+      const who = paid ? 'paid' : 'free', c = await newCtx();
+      if (paid) await c.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
+      await c.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('dietai_plan', JSON.stringify({ target: 1220, protein: 80, carbs: 149, fat: 34, water: 2, region: 'south', diet: 'veg', w: 50, sw: [0, 0, 0, 0] }));
+        localStorage.setItem('dietai_target', '1220'); localStorage.setItem('dietai_weightlog', JSON.stringify([{ d: '2026-12-01', w: 50 }])); });
+      const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
+      const o = await pg.evaluate(() => ({ plan: lastPlan, saved: localStorage.getItem('dietai_plan'), target: localStorage.getItem('dietai_target'), box: document.getElementById('targetCal').value,
+        text: document.getElementById('previewOut').textContent + document.getElementById('weekOut').textContent + document.getElementById('mealPlan').textContent, log: localStorage.getItem('dietai_weightlog'),
+        note: [...document.querySelectorAll('#previewOut .pv-empty,#weekOut .pv-empty')].some((e) => e.offsetParent && /made the planner safer/.test(e.textContent)), share: typeof planText === 'function' ? planText() : '' }));
+      ok(!o.plan && !o.saved && !/1,?220|kcal/.test(o.text) && !o.share, `[${who}] a plan saved before the fix is not shown on the first load, in the free Monday, the week or the share text`, JSON.stringify({ plan: o.plan, saved: o.saved }));
+      ok(!o.target && !o.box, `[${who}] and its calorie target is gone from the tracker`);
+      ok(o.note && /2026-12-01/.test(o.log || ''), `[${who}] the page says why, and the weight log is kept`);
+      if (paid) { await pg.evaluate(() => buildWeek()); ok(await pg.evaluate(() => !document.querySelector('#weekOut details')), '[paid] no week can be built from the old plan'); }
+      await setBody(pg, { goal: 'lose', sex: 'female', age: 30, h: 170, w: 72 }); await pg.click('button:has-text("Generate my plan")'); await pg.reload({ waitUntil: 'networkidle' });
+      ok(await pg.evaluate(() => !!lastPlan && lastPlan.w === 72 && /kcal/.test(document.getElementById('previewOut').textContent + document.getElementById('weekOut').textContent) && !/made the planner safer/.test(document.getElementById('premium').innerText)), `[${who}] a new plan is remembered after a reload, as before`);
+      await c.close();
+    }
+    { const c = await newCtx(); await c.addInitScript(() => { localStorage.setItem('dietai_plan', JSON.stringify({ target: 1220, protein: 80, water: 2, region: 'south', diet: 'veg', w: 50 })); localStorage.setItem('dietai_target', '1800'); });
+      const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' }); ok(await pg.evaluate(() => document.getElementById('targetCal').value === '1800' && !lastPlan), 'a tracker target typed by hand stays'); await c.close(); }
     /* the exact edge, in both height units, for both sexes */
     const c = await newCtx(), pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
     const edge = await pg.evaluate(() => { const out = [], t = window.toast; window.toast = () => {};

@@ -800,6 +800,19 @@ try{
 }catch(e){}
 var lastPlan=null;
 try{lastPlan=JSON.parse(localStorage.getItem('dietai_plan')||'null');}catch(e){lastPlan=null;}
+/* Plans saved before 25 Dec 2026 hold no height or goal, so a fat-loss plan made for somebody
+   already underweight can't be told from the rest. None of them is shown again, in the free Monday,
+   the paid week or the share text: one tap on Generate gives a checked one (it carries ck:1).
+   If that old plan's target was sent to the tracker, it goes too. A target typed by hand, the food
+   log, the weight log, the water and a paid unlock all stay. */
+var oldPlan=false;
+if(lastPlan&&lastPlan.ck!==1)dropPlan(true);
+function dropPlan(old){
+  try{if(lastPlan&&localStorage.getItem('dietai_target')===String(lastPlan.target))localStorage.removeItem('dietai_target');
+    localStorage.removeItem('dietai_plan');}catch(e){}
+  lastPlan=null;oldPlan=!!old;
+}
+var OLD_PLAN_NOTE='<div class="pv-empty">We made the planner safer, so the plan saved on this phone is not shown any more. Fill in your age, height and weight above and tap <b>Generate my plan</b>. It takes 10 seconds.</div>';
 
 /* ---------- region cards lower on the page: same as tapping the picker ---------- */
 document.addEventListener('click',function(e){
@@ -901,8 +914,8 @@ var MIN_AGE=18;
    an old deficit plan can't sit next to the message, in the free Monday or in the paid week. */
 var MIN_LOSS_BMI=18.5;
 function stopLowWeight(){
-  lastPlan=null;lastWeek=null;lastGroBag=null;swapOff=[0,0,0,0];
-  try{localStorage.removeItem('dietai_plan');}catch(e){}
+  dropPlan(false);lastWeek=null;lastGroBag=null;swapOff=[0,0,0,0];
+  $('targetCal').value=localStorage.getItem('dietai_target')||'';renderTracker();
   $('planResults').classList.remove('show');
   $('mealPlan').innerHTML='';$('weekOut').innerHTML='';$('cheatSheet').innerHTML='';$('weekActions').style.display='none';
   renderPremium();
@@ -1036,7 +1049,7 @@ function generatePlan(){
   if(!lastPlan||lastPlan.region!==region||lastPlan.diet!==diet)swapOff=[0,0,0,0];
   $('rPace').textContent=(goal==='lose'&&!floored)?'On paper, 500 kcal a day below maintenance is roughly 0.4 to 0.5 kg a week. Real results vary and usually slow down, so judge it over 3 to 4 weeks, not days.':((goal==='gain'&&!floored)?'On paper, 300 kcal a day above maintenance is roughly 0.25 kg a week. Pair it with strength training.':'');
   if(goal==='lose'&&bmiChk<20)$('rPace').textContent=(($('rPace').textContent+' ').trimStart())+'You are close to the low end of the range for your height. Switch to Maintain before you reach '+Math.ceil(MIN_LOSS_BMI*Math.pow(h/100,2))+' kg.';
-  lastPlan={target:target,protein:protein,carbs:carbs,fat:fat,water:waterL,region:region,diet:diet,w:w,sw:swapOff.slice()};
+  lastPlan={target:target,protein:protein,carbs:carbs,fat:fat,water:waterL,region:region,diet:diet,w:w,ck:1,sw:swapOff.slice()};oldPlan=false;
   try{localStorage.setItem('dietai_plan',JSON.stringify(lastPlan));}catch(e){}
   renderDayPlan();
   $('planResults').classList.add('show');
@@ -1827,12 +1840,13 @@ function renderPremium(){
     $('premLocked').style.display='none';$('premUnlocked').style.display='block';
     var pid=$('payIdShow');if(pid)pid.textContent=unlockPayId()||'—';
     if(lastPlan&&!lastWeek)buildWeek(true);
+    else if(oldPlan)$('weekOut').innerHTML=OLD_PLAN_NOTE;
     return;
   }
   $('premLocked').style.display='block';$('premUnlocked').style.display='none';
   var host=$('previewOut');if(!host)return;
   if(!lastPlan){
-    host.innerHTML='<div class="pv-empty">Fill in your age, height and weight above and hit <b>Get my plan</b> — your free Monday appears here.</div>';
+    host.innerHTML=oldPlan?OLD_PLAN_NOTE:'<div class="pv-empty">Fill in your age, height and weight above and hit <b>Get my plan</b> — your free Monday appears here.</div>';
     return;
   }
   $('premRegion').textContent=REGIONS[lastPlan.region].n==='Pan-India'?"India's":REGIONS[lastPlan.region].n+" India's";
