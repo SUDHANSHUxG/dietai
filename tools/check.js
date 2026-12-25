@@ -895,6 +895,15 @@ async function section(title, fn) {
         && (t.match(/refund/gi) || []).length === 3,
         '/policies/: terms, pricing, privacy, delivery and refunds; the 7-day refund line as on the payment page, no address printed');
       {
+        /* tools/build-guides.js writes this page. A line typed into the page only is dropped by the
+           next rebuild without a word, as would have happened to the refund lines of 25 Dec 2026. */
+        const gen = fs.readFileSync(path.join(__dirname, 'build-guides.js'), 'utf8');
+        const block = (s) => (s.match(/<h2 id="terms">[\s\S]*?<\/main>/) || [''])[0];
+        const lede = (s) => (s.match(/Last updated \d+ \w+ \d{4}/) || [''])[0];
+        ok(block(t).length > 1000 && block(gen) === block(t) && lede(gen) === lede(t),
+          '/policies/ says exactly what tools/build-guides.js would write, so a rebuild changes nothing');
+      }
+      {
         const lr = await page.request.get(BASE + '/llms.txt'); const lt = await lr.text();
         const links = (lt.match(/\]\((https:\/\/dietai\.in\/[^)]*)\)/g) || []).map((m) => m.slice(2, -1));
         const paths = links.map((u) => u.replace('https://dietai.in', ''));

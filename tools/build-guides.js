@@ -709,8 +709,10 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 }
 
 // ---- terms, privacy and delivery ---------------------------------------------
-// Owner's choices (15 Nov 2026): seller shown as "Diet AI" only, no contact email yet, and no
-// refund promise yet. Every privacy line below is checked against the code: events.js sends
+// Owner's choices (15 Nov 2026): seller shown as "Diet AI" only, no address printed here.
+// 25 Dec 2026: he said yes to the 7-day refund and contact lines, the same promise as on the
+// Razorpay payment page. They are written here so a rebuild can't drop them.
+// Every privacy line below is checked against the code: events.js sends
 // {product, event, source, meta, ts}; the Worker stores product/event/source/meta, no IP.
 const POL_SLUG = 'policies';
 function policiesPage() {
@@ -736,7 +738,7 @@ ${HTTPS_JS}
 <main class="wrap">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Diet AI</a> › Terms, privacy and delivery</nav>
 <h1>Terms, privacy and delivery</h1>
-<p class="lede">Diet AI (dietai.in) gives free Indian diet plans, guides and a food tracker, plus an optional 7-day plan pack for a one-time ₹99. There is no account and no subscription. Last updated 15 November 2026.</p>
+<p class="lede">Diet AI (dietai.in) gives free Indian diet plans, guides and a food tracker, plus an optional 7-day plan pack for a one-time ₹99. There is no account and no subscription. Last updated 25 December 2026.</p>
 
 <h2 id="terms">Terms of use</h2>
 <ul class="tips">
@@ -752,7 +754,7 @@ ${HTTPS_JS}
 
 <h2 id="privacy">Privacy</h2>
 <ul class="tips">
-<li><b>What stays on your phone</b><span>What you type into the planner and tracker — age, height, weight, plans, food log, water and weight history — is kept in your browser's storage on your device and is not sent to Diet AI.</span></li>
+<li><b>What stays on your phone</b><span>What you type into the planner and tracker — age, height, weight, food log, water and weight history — is kept in your browser's storage on your device and is not sent to Diet AI.</span></li>
 <li><b>What the site counts</b><span>To see which pages and features people use, the site sends anonymous events to its server: for example a page view, that a plan was made (with its region, diet, goal and calorie target), that checkout was opened, or that the page hit an error (the error message and where in the code it happened). Each event carries where you first came from, such as a search engine or a link's source tag, but no name, email, phone number, age, height or weight. Diet AI itself sets no cookies.</span></li>
 <li><b>Payments</b><span>Payments are handled by Razorpay, under Razorpay's own terms and privacy policy. Diet AI never sees your card, UPI or bank details. Its server receives the payment ID, amount and status from Razorpay to confirm the purchase, and keeps the payment ID and amount to count sales.</span></li>
 <li><b>Your unlock</b><span>After you pay, an unlock code is saved in your browser so the pack stays open. Clearing this site's data in your browser removes it; "Already paid?" brings it back.</span></li>
@@ -762,6 +764,11 @@ ${HTTPS_JS}
 <ul class="tips">
 <li><b>Digital, nothing shipped</b><span>The 7-day pack is a digital plan. It appears on this site as soon as Razorpay confirms your payment, usually within seconds.</span></li>
 <li><b>If it doesn't open</b><span>If your phone closed the page during payment, or you are on a new phone, tap "Already paid?" and enter the payment ID from your Razorpay receipt — it starts with pay_. This works on any device.</span></li>
+</ul>
+<h2 id="refunds">Refunds and contact</h2>
+<ul class="tips">
+<li><b>Full refund if you ask within 7 days</b><span>Not happy with the 7-day pack? Email us within 7 days of paying and you get your ₹99 back in full.</span></li>
+<li><b>How to reach us</b><span>Email the address shown under "Contact Us" on the Razorpay payment page, and include your payment ID. It starts with pay_.</span></li>
 </ul>
 </main>
 <footer><div class="wrap">© ${new Date().getFullYear()} <a href="/">dietai.in</a> · Free Indian diet plans · <a href="/policies/">Terms, privacy &amp; delivery</a>
