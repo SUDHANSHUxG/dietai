@@ -89,6 +89,11 @@ calories, the day total and "Get yours free → dietai.in" — and opens the pho
 where the browser can share files, otherwise saves the PNG. Counted as `share_plan` with
 `as: "image"`, so the Worker needs no change. Rows share the space, so 4 to 6 rows always fit.
 
+**Send to the kitchen (25 Dec 2026).** The WhatsApp button used to send "My Diet AI plan" with the
+sender's own calories. 20 shares since 22 Nov brought 5 visits and not one plan. It now sends today's
+dishes and portions to whoever cooks at home, in cooking order, with no calories, goal or weight in it.
+Counted as `share_plan` with `as: kitchen`; visits from it arrive as `?utm_source=kitchen`.
+
 **Grocery list on WhatsApp.** In many homes someone else shops or cooks. The paid week now has
 "Send the grocery list on WhatsApp": the same list as on screen, grouped by aisle, as plain text
 (extras included). Counted as `share_week` with `what: "grocery"`; no Worker change.

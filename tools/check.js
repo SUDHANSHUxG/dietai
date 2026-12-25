@@ -541,7 +541,7 @@ async function section(title, fn) {
     });
     ok(/Extra to reach your target/.test(g.plan) && /with the protein top-up and the extra|with the extra/.test(g.note) && g.kk === g.shown && Math.abs(g.shown - g.target) <= g.target * 0.05,
       'a muscle-gain plan shows the extra, and its rows add up to the day total', `${g.shown} of ${g.target} kcal`);
-    ok(/Extra to reach your target/.test(g.week) && /Extra to reach your target/.test(g.share), 'the paid week and the WhatsApp text include the extra');
+    ok(/Extra to reach your target/.test(g.week) && /Also today/.test(g.share), 'the paid week and the WhatsApp text include the extra');
     const num = (t) => (t ? parseFloat(t.replace(/[^\d.]/g, '')) * (/kg/.test(t) ? 1000 : 1) : 0);
     ok((!g.want.banana || num(g.banana) >= g.want.banana) && (!g.want.peanuts || num(g.peanuts) >= g.want.peanuts), 'the grocery list covers the extras', `banana ${g.banana} for ${g.want.banana || 0}, peanuts ${g.peanuts} for ${g.want.peanuts || 0} g`);
   });
@@ -735,6 +735,38 @@ async function section(title, fn) {
     await sleep(200);
     ok(dl.suggestedFilename() === 'dietai-plan.png' && sent.slice(before).some((e) => e.event === 'share_plan' && e.meta && e.meta.as === 'image'),
       'without a share sheet the card downloads, and the share is counted', dl.suggestedFilename());
+    await c.close();
+  });
+  await section('Today\'s food goes to whoever cooks, without anyone\'s numbers', async () => {
+    const c = await newCtx(); const g = await newPage(c); await g.setViewportSize({ width: 360, height: 760 });
+    await g.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const before = sent.length;
+    const r = await g.evaluate(() => {
+      const bad = []; let n = 0, scaled = 0, longest = 0, sample = '';
+      const t = window.toast; window.toast = () => {};
+      ['pan', 'north', 'south', 'east', 'west', 'central', 'northeast'].forEach((rg) => ['veg', 'egg', 'nonveg'].forEach((dt) => [['lose', 72], ['maintain', 65], ['gain', 60]].forEach(([gl, w]) => {
+        region = rg; diet = dt; goal = gl; sex = 'male';
+        document.getElementById('age').value = 30; document.getElementById('height').value = 170; document.getElementById('weight').value = w; document.getElementById('activity').value = '1.375';
+        generatePlan(); n++;
+        const txt = planText(), day = buildDay(0, lastPlan.target, lastPlan.protein, rg, dt), at = day.meals.map((m) => txt.indexOf('*' + m[0] + '*: ' + m[2].t + ' — ' + m[2].d));
+        if (at.some((i) => i < 0)) bad.push(`dish missing ${rg}/${dt}/${gl}`);
+        if (!(at[0] < at[1] && at[1] < at[3] && at[3] < at[2])) bad.push(`order ${rg}/${dt}/${gl}`);
+        if (/kcal|calorie|protein|\bBMI\b|\bkg\b|weight|%/i.test(txt) || /NaN|undefined/.test(txt) || txt.includes(String(lastPlan.target)) || txt.includes(lastPlan.target.toLocaleString())) bad.push(`numbers ${rg}/${dt}/${gl}: ` + (txt.match(/.{0,25}(kcal|calorie|protein|BMI|\bkg\b|weight).{0,15}/i) || [''])[0]);
+        const extra = [].concat(day.tu ? day.tu.combo : [], day.ex ? day.ex.combo : []); if (extra.some((e) => !txt.includes(e))) bad.push(`extra missing ${rg}/${dt}/${gl}`);
+        const pct = Math.round(Math.abs(1 - day.scale) * 100); if ((pct >= 5) !== /Rice and roti: (a little|about a (fifth|quarter|third)|about half) (less|more) than written/.test(txt)) bad.push(`portion line ${rg}/${dt}/${gl}`); if (pct >= 5) scaled++;
+        if (/Aaj ka khana/.test(txt) === /^(south|east|northeast)$/.test(rg)) bad.push(`heading ${rg}`);
+        if (!txt.endsWith('https://dietai.in/?utm_source=kitchen')) bad.push(`link ${rg}`);
+        longest = Math.max(longest, txt.length); if (rg === 'pan' && dt === 'veg' && gl === 'lose') sample = txt;
+      })));
+      let opened = ''; const o = window.open; window.open = (u) => { opened = u; return null; };
+      const b = document.getElementById('kitchenBtn'), box = b.getBoundingClientRect(); b.click(); window.open = o; window.toast = t;
+      return { bad, n, scaled, longest, sample, url: opened.slice(0, 22), same: decodeURIComponent(opened.replace('https://wa.me/?text=', '')) === planText(), tall: Math.round(box.height), wide: document.documentElement.scrollWidth <= 360 };
+    });
+    await sleep(200);
+    ok(!r.bad.length, `all ${r.n} plans: the dishes and extras in cooking order, no calories, protein, goal or weight`, r.bad.slice(0, 4).join('; ') || `${r.scaled} with a portion line, longest ${r.longest} letters`);
+    ok(r.url.startsWith('https://wa.me/?text=') && r.same, 'the button opens WhatsApp with that text');
+    ok(r.tall >= 44 && r.wide, 'the button is easy to tap at 360 px and nothing overflows', `${r.tall} px high`);
+    ok(sent.slice(before).some((e) => e.event === 'share_plan' && e.meta && e.meta.as === 'kitchen'), 'the share is counted');
     await c.close();
   });
   await section('Grocery list goes to WhatsApp for whoever shops', async () => {

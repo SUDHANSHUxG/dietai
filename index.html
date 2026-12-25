@@ -543,9 +543,10 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;color:var
         <a href="#premium" class="btn btn-pay" id="weekCta" style="margin-top:12px">📅 See all 7 days + grocery list — Monday is free</a>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-          <button class="btn btn-ghost" onclick="sendToTracker()">📊 Load into tracker</button>
-          <button class="btn btn-wa" onclick="sharePlan()">📲 WhatsApp</button>
-          <button class="btn btn-ghost" id="shareImgBtn" onclick="shareImage()" style="grid-column:1/-1">🖼️ Share my plan as an image</button>
+          <button class="btn btn-wa" id="kitchenBtn" onclick="sharePlan()" style="grid-column:1/-1">📲 Send to the kitchen</button>
+          <p class="hint" style="grid-column:1/-1;margin:-2px 0 4px;text-align:center">Someone else cooks? They get the dishes and portions on WhatsApp, not your calories or weight.</p>
+          <button class="btn btn-ghost" onclick="sendToTracker()" style="padding-inline:10px">📊 Track it</button>
+          <button class="btn btn-ghost" id="shareImgBtn" onclick="shareImage()" style="padding-inline:10px">🖼️ Share image</button>
         </div>
       </div>
     </div>
@@ -1058,21 +1059,27 @@ function generatePlan(){
   renderPremium();
   logEv('plan_generated',{region:region,diet:diet,goal:goal,target:target});
 }
+/* In many homes one person plans and another cooks. This text goes to whoever cooks: today's
+   dishes and portions for one plate, in the order they are cooked. It leaves out the calories,
+   the goal and the weight, which are nobody else's business. Until 25 Dec 2026 it was "My Diet
+   AI plan" with all the numbers in it: 20 shares brought 5 visits and not one plan. */
 function planText(){
   if(!lastPlan)return'';
   var day=buildDay(0,lastPlan.target,lastPlan.protein,lastPlan.region,lastPlan.diet);
-  var lines=['*My Diet AI plan* ('+REGIONS[lastPlan.region].n+', '+(lastPlan.diet==='veg'?'veg':lastPlan.diet==='egg'?'veg+egg':'non-veg')+')',
-   '🎯 '+lastPlan.target.toLocaleString()+' kcal · '+lastPlan.protein+'g protein · '+lastPlan.water+'L water',''];
-  day.meals.forEach(function(m){lines.push(m[1]+' *'+m[0]+'*: '+m[2].t+' — '+m[2].d+' ('+Math.round(m[2].k*day.scale)+' kcal)');});
-  if(day.tu&&day.tu.combo.length)lines.push('➕ *Protein top-up*: '+day.tu.combo.join(' + ')+' ('+day.tu.kcal+' kcal)');
-  if(day.ex)lines.push('🥛 *Extra to reach your target*: '+day.ex.combo.join(' + ')+' ('+day.ex.kcal+' kcal)');
-  lines.push('📊 Day total: '+day.totK.toLocaleString()+' kcal · '+day.totP+'g protein');
-  lines.push('','Get yours free → https://dietai.in/?utm_source=whatsapp');
+  var english=/^(south|east|northeast)$/.test(lastPlan.region);
+  var lines=[(english?"🍽️ *Today's food*":"🍽️ *Aaj ka khana* (today's food)")+', for one person',''];
+  [0,1,3,2].forEach(function(i){var m=day.meals[i];lines.push(m[1]+' *'+m[0]+'*: '+m[2].t+' — '+m[2].d);});
+  var more=[];if(day.tu)more=more.concat(day.tu.combo);if(day.ex)more=more.concat(day.ex.combo);
+  if(more.length)lines.push('➕ *Also today*: '+more.join(' + '));
+  /* a cook measures by eye, so the scaling is said in words */
+  var pct=Math.round(Math.abs(1-day.scale)*100);
+  if(pct>=5)lines.push('','Rice and roti: '+(pct<15?'a little':pct<23?'about a fifth':pct<30?'about a quarter':pct<42?'about a third':'about half')+' '+(day.scale<1?'less':'more')+' than written.');
+  lines.push('','Plan your own day, free, in a minute: https://dietai.in/?utm_source=kitchen');
   return lines.join('\n');
 }
 function sharePlan(){
   if(!lastPlan){toast('Generate a plan first!');return;}
-  logEv('share_plan',{region:lastPlan.region});
+  logEv('share_plan',{region:lastPlan.region,as:'kitchen'});
   window.open('https://wa.me/?text='+encodeURIComponent(planText()),'_blank');
 }
 /* A picture travels further than text on WhatsApp and Instagram: the free Monday drawn
@@ -1126,7 +1133,7 @@ function shareImage(){
     }
     var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='dietai-plan.png';document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1500);toast('Image saved — share it anywhere 📸');
-  }).catch(function(){toast('Could not make the image on this phone — try the WhatsApp button instead.');});
+  }).catch(function(){toast('Could not make the image on this phone — try Send to the kitchen instead.');});
 }
 function sendToTracker(){
   if(lastPlan){$('targetCal').value=lastPlan.target;saveTarget();}

@@ -1,5 +1,5 @@
 /* Diet AI service worker — offline-first for the app shell */
-var CACHE = 'dietai-v10'; /* v10: front page heading says what it is: free, Indian, veg to non-veg */
+var CACHE = 'dietai-v11'; /* v11: the WhatsApp text goes to whoever cooks: dishes and portions, no numbers */
 var ASSETS = ['/', '/index.html', '/events.js', '/manifest.json', '/app-192.png', '/app-512.png'];
 
 self.addEventListener('install', function (e) {
