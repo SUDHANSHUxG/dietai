@@ -95,7 +95,13 @@
   try {
     if (!sessionStorage.getItem('dietai_pv')) {
       sessionStorage.setItem('dietai_pv', '1');
-      log('page_view', { page: location.pathname, pwa: location.search.indexOf('source=pwa') >= 0 });
+      /* does a plan already live on this phone, how many days ago was it made, on how many days was a plate marked */
+      var pv = { page: location.pathname, pwa: location.search.indexOf('source=pwa') >= 0 };
+      try {
+        var pl = JSON.parse(localStorage.getItem('dietai_plan') || 'null');
+        if (pl) { pv.plan = pl.at ? Math.max(0, Math.floor((Date.now() - pl.at) / 864e5)) : -1; pv.days = Object.keys(JSON.parse(localStorage.getItem('dietai_eaten') || '{}')).length; }
+      } catch (e2) {}
+      log('page_view', pv);
     }
   } catch (e) { log('page_view'); }
 

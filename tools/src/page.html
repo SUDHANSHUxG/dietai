@@ -48,6 +48,7 @@
       <p class="lead" data-hi="अपना राज्य और घर के खाने के नियम चुनिए। देखिए कि थाली में ठीक कितना आएगा: 1½ रोटी, 1 कटोरी दाल, ¾ कटोरी दही।">Choose your state and your family's food rules. See exactly what goes on your plate: 1½ roti, 1 katori dal, ¾ katori dahi.</p>
       <button type="button" class="btn" data-start data-hi="मेरा प्लान बनाएँ">Make my plan</button>
       <p class="fine" data-hi="मुफ़्त। साइन-अप नहीं। कोई आपको कॉल नहीं करेगा।">Free. No sign-up. Nobody will call you.</p>
+      <button type="button" class="link" id="haveBtn" hidden data-hi="मेरा प्लान पहले से है">I already have a plan</button>
     </div>
     <figure class="hero-plate"><div id="heroPlate"></div><figcaption id="heroCap"></figcaption></figure>
   </div></section>
@@ -115,7 +116,7 @@
       <button type="button" data-diet="egg"><svg class="mk" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="4" fill="#fff" stroke="#8A4A1C" stroke-width="3"/><ellipse cx="15" cy="16" rx="6" ry="7.5" fill="#F5B301"/></svg><span><b data-hi="शाकाहारी और अंडा">Veg and egg</b><span class="d" data-hi="अंडा हाँ, मांस-मछली नहीं">Eggs, but no meat or fish</span></span></button>
       <button type="button" data-diet="nonveg"><svg class="mk" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="4" fill="#fff" stroke="#8A4A1C" stroke-width="3"/><path d="M15 8l7.5 13h-15z" fill="#8A4A1C"/></svg><span><b data-hi="नॉन-वेज">Non-veg</b><span class="d" data-hi="चिकन, मछली, मटन, अंडा भी">Chicken, fish, mutton and eggs too</span></span></button>
     </div></div>
-    <div class="step" data-step="rule"><h2 id="lblRule" data-hi="घर में खाने का कोई नियम है?">Any food rules at home?</h2><p data-hi="यह चुनाव आपके फ़ोन से बाहर नहीं जाता।">This choice never leaves your phone.</p><div class="opts" id="ruleSeg" role="group" aria-labelledby="lblRule"></div>
+    <div class="step" data-step="rule"><h2 id="lblRule" data-hi="घर में खाने का कोई नियम है?">Any food rules at home?</h2><p data-hi="इसे सिर्फ़ आपका फ़ोन पढ़ सकता है।">Only your phone can read this choice.</p><div class="opts" id="ruleSeg" role="group" aria-labelledby="lblRule"></div>
       <div class="block" id="dayBlock"><b data-hi="किन दिनों नॉन-वेज या अंडा नहीं?">Days without non-veg or egg</b><p class="small" data-hi="जो दिन मानते हैं, उन्हें चुनिए। कोई नहीं तो आगे बढ़िए।">Tap the days you keep. None? Just continue.</p><div class="days" id="daySeg" role="group"></div></div>
       <div class="stepfoot"><button type="button" class="btn" id="ruleNext" data-hi="आगे">Continue</button></div></div>
     <div class="step" data-step="goal"><h2 id="lblGoal" data-hi="आप क्या चाहते हैं?">What do you want?</h2><p></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
@@ -164,6 +165,8 @@
       <button type="button" class="btn wide" id="kitchenBtn" data-hi="WhatsApp पर भेजें">Send on WhatsApp</button>
     </div>
     <div class="line"><h3 id="weekHead"></h3><div class="week7" id="week7"></div><p class="small" id="weekNote" style="margin-top:10px"></p></div>
+    <div class="line" id="askBox" hidden><h3 data-hi="इन्हें संभालकर रखें?">Keep them safe?</h3><p class="small" id="askText"></p><p class="small" data-hi="चेहरे या उँगली से एक बार छूना है। न पासवर्ड, न ईमेल, न नंबर।">One touch with your face or fingerprint. No password, no email, no number.</p>
+      <div class="askacts"><button type="button" class="btn sm" id="askYes" data-hi="सेव करें">Save them</button><button type="button" class="link" id="askNo" data-hi="अभी नहीं">Not now</button></div></div>
     <div class="line" id="tomorrow"></div>
     <div class="line"><h3><span data-hi="पानी">Water</span> <span class="small" id="waterLbl"></span></h3><div class="glasses" id="glasses"></div></div>
     <details class="more" id="moreFood"><summary data-hi="कुछ और खाया? यहाँ जोड़ें">Ate something else? Add it</summary>

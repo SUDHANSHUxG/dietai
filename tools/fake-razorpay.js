@@ -130,9 +130,18 @@ window.Razorpay.prototype.open = function () {
 
 function createFakeD1() {
   const rows = [];
+  /* the account tables run on real SQLite, the engine D1 is built on */
+  const { DatabaseSync } = require('node:sqlite');
+  const sqlite = new DatabaseSync(':memory:');
+  const real = (sql) => { let args = []; return {
+    bind(...a) { args = a; return this; },
+    async run() { sqlite.prepare(sql).run(...args); return { success: true }; },
+    async first() { return sqlite.prepare(sql).get(...args) || null; },
+    async all() { return { results: sqlite.prepare(sql).all(...args) }; } }; };
   return {
-    rows,
+    rows, sqlite,
     prepare(sql) {
+      if (/\bacct(_once|_meta)?\b/.test(sql)) return real(sql);
       let args = [];
       return {
         bind(...a) { args = a; return this; },

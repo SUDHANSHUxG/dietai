@@ -5,7 +5,8 @@
 //                      POST /pay/status   "did this order get paid?" — for when the UPI app killed the tab
 //                      POST /pay/restore  unlock again from a payment ID (pay_...) on a new phone
 //                      POST /pay/check    is this unlock token one we issued?
-//   3. health          GET  /api/health   never shows a secret, only whether payments are switched on
+//   3. accounts        POST /acct/*       optional: a passkey and one locked box per person (see below)
+//   3b. health         GET  /api/health   never shows a secret, only what is switched on
 //   4. owner funnel    GET  /funnel?key=  (ADMIN_KEY)
 //
 // Source of truth: github.com/SUDHANSHUxG/dietai — worker/index.js. The live copy is pasted
@@ -28,6 +29,7 @@ const ALLOWED_EVENTS = [
   'share_plan', 'share_week', 'pack_printed', 'restore_copied',
   'checkout_opened', 'checkout_error', 'checkout_closed', 'payment_failed',
   'restore_used', 'legacy_unlock_link', 'premium_seen', 'week_cta_click', 'js_error',
+  'meal_eaten', 'account_made', 'account_opened',
 ];
 const PRICE_PAISE = 9900; // ₹99 — the only place the price is decided
 const CURRENCY = 'INR';
@@ -272,6 +274,138 @@ async function payCheck(request, env) {
 const PAY_ROUTES = { '/pay/order': payOrder, '/pay/verify': payVerify, '/pay/status': payStatus, '/pay/restore': payRestore, '/pay/check': payCheck };
 const PAY_LIMITS = { '/pay/order': 20, '/pay/verify': 30, '/pay/status': 120, '/pay/restore': 15, '/pay/check': 60 };
 
+// ---------------------------------------------------------------- /acct/*
+// Optional accounts without a password, name, email or phone number. A person's phone makes a passkey
+// (Face ID, fingerprint or screen lock) and locks their plan into a "box" with a key that travels inside
+// the passkey itself. This server stores the passkey's public half and the locked box. It never receives
+// the key, so neither the server nor anyone reading the database can see a plan or a food rule.
+//   /acct/start   a one-time challenge
+//   /acct/new     first time: store the public key and the box, answer with a session
+//   /acct/in      another phone: check the passkey's signature, answer with the box and a session
+//   /acct/load, /acct/save, /acct/delete   with a session
+const ACCT_SQL = [
+  'CREATE TABLE IF NOT EXISTS acct (id TEXT PRIMARY KEY, pk TEXT NOT NULL, alg INTEGER NOT NULL, box TEXT NOT NULL, rev INTEGER NOT NULL, made INTEGER NOT NULL, used INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS acct_once (c TEXT PRIMARY KEY, exp INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS acct_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
+];
+const BOX_RE = /^[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}$/, BOX_MAX = 16000, B64 = /^[A-Za-z0-9_-]+$/;
+const SESSION_DAYS = 120;
+const secs = () => Math.floor(Date.now() / 1000);
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function unb64u(s) {
+  if (typeof s !== 'string' || !B64.test(s) || s.length > 4000) throw new BadInput('bad_request');
+  return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+}
+class BadInput extends Error {}
+const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const sha256 = async (b) => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+const secretFor = new WeakMap(); // per database, so a test or a preview never shares one
+async function acctSecret(env) {
+  if (secretFor.has(env.EVENTS)) return secretFor.get(env.EVENTS);
+  for (const s of ACCT_SQL) await env.EVENTS.prepare(s).run();
+  await env.EVENTS.prepare("INSERT OR IGNORE INTO acct_meta (k, v) VALUES ('secret', ?1)").bind(b64u(crypto.getRandomValues(new Uint8Array(32)))).run();
+  const row = await env.EVENTS.prepare("SELECT v FROM acct_meta WHERE k = 'secret'").first();
+  secretFor.set(env.EVENTS, row.v);
+  return row.v;
+}
+async function makeSession(secret, id) {
+  const exp = secs() + SESSION_DAYS * 86400;
+  return 's1.' + id + '.' + exp + '.' + (await hmacHex(secret, 'dietai-acct|' + id + '|' + exp));
+}
+async function readSession(secret, t) {
+  const m = /^s1\.([A-Za-z0-9_-]{8,700})\.(\d{9,11})\.([a-f0-9]{64})$/.exec(String(t || ''));
+  if (!m || Number(m[2]) < secs()) return null;
+  return safeEqual(await hmacHex(secret, 'dietai-acct|' + m[1] + '|' + m[2]), m[3]) ? m[1] : null;
+}
+// What the phone signed must be: the right ceremony, our own unused challenge, this very site, a verified person.
+async function checkCeremony(env, b, type, origin) {
+  const cdj = unb64u(b.cdj), ad = unb64u(b.ad);
+  let c; try { c = JSON.parse(new TextDecoder().decode(cdj)); } catch (e) { throw new BadInput('bad_request'); }
+  if (c.type !== type || c.origin !== origin || c.crossOrigin === true) throw new BadInput('wrong_site');
+  const rp = await sha256(enc.encode(new URL(origin).hostname.replace(/^www\./, '')));
+  if (ad.length < 37 || !sameBytes(ad.slice(0, 32), rp)) throw new BadInput('wrong_site');
+  if ((ad[32] & 1) === 0 || (ad[32] & 4) === 0) throw new BadInput('not_verified');
+  const used = await env.EVENTS.prepare('DELETE FROM acct_once WHERE c = ?1 AND exp > ?2 RETURNING c').bind(String(c.challenge || ''), secs()).first();
+  if (!used) throw new BadInput('challenge_expired');
+  return { cdj, ad };
+}
+const importPk = (pk, alg) => crypto.subtle.importKey('spki', pk, alg === -7 ? { name: 'ECDSA', namedCurve: 'P-256' } : { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+// ECDSA signatures arrive as DER; WebCrypto wants the two numbers side by side, 32 bytes each.
+function derToRaw(d) {
+  const out = new Uint8Array(64); let i = d[1] & 0x80 ? 2 + (d[1] & 0x7f) : 2;
+  for (let k = 0; k < 2; k++) {
+    if (d[i] !== 2) throw new BadInput('bad_signature');
+    let n = d[i + 1], from = i + 2; i = from + n;
+    while (n > 32 && d[from] === 0) { from++; n--; }
+    if (n > 32 || i > d.length) throw new BadInput('bad_signature');
+    out.set(d.slice(from, from + n), 32 * k + 32 - n);
+  }
+  return out;
+}
+async function goodSignature(row, ad, cdj, sig) {
+  const msg = new Uint8Array(ad.length + 32); msg.set(ad); msg.set(await sha256(cdj), ad.length);
+  const key = await importPk(unb64u(row.pk), row.alg);
+  return row.alg === -7 ? crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, derToRaw(sig), msg) : crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, msg);
+}
+const goodBox = (x) => typeof x === 'string' && x.length <= BOX_MAX && BOX_RE.test(x);
+const ACCT = {
+  async start(b, env) {
+    const c = b64u(crypto.getRandomValues(new Uint8Array(32))), now = secs();
+    await env.EVENTS.prepare('DELETE FROM acct_once WHERE exp < ?1').bind(now).run();
+    await env.EVENTS.prepare('INSERT INTO acct_once (c, exp) VALUES (?1, ?2)').bind(c, now + 900).run();
+    return json({ ok: true, challenge: c });
+  },
+  async new(b, env, secret, origin) {
+    const alg = Number(b.alg), id = String(b.id || '');
+    if (![-7, -257].includes(alg) || !B64.test(id) || id.length > 700 || !goodBox(b.box)) return json({ error: 'bad_request' }, 400);
+    const { ad } = await checkCeremony(env, b, 'webauthn.create', origin);
+    const len = ad[53] * 256 + ad[54]; // the new key's id, as the phone wrote it into what it signed off
+    if ((ad[32] & 0x40) === 0 || !sameBytes(ad.slice(55, 55 + len), unb64u(id))) return json({ error: 'bad_request' }, 400);
+    try { await importPk(unb64u(b.pk), alg); } catch (e) { return json({ error: 'bad_request' }, 400); }
+    const row = await env.EVENTS.prepare('INSERT INTO acct (id, pk, alg, box, rev, made, used) VALUES (?1, ?2, ?3, ?4, 1, ?5, ?5) ON CONFLICT (id) DO NOTHING RETURNING rev').bind(id, b.pk, alg, b.box, secs()).first();
+    if (!row) return json({ error: 'exists' }, 409);
+    return json({ ok: true, session: await makeSession(secret, id), rev: 1 });
+  },
+  async in(b, env, secret, origin) {
+    const { cdj, ad } = await checkCeremony(env, b, 'webauthn.get', origin);
+    const id = String(b.id || ''), row = B64.test(id) ? await env.EVENTS.prepare('SELECT pk, alg, box, rev FROM acct WHERE id = ?1').bind(id).first() : null;
+    if (!row) return json({ error: 'no_account' }, 404);
+    if (!(await goodSignature(row, ad, cdj, unb64u(b.sig)))) return json({ error: 'bad_signature' }, 400);
+    await env.EVENTS.prepare('UPDATE acct SET used = ?1 WHERE id = ?2').bind(secs(), id).run();
+    return json({ ok: true, session: await makeSession(secret, id), box: row.box, rev: row.rev });
+  },
+  async load(b, env, secret) {
+    const id = await readSession(secret, b.session); if (!id) return json({ error: 'signed_out' }, 401);
+    const row = await env.EVENTS.prepare('SELECT box, rev FROM acct WHERE id = ?1').bind(id).first();
+    return row ? json({ ok: true, box: row.box, rev: row.rev, session: await makeSession(secret, id) }) : json({ error: 'no_account' }, 404);
+  },
+  // rev stops an old phone from writing over a newer one: it gets the newer box back, merges and tries again
+  async save(b, env, secret) {
+    const id = await readSession(secret, b.session); if (!id) return json({ error: 'signed_out' }, 401);
+    if (!goodBox(b.box)) return json({ error: 'bad_request' }, 400);
+    const done = await env.EVENTS.prepare('UPDATE acct SET box = ?1, rev = rev + 1, used = ?2 WHERE id = ?3 AND rev = ?4 RETURNING rev').bind(b.box, secs(), id, Number(b.rev) || 0).first();
+    if (done) return json({ ok: true, rev: done.rev });
+    const row = await env.EVENTS.prepare('SELECT box, rev FROM acct WHERE id = ?1').bind(id).first();
+    return row ? json({ error: 'newer', box: row.box, rev: row.rev }, 409) : json({ error: 'no_account' }, 404);
+  },
+  async delete(b, env, secret) {
+    const id = await readSession(secret, b.session); if (!id) return json({ error: 'signed_out' }, 401);
+    await env.EVENTS.prepare('DELETE FROM acct WHERE id = ?1').bind(id).run();
+    return json({ ok: true });
+  },
+};
+const ACCT_LIMITS = { start: 40, new: 8, in: 30, load: 120, save: 200, delete: 10 };
+async function acctRoute(name, request, env, origin) {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!allowedOrigin(origin, env)) return json({ error: 'origin_not_allowed' }, 403);
+  if (limited(request.headers.get('CF-Connecting-IP') || 'unknown', 'acct-' + name, ACCT_LIMITS[name])) return json({ error: 'too_many_requests' }, 429);
+  try {
+    return await ACCT[name](await readBody(request), env, await acctSecret(env), origin);
+  } catch (e) {
+    return e instanceof BadInput ? json({ error: e.message }, 400) : json({ error: 'server_error' }, 500);
+  }
+}
+
 // ---------------------------------------------------------------- router
 export default {
   async fetch(request, env) {
@@ -284,7 +418,7 @@ export default {
     if (url.pathname === '/api/health') {
       let db = false;
       try { await env.EVENTS.prepare('SELECT 1').first(); db = true; } catch (e) {}
-      return json({ status: db ? 'ok' : 'DEGRADED', d1Configured: db, payments: { configured: paymentsReady(env), mode: keyMode(env) } }, 200, cors);
+      return json({ status: db ? 'ok' : 'DEGRADED', d1Configured: db, payments: { configured: paymentsReady(env), mode: keyMode(env) }, accounts: db }, 200, cors);
     }
 
     if (url.pathname === '/e' && request.method === 'POST') {
@@ -302,6 +436,13 @@ export default {
         return json({ error: 'db write failed: ' + e.message }, 500, cors);
       }
       return json({ ok: true }, 200, cors);
+    }
+
+    const acct = /^\/acct\/([a-z]+)$/.exec(url.pathname);
+    if (acct && Object.hasOwn(ACCT, acct[1])) {
+      const res = await acctRoute(acct[1], request, env, origin);
+      for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+      return res;
     }
 
     const route = PAY_ROUTES[url.pathname];

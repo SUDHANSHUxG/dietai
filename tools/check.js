@@ -645,6 +645,63 @@ async function section(title, fn) {
     ok(await p3.evaluate(() => !lastPlan && /didn't open/.test($('toast').textContent)), 'a broken link is refused with a plain message'); await c3.close();
     await ctx.close();
   });
+  await section('Accounts: one touch, no password, and a box the server cannot open', async () => {
+    const passkey = async (pg) => { const c = await pg.context().newCDPSession(pg); await c.send('WebAuthn.enable'); const { authenticatorId } = await c.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } }); return { c, id: authenticatorId }; };
+    ctx = await newCtx(); page = await newPage(ctx);
+    const reqs = []; page.on('request', (r) => reqs.push(r.url() + ' ' + (r.postData() || '')));
+    const a1 = await passkey(page);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 36, 161, 66.4, { home: 'RJ', rule: 'jain', sex: 'female', tab: 'today' });
+    await page.waitForFunction(() => acctOn && acctCh, null, { timeout: 6000 });
+    ok(!(await page.isVisible('#askBox')), 'nobody is asked for an account before there is something to keep');
+    await page.evaluate(() => { eat(0); }); await sleep(1300); await page.evaluate(() => { eat(1); }); await sleep(1300); await page.evaluate(() => { eat(2); }); await sleep(1500);
+    ok(await page.isVisible('#askBox') && /3 plates/.test(await page.textContent('#askText')), 'after the third plate the offer appears, saying what would be lost', await page.textContent('#askText'));
+    await page.tap('#askNo'); ok(!(await page.isVisible('#askBox')), '"Not now" puts it away');
+    await page.tap('.tabbar [data-tab="me"]'); await page.tap('#acctBtn');
+    await page.waitForFunction(() => !!ACCT, null, { timeout: 8000 }).catch(() => {});
+    ok(await page.evaluate(() => !!ACCT && !document.getElementById('acctOut').hidden && document.getElementById('acctBtn').hidden), 'one touch makes the account');
+    const row = db.sqlite.prepare('SELECT * FROM acct').all(), k = await page.evaluate(() => ACCT.k), all = reqs.join('\n');
+    ok(row.length === 1 && row[0].alg === -7 && !/jain|"RJ"|kcal|66\.4|litti|roti/.test(JSON.stringify(row[0]) + Buffer.from(row[0].box.split('.')[1], 'base64url').toString('latin1')), 'the server holds a public key and a locked box, nothing readable', 'box of ' + row[0].box.length + ' letters');
+    ok(!all.includes(k) && !all.includes(Buffer.concat([Buffer.from([1]), Buffer.from(k, 'base64url')]).toString('base64url')), 'the key to the box is in no request');
+    ok(!/jain|66\.4|"RJ"/.test(all), 'neither are the food rule, the state or the weight');
+    // the same passkey on a second phone
+    const { credentials } = await a1.c.send('WebAuthn.getCredentials', { authenticatorId: a1.id });
+    const cB = await newCtx(), pB = await newPage(cB), a2 = await passkey(pB);
+    await a2.c.send('WebAuthn.addCredential', { authenticatorId: a2.id, credential: Object.assign({}, credentials[0], { rpId: 'localhost' }) });
+    await pB.goto(BASE + '/', { waitUntil: 'networkidle' }); await pB.waitForFunction(() => acctOn && acctCh, null, { timeout: 6000 });
+    ok(await pB.isVisible('#haveBtn'), 'a new phone offers "I already have a plan" on the first page');
+    await pB.tap('#haveBtn'); await pB.waitForFunction(() => document.body.classList.contains('home'), null, { timeout: 8000 }).catch(() => {});
+    const A = await page.evaluate(() => ({ t: lastPlan.target, k: Object.keys(kit).sort().join(), n: count(TODAY) })), B = await pB.evaluate(() => ({ home: lastPlan && lastPlan.home, rule: lastPlan && lastPlan.rule, t: lastPlan && lastPlan.target, k: Object.keys(kit).sort().join(), n: count(TODAY), age: $('age').value }));
+    ok(B.home === 'RJ' && B.rule === 'jain' && B.t === A.t && B.k === A.k && B.n === 3 && B.age === '', 'one touch there brings the plan, the food rule, the kitchens and the plates, but not her age', JSON.stringify(B));
+    // both phones move on
+    await pB.evaluate(() => { eat(3); }); await sleep(1300); await pB.evaluate(() => acctSync()); await page.evaluate(() => { kit.PB = { d: 'x', i: TODAY, c: 'r' }; return acctSync(); }); await sleep(300);
+    ok(await page.evaluate(() => count(TODAY) === 4 && !!kit.PB), 'an old phone that saves later gets the newer plates first and adds its own');
+    await pB.evaluate(() => { ACCT.at = 0; acctPull(); }); await sleep(500);
+    ok(await pB.evaluate(() => !!kit.PB), 'and the other phone catches up');
+    // things that must not work
+    const O = { origin: 'http://localhost:8099' }, ses = await page.evaluate(() => ACCT.s), rowId = row[0].id;
+    let x = await call('/acct/load', { session: ses.slice(0, -1) + (ses.endsWith('a') ? 'b' : 'a') }, O); ok(x.status === 401, 'an edited session is refused');
+    x = await call('/acct/load', { session: ses.replace(rowId, 'A' + rowId.slice(1)) }, O); ok(x.status === 401, 'a session cannot be moved to another account');
+    x = await call('/acct/save', { session: ses, box: '<script>', rev: 1 }, O); ok(x.status === 400, 'only a locked box can be saved');
+    x = await call('/acct/save', { session: ses, box: 'A'.repeat(20) + '.' + 'B'.repeat(17000), rev: 1 }, O); ok(x.status === 400, 'and not an oversized one');
+    const cap = await pB.evaluate(async () => { const c = (await payApi('/acct/start')).challenge, cr = await navigator.credentials.get({ publicKey: { challenge: toBytes(c), rpId: 'localhost', userVerification: 'required' } }), r = cr.response; return { id: cr.id, ad: bytesTo64(r.authenticatorData), cdj: bytesTo64(r.clientDataJSON), sig: bytesTo64(r.signature) }; });
+    x = await call('/acct/in', cap, { origin: 'https://evil.example' }); ok(x.status === 400 && x.data.error === 'wrong_site', 'a signature made for another site is refused');
+    x = await call('/acct/in', cap, O); ok(x.status === 200 && !!x.data.box, 'the same signature works once on the right site');
+    x = await call('/acct/in', cap, O); ok(x.status === 400 && x.data.error === 'challenge_expired', 'and never a second time');
+    const c2 = (await call('/acct/start', {}, O)).data.challenge, cdj2 = Buffer.from(JSON.stringify({ type: 'webauthn.get', challenge: c2, origin: 'http://localhost:8099', crossOrigin: false })).toString('base64url');
+    x = await call('/acct/in', Object.assign({}, cap, { cdj: cdj2 }), O); ok(x.status === 400 && x.data.error === 'bad_signature', 'an old signature on a new challenge is refused');
+    x = await call('/acct/load', { session: ses }, { origin: 'https://evil.example', env: Object.assign({}, ENV, { RAZORPAY_KEY_ID: 'rzp_live_x' }) }); ok(x.status === 403, 'with live keys only dietai.in may call it');
+    ok(!Object.keys(await (async () => (await call('/acct/toString', {}, O)))().then((y) => y.data)).includes('ok'), 'no hidden doors in the route table');
+    // leaving
+    await page.evaluate(() => { window.confirm = () => true; acctDelete(); }); await sleep(500);
+    ok(db.sqlite.prepare('SELECT COUNT(*) n FROM acct').get().n === 0 && await page.evaluate(() => !ACCT && !!lastPlan), 'deleting removes the row on the server and keeps the plan on the phone');
+    await cB.close(); await ctx.close();
+    // a server without accounts, or a phone without passkeys, shows nothing at all
+    ctx = await newCtx(); page = await newPage(ctx); await page.route(WORKER + '/api/health', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"payments":{"configured":false}}' })); await passkey(page);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await sleep(1600); await fill(page, 36, 161, 66, { tab: 'today' }); await page.evaluate(() => { openTab('me'); });
+    ok(!(await page.isVisible('#acctBox')) && await page.isVisible('#linkBox'), 'until the server is updated the account stays hidden and the private link is offered');
+    await ctx.close();
+  });
   await section('Pictures to share', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });

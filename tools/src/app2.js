@@ -5,7 +5,7 @@ var dayCache={};
 function dayOf(i){var k=i+JSON.stringify(lastPlan);if(!dayCache[k]){dayCache={};dayCache[k]=F.buildDay(lastPlan,i);}return dayCache[k];}
 function enter(){
   closeSetup();document.body.classList.add('home');selSlot=null;
-  payMsg('');renderAll();openTab(afterPlan||'today');afterPlan=null;window.scrollTo(0,0);
+  payMsg('');renderAll();accountTouch();openTab(afterPlan||'today');afterPlan=null;window.scrollTo(0,0);
 }
 function renderAll(){if(!lastPlan)return;renderToday('pop');renderPremium();renderKitchens();renderMe();}
 var curTab='today';
@@ -66,7 +66,7 @@ $('meals4').addEventListener('click',function(e){var b=e.target.closest('button'
 function eat(s){
   var m=dayOf(TODAY).meals[s],st=stateFor(m);eaten[TODAY]=eaten[TODAY]||{};eaten[TODAY][s]=m.id;save('dietai_eaten',eaten);
   var fresh=false;if(st&&!kit[st]){var col=m.ps.filter(function(x){return !F.SIDE[x.c.id]&&!x.c.P.grain;})[0]||m.ps[0];kit[st]={d:m.id,i:TODAY,c:col?col.c.P.col:'y'};save('dietai_kitchens',kit);fresh=true;}
-  buzz(14);
+  buzz(14);logEv('meal_eaten',{n:Object.keys(eaten).length,fresh:fresh});
   var svg=$('now').querySelector('svg.plate');svg.classList.remove('pop');svg.classList.add('eaten');setTimeout(function(){svg.classList.add('sweep');},260);
   var b=$('ateBtn');b.textContent=L('Eaten','खा लिया');$('now').classList.add('done');
   var n=count(TODAY),all=n===4;
@@ -227,7 +227,7 @@ function renderMe(){
   renderWeight();
 }
 $('moreBtn').onclick=function(){
-  var p=lastPlan;p.more=p.more?0:1;if(!p.pusual)p.pusual=p.protein;p.protein=p.more?p.pmore:p.pusual;save('dietai_plan',p);buzz(8);renderAll();
+  var p=lastPlan;p.more=p.more?0:1;if(!p.pusual)p.pusual=p.protein;p.protein=p.more?p.pmore:p.pusual;p.at=Date.now();save('dietai_plan',p);buzz(8);renderAll();accountTouch();
   toast(p.more?L('More protein from the next plate.','अगली थाली से ज़्यादा प्रोटीन।'):L('Back to the usual plates.','पहले जैसी थालियाँ।'));
 };
 $('wipeBtn').onclick=function(){
@@ -236,11 +236,12 @@ $('wipeBtn').onclick=function(){
   location.href=location.pathname;
 };
 /* a link that carries the plan to another phone; it sits after the #, which browsers never send to a server */
-function packPlan(){var p=lastPlan;return {h:p.home,d:p.diet,r:p.rule,v:p.vd,g:p.goal,t:p.target,p:p.protein,w:p.water,m:p.pmin,x:p.pmore,k:Object.keys(kit).map(function(s){return [s,kit[s].d,kit[s].i,kit[s].c];})};}
+function packPlan(){var p=lastPlan;return {h:p.home,d:p.diet,r:p.rule,v:p.vd,g:p.goal,t:p.target,p:p.pusual||p.protein,o:p.more?1:0,w:p.water,m:p.pmin,x:p.pmore,k:Object.keys(kit).map(function(s){return [s,kit[s].d,kit[s].i,kit[s].c];})};}
 function unpackPlan(o){
   if(!o||!(F.REGIONS[o.h]||F.STATES[o.h])||!/^(veg|egg|nonveg)$/.test(o.d)||!F.RULES[o.r]||!(o.t>=1000&&o.t<=9000)||!(o.p>=20&&o.p<=400))return false;
-  lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||0,pmore:+o.x||0,more:0,sw:{},put:{},vr:{}};
+  lastPlan={v:3,ck:1,home:o.h,diet:o.d,rule:o.r,vd:(o.v||[]).filter(function(x){return x>=0&&x<7;}),goal:o.g||null,target:+o.t,protein:+o.p,water:+o.w||2.5,pmin:+o.m||0,pmore:+o.x||0,more:o.o&&+o.x?1:0,pusual:+o.p,sw:{},put:{},vr:{}};
   (o.k||[]).forEach(function(k){if(F.STATES[k[0]]&&!kit[k[0]])kit[k[0]]={d:String(k[1]),i:+k[2]||TODAY,c:/^[tbygrowp]$/.test(k[3])?k[3]:'y'};});
+  if(lastPlan.more)lastPlan.protein=lastPlan.pmore;
   save('dietai_plan',lastPlan);save('dietai_kitchens',kit);form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=lastPlan.vd.slice();form.goal=lastPlan.goal;return true;
 }
 function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}

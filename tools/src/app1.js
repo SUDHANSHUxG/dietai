@@ -184,7 +184,7 @@ function generatePlan(quick){
   me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);
   lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,sw:{},put:{},vr:{}};
   if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
-  homeFirst();
+  homeFirst();lastPlan.at=Date.now();
   save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}
   /* The state and the food rule are not counted: a food rule can say what someone believes. */
   logEv('plan_generated',{region:regionOf(lastPlan),diet:lastPlan.diet,goal:lastPlan.goal,target:r.target});

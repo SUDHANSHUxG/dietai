@@ -123,14 +123,14 @@ $('nudge').onclick=function(e){
 $('langLink').onclick=function(){try{localStorage.setItem('dietai_msg',JSON.stringify(LANG==='hi'?'en':'hi'));}catch(e){}};
 document.addEventListener('visibilitychange',function(){
   if(document.hidden)return;if(rollDay())renderAll();
-  syncPremium();if(!checkoutOpen&&readPending()&&!isPremium())checkPending({quiet:true});
+  syncPremium();acctPull();if(!checkoutOpen&&readPending()&&!isPremium())checkPending({quiet:true});
 });
 if(lastPlan){document.body.classList.add('home');renderAll();}
 else if(oldPlan)toast(L('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.','हमने प्लानर को और सुरक्षित बनाया है, इसलिए पुराना प्लान अब नहीं दिखता। छह छोटे सवालों से नया बन जाएगा।'));
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
 if(isPremium()&&!lastPlan)payMsg(L('Your week pack is active on this phone. Make your plan and it opens.','इस फ़ोन पर आपका पैक चालू है। प्लान बनाइए, वह खुल जाएगा।'),'ok');
 if(!isPremium()&&readPending())checkPending({quiet:true});
-recheckUnlock();
+recheckUnlock();setTimeout(acctStart,1200);
 if(legacyUnlocked())payHealth().then(function(on){if(on===true)renderPremium();});
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});
 var deferredInstall=null;

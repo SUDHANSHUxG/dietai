@@ -28,4 +28,4 @@
 ## Things to know
 
 - Everything on Diet AI is a general nutrition estimate for education. It is not medical advice, and the calorie and protein figures are approximations.
-- What a person types (age, height, weight, state, food rule, logs) stays in their own browser and is not sent to Diet AI. The site counts anonymous events, such as a page view or that a plan was made, along with that plan's region, diet, goal and calorie target. No name, age, height or weight is sent.
+- What a person types (age, height, weight, state, food rule, logs) stays in their own browser and is not sent to Diet AI. There is an optional account with a passkey instead of a password; it stores the plan and food rule in a box locked on the person's phone, which Diet AI cannot read. Age, height and weight are never in it. The site counts anonymous events, such as a page view or that a plan was made, along with that plan's region, diet, goal and calorie target. No name, age, height or weight is sent.
