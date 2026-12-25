@@ -3,12 +3,14 @@
    The checks run the REAL Worker code (worker/index.js) against this fake. Everything
    Razorpay would do that the Worker depends on is reproduced, including the part that
    matters for security: a successful payment's signature is HMAC-SHA256 of
-   "order_id|payment_id" with the key secret, computed exactly as Razorpay documents it.
+   "order_id|payment_id" (for a subscription "payment_id|subscription_id") with the key
+   secret, computed exactly as Razorpay documents it.
    The secret is generated fresh for every run and never leaves this process.
 
    Pieces:
-     createFakeRazorpay({keyId, keySecret}) — the REST API (orders, payments, capture),
-        with Basic-auth checking, plus helpers to "pay" an order the way a customer would.
+     createFakeRazorpay({keyId, keySecret}) — the REST API (orders, payments, capture, plans,
+        subscriptions, invoices), with Basic-auth checking, plus helpers to "pay" an order or
+        agree to a subscription the way a customer would, and to charge a renewal.
      CHECKOUT_JS — a fake checkout.js for the browser. It honours window.__rzpScenario:
         success | fail | dismiss | killed (paid, then the phone dropped the tab) |
         pending (UPI request sent, not yet approved) | tampered (signature altered).
@@ -24,15 +26,18 @@ const err = (description, code = 'BAD_REQUEST_ERROR') => ({ error: { code, descr
 function createFakeRazorpay({ keyId, keySecret }) {
   const orders = new Map();
   const payments = new Map();
+  const plans = new Map();
+  const subs = new Map();
+  const invoices = new Map();
   const calls = [];
-  let down = false;
+  let down = false; const keys = [keyId];
 
   const sign = (orderId, paymentId) => crypto.createHmac('sha256', keySecret).update(orderId + '|' + paymentId).digest('hex');
 
   function api(method, path, body, authHeader) {
     calls.push({ method, path, body });
     if (down) return [503, err('Service unavailable', 'SERVER_ERROR')];
-    if (authHeader !== 'Basic ' + Buffer.from(keyId + ':' + keySecret).toString('base64')) {
+    if (!keys.some((k) => authHeader === 'Basic ' + Buffer.from(k + ':' + keySecret).toString('base64'))) {
       return [401, err('The api key provided is invalid')];
     }
     let m;
@@ -44,6 +49,32 @@ function createFakeRazorpay({ keyId, keySecret }) {
       orders.set(o.id, o);
       return [200, o];
     }
+    if (method === 'GET' && (m = path.match(/^\/orders\/([^/]+)$/))) return orders.has(m[1]) ? [200, orders.get(m[1])] : [400, err('The id provided does not exist')];
+    /* Subscriptions: https://razorpay.com/docs/api/payments/subscriptions/ */
+    if (method === 'POST' && path === '/plans') {
+      if (!/^(daily|weekly|monthly|yearly)$/.test(body.period) || !(body.interval >= 1) || !body.item || !body.item.name || !(body.item.amount >= 100) || body.item.currency !== 'INR') return [400, err('The plan is not valid')];
+      const p = { id: rid('plan'), entity: 'plan', period: body.period, interval: body.interval, item: Object.assign({ id: rid('item') }, body.item), notes: body.notes || {} };
+      plans.set(p.id, p); return [200, p];
+    }
+    if (method === 'POST' && path === '/subscriptions') {
+      const known = ['plan_id', 'total_count', 'quantity', 'start_at', 'expire_by', 'customer_notify', 'addons', 'offer_id', 'notes'], extra = Object.keys(body).filter((k) => !known.includes(k));
+      if (extra.length) return [400, err(extra[0] + ' is/are not required and should not be sent')];
+      if (!plans.has(body.plan_id)) return [400, err('The id provided does not exist')];
+      if (!Number.isInteger(body.total_count) || body.total_count < 1) return [400, err('The total count must be at least 1.')];
+      if (typeof body.customer_notify !== 'boolean') return [400, err('customer_notify must be true or false')];
+      if (body.start_at && body.start_at <= now()) return [400, err('start_at cannot be lesser than the current time')];
+      const s = { id: rid('sub'), entity: 'subscription', plan_id: body.plan_id, status: 'created', current_start: null, current_end: null, ended_at: null, quantity: body.quantity || 1, notes: body.notes || {}, charge_at: body.start_at || null, start_at: body.start_at || null, total_count: body.total_count, paid_count: 0, customer_notify: body.customer_notify, created_at: now(), short_url: 'https://rzp.io/i/x' };
+      subs.set(s.id, s); return [200, s];
+    }
+    if (method === 'GET' && (m = path.match(/^\/subscriptions\/([^/]+)$/))) return subs.has(m[1]) ? [200, subs.get(m[1])] : [400, err('The id provided does not exist')];
+    if (method === 'POST' && (m = path.match(/^\/subscriptions\/([^/]+)\/cancel$/))) {
+      const s = subs.get(m[1]); if (!s) return [400, err('The id provided does not exist')];
+      if (!/^(authenticated|active|pending|halted)$/.test(s.status)) return [400, err('Subscription is not cancellable in ' + s.status + ' status.')];
+      if (body && body.cancel_at_cycle_end) { if (s.status === 'authenticated') return [400, err('Subscription cannot be cancelled at cycle end since no billing cycle is going on')]; s.cancelAtEnd = true; }
+      else { s.status = 'cancelled'; s.ended_at = now(); }
+      return [200, s];
+    }
+    if (method === 'GET' && (m = path.match(/^\/invoices\/([^/]+)$/))) return invoices.has(m[1]) ? [200, invoices.get(m[1])] : [400, err('The id provided does not exist')];
     if (method === 'GET' && (m = path.match(/^\/orders\/([^/]+)\/payments$/))) {
       if (!orders.has(m[1])) return [400, err('The id provided does not exist')];
       const items = [...payments.values()].filter((p) => p.order_id === m[1]);
@@ -72,8 +103,28 @@ function createFakeRazorpay({ keyId, keySecret }) {
     return p;
   }
 
+  /* One charge of a renewal: the subscription moves on by a month or a year. */
+  function charge(subId, at) {
+    const s = subs.get(subId), P = plans.get(s.plan_id), t = at || now(), len = (P.period === 'yearly' ? 365 : 30) * 86400;
+    s.status = 'active'; s.current_start = t; s.current_end = t + len; s.charge_at = t + len; s.paid_count++;
+    const inv = { id: rid('inv'), entity: 'invoice', subscription_id: s.id }; invoices.set(inv.id, inv);
+    return addPayment({ amount: P.item.amount, order_id: rid('order'), invoice_id: inv.id, description: 'Recurring Payment', created_at: t });
+  }
+  /* The customer agrees to a subscription. With free days only a token of 5 rupees is taken, and returned. */
+  function paySub(id, scenario) {
+    const s = subs.get(id); if (!s) return { error: err('The id provided does not exist').error };
+    if (scenario === 'fail') return { error: { code: 'BAD_REQUEST_ERROR', description: 'Payment was unsuccessful as you could not complete it in time.', source: 'customer', step: 'payment_authentication', reason: 'payment_timed_out', metadata: {} } };
+    let p;
+    if (s.start_at && s.start_at > now()) {
+      s.status = 'authenticated'; const inv = { id: rid('inv'), entity: 'invoice', subscription_id: s.id }; invoices.set(inv.id, inv);
+      p = addPayment({ amount: 500, order_id: rid('order'), invoice_id: inv.id, amount_refunded: 500, refund_status: 'full', status: 'refunded' });
+    } else p = charge(id);
+    return { payment_id: p.id, signature: crypto.createHmac('sha256', keySecret).update(p.id + '|' + s.id).digest('hex') };
+  }
+
   /* What a customer's action does to Razorpay's state, per scenario. */
   function pay(orderId, scenario) {
+    if (/^sub_/.test(orderId)) return paySub(orderId, scenario);
     const o = orders.get(orderId);
     if (!o) return { error: err('The id provided does not exist').error };
     o.attempts++;
@@ -103,7 +154,7 @@ function createFakeRazorpay({ keyId, keySecret }) {
     return () => { globalThis.fetch = real; };
   }
 
-  return { orders, payments, calls, sign, api, pay, addPayment, install, setDown: (v) => { down = v; } };
+  return { orders, payments, plans, subs, invoices, calls, sign, api, pay, charge, addPayment, install, alsoKey: (k) => keys.push(k), setDown: (v) => { down = v; } };
 }
 
 /* Browser side. Records how checkout was opened (window.__rzpOpened) so the checks can
@@ -117,13 +168,13 @@ window.Razorpay.prototype.open = function () {
   window.__rzpOpened.push(JSON.parse(JSON.stringify(o, function (k, v) { return typeof v === 'function' ? '[fn]' : v; })));
   setTimeout(function () {
     if (sc === 'dismiss') { o.modal.ondismiss(); return; }
-    fetch('https://fake-razorpay.test/__pay', { method: 'POST', body: JSON.stringify({ order_id: o.order_id, scenario: sc }) })
+    fetch('https://fake-razorpay.test/__pay', { method: 'POST', body: JSON.stringify({ order_id: o.subscription_id || o.order_id, scenario: sc }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d.error) { if (self.h['payment.failed']) self.h['payment.failed']({ error: d.error }); setTimeout(function () { o.modal.ondismiss(); }, 50); return; }
         if (sc === 'killed' || sc === 'pending') { location.reload(); return; }
         var sig = sc === 'tampered' ? (d.signature.charAt(0) === 'a' ? 'b' : 'a') + d.signature.slice(1) : d.signature;
-        o.handler({ razorpay_payment_id: d.payment_id, razorpay_order_id: o.order_id, razorpay_signature: sig });
+        o.handler(o.subscription_id ? { razorpay_payment_id: d.payment_id, razorpay_subscription_id: o.subscription_id, razorpay_signature: sig } : { razorpay_payment_id: d.payment_id, razorpay_order_id: o.order_id, razorpay_signature: sig });
       });
   }, 60);
 };`;
@@ -141,7 +192,7 @@ function createFakeD1() {
   return {
     rows, sqlite,
     prepare(sql) {
-      if (/\bacct(_once|_meta)?\b/.test(sql)) return real(sql);
+      if (/\b(acct(_once|_meta)?|pay_meta|pay_gift|pay_use)\b/.test(sql)) return real(sql);
       let args = [];
       return {
         bind(...a) { args = a; return this; },

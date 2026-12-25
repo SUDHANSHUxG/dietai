@@ -40,7 +40,7 @@ function saveWater(){save('dietai_water',{date:todayStr,n:waterN});}
 function waterGoal(){return lastPlan&&lastPlan.water?Math.round(lastPlan.water*4):8;}
 function renderWater(){
   var g=waterGoal(),h='';
-  for(var i=0;i<g;i++){var on=i<waterN;h+='<button type="button" data-w="'+i+'" aria-pressed="'+on+'" aria-label="'+L('Glass ','गिलास ')+(i+1)+'"><svg viewBox="0 0 34 44"><path d="M5 6h24l-3 32H8z" fill="'+(on?'#8CC7E8':'#fff')+'" stroke="#8E9AA2" stroke-width="2" stroke-linejoin="round"/>'+(on?'<path d="M7 13q5-4 10 0t10 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'')+'</svg></button>';}
+  for(var i=0;i<g;i++){var on=i<waterN;h+='<button type="button" data-w="'+i+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+L('Glass ','गिलास ')+(i+1)+'"><svg viewBox="0 0 34 44"><path class="g" d="M5 6h24l-3 32H8z" stroke-width="2" stroke-linejoin="round"/>'+(on?'<path d="M7 13q5-4 10 0t10 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'')+'</svg></button>';}
   $('glasses').innerHTML=h;$('waterLbl').textContent=waterN+L(' of ',' / ')+g+L(' glasses',' गिलास');
 }
 $('glasses').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(rollDay())renderAll();var i=+b.dataset.w;waterN=i<waterN?i:i+1;saveWater();buzz(6);renderWater();};
@@ -55,35 +55,57 @@ function renderWeight(){
   if(!ws.length){$('wHint').textContent='';return;}
   var last=ws[ws.length-1].w;if(ws.length<2){$('wHint').textContent=L('Last entry: ','आख़िरी: ')+last+L(' kg',' किलो');return;}
   var lo=Math.min.apply(0,ws.map(function(p){return p.w;})),hi=Math.max.apply(0,ws.map(function(p){return p.w;}));if(hi-lo<1){var m=(hi+lo)/2;lo=m-.5;hi=m+.5;}
-  s.innerHTML='<polyline points="'+ws.map(function(p,i){return (8+i*284/(ws.length-1)).toFixed(1)+','+(48-(p.w-lo)/(hi-lo)*40).toFixed(1);}).join(' ')+'" fill="none" stroke="#0B6B3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+  s.innerHTML='<polyline points="'+ws.map(function(p,i){return (8+i*284/(ws.length-1)).toFixed(1)+','+(48-(p.w-lo)/(hi-lo)*40).toFixed(1);}).join(' ')+'" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
   $('wHint').textContent=L('Last entry: ','आख़िरी: ')+last+L(' kg. First of these: ',' किलो। इनमें पहली: ')+ws[0].w+L(' kg.',' किलो।');
 }
 
 /* ---------- pictures to share ----------
-   The day's four plates, or the map of kitchens. No calories, weight, goal or food rule on them.
-   Made on the phone; nothing leaves it unless the person shares it. */
-var DEFS=document.querySelector('defs').innerHTML;
-function svgImg(svg){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i);};i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" ').replace('>','><defs>'+DEFS+'</defs>'));});}
-function frame(title,sub){
-  var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),f='Anek,"Noto Sans Devanagari",system-ui,sans-serif';
-  x.fillStyle='#EEF1F3';x.fillRect(0,0,1080,1350);x.fillStyle='#22262A';x.font='700 76px '+f;x.fillText(title,64,124);x.fillStyle='#58626A';x.font='500 40px '+f;x.fillText(sub,64,184);
-  x.fillStyle='#0B6B3A';x.fillRect(0,1216,1080,134);x.fillStyle='#fff';x.font='700 50px '+f;x.fillText(L('Make yours free at dietai.in','अपनी थाली मुफ़्त बनाएँ: dietai.in'),64,1300);
-  return {c:c,x:x,f:f};
+   One plate, big, in the light of its meal; or the map of kitchens. No calories, weight, goal or food rule on
+   them. Made on the phone; nothing leaves it unless the person shares it. */
+var PICS={};
+function pic(n){return PICS[n]||(PICS[n]=new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i);};i.onerror=no;i.src=n.charAt(0)==='/'?n:picUrl(n);}));}
+var FONT='Anek,"Noto Sans Devanagari",system-ui,sans-serif',LIGHTS=[['#FFD9AE','#FCE9D3'],['#BFE0EF','#E4F0F3'],['#FFBE8C','#FBE3CD'],['#161D33','#343E5E']];
+function board(m){
+  var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1100),n=m===3;
+  g.addColorStop(0,LIGHTS[m][0]);g.addColorStop(1,LIGHTS[m][1]);x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  return {c:c,x:x,ink:n?'#F6F3EC':'#1D2023',soft:n?'#C6CCDA':'#3F4A52',png:function(){return new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error('no image'));},'image/png');});}};
 }
-function fit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trim()+'…';}
-function planImage(){
-  var d=dayOf(TODAY),h=lastPlan.home,g=frame(L("Today's plate",'आज की थाली'),h==='pan'?L('Home food from all over India','भारत भर का घर का खाना'):L('Home food from ','घर का खाना: ')+homeName(h));
-  return Promise.all(d.meals.map(function(m){return svgImg(plateOf(m));})).then(function(im){
-    im.forEach(function(i,n){var cx=n%2?556:44,cy=n<2?208:716;g.x.drawImage(i,cx+30,cy,420,420);g.x.textAlign='center';g.x.fillStyle='#22262A';g.x.font='650 38px '+g.f;g.x.fillText(fit(g.x,titleOf(d.meals[n]),472),cx+240,cy+462);g.x.textAlign='left';});
-    return new Promise(function(ok,no){g.c.toBlob(function(b){b?ok(b):no(new Error('no image'));},'image/png');});
+function brand(b){return pic('/app-192.png').then(function(i){b.x.save();b.x.beginPath();if(b.x.roundRect)b.x.roundRect(64,1240,60,60,15);else b.x.rect(64,1240,60,60);b.x.clip();b.x.drawImage(i,64,1240,60,60);b.x.restore();b.x.font='650 38px '+FONT;b.x.fillStyle=b.ink;b.x.fillText(L('Make yours free at dietai.in','अपनी थाली मुफ़्त बनाएँ: dietai.in'),144,1283);},function(){});}
+/* text in lines no wider than w; the last line that fits ends in three dots */
+function lines(x,t,w,max){
+  var o=[],l='';String(t).split(' ').forEach(function(p){var n=l?l+' '+p:p;if(l&&x.measureText(n).width>w){o.push(l);l=p;}else l=n;});o.push(l);
+  if(o.length>max){o=o.slice(0,max);while(o[max-1].length>1&&x.measureText(o[max-1]+'…').width>w)o[max-1]=o[max-1].slice(0,-1);o[max-1]=o[max-1].replace(/[ ,;]+$/,'')+'…';}
+  return o;
+}
+function drawPlate(x,ps,cx,cy,size){
+  var P=layPlate(ps),k=size/360,g=P.glass.length;
+  return Promise.all(['thali'].concat(P.food.concat(P.glass).map(function(i){return i.n;})).map(pic)).then(function(im){
+    var sh=x.createRadialGradient(cx+size*.02,cy+size*.07,size*.28,cx+size*.02,cy+size*.07,size*.52);sh.addColorStop(0,'rgba(20,23,28,.5)');sh.addColorStop(.72,'rgba(20,23,28,.26)');sh.addColorStop(1,'rgba(20,23,28,0)');x.fillStyle=sh;x.fillRect(cx-size*.6,cy-size*.6,size*1.24,size*1.3);
+    function one(i,img){x.save();x.translate(i.x,i.y);if(i.r)x.rotate(i.r*Math.PI/180);x.drawImage(img,-i.w/2,-i.w/2,i.w,i.w);x.restore();if(i.t){x.font='700 24px '+FONT;x.textAlign='center';x.lineWidth=5;x.lineJoin='round';x.strokeStyle='#1D2023';x.strokeText(i.t,i.x,i.y+8);x.fillStyle='#fff';x.fillText(i.t,i.x,i.y+8);x.textAlign='left';}}
+    x.save();x.translate(cx-size/2,cy-size/2);x.scale(k,k);x.save();if(g){x.translate(-4,-6);x.scale(.93,.93);}
+    x.drawImage(im[0],-1,-1,362,362);P.food.forEach(function(i,n){one(i,im[n+1]);});x.restore();P.glass.forEach(function(i,n){one(i,im[1+P.food.length+n]);});x.restore();
   });
 }
+function plateImage(){
+  var m=dayOf(TODAY).meals[selSlot],st=stateFor(m,TODAY,selSlot),b=board(selSlot),x=b.x,y=1052;
+  return document.fonts.ready.then(function(){return drawPlate(x,all(m),540,512,860);}).then(function(){
+    x.fillStyle=b.ink;x.font='700 70px '+FONT;var tl=lines(x,titleOf(m),952,2);tl.forEach(function(t){x.fillText(t,64,y);y+=74;});
+    x.fillStyle=b.soft;x.font='500 37px '+FONT;y-=16;
+    lines(x,(st?L('From '+stateName(st)+'. ',stateName(st)+' से। '):'')+F.sayAll(all(m),LANG),952,tl.length>1?1:3).forEach(function(t){x.fillText(t,64,y);y+=46;});return brand(b);
+  }).then(b.png);
+}
 function mapImage(){
-  var n=Object.keys(kit).length,g=frame(L(n+' of 31 kitchens','31 में से '+n+' रसोई'),L('The states I have eaten from so far','जिन राज्यों का खाना मैं खा चुका/चुकी हूँ')),s=116,x=g.x;
-  Object.keys(GRID).forEach(function(k){var X=64+(GRID[k][1]-1)*(s+5),Y=260+(GRID[k][0]-1)*(s+8),t=kit[k],c=t?FOODCOL[t.c]||FOODCOL.y:null,light=t&&/[wytk]/.test(t.c);
-    x.beginPath();if(x.roundRect)x.roundRect(X,Y,s,s,22);else x.rect(X,Y,s,s);x.fillStyle=c?(light?c[0]:c[1]):'#fff';x.fill();if(!c){x.strokeStyle='#D3DADE';x.lineWidth=3;x.stroke();}
-    x.fillStyle=c&&!light?'#fff':c?'#22262A':'#8E9AA2';x.font='650 40px '+g.f;x.textAlign='center';x.fillText(k,X+s/2,Y+s/2+14);x.textAlign='left';});
-  return new Promise(function(ok,no){g.c.toBlob(function(b){b?ok(b):no(new Error('no image'));},'image/png');});
+  var n=Object.keys(kit).length,b=board(1),x=b.x,s=114;
+  x.fillStyle=b.ink;x.font='700 84px '+FONT;x.fillText(L(n+' of 31 kitchens','31 में से '+n+' रसोई'),64,142);x.fillStyle=b.soft;x.font='500 40px '+FONT;x.fillText(L('The states I have eaten from so far','जिन राज्यों का खाना मैं खा चुका/चुकी हूँ'),64,202);
+  var names=Object.keys(kit).map(function(k){return dishPic(kit[k].d)||'dal';});
+  return Promise.all([document.fonts.ready].concat(names.map(pic))).then(function(im){
+    var by={};Object.keys(kit).forEach(function(k,i){by[k]=im[i+1];});
+    Object.keys(GRID).forEach(function(k){var X=64+(GRID[k][1]-1)*(s+6),Y=268+(GRID[k][0]-1)*(s+12),p=by[k];
+      x.save();x.beginPath();if(x.roundRect)x.roundRect(X,Y,s,s,30);else x.rect(X,Y,s,s);x.fillStyle=p?'#8B7355':'rgba(255,255,255,.72)';x.fill();
+      if(p){x.clip();x.drawImage(p,X+s/2-s*.89,Y+s/2-s*.89,s*1.78,s*1.78);x.fillStyle='rgba(0,0,0,.24)';x.fillRect(X,Y,s,s);}x.restore();
+      x.fillStyle=p?'#fff':'#7B868E';x.font='650 38px '+FONT;x.textAlign='center';x.fillText(k,X+s/2,Y+s/2+13);x.textAlign='left';});
+    return brand(b);
+  }).then(b.png);
 }
 function sendPicture(make,name,text,as){
   if(!lastPlan)return;logEv('share_plan',{region:regionOf(lastPlan),as:as});
@@ -93,7 +115,7 @@ function sendPicture(make,name,text,as){
     var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1500);toast(L('Picture saved.','तस्वीर सेव हो गई।'));
   }).catch(function(){toast(L("This phone couldn't make the picture. The WhatsApp message still works.",'इस फ़ोन पर तस्वीर नहीं बनी। WhatsApp संदेश काम करेगा।'));});
 }
-function shareImage(){sendPicture(planImage,'my-plate.png',L("Today's plate. Make yours free: ",'आज की थाली। अपनी मुफ़्त बनाएँ: ')+'https://dietai.in/?utm_source=image','image');}
+function shareImage(){sendPicture(plateImage,'my-plate.png',L("On my plate today. Make yours free: ",'आज मेरी थाली में। अपनी मुफ़्त बनाएँ: ')+'https://dietai.in/?utm_source=image','image');}
 $('mapBtn').onclick=function(){sendPicture(mapImage,'my-kitchens.png',L('My kitchens of India. Start yours: ','भारत की मेरी रसोइयाँ। अपनी शुरू करें: ')+'https://dietai.in/?utm_source=map','map');};
 
 /* ---------- a nudge tied to something already in the day ----------
@@ -107,31 +129,61 @@ $('nudge').onclick=function(e){
   }else window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+s+'/'+en+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('https://dietai.in/?source=pwa'),'_blank');
 };
 
-/* ---------- the plate on the first page ---------- */
+/* ---------- the first page ---------- */
+/* a plate is drawn when it comes near the screen, so its pictures are not fetched for nothing */
+function whenNear(els,fn){
+  if(!('IntersectionObserver' in window)){[].forEach.call(els,fn);return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);fn(e.target);}});},{rootMargin:'300px'});[].forEach.call(els,function(e){io.observe(e);});
+}
+whenNear(document.querySelectorAll('[data-plate]'),function(el){var d=dishById(el.dataset.plate),x=d&&(F.dish(d,el.dataset.pr||'none')||F.dish(d,'none'));if(x)el.innerHTML=plateSVG(x.ps,{s:1});});
 (function(){
-  var ids=['gujarati-thali','rajma-chawal','idli-sambar','khichuri-and-labra','litti-chokha','kerala-meals-matta-rice-sambar-thoran','bharli-vangi-and-bhakri','dalma-and-rice','ragi-mudde-and-soppu-saaru','dal-bafla-light'];
-  var list=ids.map(function(id){return F.DISHES.filter(function(d){return d.id===id;})[0];}).filter(Boolean),i=0,box=$('heroPlate'),cap=$('heroCap');
-  function show(n){var x=F.dish(list[n],'none');box.innerHTML=plateSVG(x.ps,{label:x.t});cap.innerHTML='<b>'+esc((LANG==='hi'?x.hi:x.t)+', '+stateName(x.st[0]))+'</b><span>'+esc(F.sayAll(x.ps,LANG))+'</span>';}
-  show(0);landTiles();markOn();
-  /* the button in the top bar appears once the big one has scrolled away */
-  if('IntersectionObserver' in window){var top_=$('topStart');top_.hidden=true;new IntersectionObserver(function(e){top_.hidden=e[0].isIntersecting;}).observe(document.querySelector('.hero [data-start]'));}
+  var box=$('heroPlate'),cap=$('heroCap'),h=new Date().getHours(),morning=h>=4&&h<11,order='GJ PB TN WB MH KL RJ UP KA AP TS BR OD HR DL MP AS HP UK JK CG JH GA LA SK ML MN NL MZ TR AR'.split(' '),i=0,stop=false;
+  function paint(s){var x=stateDish(s,morning);box.innerHTML=plateSVG(x.ps,{label:LANG==='hi'?x.hi:x.t});cap.innerHTML='<b>'+esc((LANG==='hi'?x.hi:x.t)+', '+stateName(s))+'</b><span>'+esc(F.sayAll(x.ps,LANG))+'</span>';}
+  function pills(){[].forEach.call($('heroPick').children,function(b,n){var on=n===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on){var p=$('heroPick');p.scrollTo({left:b.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:'smooth'});}});}
+  function show(n){
+    i=n;pills();var x=stateDish(order[n],morning);
+    fetchPics(plateUrls(x.ps)).then(function(){
+      if(i!==n)return;var o=box.firstElementChild;if(o)o.style.opacity=0;setTimeout(function(){if(i!==n)return;paint(order[n]);var s=box.firstElementChild;s.style.opacity=0;requestAnimationFrame(function(){requestAnimationFrame(function(){s.style.opacity=1;});});},o?300:0);});
+  }
+  $('heroPick').innerHTML=order.map(function(s,n){return '<button type="button" class="pill'+(n?'':' on')+'" aria-pressed="'+!n+'" data-n="'+n+'">'+esc(stateName(s))+'</button>';}).join('');
+  $('heroPick').onclick=function(e){var b=e.target.closest('button');if(!b)return;stop=true;buzz(5);show(+b.dataset.n);};
+  /* the light of the hour, as on the Today screen */
+  $('hero').dataset.m=h<4||h>=19?3:h<11?0:h<16?1:2;$('bar').classList.toggle('night',h<4||h>=19);
+  if(!lastPlan&&(morning||!box.firstElementChild))paint(order[0]);
+  markOn();renderPrices();
+  whenNear([$('kitchens')],function(){landSel='KL';landTiles();});
+  whenNear([$('famDemo')],function(){
+    var who=[[0,L('Aarav, 8','आरव, 8 साल')],[2,L('Riya','रिया')],[3,L('Papa','पापा')]],p={home:'UP',diet:'veg',rule:'none',target:2110,protein:0,lean:0,vd:[]};
+    var days=who.map(function(w){return F.buildDay(Object.assign({},p,{target:SIZES[w[0]],put:{'20815-3':'dal-roti-sabzi-dahi'}}),20815).meals[3];});
+    $('famDemo').innerHTML='<div class="trio">'+days.map(function(m,k){return '<div>'+disc(plateSVG(all(m),{s:1}))+'<b>'+esc(who[k][1])+'</b><span>'+all(m).slice(0,2).map(function(x){return esc(F.say(x,LANG));}).join('<br>')+'</span></div>';}).join('')+'</div>'+potHtml(days.map(function(m){return {d:{meals:[m]}};}),0);
+  });
+  /* the bar gets its glass, and its button, once the big button has scrolled away */
+  if('IntersectionObserver' in window){var t=$('topStart');t.hidden=true;new IntersectionObserver(function(e){var gone=!e[0].isIntersecting&&e[0].boundingClientRect.top<200;t.hidden=!gone;$('bar').classList.toggle('stuck',gone);}).observe(document.querySelector('.hero [data-start]'));}
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  setInterval(function(){if(document.hidden||lastPlan||!$('planner').hidden)return;var s=box.firstElementChild;if(s)s.style.opacity=0;setTimeout(function(){i=(i+1)%list.length;show(i);var n=box.firstElementChild;n.style.opacity=0;requestAnimationFrame(function(){requestAnimationFrame(function(){n.style.opacity=1;});});},340);},4200);
+  setInterval(function(){if(stop||document.hidden||lastPlan||!$('planner').hidden||window.scrollY>500)return;show((i+1)%(window.innerWidth<860?order.length:10));},4600);
 })();
+
+/* today's and tomorrow's pictures are kept on the phone, so the plate opens on a train or with no data left */
+function keepFood(){
+  if(!lastPlan||!window.caches||(navigator.connection&&navigator.connection.saveData))return;var u={};
+  [TODAY,TODAY+1].forEach(function(i){dayOf(i).meals.forEach(function(m){plateUrls(all(m)).forEach(function(x){u[x]=1;u[x.replace('/food/','/food/s/')]=1;});});});
+  caches.open('dietai-food-1').then(function(c){Object.keys(u).forEach(function(x){c.match(x).then(function(m){if(!m)c.add(x).catch(function(){});});});}).catch(function(){});
+}
+if(location.protocol==='https:')setTimeout(keepFood,6000);
 
 /* ---------- start ---------- */
 $('langLink').onclick=function(){try{localStorage.setItem('dietai_msg',JSON.stringify(LANG==='hi'?'en':'hi'));}catch(e){}};
 document.addEventListener('visibilitychange',function(){
   if(document.hidden)return;if(rollDay())renderAll();
-  syncPremium();acctPull();if(!checkoutOpen&&readPending()&&!isPremium())checkPending({quiet:true});
+  syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
-if(lastPlan){document.body.classList.add('home');renderAll();tourLink();}
+if(lastPlan){document.body.classList.add('home');renderAll();toSlide(selSlot,true);tourLink();}
 else if(oldPlan)toast(L('We made the planner safer, so an older plan on this phone is not shown any more. Six quick questions make a new one.','हमने प्लानर को और सुरक्षित बनाया है, इसलिए पुराना प्लान अब नहीं दिखता। छह छोटे सवालों से नया बन जाएगा।'));
 if(!lastPlan&&/^#planner\b/.test(location.hash))openSetup({keep:1});
-if(isPremium()&&!lastPlan)payMsg(L('Your week pack is active on this phone. Make your plan and it opens.','इस फ़ोन पर आपका पैक चालू है। प्लान बनाइए, वह खुल जाएगा।'),'ok');
-if(!isPremium()&&readPending())checkPending({quiet:true});
+if(isPremium()&&!lastPlan)payMsg(L('Plus is open on this phone. Make your plan and your week appears.','इस फ़ोन पर Plus चालू है। प्लान बनाइए, आपका हफ़्ता आ जाएगा।'),'ok');
+if(readPending())checkPending({quiet:true});light();
 recheckUnlock();setTimeout(acctStart,1200);
-if(legacyUnlocked())payHealth().then(function(on){if(on===true)renderPremium();});
+setTimeout(function(){payHealth().then(function(on){if(on===true&&lastPlan)renderPremium();});},legacyUnlocked()?0:1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});
 var deferredInstall=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;$('installBtn').hidden=false;});

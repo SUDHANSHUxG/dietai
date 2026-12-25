@@ -12,7 +12,7 @@ function nf(n){return Math.round(n).toLocaleString('en-IN');}
 function markField(id,msg){var el=$(id);if(el){el.setAttribute('aria-invalid','true');el.focus();}toast(msg);}
 var STATE_HI={PB:'पंजाब',HR:'हरियाणा',DL:'दिल्ली',UP:'उत्तर प्रदेश',UK:'उत्तराखंड',HP:'हिमाचल प्रदेश',JK:'जम्मू-कश्मीर',LA:'लद्दाख',RJ:'राजस्थान',GJ:'गुजरात',MH:'महाराष्ट्र',GA:'गोवा',MP:'मध्य प्रदेश',CG:'छत्तीसगढ़',WB:'पश्चिम बंगाल',BR:'बिहार',OD:'ओडिशा',JH:'झारखंड',TN:'तमिलनाडु',KL:'केरल',KA:'कर्नाटक',AP:'आंध्र प्रदेश',TS:'तेलंगाना',AS:'असम',AR:'अरुणाचल प्रदेश',MN:'मणिपुर',ML:'मेघालय',MZ:'मिज़ोरम',NL:'नागालैंड',SK:'सिक्किम',TR:'त्रिपुरा'};
 var REGION_HI={north:['उत्तर','पराठा, राजमा, साग'],south:['दक्षिण','इडली, सांभर, मछली करी'],east:['पूर्व','माछेर झोल, लिट्टी, दालमा'],west:['पश्चिम','थेपला, भाकरी, उसळ'],central:['मध्य','पोहा, दाल बाफला, फरा'],northeast:['पूर्वोत्तर','टेंगा, थुकपा, गल्हो'],pan:['पूरा भारत','थोड़ा-थोड़ा हर जगह का']};
-var RULE_HI={none:['कोई ख़ास नियम नहीं','जो भी आपकी डाइट में है, सब'],jain:['जैन','प्याज़, लहसुन, आलू या ज़मीन के नीचे की सब्ज़ी नहीं'],satvik:['बिना प्याज़-लहसुन','वैष्णव, स्वामिनारायण और सात्विक घर'],halal:['हलाल','हलाल चिकन, मटन और मछली'],sikh:['हलाल (कुठा) मांस नहीं','जो सिख घर यह मानते हैं'],vegan:['वीगन','दूध, दही, पनीर या घी नहीं'],vrat:['व्रत का खाना','अनाज, दाल, प्याज़ या लहसुन नहीं']};
+var RULE_HI={none:['कोई ख़ास नियम नहीं','जो भी आपकी डाइट में है, सब'],jain:['जैन','प्याज़, लहसुन, आलू या ज़मीन के नीचे की सब्ज़ी नहीं'],satvik:['बिना प्याज़-लहसुन','जैसा वैष्णव, स्वामिनारायण और कई घर मानते हैं'],halal:['हलाल','लिस्ट और संदेश में मांस के साथ हलाल लिखा जाता है'],sikh:['हलाल (कुठा) मांस नहीं','जो सिख घर यह मानते हैं'],vegan:['वीगन','दूध, दही, पनीर या घी नहीं'],vrat:['व्रत का खाना','गेहूँ, चावल, दाल, प्याज़ या लहसुन नहीं']};
 function stateName(c){return L(F.STATES[c],STATE_HI[c]);}
 function regionName(r){return L(F.REGIONS[r].n,REGION_HI[r][0]);}
 function homeName(h){return F.REGIONS[h]?(h==='pan'?regionName(h):L(F.REGIONS[h].n+' India',REGION_HI[h][0]+' भारत')):stateName(h);}
@@ -48,8 +48,8 @@ var eaten=load('dietai_eaten',{}),kit=load('dietai_kitchens',{}),me=load('dietai
 Object.keys(eaten).forEach(function(k){if(+k<TODAY-60)delete eaten[k];});
 
 /* ---------- the questions ---------- */
-var form={home:null,diet:null,rule:null,vd:[],goal:null,sex:me.sex||null};
-if(lastPlan){form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=(lastPlan.vd||[]).slice();form.goal=lastPlan.goal;}
+var form={home:null,diet:null,rule:null,vd:[],no:[],goal:null,sex:me.sex||null};
+if(lastPlan){form.home=lastPlan.home;form.diet=lastPlan.diet;form.rule=lastPlan.rule;form.vd=(lastPlan.vd||[]).slice();form.no=(lastPlan.no||[]).slice();form.goal=lastPlan.goal;}
 var given={},wantTour=0;
 /* Guides link here as /?state=KL&rule=jain#planner, already answered. Unknown values are ignored. */
 (function(){
@@ -78,7 +78,7 @@ function nextStep(from){
 function showStep(s,back){
   stepNow=s;var box=$('planner');box.classList.toggle('rev',!!back);
   [].forEach.call(document.querySelectorAll('.step'),function(el){el.hidden=el.dataset.step!==s;});
-  if(s==='state')drawStates();if(s==='rule')drawRules();
+  if(s==='state')drawStates();if(s==='rule')drawRules();if(s==='goal')drawGoals();
   $('steps').scrollTop=0;
   var pc=Math.round((STEPS.indexOf(s)+1)/(STEPS.length+.4)*100);$('prog').firstElementChild.style.width=pc+'%';$('prog').setAttribute('aria-valuenow',pc);
   var h=document.querySelector('.step[data-step="'+s+'"] h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none';}
@@ -92,16 +92,22 @@ function openSetup(opt){
 }
 function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;}
 function optBtn(attr,val,on,b,d,pre){return '<button type="button" data-'+attr+'="'+val+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'">'+(pre||'')+'<span><b>'+esc(b)+'</b>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'</span></button>';}
+/* the state's own plate beside its name; no state: the plate most homes know */
+function platePic(s){var x=s?stateDish(s):F.dish(dishById('dal-roti-sabzi-dahi'),'none');return '<div class="pic disc">'+plateSVG(x.ps,{s:1})+'</div>';}
+/* the same dal, roti and sabzi, as much of it as each goal means */
+function drawGoals(){
+  [['lose',1450],['maintain',2000],['gain',2700]].forEach(function(g){var b=document.querySelector('[data-goal='+g[0]+']');if(b.querySelector('.pic'))return;
+    var m=F.buildDay({home:'pan',diet:'veg',rule:'none',vd:[],target:g[1],protein:0,put:{'0-1':'dal-roti-sabzi-dahi'}},0).meals[1];b.insertAdjacentHTML('afterbegin','<div class="pic disc">'+plateSVG(all(m),{s:1})+'</div>');});
+}
 function drawHome(){
   var cur=form.home&&(F.REGIONS[form.home]?form.home:F.REGION_OF[form.home]);
   $('regionSeg').innerHTML=['north','south','east','west','central','northeast','pan'].map(function(r){
     var R=F.REGIONS[r],names=r==='pan'?L('Mixed kitchens, or you moved cities','मिली-जुली रसोई, या शहर बदला है'):R.st.map(stateName).slice(0,4).join(', ')+(R.st.length>4?L(' and more',' और भी'):'');
-    return optBtn('region',r,cur===r,regionName(r),names);}).join('');
+    return optBtn('region',r,cur===r,regionName(r),names,platePic(r==='pan'?null:R.st[r==='west'?1:0]));}).join('');
 }
 function drawStates(){
   var r=F.REGIONS[form.home]?form.home:F.REGION_OF[form.home];
-  $('stateSeg').className='opts two';
-  $('stateSeg').innerHTML=F.REGIONS[r].st.map(function(s){return optBtn('state',s,form.home===s,stateName(s));}).join('')+optBtn('state',r,false,L('All of it','सब मिलाकर'));
+  $('stateSeg').innerHTML=F.REGIONS[r].st.map(function(s){return optBtn('state',s,form.home===s,stateName(s),'',platePic(s));}).join('')+optBtn('state',r,false,L('All of these','ये सभी'),'',platePic(null));
 }
 function drawRules(){
   var list=form.diet==='veg'?['none','jain','satvik','vegan']:form.diet==='egg'?['none','satvik']:['none','satvik','halal','sikh'];
@@ -109,7 +115,12 @@ function drawRules(){
   $('ruleSeg').innerHTML=list.map(function(r){return optBtn('rule',r,form.rule===r,ruleName(r),L(F.RULES[r].s,RULE_HI[r][1]));}).join('');
   $('dayBlock').hidden=form.diet==='veg';
   $('daySeg').innerHTML=DOW.map(function(d,i){var on=form.vd.indexOf(i)>=0;return '<button type="button" data-d="'+i+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+pickL(DOWL[i])+'">'+pickL(d)+'</button>';}).join('');
+  $('noSeg').innerHTML=noChips(form.diet,form.no,form.rule);
 }
+/* foods somebody never eats: a choice for each kind that their diet could bring */
+function noList(diet,rule){return Object.keys(F.NEVER).filter(function(k){return !(diet!=='nonveg'&&/^(egg|chicken|mutton|fish)$/.test(k)||rule==='jain'&&/^(potato|brinjal|mushroom)$/.test(k)||rule==='vegan'&&k==='milk');});}
+function noChips(diet,no,rule){return noList(diet,rule).map(function(k){var on=no.indexOf(k)>=0;return '<button type="button" class="chip'+(on?' on':'')+'" data-no="'+k+'" aria-pressed="'+on+'">'+esc(pickL(F.NEVER[k]))+'</button>';}).join('');}
+function flipNo(no,k){var at=no.indexOf(k);if(at>=0)no.splice(at,1);else no.push(k);return no;}
 function markOn(){
   [['dietSeg','diet'],['goalSeg','goal'],['sexSeg','sex']].forEach(function(x){[].forEach.call($(x[0]).children,function(b){var on=form[x[1]]===b.dataset[x[1]];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});});
 }
@@ -119,7 +130,8 @@ document.addEventListener('click',function(e){
   if(b.closest('#regionSeg')){form.home=d.region;delete given.state;buzz(6);drawHome();go('home');}
   else if(b.closest('#stateSeg')){form.home=d.state;buzz(6);go('state');}
   else if(b.closest('#dietSeg')){form.diet=d.diet;if(form.diet==='veg')form.vd=[];buzz(6);markOn();go('diet');}
-  else if(b.closest('#ruleSeg')){form.rule=d.rule;buzz(6);drawRules();if(form.diet==='veg')go('rule');}
+  else if(b.closest('#ruleSeg')){form.rule=d.rule;buzz(6);drawRules();}
+  else if(b.closest('#noSeg')){flipNo(form.no,d.no);buzz(6);drawRules();}
   else if(b.closest('#daySeg')){var n=+d.d,at=form.vd.indexOf(n);if(at>=0)form.vd.splice(at,1);else if(form.vd.length<6)form.vd.push(n);form.vd.sort();buzz(6);drawRules();}
   else if(b.closest('#goalSeg')){form.goal=d.goal;$('lowStop').hidden=true;buzz(6);markOn();go('goal');}
   else if(b.closest('#sexSeg')){form.sex=d.sex;markOn();}
@@ -183,7 +195,7 @@ function generatePlan(quick){
   $('lowStop').hidden=true;
   var more=lastPlan&&lastPlan.more&&form.goal!=='gain'?1:0,r=work(b,form.goal||'maintain',form.sex,more);
   me={sex:form.sex,age:b.age,height:b.h,weight:b.w,act:$('activity').value};save('dietai_me',me);
-  lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,sw:{},put:{},vr:{}};
+  lastPlan={v:3,ck:1,home:form.home||'pan',diet:form.diet||'veg',rule:form.rule||'none',vd:form.diet==='veg'?[]:form.vd.slice(),no:form.no.filter(function(k){return noList(form.diet||'veg',form.rule).indexOf(k)>=0;}),goal:form.goal||'maintain',target:r.target,protein:r.protein,pmin:r.pmin,pmore:r.pmore,more:more,water:r.water,tdee:r.tdee,floored:r.floored,sw:{},put:{},vr:{}};
   if(form.vrat){if(canVrat())lastPlan.vr[TODAY]=1;form.vrat=0;}
   homeFirst();lastPlan.at=Date.now();
   save('dietai_plan',lastPlan);oldPlan=false;try{localStorage.setItem('dietai_target',String(r.target));}catch(e){}
@@ -198,12 +210,12 @@ function homeFirst(){
   var d=F.buildDay(lastPlan,TODAY),on={};d.meals.forEach(function(m){on[m.id]=1;});
   [[nextSlot()],[1],[3]].forEach(function(x){
     var s=x[0],m=d.meals[s];if(m.st.indexOf(h)>=0||lastPlan.put[TODAY+'-'+s])return;
-    var tags=F.tagsFor(lastPlan.diet,d.free),c=F.DISHES.filter(function(q){if(q.st[0]!==h||q.s.indexOf(F.SLOTS[s][1])<0||on[q.id])return false;var y=F.dish(q,lastPlan.rule);return y&&tags.indexOf(y.g)>=0;})[0];
+    var tags=F.tagsFor(lastPlan.diet,d.free),c=F.DISHES.filter(function(q){if(q.st[0]!==h||q.s.indexOf(F.SLOTS[s][1])<0||on[q.id])return false;var y=F.dish(q,lastPlan.rule);return y&&tags.indexOf(y.g)>=0&&!F.hasRefused(y,lastPlan.no);})[0];
     if(c){lastPlan.put[TODAY+'-'+s]=c.id;on[c.id]=1;}
   });
 }
 /* one fasting day at a time; Jain, vegan, halal and Sikh homes keep their fasts by other rules */
-function canVrat(){return lastPlan&&/^(none|satvik)$/.test(lastPlan.rule);}
+function canVrat(){return lastPlan&&/^(none|satvik)$/.test(lastPlan.rule)&&F.vratOk(lastPlan);}
 function stopLowWeight(){
   dropPlan();document.body.classList.remove('home');
   var b=$('lowStop');b.hidden=false;b.focus({preventScroll:true});b.scrollIntoView({behavior:'smooth',block:'center'});
@@ -219,6 +231,7 @@ function making(){
   else if(p.rule==='vegan')li.push(L('Milk, curd and ghee left out','दूध, दही और घी हटाए'));
   else if(p.rule==='halal')li.push(L('Halal meat only','सिर्फ़ हलाल मांस'));
   else if(p.rule==='sikh')li.push(L('No halal meat','हलाल मांस नहीं'));
+  if(p.no&&p.no.length)li.push(L('Never: ','कभी नहीं: ')+p.no.map(function(k){return pickL(F.NEVER[k]).toLowerCase();}).join(', '));
   if(p.vd.length)li.push(L('Veg on ','शाकाहारी: ')+p.vd.map(function(d){return pickL(DOWL[d]);}).join(', '));
   li.push(L('Portions cut to ','मात्रा ')+nf(p.target)+L(' kcal',' कैलोरी के हिसाब से'));
   var m=$('making');m.hidden=false;

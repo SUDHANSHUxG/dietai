@@ -135,7 +135,7 @@ baati|baati|बाटी|pc|.5|atta 45,ghee 6|grain|b
 bafla|bafla|बाफला|pc|.5|atta 42,ghee 5|grain|b
 siddu|siddu|सिड्डू|pc|.5|atta 55,urad 10,ghee 3|grain|w
 khambir|khambir (Ladakhi bread)|खंबीर|pc|.5|atta 55|grain jain=0|t
-khura|buckwheat pancake|कुट्टू का चीला|pc|.5|kuttu 38,oil 2|grain|b
+khura|buckwheat pancake/buckwheat pancakes|कुट्टू का चीला|pc|.5|kuttu 38,oil 2|grain|b
 luchi|luchi|लूची|pc|1|maida 18,oil 5|grain|t
 appam|appam|अप्पम|pc|1|rice 28,coconut 7|grain|w
 idli|idli|इडली|pc|1|rice 14,urad 6|grain|w

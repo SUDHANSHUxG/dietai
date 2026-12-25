@@ -3,8 +3,10 @@
    the picture frame and the MCP server. Run after tools/build-site.js:   node tools/mcp/build.js */
 'use strict';
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..'), rd = (f) => fs.readFileSync(path.join(R, f), 'utf8');
-const foods = rd('foods.js').replace(/^\/\*[\s\S]*?\*\/\n/, ''), plate = rd('tools/src/plate.js'), N = Math.floor(require(path.join(R, 'foods.js')).DISHES.length / 10) * 10;
-const defs = (rd('tools/src/page.html').match(/<defs>[\s\S]*?<\/defs>/) || [''])[0];
+const foods = rd('foods.js').replace(/^\/\*[\s\S]*?\*\/\n/, ''), plate = rd('tools/mcp/plate-flat.js'), N = Math.floor(require(path.join(R, 'foods.js')).DISHES.length / 10) * 10;
+/* An assistant shows the plate inside its own page, where pictures from another address may be blocked: here the
+   food is drawn, not photographed (plate-flat.js), so the plugin needs nothing from outside. */
+const defs = rd('tools/mcp/plate-defs.svg').trim();
 const out = `// dietai-chatgpt: Cloudflare Worker, the Diet AI plugin's MCP server for ChatGPT and other assistants.
 // Built by tools/mcp/build.js. Do not edit here: change tools/mcp/server.js, tools/mcp/widget.html or the food tables.
 // It keeps no database, sets no cookies and logs nothing about a request.

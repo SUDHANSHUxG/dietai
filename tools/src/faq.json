@@ -1,16 +1,57 @@
 [
-["Is it really free?","Yes. Today's plate, swapping dishes, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day. One thing costs money: the week pack, ₹99 once, which opens all seven days and the grocery list. It is not a subscription, and you can ask for a full refund within 7 days.",
- "क्या यह सच में मुफ़्त है?","हाँ। आज की थाली, व्यंजन बदलना, रसोई का संदेश, रसोइयों का नक्शा और खाने, पानी व वज़न का हिसाब रोज़ मुफ़्त है। पैसे सिर्फ़ एक चीज़ के लगते हैं: हफ़्ते का पैक, ₹99 एक बार, जिसमें सातों दिन और किराने की लिस्ट खुलती है। यह सब्सक्रिप्शन नहीं है, और 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं।"],
-["Does it have a Jain diet plan without onion, garlic or potato?","Yes. Choose Jain and every dish leaves out onion, garlic, potato and other roots, eggs, meat, brinjal, mushroom and sprouts. Raw banana stands in for potato, and curd is not served in the same meal as dal or besan. Practice differs from family to family, so any dish can be swapped.",
- "क्या इसमें बिना प्याज़, लहसुन और आलू का जैन डाइट प्लान है?","हाँ। जैन चुनिए और हर व्यंजन से प्याज़, लहसुन, आलू और ज़मीन के नीचे की सब्ज़ियाँ, अंडा, मांस, बैंगन, मशरूम और अंकुरित अनाज हट जाते हैं। आलू की जगह कच्चा केला आता है, और दही उसी खाने में दाल या बेसन के साथ नहीं दिया जाता। हर परिवार की परंपरा थोड़ी अलग होती है, इसलिए कोई भी व्यंजन बदला जा सकता है।"],
-["Which states' food does it know?","About {{DISHES}} home dishes from 28 states, Delhi, Jammu and Kashmir and Ladakh: rajma-chawal, litti-chokha, dalma, undhiyu, ragi mudde, puttu-kadala, masor tenga, galho, skyu and many more, in veg, egg and non-veg versions. Your own state's dishes are served most often.",
- "इसमें किन राज्यों का खाना है?","28 राज्यों, दिल्ली, जम्मू-कश्मीर और लद्दाख के करीब {{DISHES}} घरेलू व्यंजन: राजमा-चावल, लिट्टी-चोखा, दालमा, उंधियू, रागी मुद्दे, पुट्टू-कडला, मासोर टेंगा, गल्हो, स्क्यू और बहुत कुछ, शाकाहारी, अंडा और नॉन-वेज तीनों में। आपके अपने राज्य के व्यंजन सबसे ज़्यादा आते हैं।"],
-["Will I have to eat salads and boiled chicken?","No. The plan is built from everyday home food. Losing weight comes from amounts, so roti and rice are cut first while dal, paneer, egg and fish stay close to a full serving.",
- "क्या मुझे सलाद और उबला चिकन खाना पड़ेगा?","नहीं। प्लान रोज़ के घर के खाने से बनता है। वज़न मात्रा से घटता है, इसलिए पहले रोटी और चावल घटाए जाते हैं और दाल, पनीर, अंडा, मछली लगभग पूरी रहती है।"],
-["How is this different from asking ChatGPT for a diet plan?","ChatGPT can write you a plan too. Diet AI works from one fixed table of dishes and ingredients, so the amounts on the plate add up to your calories, a food rule is never forgotten halfway through the week, and the grocery list matches the meals. A dietitian who knows you is better than both.",
- "ChatGPT से डाइट प्लान पूछने से यह कैसे अलग है?","ChatGPT भी प्लान लिख सकता है। Diet AI व्यंजनों और सामान की एक तय तालिका से काम करता है, इसलिए थाली की मात्रा आपकी कैलोरी से मेल खाती है, घर का नियम हफ़्ते के बीच में भूलता नहीं, और किराने की लिस्ट खाने से मेल खाती है। जो डाइटीशियन आपको जानता है, वह दोनों से बेहतर है।"],
-["Is my data private?","Your age, height and weight never leave this browser. Your state, food rule and what you eat stay here too, unless you make the optional account, and then they are locked on your phone first, so we can't read them. We count anonymous events, such as a page view or that a plan was made, with that plan's region, diet, goal and calorie target. There are no ads and no calls, because we never ask for your number.",
- "क्या मेरी जानकारी निजी रहती है?","आपकी उम्र, कद और वज़न इस ब्राउज़र से बाहर नहीं जाते। राज्य, घर का नियम और आपका खाना भी यहीं रहता है। अगर आप चाहें तो अकाउंट बना सकते हैं, तब ये पहले आपके फ़ोन में ताला लगाकर भेजे जाते हैं, इसलिए हम भी नहीं पढ़ सकते। हम सिर्फ़ गुमनाम गिनती रखते हैं, जैसे पेज खुला या प्लान बना, और साथ में उस प्लान का क्षेत्र, डाइट, लक्ष्य और कैलोरी। न विज्ञापन हैं, न कॉल, क्योंकि हम आपका नंबर माँगते ही नहीं।"],
-["Can I use it if I am pregnant, under 18 or have diabetes?","Please don't rely on it. The formulas are for healthy adults. If you are pregnant, breastfeeding, under 18, or managing diabetes, kidney disease or another condition, ask your doctor or a registered dietitian for a plan made for you.",
- "गर्भावस्था, 18 से कम उम्र या डायबिटीज़ में इस्तेमाल कर सकते हैं?","कृपया इस पर निर्भर न रहें। ये फ़ॉर्मूले स्वस्थ बड़ों के लिए हैं। गर्भवती हैं, स्तनपान कराती हैं, 18 से कम हैं, या डायबिटीज़, किडनी या कोई और बीमारी है, तो अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से अपने लिए बना प्लान लीजिए।"]
+ [
+  "Is it really free?",
+  "Yes. Today's four plates with exact amounts, swaps for today, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day, for as long as you like. Plus is optional. It opens every day at once with one grocery list, and for families everybody's own plate.",
+  "क्या यह सच में मुफ़्त है?",
+  "हाँ। आज की चारों थालियाँ सही मात्रा के साथ, आज के बदलाव, रसोई का संदेश, रसोइयों का नक्शा और खाने, पानी व वज़न का हिसाब रोज़ मुफ़्त है, जब तक आप चाहें। Plus आपकी मर्ज़ी है। उसमें सारे दिन एक साथ और एक किराने की लिस्ट खुलती है, और परिवार के लिए सबकी अपनी थाली।"
+ ],
+ [
+  "What does Plus cost, and does it renew by itself?",
+  "For one person it is {{me_y}} a year or {{me_m}} for a month, and for a family of up to six {{home_y}} a year or {{home_m}} for a month. You can also pay once and keep it for good. If a plan renews, the page says so before you pay, your bank tells you a day before each payment, and you can stop it in two taps. You can ask for a full refund within 7 days.",
+  "Plus कितने का है, और क्या यह अपने आप रिन्यू होता है?",
+  "एक व्यक्ति के लिए साल का {{me_y}} या एक महीने का {{me_m}}, और छह लोगों तक के परिवार के लिए साल का {{home_y}} या एक महीने का {{home_m}}। एक बार भुगतान करके हमेशा के लिए भी ले सकते हैं। अगर कोई प्लान रिन्यू होता है, तो पैसे देने से पहले पेज बता देता है, हर भुगतान से एक दिन पहले बैंक बताता है, और आप दो बार छूकर रोक सकते हैं। 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं।",
+  "pl"
+ ],
+ [
+  "Does it have a Jain diet plan without onion, garlic or potato?",
+  "Yes. Choose Jain and every dish leaves out onion, garlic, potato and other roots, eggs, meat, brinjal, mushroom and sprouts. Raw banana stands in for potato, and curd is not served in the same meal as dal or besan. Practice differs from family to family, so any dish can be swapped.",
+  "क्या इसमें बिना प्याज़, लहसुन और आलू का जैन डाइट प्लान है?",
+  "हाँ। जैन चुनिए और हर व्यंजन से प्याज़, लहसुन, आलू और ज़मीन के नीचे की सब्ज़ियाँ, अंडा, मांस, बैंगन, मशरूम और अंकुरित अनाज हट जाते हैं। आलू की जगह कच्चा केला आता है, और दही उसी खाने में दाल या बेसन के साथ नहीं दिया जाता। हर परिवार की परंपरा थोड़ी अलग होती है, इसलिए कोई भी व्यंजन बदला जा सकता है।"
+ ],
+ [
+  "Which states' food does it know?",
+  "About {{DISHES}} home dishes from 28 states, Delhi, Jammu and Kashmir and Ladakh: rajma-chawal, litti-chokha, dalma, undhiyu, ragi mudde, puttu-kadala, masor tenga, galho, skyu and many more, in veg, egg and non-veg versions. Your own state's dishes are served most often.",
+  "इसमें किन राज्यों का खाना है?",
+  "28 राज्यों, दिल्ली, जम्मू-कश्मीर और लद्दाख के करीब {{DISHES}} घरेलू व्यंजन: राजमा-चावल, लिट्टी-चोखा, दालमा, उंधियू, रागी मुद्दे, पुट्टू-कडला, मासोर टेंगा, गल्हो, स्क्यू और बहुत कुछ, शाकाहारी, अंडा और नॉन-वेज तीनों में। आपके अपने राज्य के व्यंजन सबसे ज़्यादा आते हैं।"
+ ],
+ [
+  "Can it plan for my whole family?",
+  "Yes. Add up to five more people and choose a child's, small, usual or big plate for each. You cook one pot, and Diet AI shows what goes on whose plate, how much to cook in all and one grocery list. Somebody who eats only veg gets a veg plate on a chicken day. The first day is free, then it is part of Plus for families.",
+  "क्या यह पूरे परिवार के लिए प्लान बनाता है?",
+  "हाँ। पाँच और लोगों को जोड़िए और हर एक के लिए बच्चे की, छोटी, आम या बड़ी थाली चुनिए। खाना एक बार बनता है, और Diet AI बताता है किसकी थाली में कितना जाएगा, कुल कितना पकाना है, और एक ही किराने की लिस्ट। जो सिर्फ़ शाकाहारी है, उसे चिकन वाले दिन भी शाकाहारी थाली मिलती है। पहला दिन मुफ़्त है, उसके बाद यह परिवार वाले Plus में है।"
+ ],
+ [
+  "Will I have to eat salads and boiled chicken?",
+  "No. The plan is built from everyday home food. Losing weight comes from amounts, so roti and rice are cut first while dal, paneer, egg and fish stay close to a full serving.",
+  "क्या मुझे सलाद और उबला चिकन खाना पड़ेगा?",
+  "नहीं। प्लान रोज़ के घर के खाने से बनता है। वज़न मात्रा से घटता है, इसलिए पहले रोटी और चावल घटाए जाते हैं और दाल, पनीर, अंडा, मछली लगभग पूरी रहती है।"
+ ],
+ [
+  "How is this different from asking ChatGPT for a diet plan?",
+  "ChatGPT can write you a plan too. Diet AI works from one fixed table of dishes and ingredients, so the amounts on the plate add up to your calories, a food rule holds for the whole week, and the grocery list matches the meals. A dietitian who knows you is better than both.",
+  "ChatGPT से डाइट प्लान पूछने से यह कैसे अलग है?",
+  "ChatGPT भी प्लान लिख सकता है। Diet AI व्यंजनों और सामान की एक तय तालिका से काम करता है, इसलिए थाली की मात्रा आपकी कैलोरी से मेल खाती है, घर का नियम पूरे हफ़्ते चलता है, और किराने की लिस्ट खाने से मेल खाती है। जो डाइटीशियन आपको जानता है, वह दोनों से बेहतर है।"
+ ],
+ [
+  "Is my data private?",
+  "Your age, height and weight never leave this browser. Your state, food rule and what you eat stay here too, unless you make the optional account, and then they are locked on your phone first, with a key we never receive. We count events without a name or number, such as a page view or that a plan was made, with that plan's region (such as north or south, but not your state), whether it is veg, its goal and its calorie target. There are no ads and no calls, because we never ask for your number.",
+  "क्या मेरी जानकारी निजी रहती है?",
+  "आपकी उम्र, कद और वज़न इस ब्राउज़र से बाहर नहीं जाते। राज्य, घर का नियम और आपका खाना भी यहीं रहता है। अगर आप चाहें तो अकाउंट बना सकते हैं, तब ये पहले आपके फ़ोन में ताला लगाकर भेजे जाते हैं, और उसकी चाबी हमें कभी नहीं मिलती। हम बिना नाम या नंबर की गिनती रखते हैं, जैसे पेज खुला या प्लान बना, और साथ में उस प्लान का इलाका (जैसे उत्तर या दक्षिण, पर आपका राज्य नहीं), वह शाकाहारी है या नहीं, लक्ष्य और कैलोरी। न विज्ञापन हैं, न कॉल, क्योंकि हम आपका नंबर माँगते ही नहीं।"
+ ],
+ [
+  "Can I use it if I am pregnant, under 18 or have diabetes?",
+  "Please don't rely on it. The formulas are for healthy adults. If you are pregnant, breastfeeding, under 18, or managing diabetes, kidney disease or another condition, ask your doctor or a registered dietitian for a plan made for you.",
+  "गर्भावस्था, 18 से कम उम्र या डायबिटीज़ में इस्तेमाल कर सकते हैं?",
+  "कृपया इस पर निर्भर न रहें। ये फ़ॉर्मूले स्वस्थ बड़ों के लिए हैं। गर्भवती हैं, स्तनपान कराती हैं, 18 से कम हैं, या डायबिटीज़, किडनी या कोई और बीमारी है, तो अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से अपने लिए बना प्लान लीजिए।"
+ ]
 ]

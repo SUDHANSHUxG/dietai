@@ -126,7 +126,7 @@ baati|baati|बाटी|pc|.5|atta 45,ghee 6|grain|b
 bafla|bafla|बाफला|pc|.5|atta 42,ghee 5|grain|b
 siddu|siddu|सिड्डू|pc|.5|atta 55,urad 10,ghee 3|grain|w
 khambir|khambir (Ladakhi bread)|खंबीर|pc|.5|atta 55|grain jain=0|t
-khura|buckwheat pancake|कुट्टू का चीला|pc|.5|kuttu 38,oil 2|grain|b
+khura|buckwheat pancake/buckwheat pancakes|कुट्टू का चीला|pc|.5|kuttu 38,oil 2|grain|b
 luchi|luchi|लूची|pc|1|maida 18,oil 5|grain|t
 appam|appam|अप्पम|pc|1|rice 28,coconut 7|grain|w
 idli|idli|इडली|pc|1|rice 14,urad 6|grain|w
@@ -815,14 +815,15 @@ Sweet potato chaat|शकरकंद चाट|V|S|shakchaat 1,peanutsg 10
 var WORDS_T=`
 S|roti|chapati|चपाती
 S|dahi|curd|दही
+S|soydahi|soy or peanut curd|सोया या मूँगफली का दही
 S|chaas|glass of buttermilk/glasses of buttermilk|छाछ (गिलास)
 S|xaak|greens|साग
 S|raita|cucumber raita|खीरे का रायता
 S|kachumber|cucumber and tomato salad|खीरा-टमाटर सलाद
 S|gur|jaggery|गुड़
-TN|muddapappu|paruppu|परुप्पु
-KL|poriyal|thoran|तोरन
-KA|poriyal|palya|पल्या
+TN|muddapappu|paruppu (plain toor dal)|परुप्पु (सादी अरहर दाल)
+KL|poriyal|thoran (vegetables with coconut)|तोरन (नारियल वाली सब्ज़ी)
+KA|poriyal|palya (vegetables with coconut)|पल्या (नारियल वाली सब्ज़ी)
 KA|bhakri|jolada rotti|ज्वार की रोटी
 KA|payar|hesaru kaalu (green gram)|हेसरु कालु (मूँग)
 KA|ennegayi|ennegayi (stuffed brinjal)|एन्नेगायी (भरवाँ बैंगन)
@@ -831,13 +832,13 @@ TS|bhakri|jonna rotte|ज्वार की रोटी
 TS|bajraroti|sajja rotte|बाजरे की रोटी
 GJ|roti|rotli|रोटली
 GJ|bajraroti|bajra rotla|बाजरे का रोटला
-GJ|laukik|dudhi nu shaak|दूधी का शाक
+GJ|laukik|dudhi nu shaak (lauki)|दूधी (लौकी) का शाक
 GJ|khattidal|Gujarati dal|गुजराती दाल
-GJ|bharta|ringan no olo|रींगण का ओलो
+GJ|bharta|ringan no olo (roasted brinjal)|रींगण का ओलो (बैंगन का भरता)
 MH|chaas|glass of taak/glasses of taak|ताक (गिलास)
 MH|ennegayi|bharli vangi (stuffed brinjal)|भरली वांगी
-WB|dahi|doi|दोई
-AS|dahi|doi|दोई
+WB|dahi|doi (curd)|दोई (दही)
+AS|dahi|doi (curd)|दोई (दही)
 AS|chura|chira (flattened rice)|चिरा
 OD|chura|chuda (flattened rice)|चूड़ा
 BR|chaas|glass of mattha/glasses of mattha|मट्ठा (गिलास)
@@ -855,62 +856,188 @@ Besan roti and chaas|missiroti|besan roti|बेसन की रोटी
 Matar ghugni|ghugni|matar ghugni|मटर घुगनी
 Lucknowi biryani and raita|biryani|Lucknowi chicken biryani|लखनवी चिकन बिरयानी
 Trout, rice and greens|fishgrill|grilled trout|ग्रिल्ड ट्राउट
-Rogan josh and rice|mutcurry|rogan josh|रोगन जोश
-Laal maas and bajra roti|mutcurry|laal maas|लाल मांस
-Varan bhaat and bhaji|dal|varan|वरण
+Rogan josh and rice|mutcurry|rogan josh (mutton)|रोगन जोश (मटन)
+Laal maas and bajra roti|mutcurry|laal maas (mutton)|लाल मांस (मटन)
+Varan bhaat and bhaji|dal|varan (plain dal)|वरण (सादी दाल)
 Varan bhaat and bhaji|beansk|bhaji (beans)|भाजी (बीन्स)
-Masala bhaat and koshimbir|raita|koshimbir|कोशिंबीर
-Amti bhaat and koshimbir|raita|koshimbir|कोशिंबीर
+Masala bhaat and koshimbir|raita|koshimbir (cucumber and curd)|कोशिंबीर (खीरा-दही)
+Amti bhaat and koshimbir|raita|koshimbir (cucumber and curd)|कोशिंबीर (खीरा-दही)
 Kolhapuri chicken and bhakri|chcoco|Kolhapuri chicken|कोल्हापुरी चिकन
 Anda rassa and bhakri|eggcurry|rassa|अंडों का रस्सा
-Akuri and toast, Parsi style|eggbhurji|akuri|अंडों की अकूरी
-Chicken xacuti and rice|chcoco|chicken xacuti|चिकन शाकुटी
+Akuri and toast, Parsi style|eggbhurji|akuri (soft scramble)|अंडों की अकूरी
+Chicken xacuti and rice|chcoco|chicken xacuti (coconut curry)|चिकन शाकुटी (नारियल वाली करी)
 Goan fish curry and rice|fishcoco|Goan fish curry|गोवा की मछली करी
 Bhopali chicken and roti|chcurry|Bhopali chicken|भोपाली चिकन
 Rice chila and tomato chutney|tamchokha|tomato chutney|टमाटर की चटनी
 Angakar roti, tomato chutney, dahi|tamchokha|tomato chutney|टमाटर की चटनी
 Village chicken curry and rice|chjhol|chicken curry|चिकन करी
-Macher jhol and bhaat|fishcurry|macher jhol|माछेर झोल
+Macher jhol and bhaat|fishcurry|macher jhol (thin fish curry)|माछेर झोल (मछली की पतली करी)
 Dim'er jhol and bhaat|eggcurry|jhol|अंडों का झोल
 Egg tadka dal and roti|dal|tadka dal|तड़का दाल
-Kosha mangsho and roti|mutcurry|kosha mangsho|कोशा मांग्शो
-Shorshe maach and bhaat|fishmustard|shorshe maach|शोर्षे माछ
+Kosha mangsho and roti|mutcurry|kosha mangsho (mutton)|कोशा मांग्शो (मटन)
+Shorshe maach and bhaat|fishmustard|shorshe maach (fish in mustard)|शोर्षे माछ (सरसों वाली मछली)
 Bhaat, dal, bhujia|aloosabzi|aloo bhujia|आलू भुजिया
 Champaran mutton and roti|mutcurry|Champaran mutton|चंपारण मटन
 Rohu in mustard and bhaat|fishmustard|rohu in mustard|सरसों वाली रोहू
-Chakuli pitha and ghuguni|ghugni|ghuguni|घुगुनी
-Machha besara and bhaat|fishmustard|machha besara|माछ बेसर
+Chakuli pitha and ghuguni|ghugni|ghuguni (dried-pea curry)|घुगुनी (मटर की करी)
+Machha besara and bhaat|fishmustard|machha besara (fish in mustard)|माछ बेसर (सरसों वाली मछली)
 Mudhi mansa|mudhi|mudhi (puffed rice)|मूढ़ी
 Mudhi mansa|mutcurry|mansa (mutton curry)|मटन करी
-Kambu koozh|koozh|glass of kambu koozh/glasses of kambu koozh|कंबु कूळ (गिलास)
+Kambu koozh|koozh|glass of kambu koozh (bajra and curd)/glasses of kambu koozh (bajra and curd)|कंबु कूळ (गिलास)
 Chettinad chicken and rice|chcoco|Chettinad chicken|चेट्टिनाड चिकन
 Egg podimas and chapati|eggbhurji|podimas|अंडों का पोडिमास
-Meen kuzhambu and rice|fishcurry|meen kuzhambu|मीन कुळम्बु
-Meen moilee and rice|fishcoco|meen moilee|मीन मोइली
-Kappa and meen curry|fishcurry|meen curry|मीन करी
+Meen kuzhambu and rice|fishcurry|meen kuzhambu (fish curry)|मीन कुळम्बु (मछली करी)
+Meen moilee and rice|fishcoco|meen moilee (fish in coconut milk)|मीन मोइली (नारियल दूध में मछली)
+Kappa and meen curry|fishcurry|meen curry (fish)|मीन करी (मछली)
 Mangalore fish curry and rice|fishcoco|Mangalore fish curry|मंगलुरु मछली करी
-Udupi saaru, rice, palya|sambar|Udupi saaru|उडुपी सारु
-Gongura pappu and rice|pappu|gongura pappu|गोंगूरा पप्पू
-Chepala pulusu and rice|fishcurry|chepala pulusu|चेपला पुलुसु
+Udupi saaru, rice, palya|sambar|Udupi saaru (thin sambar)|उडुपी सारु (पतला सांभर)
+Gongura pappu and rice|pappu|gongura pappu (dal with sorrel leaves)|गोंगूरा पप्पू (खट्टे साग वाली दाल)
+Chepala pulusu and rice|fishcurry|chepala pulusu (fish curry)|चेपला पुलुसु (मछली करी)
 Andhra chicken curry and rice|chcurry|Andhra chicken curry|आंध्रा चिकन करी
 Royyala iguru and rice|prawncurry|royyala iguru (prawns)|रोय्यला इगुरु (झींगा)
 Kodi guddu pulusu and rice|eggcurry|pulusu|अंडों का पुलुसु
-Ragi sangati and natu kodi pulusu|chcurry|natu kodi pulusu|नाटु कोडि पुलुसु
-Bagara rice and dalcha|jeerarice|bagara rice|बगारा राइस
+Ragi sangati and natu kodi pulusu|chcurry|natu kodi pulusu (country chicken curry)|नाटु कोडि पुलुसु (देसी मुर्गे की करी)
+Bagara rice and dalcha|jeerarice|bagara rice (spiced rice)|बगारा राइस (मसाले वाला चावल)
 Hyderabadi biryani and raita|biryani|Hyderabadi chicken biryani|हैदराबादी चिकन बिरयानी
 Hyderabadi egg biryani and raita|jeerarice|biryani rice|बिरयानी वाला चावल
-Sajja rotte and natu kodi|chcoco|natu kodi curry|नाटु कोडि करी
-Tomato pappu and rice|khattidal|tomato pappu|टमाटर पप्पू
-Telangana atukulu|pohaplate|plate of atukulu/plates of atukulu|अटुकुलु (प्लेट)
+Sajja rotte and natu kodi|chcoco|natu kodi curry (country chicken)|नाटु कोडि करी (देसी मुर्गा)
+Tomato pappu and rice|khattidal|tomato pappu (tomato dal)|टमाटर पप्पू (टमाटर वाली दाल)
+Telangana atukulu|pohaplate|plate of atukulu (poha)/plates of atukulu (poha)|अटुकुलु (प्लेट)
 Assam chicken curry and bhaat|chjhol|Assam chicken curry|असमिया चिकन करी
 Fish in banana leaf, dal, bhaat|fishgrill|fish in banana leaf|केले के पत्ते में मछली
-Nga thongba and rice|fishcurry|nga thongba|ङा थोंगबा
+Nga thongba and rice|fishcurry|nga thongba (fish curry)|ङा थोंगबा (मछली करी)
 Naga fish and rice|tenga|Naga fish curry|नागा मछली करी
-Churpi ningro and rice|churpi|churpi ningro|छुरपी निंग्रो
-Bangui rice, dal, greens|stickyrice|bangui rice|बांगुई चावल
+Churpi ningro and rice|churpi|churpi ningro (cheese and fern greens)|छुरपी निंग्रो (पनीर और साग)
+Bangui rice, dal, greens|stickyrice|bangui rice (sticky rice)|बांगुई चावल (चिपचिपा चावल)
 Tripuri fish curry and rice|fishcurry|Tripuri fish curry|त्रिपुरी मछली करी
 Pineapple|fruitbowl|pineapple|अनानास
 Chhangban and kurtai|gur|kurtai (jaggery)|कुर्ताई (गुड़)
+`;
+var GLOSS_T=`
+mudde|soft ragi ball|रागी का मुलायम गोला
+litti|sattu-stuffed, roasted|
+baati|baked wheat ball|
+bafla|boiled, then baked wheat ball|
+siddu|steamed stuffed bread|भाप में पकी भरवाँ रोटी
+luchi|small puri|छोटी पूरी
+adai|mixed dal dosa|मिली दाल का डोसा
+pesarattu|green moong dosa|साबुत मूँग का डोसा
+akkiroti|rice-flour roti|चावल के आटे की रोटी
+thalipeeth|multigrain roti|मिले आटे की रोटी
+dibba|thick urad and rice pancake|उड़द-चावल का मोटा चीला
+sarvapindi|crisp rice-flour roti|चावल के आटे की करारी रोटी
+chakuli|rice and urad pancake|चावल-उड़द का चीला
+dhuska|rice and chana dal bread|
+putharo|steamed rice bread|भाप में पकी चावल की रोटी
+fara|steamed rice rolls|
+muthiya|lauki dumplings|लौकी वाले
+handvo|savoury rice and dal cake|दाल-चावल का नमकीन केक
+khandvi|rolled besan and curd|बेसन-दही के रोल
+bafauri|steamed chana dal balls|
+kothimbir|coriander cakes|हरे धनिये की वड़ी
+tehri|spiced vegetable rice|
+masalabhaat|spiced vegetable rice|मसाले और सब्ज़ी वाला चावल
+bisibele|sambar rice|सांभर वाला चावल
+pakhala|rice in water and curd|दही-पानी वाला चावल
+pantabhaat|rice soaked overnight|रात भर भीगा चावल
+borebaasi|rice soaked overnight|
+komalsaul|soft rice, soaked, not cooked|भिगोया हुआ मुलायम चावल
+skyu|wheat pasta in vegetable stew|
+thukpa|noodle soup|
+chthukpa|noodle soup|
+dalma|dal with vegetables|सब्ज़ियों वाली दाल
+ghugni|dried-pea curry|
+misal|spicy sprouts curry|अंकुरित दाल की तीखी करी
+dubkikadhi|kadhi with urad dumplings|
+pithla|soft besan curry|बेसन की करी
+zunka|dry besan bhaji|सूखा बेसन
+gatte|besan dumplings in curd|
+mangodi|moong dal dumplings|
+kafuli|thick spinach curry|
+chainsoo|roasted urad dal|
+churkani|black bhatt beans|
+cholar|chana dal with coconut|नारियल वाली चना दाल
+tungrymbai|fermented soybean|ख़मीर उठी सोयाबीन
+kinema|fermented soybean|ख़मीर उठी सोयाबीन
+axone|fermented soybean|ख़मीर उठी सोयाबीन
+bekang|fermented soybean|ख़मीर उठी सोयाबीन
+chanaros|chickpea curry with coconut|नारियल वाले चने
+moonggathi|sprouted moong with coconut|नारियल वाली अंकुरित मूँग
+dhokar|lentil cakes in gravy|दाल के टुकड़ों की करी
+sundal|chickpeas with coconut|नारियल वाले चने
+kosambari|moong dal salad|मूँग दाल का सलाद
+chhanar|paneer in gravy|पनीर की करी
+sevtameta|tomato curry with sev|
+kersangrik|desert beans and berries|
+santula|light vegetable stew|हल्की मिली-जुली सब्ज़ी
+shukto|mixed vegetables, slightly bitter|हल्की कड़वी मिली-जुली सब्ज़ी
+posto|ridge gourd with poppy seed|तोरई और खसखस
+labra|mixed vegetables|मिली-जुली सब्ज़ी
+mocha|banana flower|केले के फूल की सब्ज़ी
+poriyal|vegetables with coconut|नारियल वाली सब्ज़ी
+avial|vegetables in coconut and curd|नारियल-दही वाली सब्ज़ी
+erissery|pumpkin and beans with coconut|नारियल वाला कद्दू-लोबिया
+olan|ash gourd in coconut milk|नारियल दूध में पेठा
+kootu|vegetables with moong dal|मूँग दाल वाली सब्ज़ी
+masiyal|mashed greens|घुटा हुआ साग
+soppu|thin curry of greens and dal|साग और दाल की पतली करी
+sagu|vegetables in coconut gravy|नारियल वाली सब्ज़ी
+khatkhate|vegetables with coconut|नारियल वाली मिली-जुली सब्ज़ी
+khar|raw papaya|कच्चे पपीते की सब्ज़ी
+pitika|mashed potato|आलू का भरता
+bhorta|mashed potato|
+tengadal|sour dal with elephant apple|खट्टे औ टेंगा वाली दाल
+hinkejvu|colocasia, cabbage and beans|अरबी, पत्तागोभी और बीन्स
+gundruk|fermented greens|ख़मीर उठे साग का
+chakhwi|bamboo shoot, jackfruit, papaya|बाँस की कोंपल, कटहल, पपीता
+singju|cabbage and peas|पत्तागोभी और मटर
+nadru|lotus stem in curd|दही में कमल ककड़ी
+haleem|mutton, wheat and dal|मटन, गेहूँ और दाल
+doimaach|fish in curd|दही वाली मछली
+chhenapoda|baked chhena cake|
+girda|Kashmiri bread|कश्मीरी रोटी
+nunchai|salted milk tea|
+gahatparatha|kulthi dal stuffed|
+bhattjaula|rice with black bhatt beans|
+gutke|spiced potatoes|
+sepubadi|urad dumplings with spinach|
+paba|barley and pea bread|जौ और मटर की रोटी
+kadhibari|kadhi with besan dumplings|
+alooposto|potato with poppy seed|आलू और खसखस
+biulirdal|urad dal|उड़द दाल
+chingri|prawns in coconut milk|नारियल दूध में झींगा
+ghanta|mixed vegetables|मिली-जुली सब्ज़ी
+kurthidal|horse gram|
+ghavan|rice-flour pancake|चावल के आटे का चीला
+amboli|rice and urad pancake|चावल-उड़द का चीला
+amti|sweet-sour dal|खट्टी-मीठी दाल
+patra|besan and leaf rolls|
+fadakhichdi|broken wheat and moong|दलिया और मूँग की
+vagharelirotli|rotli pieces in spiced chaas|
+tonak|black-eyed peas with coconut|नारियल वाला लोबिया
+angakar|rice-flour roti|
+vadacurry|lentil dumplings in gravy|दाल वड़े की करी
+usili|beans with crumbled dal|बीन्स और दाल
+kuzhambu|tamarind curry|इमली की करी
+pathiri|thin rice roti|चावल की पतली रोटी
+pulissery|curd curry with coconut|नारियल वाली कढ़ी
+elaada|rice parcel with coconut and jaggery|नारियल-गुड़ भरा पीठा
+vangibath|brinjal rice|बैंगन वाला चावल
+sangati|soft ragi ball|रागी का मुलायम गोला
+muddapappu|plain toor dal|सादी अरहर दाल
+pachipulusu|tamarind rasam, not cooked|कच्ची इमली का रसम
+ragijava|ragi and curd drink|
+koozh|bajra and curd drink|
+raab|warm bajra drink|
+donne|chicken|चिकन
+tilpitha|rice roll with til and jaggery|तिल-गुड़ भरा पीठा
+eromba|mashed vegetables with dried fish|सूखी मछली वाली मसली सब्ज़ी
+pumaloi|steamed rice flour|भाप में पका चावल का आटा
+chhangban|sticky rice cake|चिपचिपे चावल की टिक्की
+rosep|vegetables with bamboo shoot|बाँस की कोंपल वाली सब्ज़ी
+gudok|vegetables with bamboo shoot and dried fish|बाँस की कोंपल और सूखी मछली
+awan|sticky rice cake|चिपचिपे चावल की टिक्की
+dhindo|soft maize porridge|मक्के का गाढ़ा दलिया
 `;
 var RAW={},PARTS={},DISHES=[];
 function rows(t){return t.split('\n').filter(function(l){return l.trim();}).map(function(l){return l.split('|');});}
@@ -922,6 +1049,7 @@ PARTS[r[0]]={id:r[0],n:nm[0],ns:nm[1]||nm[0],hi:r[2],u:r[3],step:+r[4],
 raw:r[5].split(',').map(function(x){var a=x.split(' ');return [a[0],+a[1]];}),
 grain:!!o.grain,jain:o.jain,satvik:o.satvik,vegan:o.vegan,col:r[7]||'t'};
 });
+rows(GLOSS_T).forEach(function(r){var P=PARTS[r[0]];if(!P)throw new Error('no part '+r[0]);P.n+=' ('+r[1]+')';P.ns+=' ('+r[1]+')';if(r[2])P.hi+=' ('+r[2]+')';});
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 rows(DISHES_T).forEach(function(r){
 DISHES.push({id:slug(r[0]),t:r[0],hi:r[1],st:r[2]==='-'||r[2]==='V'?[]:r[2].split(','),vr:r[2]==='V',s:r[3],
@@ -952,11 +1080,11 @@ var REGION_OF={};Object.keys(REGIONS).forEach(function(r){REGIONS[r].st.forEach(
 var RULES={
 none:{n:'No special rules',s:'Everything your diet allows'},
 jain:{n:'Jain',s:'No onion, garlic, potato or other roots',veg:1},
-satvik:{n:'No onion or garlic',s:'Vaishnav, Swaminarayan and satvik homes'},
-halal:{n:'Halal',s:'Halal chicken, mutton and fish',meat:1},
+satvik:{n:'No onion or garlic',s:'As Vaishnav, Swaminarayan and other homes keep it'},
+halal:{n:'Halal',s:'Meat is marked halal in the list and the message',meat:1},
 sikh:{n:'No halal (kutha) meat',s:'For Sikh homes that keep this',meat:1},
 vegan:{n:'Vegan',s:'No milk, curd, paneer or ghee',veg:1},
-vrat:{n:'Vrat food',s:'No grain, dal, onion or garlic',veg:1,day:1}
+vrat:{n:'Vrat food',s:'No wheat, rice, dal, onion or garlic',veg:1,day:1}
 };
 var VRAT_OK={};'kuttu jhangora sabudana rajgira potato arbi shakarkand pumpkin lauki rawbanana tomato cucumber papaya milk curd paneer ghee oil peanuts almonds makhana coconut banana fruit jaggery sugar greens'.split(' ').forEach(function(x){VRAT_OK[x]=1;});
 var VEGAN_RAW={ghee:'oil',curd:'soycurd',milk:'soymilk',paneer:'tofu'};
@@ -1013,7 +1141,7 @@ var SOUTHERN=[[/\broti\b/g,'chapati'],[/\bdahi\b/g,'curd'],[/^Dahi\b/,'Curd'],[/
 function homeTitle(s,home){if((REGIONS[home]?home:REGION_OF[home])==='south')SOUTHERN.forEach(function(r){s=s.replace(r[0],r[1]);});return s;}
 function nameOf(ps,lang){
 var m=ps.filter(function(x){return !SIDE[x.c.id];});if(!m.length)m=ps;
-var n=m.map(function(x){var P=x.c.P;if(P.u==='egg')return lang==='hi'?P.hi.replace('अंडों','अंडा'):'egg '+P.n;return lang==='hi'?P.hi.replace(/ \((प्लेट|गिलास|कप|बड़ा कटोरा|अंडे)\)/,''):(x.q>1?P.ns:P.n).replace(/^(plates?|glass(es)?|bowls?|cups?|pieces?|slices?) of /,'').replace(/ \(.*\)/,'');});
+var n=m.map(function(x){var P=x.c.P;if(P.u==='egg')return lang==='hi'?P.hi.replace('अंडों','अंडा'):'egg '+P.n;return lang==='hi'?P.hi.replace(/ \([^)]*\)/g,''):(x.q>1?P.ns:P.n).replace(/^(plates?|glass(es)?|bowls?|cups?|pieces?|slices?) of /,'').replace(/ \(.*\)/,'');});
 var s=n.length<2?n[0]:n.slice(0,-1).join(', ')+(lang==='hi'?' और ':' and ')+n[n.length-1];
 return s.charAt(0).toUpperCase()+s.slice(1);
 }
@@ -1035,10 +1163,26 @@ function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function shuffle(a,seed){a=a.slice();var r=rng(seed);for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 var SLOTS=[['Breakfast','B','नाश्ता'],['Lunch','L','दोपहर का खाना'],['Evening snack','S','शाम का नाश्ता'],['Dinner','D','रात का खाना']];
 function tagsFor(diet,meatFree){return meatFree||diet==='veg'?'v':diet==='egg'?'ve':'ven';}
-function pool(home,slot,tags,rule){
+var NEVER={brinjal:['Brinjal','बैंगन',['brinjal']],mushroom:['Mushroom','मशरूम',['mushroom']],bhindi:['Bhindi','भिंडी',['bhindi']],lauki:['Lauki','लौकी',['lauki']],potato:['Potato','आलू',['potato']],coconut:['Coconut','नारियल',['coconut','cocomilk']],
+soya:['Soya','सोया',['soya','tofu','soymilk','soycurd','fsoy','bhatt']],nuts:['Peanuts and nuts','मूँगफली और मेवे',['peanuts','almonds','soycurd']],milk:['Milk, dahi, paneer','दूध, दही, पनीर',['milk','curd','paneer']],wheat:['Wheat','गेहूँ',['atta','maida','sooji','dalia','bread','pav','noodles']],
+egg:['Egg','अंडा',['egg']],chicken:['Chicken','चिकन',['chicken']],mutton:['Mutton','मटन',['mutton']],fish:['Fish and prawns','मछली और झींगा',['fish','prawn']]};
+var banCache={};
+function bans(no){var k=(no||[]).join();if(!banCache[k]){var o={};(no||[]).forEach(function(n){(NEVER[n]?NEVER[n][2]:[]).forEach(function(r){o[r]=1;});});banCache[k]=o;}return banCache[k];}
+function refused(c,no){if(!no||!no.length)return false;var b=bans(no);for(var r in c.raw)if(b[r])return true;return false;}
+function hasRefused(x,no){return !!no&&no.length>0&&x.ps.some(function(y){return refused(y.c,no);});}
+function pool(home,slot,tags,rule,no){
+var P=poolOf(home,slot,tags,rule,no);if(!no||!no.length||P.own.length+P.near.length+P.any.length>4)return P;
+var have={};P.own.concat(P.near,P.any).forEach(function(x){have[x.id]=1;});
+function more(l){l.forEach(function(x){if(!have[x.id]){have[x.id]=1;P.any.push(x);}});}
+P.any=P.any.slice();more(poolOf('pan',slot,tags,rule,no).own);
+if(!P.own.length&&!P.near.length&&P.any.length<2)['L','D','B','S'].forEach(function(s){var Q=poolOf('pan',s,tags,rule,no);more(Q.own);more(Q.any);});
+return P;
+}
+function vratOk(plan){return !plan.no||!plan.no.length||pool('pan','L','v','vrat',plan.no).any.concat(pool('pan','L','v','vrat',plan.no).own).length>=4;}
+function poolOf(home,slot,tags,rule,no){
 var reg=REGIONS[home]?home:REGION_OF[home],own=[],near=[],any=[];
 DISHES.forEach(function(d){
-if(d.s.indexOf(slot)<0||(d.vr&&rule!=='vrat'))return;var x=dish(d,rule);if(!x||tags.indexOf(x.g)<0)return;
+if(d.s.indexOf(slot)<0||(d.vr&&rule!=='vrat'))return;var x=dish(d,rule);if(!x||tags.indexOf(x.g)<0||hasRefused(x,no))return;
 if(!d.st.length)any.push(x);
 else if(home==='pan'||d.st.indexOf(home)>=0||(home===reg&&d.st.some(function(s){return REGION_OF[s]===reg;})))own.push(x);
 else if(d.st.some(function(s){return REGION_OF[s]===reg;}))near.push(x);
@@ -1047,17 +1191,17 @@ return {own:own,near:near,any:any};
 }
 var weekCache={};
 function pickWeek(plan,w,alone){
-var lean=plan.target<1700,key=[plan.home,plan.diet,plan.rule,(plan.vd||[]).join(''),lean?1:0,w,alone?'a':''].join('/');if(weekCache[key])return weekCache[key];
+var lean=plan.lean===undefined?plan.target<1700:!!plan.lean,key=[plan.home,plan.diet,plan.rule,(plan.vd||[]).join(''),lean?1:0,w,alone?'a':'',(plan.no||[]).join()].join('/');if(weekCache[key])return weekCache[key];
 var used={},out=[],nMain=7;
 if(!alone)pickWeek(plan,w-1,true).slice(3).forEach(function(d){d.dishes.forEach(function(c){used[c.x.id]=.5;});});
-if(plan.diet!=='veg'){var MP=pool(plan.home,'D',plan.diet==='egg'?'e':'en',plan.rule);nMain=Math.min(plan.diet==='egg'?4:6,MP.own.length+MP.near.length+MP.any.length);}
+if(plan.diet!=='veg'){var MP=pool(plan.home,'D',plan.diet==='egg'?'e':'en',plan.rule,plan.no);nMain=Math.min(plan.diet==='egg'?4:6,MP.own.length+MP.near.length+MP.any.length);}
 for(var d=0;d<7;d++){
 var free=plan.diet!=='veg'&&(plan.vd||[]).indexOf(d)>=0,tags=tagsFor(plan.diet,free),day=[],mains={};
 var withMeat=tags.length>1&&(d*nMain)%7<nMain?((w*7+d)%2?'D':'L'):'';
 ['B','L','S','D'].forEach(function(slot){
 var tg=tags;if((slot==='L'||slot==='D')&&tags.length>1)tg=slot===withMeat?tags.replace('v',''):'v';
-var P=pool(plan.home,slot,tg,plan.rule);
-if(tg!=='v'&&P.own.length+P.near.length+P.any.length<1)P=pool(plan.home,slot,tags,plan.rule);
+var P=pool(plan.home,slot,tg,plan.rule,plan.no);
+if(tg!=='v'&&P.own.length+P.near.length+P.any.length<1)P=pool(plan.home,slot,tags,plan.rule,plan.no);
 var seed=hash(plan.home+slot+tg+plan.rule);
 var o=shuffle(P.own,seed+w*7919),n=shuffle(P.near,seed+w*104729),a=shuffle(P.any,seed+w*1299709),oth=[],mix=[],k=0,few=P.own.length<8?o.map(function(x){return x.id;}):[];
 var near=REGION_OF[plan.home]==='north'||plan.home==='north'||plan.home==='pan'?1:3;
@@ -1084,10 +1228,18 @@ out.push({dishes:day,free:free,tags:tags});
 }
 return weekCache[key]=out;
 }
+function vegFor(plan,x,s,i,day){
+var P=pool(plan.home,SLOTS[s][1],'v',plan.rule||'none',plan.no),l=P.own.concat(P.near,P.any).filter(function(y){return !day.dishes.some(function(c){return c.x.id===y.id;});});
+var g=x.ps.filter(function(y){return y.c.P.grain;})[0],same=g?l.filter(function(y){return y.ps.some(function(z){return z.c.id===g.c.id;});}):[];
+if(same.length)l=same;return l.length?l[hash(plan.home+i+'-'+s)%l.length]:x;
+}
 function withSwaps(plan,day,i){
+var l=swapped(plan,day,i);return plan.only==='v'?l.map(function(x,s){return x.g==='v'?x:vegFor(plan,x,s,i,day);}):l;
+}
+function swapped(plan,day,i){
 var sw=plan.sw||{},put=plan.put||{};
 return day.dishes.map(function(c,s){
-var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y)return y;
+var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y&&!hasRefused(y,plan.no))return y;
 var n=sw[i+'-'+s]|0;if(!n)return c.x;
 var others=c.mix.filter(function(x){return x.id!==c.x.id&&!day.dishes.some(function(o){return o!==c&&o.x.id===x.id;});});
 n=n%(others.length+1);return n?others[n-1]:c.x;
@@ -1130,7 +1282,7 @@ return b;
 }
 var EXTRAS=[{id:'doodh',slot:0,max:2,step:1},{id:'bananaf',slot:2,max:2,step:1},{id:'peanutsg',slot:2,max:60,step:15},{id:'roti',slot:3,max:4,step:1}];
 function buildDay(plan,i){
-if(plan.vr&&plan.vr[i]){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
+if(plan.vr&&plan.vr[i]&&vratOk(plan)){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
 var W=pickWeek(plan,Math.floor(i/7)),D=W[((i%7)+7)%7],T=plan.target,PT=plan.protein,rule=plan.rule||'none';
 var picked=withSwaps(plan,D,i);
 var meals=picked.map(function(x,s){return {slot:s,x:x,ps:x.ps.map(function(y){return {c:x.st.length?y.c:inHome(y.c,plan.home),b:y.q,q:y.q};}),adds:[]};});
@@ -1141,7 +1293,7 @@ sizeMeals(meals,T-kA);
 var pM=0;meals.forEach(function(m){pM+=sum(m.ps).p;});
 var gap=PT-pM,room=Math.max(0,T*1.02-kMin(meals)),next=[];
 if(gap>6)B.forEach(function(b){
-if(gap<=3)return;var c=part(b.id,rule);if(!c)return;
+if(gap<=3)return;var c=part(b.id,rule);if(!c||refused(c,plan.no))return;
 if(b.id==='soyachunks'&&meals.some(function(m){return m.ps.some(function(x){return x.c.raw.soya;});}))return;
 var slot=null;b.slots.forEach(function(s){
 if(slot!==null)return;var with_=meals[s].ps.concat(next.filter(function(a){return a.slot===s;}));
@@ -1163,8 +1315,10 @@ var t=total(),guard=0;
 while(T-t.k>Math.max(60,T*.03)&&guard++<12){
 var did=false;
 for(var e=0;e<EXTRAS.length;e++){
-var E=EXTRAS[e],id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
-if(!c2||T-t.k<c2.k*E.step*.6)continue;
+var E=EXTRAS[e],own=E.id==='roti'&&meals[3].ps.filter(function(x){return x.c.P.grain&&x.c.id===x.c.P.id;})[0];
+if(own)E={id:own.c.id,slot:3,max:own.c.P.u==='pc'?4:3,step:own.c.P.u==='pc'?1:.5};
+var id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=own?own.c:part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
+if(!c2||refused(c2,plan.no)||T-t.k<c2.k*E.step*.6)continue;
 if(have&&have.q>=E.max)continue;
 if(have)have.q+=E.step;else adds.push({id:id,c:inHome(c2,plan.home),q:E.step,slot:E.slot,ex:1});
 did=true;t=total();if(T-t.k<=Math.max(60,T*.03))break;
@@ -1198,7 +1352,7 @@ var u=R.u==='ml'?['ml','L']:['g','kg'];
 if(q>=950)return (Math.ceil(q/100)/10)+' '+u[1];
 return (q<50?Math.max(5,Math.ceil(q/5)*5):Math.ceil(q/25)*25)+' '+u[0];
 }
-var API={RAW:RAW,PARTS:PARTS,DISHES:DISHES,STATES:STATES,REGIONS:REGIONS,REGION_OF:REGION_OF,RULES:RULES,SLOTS:SLOTS,AISLES:AISLES,SIDE:SIDE,part:part,dish:dish,pool:pool,pickWeek:pickWeek,buildDay:buildDay,swapCount:swapCount,groceries:groceries,amount:amount,say:say,sayAll:sayAll,num:num,tagsFor:tagsFor,dwidal:dwidal};
+var API={RAW:RAW,PARTS:PARTS,DISHES:DISHES,STATES:STATES,REGIONS:REGIONS,REGION_OF:REGION_OF,RULES:RULES,SLOTS:SLOTS,AISLES:AISLES,SIDE:SIDE,part:part,dish:dish,pool:pool,pickWeek:pickWeek,buildDay:buildDay,swapCount:swapCount,groceries:groceries,amount:amount,say:say,sayAll:sayAll,num:num,tagsFor:tagsFor,dwidal:dwidal,NEVER:NEVER,hasRefused:hasRefused,vratOk:vratOk};
 root.FOOD=API;
 })(HOLD);
 
@@ -1312,20 +1466,22 @@ const INFO = { name: 'diet-ai', title: 'Diet AI', version: '1.0.0', websiteUrl: 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const UI_URI = 'ui://diet-ai/day-v1.html';
 const ADULTS = 'For healthy adults only. Do not use it for anyone under 18, pregnant or breastfeeding, underweight and wanting to lose weight, recovering from an eating disorder, or managing a medical condition: suggest a doctor or registered dietitian instead.';
-const INSTRUCTIONS = 'Diet AI plans Indian home food from a fixed table of dishes, so amounts add up and a food rule is never forgotten halfway. Ask for the state or region, veg, egg or non-veg, and any food rule at home before planning. Send only a daily calorie number, never age, height, weight or health details. ' + ADULTS;
+const INSTRUCTIONS = 'Diet AI plans Indian home food from a fixed table of dishes, so amounts add up and a food rule holds for every meal of the day. Ask for the state or region, veg, egg or non-veg, and any food rule at home before planning. Send only a daily calorie number, never age, height, weight or health details. ' + ADULTS;
 const STATE_NAMES = Object.keys(F.STATES).map((k) => F.STATES[k]);
 const HOMES = ['All India', 'North India', 'South India', 'East India', 'West India', 'Central India', 'North-East India'].concat(STATE_NAMES);
 const REGION_KEY = { 'All India': 'pan', 'North India': 'north', 'South India': 'south', 'East India': 'east', 'West India': 'west', 'Central India': 'central', 'North-East India': 'northeast' };
 const homeKey = (n) => REGION_KEY[n] || Object.keys(F.STATES).find((k) => F.STATES[k] === n) || null;
 const DIET = { veg: 'veg', veg_and_egg: 'egg', non_veg: 'nonveg' };
 const RULE = { none: 'none', jain: 'jain', no_onion_garlic: 'satvik', halal: 'halal', no_halal_meat: 'sikh', vegan: 'vegan', vrat: 'vrat' };
-const RULE_TEXT = { jain: 'Jain: no onion, garlic, potato or other roots', satvik: 'No onion or garlic', halal: 'Buy halal chicken and mutton', sikh: 'No halal meat', vegan: 'No milk, curd, paneer or ghee', vrat: 'Vrat: no grain, dal, onion or garlic' };
+const RULE_TEXT = { jain: 'Jain: no onion, garlic, potato or other roots', satvik: 'No onion or garlic', halal: 'Buy halal chicken and mutton', sikh: 'No halal meat', vegan: 'No milk, curd, paneer or ghee', vrat: 'Vrat: no wheat, rice, dal, onion or garlic' };
+const NEVER = { brinjal: 'brinjal', mushroom: 'mushroom', bhindi: 'bhindi', lauki: 'lauki', potato: 'potato', coconut: 'coconut', soya: 'soya', peanuts_and_nuts: 'nuts', milk_curd_paneer: 'milk', wheat: 'wheat', egg: 'egg', chicken: 'chicken', mutton: 'mutton', fish_and_prawns: 'fish' };
 const NOTE = 'General estimate from ordinary home recipes, not medical advice.';
 const PLAN_IN = { type: 'object', additionalProperties: false, required: ['daily_kcal', 'home', 'diet'], properties: {
   daily_kcal: { type: 'integer', minimum: 1200, maximum: 4000, description: 'Calories for the day. If the person does not know their number, estimate it with them first (Mifflin-St Jeor times activity; about 500 less to lose fat, never under 1200 for women or 1500 for men) and pass only the result.' },
   home: { type: 'string', enum: HOMES, description: 'Whose home food to plan from: an Indian state or territory, a region, or All India.' },
   diet: { type: 'string', enum: Object.keys(DIET), description: 'veg, veg_and_egg or non_veg.' },
   food_rule: { type: 'string', enum: Object.keys(RULE), default: 'none', description: 'A food rule the home keeps. jain: no onion, garlic, potato, other roots, egg or meat. vrat: Hindu fasting food for that day. jain, vegan and vrat are vegetarian; halal and no_halal_meat go with non_veg.' },
+  never_eat: { type: 'array', maxItems: 14, items: { type: 'string', enum: Object.keys(NEVER) }, description: 'Foods this person never eats; no meal of the day will hold them. For taste or custom. It is not an allergy check: with an allergy, tell the person to check every ingredient and packet.' },
   more_protein: { type: 'boolean', default: false, description: 'true adds soya, paneer, eggs or dahi inside the same calories.' },
   other_day: { type: 'integer', minimum: 0, maximum: 60, default: 0, description: '0 is today. Use 1, 2, 3 and so on for the days after it, or when the person wants different dishes.' },
 } };
@@ -1333,6 +1489,7 @@ const FIND_IN = { type: 'object', additionalProperties: false, properties: {
   words: { type: 'string', maxLength: 60, description: 'Words in the dish or its ingredients, in English or Hindi, such as "rajma", "paneer" or "इडली".' },
   home: { type: 'string', enum: HOMES, description: 'Only dishes from this state, territory or region.' },
   diet: { type: 'string', enum: Object.keys(DIET) }, food_rule: { type: 'string', enum: Object.keys(RULE), default: 'none' },
+  never_eat: PLAN_IN.properties.never_eat,
   meal: { type: 'string', enum: ['breakfast', 'lunch', 'snack', 'dinner'] },
   max_kcal: { type: 'integer', minimum: 50, maximum: 1500 }, min_protein_g: { type: 'integer', minimum: 0, maximum: 80 },
   sort: { type: 'string', enum: ['closest_match', 'most_protein_for_calories', 'fewest_calories'], default: 'closest_match' },
@@ -1342,7 +1499,7 @@ const ITEM = { type: 'object', properties: { amount: { type: 'string' }, amount_
 const READ = { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true };
 const TOOLS = [
   { name: 'plan_indian_meals', title: 'Plan a day of Indian home food', annotations: Object.assign({ title: 'Plan a day of Indian home food' }, READ),
-    description: 'Builds one full day of Indian home meals (breakfast, lunch, evening snack and dinner) for a daily calorie number, from about 350 home dishes of 31 Indian states and territories. Returns the exact amount of each thing in rotis, katoris, pieces and grams, calories and protein for each meal, and a short message for whoever cooks, in English and Hindi. Keeps food rules: Jain, no onion or garlic, halal, no halal meat, vegan, and vrat fasting food. Use it when somebody wants an Indian diet plan, meal plan or diet chart, or asks what Indian food to eat today. ' + ADULTS,
+    description: 'Builds one full day of Indian home meals (breakfast, lunch, evening snack and dinner) for a daily calorie number, from about 350 home dishes of 31 Indian states and territories. Returns the exact amount of each thing in rotis, katoris, pieces and grams, calories and protein for each meal, and a short message for whoever cooks, in English and Hindi. Keeps food rules: Jain, no onion or garlic, halal, no halal meat, vegan, and vrat fasting food, and leaves out foods the person never eats. Use it when somebody wants an Indian diet plan, meal plan or diet chart, or asks what Indian food to eat today. ' + ADULTS,
     inputSchema: PLAN_IN,
     outputSchema: { type: 'object', required: ['title', 'meals', 'total_kcal', 'total_protein_g', 'open_url'], properties: { title: { type: 'string' }, asked_kcal: { type: 'integer' }, total_kcal: { type: 'integer' }, total_protein_g: { type: 'integer' }, food_rule_text: { type: 'string' },
       meals: { type: 'array', items: { type: 'object', properties: { meal: { type: 'string' }, dish: { type: 'string' }, dish_hindi: { type: 'string' }, from: { type: 'array', items: { type: 'string' } }, items: { type: 'array', items: ITEM }, kcal: { type: 'integer' }, protein_g: { type: 'integer' } } } },
@@ -1361,6 +1518,7 @@ function check(schema, a) {
   for (const [k, s] of Object.entries(schema.properties)) {
     let v = a[k]; if (v === undefined || v === null) { if ((schema.required || []).includes(k)) throw new Say(`Please give "${k}". ${s.description || ''}`); if (s.default !== undefined) out[k] = s.default; continue; }
     if (s.type === 'integer') { v = typeof v === 'string' && /^-?\d+$/.test(v) ? Number(v) : v; if (typeof v !== 'number' || !Number.isFinite(v)) throw new Say(`"${k}" must be a whole number.`); v = Math.round(v); if (v < s.minimum || v > s.maximum) throw new Say(k === 'daily_kcal' && v < s.minimum ? 'Diet AI does not plan days under 1,200 kcal. For less than that, please suggest a doctor or registered dietitian.' : `"${k}" must be from ${s.minimum} to ${s.maximum}.`); }
+    else if (s.type === 'array') { if (!Array.isArray(v)) v = [v]; v = [...new Set(v.slice(0, 20).map(String))]; const no = v.find((x) => !s.items.enum.includes(x)); if (no) throw new Say(`"${k}" can hold: ${s.items.enum.join(', ')}. "${no.slice(0, 40)}" is not one of them.`); }
     else if (s.type === 'boolean') { if (typeof v !== 'boolean') throw new Say(`"${k}" must be true or false.`); }
     else { v = String(v).slice(0, s.maxLength || 60); if (s.enum && !s.enum.includes(v)) { const m = s.enum.find((e) => e.toLowerCase() === v.toLowerCase()); if (!m) throw new Say(`"${k}" must be one of: ${s.enum.join(', ')}.`); v = m; } }
     out[k] = v;
@@ -1374,12 +1532,13 @@ function plan(raw) {
   if (['jain', 'vegan', 'vrat'].includes(rule)) diet = 'veg';
   if (['halal', 'sikh'].includes(rule) && diet !== 'nonveg') rule = 'none';
   const T = a.daily_kcal, home = homeKey(a.home), p = { home, diet: diet, rule: rule === 'vrat' ? 'none' : rule, target: T, protein: Math.round(T * (a.more_protein ? 0.25 : 0.19) / 4), pmin: Math.round(T * 0.13 / 4), more: a.more_protein ? 1 : 0, vd: [] };
-  const i = today() + a.other_day; if (rule === 'vrat') p.vr = { [i]: 1 };
+  const no = (a.never_eat || []).map((k) => NEVER[k]); if (no.length) p.no = no;
+  const i = today() + a.other_day; if (rule === 'vrat') { p.vr = { [i]: 1 }; if (!F.vratOk(p)) throw new Say('There are not enough vrat dishes without all of those foods. Ask which of them may stay for the fast.'); }
   // somebody who names a state wants that state's food: breakfast, lunch and dinner come from it, a different one each day
   if (F.STATES[home] && rule !== 'vrat') {
     const on = new Set(), main = new Set(), meat = i % 2 ? 3 : 1; p.put = {};
     [[1, 'L'], [3, 'D'], [0, 'B']].forEach(([s, slot]) => {
-      let l = F.DISHES.filter((x) => x.st[0] === home && x.s.includes(slot) && !on.has(x.id)).map((x) => F.dish(x, rule)).filter((x) => x && F.tagsFor(diet).includes(x.g) && !main.has(x.ps[0].c.id));
+      let l = F.DISHES.filter((x) => x.st[0] === home && x.s.includes(slot) && !on.has(x.id)).map((x) => F.dish(x, rule)).filter((x) => x && F.tagsFor(diet).includes(x.g) && !main.has(x.ps[0].c.id) && !F.hasRefused(x, no));
       // egg, fish or meat in one main meal of the day for those who eat it, dal or paneer in the other
       if (diet !== 'veg' && s !== 0) { const want = l.filter((x) => (x.g !== 'v') === (s === meat)); if (want.length) l = want; }
       if (!l.length) return; const x = l[(i * 5 + s) % l.length]; on.add(x.id); main.add(x.ps[0].c.id); p.put[i + '-' + s] = x.id;
@@ -1388,16 +1547,16 @@ function plan(raw) {
   const d = F.buildDay(p, i), NAMES = ['Breakfast', 'Lunch', 'Evening snack', 'Dinner'], HI = ['नाश्ता', 'दोपहर का खाना', 'शाम का नाश्ता', 'रात का खाना'];
   const meals = d.meals.map((m, s) => { const all = m.ps.concat(m.adds); return { meal: NAMES[s], dish: m.t, dish_hindi: m.hi, from: from(m), items: all.map((x) => ({ amount: F.say(x), amount_hindi: F.say(x, 'hi') })), kcal: m.k, protein_g: m.p }; });
   const line = (m, s, hi) => (hi ? HI[s] + ': ' + m.dish_hindi : m.meal + (rule === 'jain' && s === 3 ? ' (before sunset)' : '') + ': ' + m.dish) + '\n' + m.items.map((x) => (hi ? x.amount_hindi : x.amount)).join(', ');
-  const msg = (hi) => [hi ? 'आज का खाना, एक व्यक्ति के लिए' : "Today's food, for one person"].concat(meals.map((m, s) => line(m, s, hi)), RULE_TEXT[rule] && !hi ? [RULE_TEXT[rule] + '.'] : [], [hi ? '1 कटोरी = करीब 150 मिली' : '1 katori = about 150 ml']).join('\n\n');
+  const msg = (hi) => [hi ? 'आज का खाना, एक व्यक्ति के लिए' : "Today's food, for one person"].concat(meals.map((m, s) => line(m, s, hi)), RULE_TEXT[rule] && !hi ? [RULE_TEXT[rule] + '.'] : [], no.length ? [(hi ? 'कभी नहीं: ' : 'Never: ') + no.map((k) => F.NEVER[k][hi ? 1 : 0]).join(', ')] : [], [hi ? '1 कटोरी = करीब 150 मिली' : '1 katori = about 150 ml']).join('\n\n');
   const q = new URLSearchParams({ [F.STATES[home] ? 'state' : 'region']: home, diet: diet, utm_source: 'chatgpt-app' }); if (rule !== 'none') q.set('rule', rule);
-  const out = { title: `${a.home === 'All India' ? 'Indian home food' : 'Home food from ' + a.home}, about ${T.toLocaleString('en-IN')} kcal`, asked_kcal: T, total_kcal: d.totK, total_protein_g: d.totP, food_rule_text: RULE_TEXT[rule] || '', meals, kitchen_message: msg(false), kitchen_message_hindi: msg(true), note: NOTE, open_url: 'https://dietai.in/?' + q + '#planner', request: Object.assign({}, a) };
+  const out = { title: `${a.home === 'All India' ? 'Indian home food' : 'Home food from ' + a.home}, about ${T.toLocaleString('en-IN')} kcal`, asked_kcal: T, total_kcal: d.totK, total_protein_g: d.totP, food_rule_text: [RULE_TEXT[rule], no.length ? 'Never: ' + no.map((k) => F.NEVER[k][0].toLowerCase()).join(', ') : ''].filter(Boolean).join('. '), meals, kitchen_message: msg(false), kitchen_message_hindi: msg(true), note: NOTE, open_url: 'https://dietai.in/?' + q + '#planner', request: Object.assign({}, a) };
   const text = [out.title + (out.food_rule_text ? '. ' + out.food_rule_text : '')].concat(meals.map((m) => `${m.meal}: ${m.dish}${m.from.length ? ' (' + m.from[0] + ')' : ''}: ${m.items.map((x) => x.amount).join(', ')}. ${m.kcal} kcal, ${m.protein_g} g protein`), `Day: ${d.totK} kcal, ${d.totP} g protein. ${NOTE}`, 'The person can size this to their own body, privately on their phone, at ' + out.open_url).join('\n');
   return { content: [{ type: 'text', text }], structuredContent: out, _meta: { plates: d.meals.map((m) => plateSVG(m.ps.concat(m.adds), { label: m.t }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('>', '>' + DEFS)) } };
 }
 function find(raw) {
-  const a = check(FIND_IN, raw), rule = RULE[a.food_rule || 'none'], key = a.home ? homeKey(a.home) : null, slot = { breakfast: 'B', lunch: 'L', snack: 'S', dinner: 'D' }[a.meal], tags = ['jain', 'vegan', 'vrat'].includes(rule) ? 'v' : a.diet ? F.tagsFor(DIET[a.diet]) : 'ven';
+  const a = check(FIND_IN, raw), no = (a.never_eat || []).map((k) => NEVER[k]), rule = RULE[a.food_rule || 'none'], key = a.home ? homeKey(a.home) : null, slot = { breakfast: 'B', lunch: 'L', snack: 'S', dinner: 'D' }[a.meal], tags = ['jain', 'vegan', 'vrat'].includes(rule) ? 'v' : a.diet ? F.tagsFor(DIET[a.diet]) : 'ven';
   const words = (a.words || '').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1 && !/^(and|with|the|of|in|indian|calories|dish)$/.test(w));
-  let l = F.DISHES.filter((d) => (rule === 'vrat' || !d.vr) && (!slot || d.s.includes(slot)) && (!key || key === 'pan' || d.st.some((s) => s === key || F.REGION_OF[s] === key))).map((d) => F.dish(d, rule)).filter((x) => x && tags.includes(x.g) && (!a.max_kcal || x.k <= a.max_kcal) && (!a.min_protein_g || x.p >= a.min_protein_g));
+  let l = F.DISHES.filter((d) => (rule === 'vrat' || !d.vr) && (!slot || d.s.includes(slot)) && (!key || key === 'pan' || d.st.some((s) => s === key || F.REGION_OF[s] === key))).map((d) => F.dish(d, rule)).filter((x) => x && tags.includes(x.g) && !F.hasRefused(x, no) && (!a.max_kcal || x.k <= a.max_kcal) && (!a.min_protein_g || x.p >= a.min_protein_g));
   const hay = (x) => (x.t + ' ' + x.hi + ' ' + F.sayAll(x.ps) + ' ' + F.sayAll(x.ps, 'hi')).toLowerCase(), name = (x) => (x.t + ' ' + x.hi).toLowerCase();
   if (words.length) l = l.map((x) => [x, words.reduce((s, w) => s + (name(x).includes(w) ? 3 : hay(x).includes(w) ? 1 : 0), 0), words.every((w) => hay(x).includes(w))]).filter((r) => r[1] > 0).sort((p, q) => (q[2] - p[2]) || q[1] - p[1]).map((r) => r[0]);
   if (a.sort === 'most_protein_for_calories') l.sort((p, q) => q.p / q.k - p.p / p.k); if (a.sort === 'fewest_calories') l.sort((p, q) => p.k - q.k);

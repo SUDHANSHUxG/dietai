@@ -25,18 +25,24 @@ let failed = 0; const ok = (c, l, d) => { console.log((c ? '  PASS ' : '  FAIL '
   console.log('What it says');
   const plan = (a) => c.callTool({ name: 'plan_indian_meals', arguments: a }), find = (a) => c.callTool({ name: 'find_indian_dishes', arguments: a });
   const homes = tools[0].inputSchema.properties.home.enum, rules = tools[0].inputSchema.properties.food_rule.enum; let n = 0, off = 0, own = 0, ownN = 0, meatless = 0; const bad = [];
+  const TAG = {}; { const F = require('../foods.js'); F.DISHES.forEach((d) => { const x = F.dish(d, 'none'); if (x) TAG[x.t] = x.g; }); } // egg and meat dishes by the table, not by their names
   const BAN = { jain: /onion|garlic|potato|\baloo\b|carrot|\begg|chicken|mutton|fish|prawn|brinjal|mushroom|sprout/i, no_onion_garlic: /onion|garlic/i, vegan: /\b(curd|paneer|ghee|lassi|chaas|raita)\b|\begg|chicken|mutton|fish/i, vrat: /\broti\b(?<!kuttu roti|rajgira roti)|\bdal\b|\brice\b(?<!samak rice)|onion|garlic|\begg|chicken|poha|idli|dosa/i };
   for (const home of homes) for (const food_rule of rules) for (const diet of ['veg', 'non_veg']) for (const daily_kcal of [1250, 1700, 2600]) {
     const r = await plan({ home, diet, food_rule, daily_kcal, other_day: n % 20 }), s = r.structuredContent; n++;
     if (r.isError || s.meals.length !== 4 || /undefined|NaN/.test(JSON.stringify(s))) { bad.push([home, food_rule, 'broken']); continue; }
     if (Math.abs(s.total_kcal - daily_kcal) > daily_kcal * 0.08) off++;
-    const t = s.meals.map((m) => m.dish + ' ' + m.items.map((x) => x.amount).join(' ')).join(' '); if (BAN[food_rule] && BAN[food_rule].test(t)) bad.push([home, food_rule, t.match(BAN[food_rule])[0]]);
+    const t = s.meals.map((m) => m.dish + ' ' + m.items.map((x) => x.amount).join(' ')).join(' '); const told = food_rule === 'vegan' ? t.replace(/soy or peanut (curd|dahi)/gi, '') : t; if (BAN[food_rule] && BAN[food_rule].test(told)) bad.push([home, food_rule, told.match(BAN[food_rule])[0]]);
     if (diet === 'veg' && /\begg|chicken|mutton|fish|prawn/i.test(t)) bad.push([home, 'veg', t]); if (s.meals.reduce((a, m) => a + m.kcal, 0) !== s.total_kcal) bad.push([home, 'sum']);
-    if (diet === 'non_veg' && food_rule === 'none' && !s.meals.some((m) => /egg|chicken|mutton|fish|prawn|kebab|biryani|haleem|jadoh|galho/i.test(m.dish + m.items.map((x) => x.amount).join(' ')))) meatless++;
+    if (diet === 'non_veg' && food_rule === 'none' && !s.meals.some((m) => (TAG[m.dish] || 'v') !== 'v' || /\begg|chicken|mutton|fish|prawn/i.test(m.dish + m.items.map((x) => x.amount).join(' ')))) meatless++;
     if (!/India$/.test(home) && food_rule === 'none') { ownN++; if (s.meals[1].from.includes(home) || s.meals[3].from.includes(home)) own++; }
   }
   ok(bad.length === 0, n + ' plans: every rule kept, every total adds up', JSON.stringify(bad.slice(0, 3))); ok(off / n < 0.02, 'calories land within 8% of what was asked', off + ' of ' + n + ' outside'); ok(own / ownN > 0.95, 'somebody who names a state gets that state at lunch or dinner', own + ' of ' + ownN);
   ok(meatless < 8, 'non-veg eaters get egg, fish or meat', meatless + ' days without');
+  { const F = require('../foods.js'), E = tools[0].inputSchema.properties.never_eat.items.enum, KEY = { peanuts_and_nuts: 'nuts', milk_curd_paneer: 'milk', fish_and_prawns: 'fish' }, by = {}; F.DISHES.forEach((d) => Object.keys(F.RULES).forEach((q) => { const x = F.dish(d, q); if (x) by[q + x.t] = x; })); let m = 0; const hit = [];
+    for (const e of E) for (const home of ['Punjab', 'Kerala', 'West Bengal', 'Gujarat', 'Nagaland', 'All India']) for (const [diet, food_rule] of [['non_veg', 'none'], ['veg', 'jain'], ['veg', 'vrat']]) { const x = await plan({ home, diet, food_rule, daily_kcal: 1700, never_eat: [e], other_day: m++ % 9 }); if (x.isError) { hit.push([e, home, food_rule, x.content[0].text]); continue; } const q = food_rule === 'none' ? 'none' : food_rule; x.structuredContent.meals.forEach((y) => { const z = by[q + y.dish] || by['none' + y.dish]; if (z && F.hasRefused(z, [KEY[e] || e])) hit.push([e, home, y.dish]); }); if (!/Never: /.test(x.structuredContent.kitchen_message)) hit.push([e, 'message']); }
+    ok(hit.length === 0, m + ' plans without one food each: it is in no dish, and the kitchen is told', JSON.stringify(hit.slice(0, 3)));
+    const x = await find({ words: 'paneer', never_eat: ['milk_curd_paneer'] }); ok(x.structuredContent.found === 0, 'a search leaves it out too');
+    const y = await plan({ home: 'Punjab', diet: 'veg', daily_kcal: 1600, never_eat: ['pineapple'] }); ok(y.isError && /can hold: brinjal/.test(y.content[0].text), 'a food it does not know is said, not ignored'); }
   let r = await plan({ home: 'Kerala', diet: 'veg', daily_kcal: 900 }); ok(r.isError && /under 1,200/.test(r.content[0].text), 'under 1,200 kcal: refused, points to a doctor or dietitian');
   r = await plan({ home: 'Atlantis', diet: 'veg', daily_kcal: 1600 }); ok(r.isError && /must be one of/.test(r.content[0].text), 'an unknown place is explained, not guessed');
   r = await plan({ home: 'Punjab', diet: 'veg', daily_kcal: 1600, weight_kg: 70 }); ok(r.isError && /not something this tool takes/.test(r.content[0].text), 'body details are turned away');

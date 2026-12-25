@@ -11,15 +11,17 @@ function boxKey(k){return crypto.subtle.importKey('raw',toBytes(k),'AES-GCM',fal
 function lockBox(k,o){var iv=crypto.getRandomValues(new Uint8Array(12));return boxKey(k).then(function(key){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(o)));}).then(function(c){return bytesTo64(iv)+'.'+bytesTo64(c);});}
 function openBox(k,b){var p=String(b).split('.');return boxKey(k).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(p[0])},key,toBytes(p[1]));}).then(function(c){return JSON.parse(new TextDecoder().decode(c));});}
 function keepAcct(){save('dietai_acct',ACCT);}
-/* what goes into the box: the plan, food rule, plates eaten, kitchens and the paid unlock. Not age, height or weight. */
-function boxOf(){var u=readUnlock();return {v:1,t:lastPlan&&lastPlan.at||0,p:lastPlan?packPlan():null,k:kit,e:eaten,u:u?u.t:null};}
+/* what goes into the box: the plan, food rule, plates eaten, kitchens, the family list and the paid unlock.
+   Not age, height or weight. */
+function boxOf(){var u=readUnlock();return {v:1,t:lastPlan&&lastPlan.at||0,p:lastPlan?packPlan():null,k:kit,e:eaten,u:u?u.t:null,f:fam.p.length?{at:fam.at||0,p:fam.p}:null};}
 /* two phones may both have moved on: plates and kitchens are added together, the newer plan wins */
 function mergeBox(o){
   if(!o||o.v!==1)return false;var changed=false;
   Object.keys(o.k||{}).forEach(function(s){var a=o.k[s];if(F.STATES[s]&&a&&(!kit[s]||a.i<kit[s].i)){kit[s]={d:String(a.d),i:+a.i||TODAY,c:/^[tbygrowpk]$/.test(a.c)?a.c:'y'};changed=true;}});
   Object.keys(o.e||{}).forEach(function(i){if(!(+i>TODAY-61))return;Object.keys(o.e[i]||{}).forEach(function(s){if(/^[0-3]$/.test(s)&&!(eaten[i]&&eaten[i][s])){eaten[i]=eaten[i]||{};eaten[i][s]=String(o.e[i][s]);changed=true;}});});
   if(o.p&&(!lastPlan||(+o.t||0)>(lastPlan.at||0))){if(unpackPlan(o.p)){lastPlan.at=+o.t||0;save('dietai_plan',lastPlan);changed=true;}}
-  if(o.u&&TOKEN_FMT.test(o.u)&&!readUnlock()){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:o.u,v:0}));}catch(e){}recheckUnlock();changed=true;}
+  if(o.f&&Array.isArray(o.f.p)&&(+o.f.at||0)>(fam.at||0)){fam={on:fam.on||TODAY-1,at:+o.f.at,p:o.f.p.filter(function(w){return w&&w.z>=0&&w.z<4;}).slice(0,5).map(function(w){return {n:String(w.n||'').slice(0,24),z:+w.z,v:w.v?1:0};})};save('dietai_fam',fam);changed=true;}
+  if(o.u&&TOKEN_FMT.test(o.u)&&!plusNow()){try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({t:o.u,v:0}));}catch(e){}recheckUnlock();changed=true;}
   save('dietai_kitchens',kit);save('dietai_eaten',eaten);return changed;
 }
 function acctSay(){toast(L("That didn't work. Nothing was lost; try again in a minute.",'यह नहीं हो पाया। कुछ खोया नहीं है, एक मिनट बाद फिर कीजिए।'));}
@@ -68,7 +70,7 @@ function acctDelete(){
 function renderAcct(){
   $('acctBox').hidden=!acctOn;$('haveBtn').hidden=!acctOn||!!lastPlan;if(!acctOn){$('askBox').hidden=true;return;}
   $('acctText').textContent=ACCT?L('Saved. On another phone, open dietai.in and tap "I already have a plan".','सेव है। दूसरे फ़ोन पर dietai.in खोलिए और "मेरा प्लान पहले से है" दबाइए।'):
-    L('Save it with your face, fingerprint or screen lock. No password, no email, no phone number. It is locked on your phone first, so even we cannot read it.','चेहरे, उँगली या स्क्रीन लॉक से सेव कीजिए। न पासवर्ड, न ईमेल, न फ़ोन नंबर। पहले आपके फ़ोन में ताला लगता है, इसलिए हम भी नहीं पढ़ सकते।');
+    L('Save it with your face, fingerprint or screen lock. No password, no email, no phone number. It is locked on your phone first, with a key we never receive.','चेहरे, उँगली या स्क्रीन लॉक से सेव कीजिए। न पासवर्ड, न ईमेल, न फ़ोन नंबर। पहले आपके फ़ोन में ताला लगता है, और उसकी चाबी हमें कभी नहीं मिलती।');
   $('acctBtn').hidden=!!ACCT;$('acctBtn').textContent=L('Save my plan','मेरा प्लान सेव करें');
   $('acctIn').hidden=!!ACCT;$('acctIn').textContent=L('I already saved one. Open it here','पहले से सेव है। यहाँ खोलें');
   $('acctOut').hidden=!ACCT;$('acctOut').textContent=L('Delete my account','मेरा अकाउंट मिटाएँ');

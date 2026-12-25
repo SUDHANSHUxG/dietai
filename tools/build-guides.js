@@ -12,6 +12,8 @@ const T = require('./guide-text.js');
 const SRC = path.join(__dirname, 'src');
 const ctx = { F }; vm.createContext(ctx);
 vm.runInContext('function esc(s){return String(s).replace(/[&<>"\']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}\n' + fs.readFileSync(path.join(SRC, 'plate.js'), 'utf8'), ctx);
+const CONTACT = fs.readFileSync(path.join(__dirname, 'src', 'contact.txt'), 'utf8').trim(); // the address customers write to; empty until there is one
+const PLANS = require('./src/plans.js'), priced = s => s.replace(/\{\{((?:me|home|gift)_[a-z0-9]+)\}\}/g, (m, k) => '\u20b9' + PLANS[k].r.toLocaleString('en-IN')); // {{me_y}}: the price in src/plans.js
 const DAY0 = 20819; // a Monday
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nf = n => Math.round(n).toLocaleString('en-IN');
@@ -27,20 +29,25 @@ function fill(s) {
 const HTTPS_JS = "<script>/* http:// visitors go to https://dietai.in */(function(l){if(l.protocol==='http:'&&/(^|\\.)dietai\\.in$/i.test(l.hostname))l.replace('https://dietai.in'+l.pathname+l.search+l.hash)})(location);</script>";
 const style = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8');
 const CSS = style.slice(style.indexOf('@font-face'), style.indexOf('/* first visit */')).replace(/\/\*[\s\S]*?\*\//g, '') + `
-.g{max-width:760px}.g h1{margin:14px 0 12px;font-size:clamp(34px,9vw,54px)}.g h2{margin:46px 0 8px;font-size:clamp(25px,6.4vw,34px)}.g h3{margin:22px 0 4px}
-.g p{max-width:66ch}.g .lead{font-size:20px;color:var(--soft);margin-bottom:20px}.crumb{font-size:16px;color:var(--soft);padding-top:6px}.crumb a{color:var(--soft)}
-.fig{width:min(100%,340px);margin:26px auto 0;text-align:center}.fig figcaption{color:var(--soft);font-size:16px;margin-top:2px}.fig b{display:block;color:var(--ink);font-size:19px;font-weight:650}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 4px}table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.32}caption{text-align:left;font-weight:650;font-size:20px;padding:12px 0 6px}
-th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1.5px solid var(--line);vertical-align:top}th{font-weight:650}thead th{color:var(--soft);font-weight:600;font-size:15.5px}td.n,th.n{text-align:right;white-space:nowrap;padding-right:0;padding-left:10px;font-variant-numeric:tabular-nums}
+.disc{position:relative}.disc::before{content:"";position:absolute;left:5%;right:1%;top:9%;bottom:-6%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,23,28,.5) 62%,rgba(20,23,28,.22) 80%,transparent)}.disc svg{position:relative}
+.card{background:var(--card);border-radius:26px;padding:14px 18px;box-shadow:var(--lift);min-width:0}
+.bar{position:absolute;left:0;right:0;background:none}.bar .mark{color:var(--sc,#1D2023)}@media (prefers-color-scheme:dark){.bar .mark{color:#F6F3EC}}
+.hero{padding:74px 0 34px;border-radius:0 0 34px 34px}.hero .wrap{display:grid;gap:22px;max-width:1040px}.hero h1{margin:8px 0 12px;font-size:clamp(34px,8.8vw,56px)}.hero .lead{font-size:20px;color:var(--sc2);max-width:52ch}.hero.bare .lead{max-width:62ch}.crumb{font-size:16px;color:var(--sc2)}.crumb a{color:inherit}
+.hero figure{width:min(86%,360px);margin:0 auto;text-align:center}.hero figcaption{color:var(--sc2);font-size:16px;line-height:1.35;margin-top:16px}.hero figcaption b{display:block;color:var(--sc);font-size:19px;font-weight:650}
+@media (min-width:860px){.hero{padding:92px 0 44px}.hero:not(.bare) .wrap{grid-template-columns:1.25fr .75fr;gap:48px;align-items:center}.hero figure{width:100%}}
+.g{max-width:800px}.g h2{margin:46px 0 8px;font-size:clamp(25px,6.4vw,34px)}.g h3{margin:22px 0 4px}.g p{max-width:66ch}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0 4px}table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.32}caption{text-align:left;font-weight:650;font-size:20px;padding:4px 0 6px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}th{font-weight:650}thead th{color:var(--soft);font-weight:600;font-size:15.5px}td.n,th.n{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px;width:1%}
+td.pc{width:92px;padding-right:14px}td.pc svg{width:86px}td.th{width:46px;padding:6px 12px 6px 0}td.th img{display:block;object-fit:contain}tbody tr:last-child td{border-bottom:0}tfoot td,tfoot th{border-top:1px solid var(--line)}
 td .m{font-weight:650;margin-right:4px}td small{display:block;color:var(--soft);font-size:16px}tfoot td,tfoot th{font-weight:650;border-bottom:0}tbody tr[id]{scroll-margin-top:76px}
-.tips{list-style:none;margin-top:10px}.tips li{padding:12px 0;border-bottom:1.5px solid var(--line)}.tips b{display:block;font-weight:650;font-size:19px}.tips span{color:var(--soft)}
-.g details{border-bottom:1.5px solid var(--line)}.g summary{padding:14px 0;font-weight:650;font-size:19px;cursor:pointer}.g details div{padding:0 0 16px;color:var(--soft);max-width:66ch}
-.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}.links a{padding:7px 0}.note{color:var(--soft);font-size:16px;margin-top:40px}.act{margin:22px 0 0}
-.find{margin:18px 0 4px}.find input{width:100%;min-height:56px;border-radius:16px;border:0;background:var(--plate);padding:8px 16px;font:600 19px var(--font);box-shadow:inset 0 0 0 1.5px var(--line)}
-footer{margin-top:44px;padding:22px 0 40px;border-top:1.5px solid var(--line);color:var(--soft);font-size:15px}footer a{color:var(--ink)}
-@media (max-width:480px){th,td{padding-right:8px}.hidem{display:none}}
-@media print{.bar,.act,footer,.links{display:none}body{background:#fff}}`.replace(/\n/g, '');
-const DEFS = (fs.readFileSync(path.join(SRC, 'page.html'), 'utf8').match(/<svg width="0"[\s\S]*?<\/defs><\/svg>/) || [''])[0];
+.tips{list-style:none;margin-top:10px}.tips li{padding:12px 0;border-bottom:1px solid var(--line)}.tips b{display:block;font-weight:650;font-size:19px}.tips span{color:var(--soft)}
+.g details{border-bottom:1px solid var(--line)}.g summary{padding:16px 34px 16px 0;font-weight:650;font-size:19px;cursor:pointer;list-style:none;position:relative}.g summary::-webkit-details-marker{display:none}.g summary::after{content:"";position:absolute;right:6px;top:24px;width:10px;height:10px;border-right:2.5px solid var(--leaf);border-bottom:2.5px solid var(--leaf);transform:rotate(45deg);transition:transform .2s}.g details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}.g details div{padding:0 0 16px;color:var(--soft);max-width:66ch}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.links a{padding:9px 16px;font-weight:550;font-size:16.5px;background:var(--card);border-radius:20px;text-decoration:none;color:var(--ink)}.note{color:var(--soft);font-size:16px;margin-top:40px}.act{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.end{margin:52px 0 0;border-radius:34px;overflow:hidden;background:var(--dusk);padding:30px 26px 0;--sc:#1D2023;--sc2:#3F4A52;color:var(--sc)}.end h2{margin:0 0 6px;color:var(--sc)}.end p{color:var(--sc2);font-size:19px}.end .disc{width:min(78%,300px);margin:24px auto -34%}@media (prefers-color-scheme:dark){.end{--sc:#F6F3EC;--sc2:#C9CDD0}}@media (min-width:640px){.end{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:0 0 0 38px;min-height:290px}.end .disc{width:112%;margin:-20px 0}}
+.find{margin:26px 0 4px}.find input{width:100%;min-height:58px;border-radius:20px;border:0;background:var(--card);padding:8px 20px;font:600 19px var(--font);box-shadow:var(--lift)}
+footer{margin-top:44px;padding:22px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}footer a{color:var(--ink)}
+@media (max-width:480px){th,td{padding-right:8px}td.pc{width:70px;padding-right:10px}td.pc svg{width:66px}.card{padding:12px 14px;margin-left:-8px;margin-right:-8px}.hidem{display:none}}
+@media print{.bar,.act,footer,.links,.end{display:none}body{background:#fff}}`.replace(/\n/g, '');
 
 /* ---------- days built only from a home's own dishes ---------- */
 const SL = ['B', 'L', 'S', 'D'];
@@ -65,12 +72,13 @@ function days(home, diet, rule, kcal, n, used, from) {
   }
   return out.map(x => x.d);
 }
-const plateFig = m => `<figure class="fig">${ctx.plateSVG(m.ps.concat(m.adds || []), { label: m.t })}<figcaption><b>${esc(m.t)}</b>${esc(F.sayAll(m.ps.concat(m.adds || [])))}</figcaption></figure>`;
-const dayTable = (d, cap) => `<div class="tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col">On the plate</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead><tbody>${
-  d.meals.map(m => `<tr><td><b class="m">${esc(m.name.replace('Evening snack', 'Snack'))}</b> ${esc(m.t)}<small>${esc(F.sayAll(m.ps.concat(m.adds)))}</small></td><td class="n">${nf(m.k)}</td><td class="n">${m.p} g</td></tr>`).join('')
-}</tbody><tfoot><tr><th scope="row">The whole day</th><td class="n">${nf(d.totK)}</td><td class="n">${d.totP} g</td></tr></tfoot></table></div>`;
-const dishTable = (xs, cap, ids) => `<div class="tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col">Dish</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead><tbody>${
-  xs.map(x => `<tr${ids ? ` id="${x.id}"` : ''}><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span><small>${esc(F.sayAll(x.ps))}</small></td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`).join('')}</tbody></table></div>`;
+const small = m => ctx.plateSVG(m.ps.concat(m.adds || []), { s: 1, label: m.t });
+const thumb = x => `<img src="${ctx.picUrl(ctx.picOf(ctx.mainOf(x.ps)), 1)}" alt="" width="46" height="46" loading="lazy" decoding="async">`;
+const dayTable = (d, cap) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">On the plate</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead><tbody>${
+  d.meals.map(m => `<tr><td class="pc">${small(m)}</td><td><b class="m">${esc(m.name.replace('Evening snack', 'Snack'))}</b> ${esc(m.t)}<small>${esc(F.sayAll(m.ps.concat(m.adds)))}</small></td><td class="n">${nf(m.k)}</td><td class="n">${m.p} g</td></tr>`).join('')
+}</tbody><tfoot><tr><th scope="row" colspan="2">The whole day</th><td class="n">${nf(d.totK)}</td><td class="n">${d.totP} g</td></tr></tfoot></table></div>`;
+const dishTable = (xs, cap, ids) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">Dish</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead><tbody>${
+  xs.map(x => `<tr${ids ? ` id="${x.id}"` : ''}><td class="th">${thumb(x)}</td><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span><small>${esc(F.sayAll(x.ps))}</small></td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`).join('')}</tbody></table></div>`;
 const ownDishes = (home, rule) => F.DISHES.filter(d => !d.vr && (F.REGIONS[home] ? d.st.length && F.REGION_OF[d.st[0]] === home : d.st[0] === home)).map(d => F.dish(d, rule || 'none')).filter(Boolean);
 const TAG = { v: 'veg', e: 'egg', n: 'non-veg' };
 
@@ -87,8 +95,8 @@ function dataFaq(home, adj) {
 
 /* ---------- the page ---------- */
 const W = {
-  en: { html: 'en-IN', make: 'Make my plan', q: 'Questions', more: 'More plans', home: '/', pol: 'terms, privacy and refunds', note: 'Portions and figures come from the Diet AI food table: raw amounts of an ordinary home recipe, worked out from standard Indian food values. Your kitchen will differ, so treat them as estimates. This is general information, not medical advice. If you are pregnant, under 18, or have diabetes, kidney disease or another condition, ask your doctor or a registered dietitian first.' },
-  hi: { html: 'hi-IN', make: 'मेरा प्लान बनाएँ', q: 'सवाल-जवाब', more: 'और प्लान', home: '/hi/', pol: 'नियम, प्राइवेसी और रिफ़ंड', note: 'मात्रा और कैलोरी Diet AI की खाने की टेबल से हैं: घर की आम रेसिपी का कच्चा वज़न, भारतीय खाने के मानक आँकड़ों से जोड़ा हुआ। आपकी रसोई में थोड़ा फ़र्क़ होगा, इसलिए इन्हें अनुमान मानिए। यह सामान्य जानकारी है, डॉक्टर की सलाह नहीं। गर्भवती हों, 18 से कम उम्र के हों, या डायबिटीज़, किडनी की या कोई और बीमारी हो, तो पहले अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।' } };
+  en: { html: 'en-IN', make: 'Make my plan', end: 'Now make it yours', endp: 'A few quick questions, then today\u2019s four plates in your own amounts. Free, no sign-up.', q: 'Questions', more: 'More plans', home: '/', pol: 'terms, privacy and refunds', note: 'Portions and figures come from the Diet AI food table: raw amounts of an ordinary home recipe, worked out from standard Indian food values. Your kitchen will differ, so treat them as estimates. This is general information, not medical advice. If you are pregnant, under 18, or have diabetes, kidney disease or another condition, ask your doctor or a registered dietitian first.' },
+  hi: { html: 'hi-IN', make: 'मेरा प्लान बनाएँ', end: 'अब इसे अपना बनाइए', endp: 'कुछ छोटे सवाल, फिर आज की चार थालियाँ आपकी अपनी मात्रा में। मुफ़्त, साइन-अप नहीं।', q: 'सवाल-जवाब', more: 'और प्लान', home: '/hi/', pol: 'नियम, प्राइवेसी और रिफ़ंड', note: 'मात्रा और कैलोरी Diet AI की खाने की टेबल से हैं: घर की आम रेसिपी का कच्चा वज़न, भारतीय खाने के मानक आँकड़ों से जोड़ा हुआ। आपकी रसोई में थोड़ा फ़र्क़ होगा, इसलिए इन्हें अनुमान मानिए। यह सामान्य जानकारी है, डॉक्टर की सलाह नहीं। गर्भवती हों, 18 से कम उम्र के हों, या डायबिटीज़, किडनी की या कोई और बीमारी हो, तो पहले अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।' } };
 const pages = [];
 function page(o) {
   const w = W[o.lang || 'en'], url = `${SITE}/${o.slug}/`, faq = (o.faq || []).map(([q, a]) => [q, fill(a)]);
@@ -104,28 +112,29 @@ ${HTTPS_JS}
 <title>${esc(o.title)}${o.title.length < 52 ? ' | Diet AI' : ''}</title>
 <meta name="description" content="${esc(o.desc)}">
 <link rel="canonical" href="${url}">
-${(o.alt || []).map(a => `<link rel="alternate" hreflang="${a[0]}" href="${SITE}/${a[1]}/">`).join('')}${o.noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="theme-color" content="#EEF1F3">
+${(o.alt || []).map(a => `<link rel="alternate" hreflang="${a[0]}" href="${SITE}/${a[1]}/">`).join('')}${o.noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="theme-color" content="#BFE0EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#22404D" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Diet AI">
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}">
-<meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/${o.og || 'og-v3.png'}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/${o.og || 'og-v3.jpg'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/app-192.png"><link rel="preload" href="/fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/events.js"></script>
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-${DEFS}
-<header class="bar"><div class="wrap"><a class="mark" href="${w.home}">Diet AI</a><nav><a class="btn sm" href="${(o.cta ? o.cta[1] : '/#planner').replace(/&/g, '&amp;')}">${w.make}</a></nav></div></header>
-<main class="wrap g">
-<p class="crumb"><a href="${w.home}">Diet AI</a> / ${esc(o.short || o.h1)}</p>
+<header class="bar"><div class="wrap"><a class="mark" href="${w.home}"><img src="/app-192.png" alt="" width="30" height="30">Diet AI</a><nav><a class="btn sm" href="${(o.cta ? o.cta[1] : '/#planner').replace(/&/g, '&amp;')}">${w.make}</a></nav></div></header>
+<main>
+<div class="hero${o.fig ? '' : ' bare'}" data-m="1"><div class="wrap"><div class="hero-text"><p class="crumb"><a href="${w.home}">Diet AI</a> / ${esc(o.short || o.h1)}</p>
 <h1>${esc(o.h1)}</h1>
 <p class="lead">${esc(fill(o.lead))}</p>
-${act}
+${act}</div>${o.fig ? `<figure><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: o.fig.t })}</div><figcaption><b>${esc(o.fig.t)}</b>${esc(F.sayAll(o.fig.ps.concat(o.fig.adds || [])))}</figcaption></figure>` : ''}</div></div>
+<div class="wrap g">
 ${o.body}
 ${faq.length ? `<h2>${w.q}</h2>\n${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join('\n')}` : ''}
+${o.cta && o.fig ? `<section class="end"><div><h2>${w.end}</h2><p>${w.endp}</p><p class="act"><a class="btn" href="${o.cta[1].replace(/&/g, '&amp;')}">${w.make}</a></p></div><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: o.fig.t })}</div></section>` : ''}
 ${o.links ? `<h2>${w.more}</h2>\n<div class="links"><!--LINKS ${o.slug}--></div>` : ''}
 ${o.nonote ? '' : '<p class="note">' + w.note + '</p>'}
-</main>
+</div></main>
 <footer><div class="wrap">&copy; ${new Date().getFullYear()} dietai.in, <a href="/policies/">${w.pol}</a></div></footer>
 </body>
 </html>
@@ -144,8 +153,7 @@ function placePage(home, t) {
     title: home === 'pan' ? 'Indian Diet Plan for Weight Loss: Home Food, Exact Portions' : `${h1.replace(' (Kumaon and Garhwal)', '')}: ${table.length} Dishes, 3 Days, Exact Portions`,
     desc: `${home === 'pan' ? 'Full days of Indian home food' : `Full days of ${t.adj} home food`} at 1,500 kcal${non.length ? ' and 1,800 kcal' : ''}, in rotis, katoris and grams, with calories and protein for ${table.length} dishes. Free, no sign-up.`,
     lead: t.lead, cta: [home === 'pan' ? 'Make it for my weight' : 'Make it for my weight', `/?${q}&utm_source=guide-${home.toLowerCase()}#planner`], links: 1,
-    body: `${plateFig(veg[0].meals[1])}
-<h2>Three vegetarian days at 1,500 kcal</h2>
+    fig: veg[0].meals[1], body: `<h2>Three vegetarian days at 1,500 kcal</h2>
 <p>An example size, close to what the planner gives many women who want to lose fat. Yours may be higher or lower, and the plate changes with it.</p>
 ${veg.map((d, i) => dayTable(d, 'Day ' + (i + 1))).join('\n')}
 ${non.length ? `<h2>${non.length > 1 ? 'Two days' : 'A day'} with ${home === 'GJ' ? 'egg' : 'egg, fish or meat'} at 1,800 kcal</h2>\n${non.map((d, i) => dayTable(d, 'Day ' + (i + 1))).join('\n')}` : ''}
@@ -170,14 +178,13 @@ Object.keys(T.RULES).forEach(rule => {
   const total = xs.length; xs = xs.sort((a, b) => b.p / b.k - a.p / a.k).slice(0, rule === 'vrat' ? 40 : 45);
   page({ slug: t.slug, h1: t.h1, short: t.h1, kind: 'rule', rule, name: t.name, hi: t.hi, title: t.title, desc: t.desc,
     lead: t.lead, cta: ['Make it for my weight', `/?rule=${rule}&utm_source=guide-${rule}#planner`], links: 1,
-    body: `${plateFig(ds[0][1].meals[1])}
-${t.swaps ? `<h2>What changes in the kitchen</h2>\n<div class="tw"><table><thead><tr><th scope="col">Instead of</th><th scope="col">Use</th></tr></thead><tbody>${t.swaps.map(s => `<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    fig: ds[0][1].meals[1], body: `${t.swaps ? `<h2>What changes in the kitchen</h2>\n<div class="tw"><table><thead><tr><th scope="col">Instead of</th><th scope="col">Use</th></tr></thead><tbody>${t.swaps.map(s => `<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join('')}</tbody></table></div>` : ''}
 <h2>Three days at 1,500 kcal</h2>
 ${ds.map(([h, d], i) => dayTable(d, rule === 'vrat' ? 'Vrat day ' + (i + 1) : `Day ${i + 1}, ${h === 'pan' ? 'from all over India' : 'mostly from ' + F.STATES[h]}`)).join('\n')}
 <h2>Good to know</h2>
 ${tips(t.tips)}
 <h2>${rule === 'vrat' ? 'Vrat dishes, one plate each' : 'Most protein for the calories'}</h2>
-<p>${rule === 'vrat' ? `${xs.length} dishes without grain, dal, onion or garlic.` : `The top ${xs.length} of ${total} dishes the planner can use with this rule.`}</p>
+<p>${rule === 'vrat' ? `${xs.length} dishes without wheat, rice, dal, onion or garlic.` : `The top ${xs.length} of ${total} dishes the planner can use with this rule.`}</p>
 ${dishTable(xs, rule === 'vrat' ? 'Vrat dishes' : t.adj + ' dishes')}`,
     faq: t.faq });
 });
@@ -204,8 +211,7 @@ function who(kcal) {
     title: `${nf(k)} Calorie Indian Diet Plan: 3 Days in Rotis and Katoris`, desc: `Three full days of Indian home food at ${nf(k)} kcal, Gujarati, Tamil and Bengali, with the amount of each thing, calories and protein. Free, no sign-up.`,
     lead: k === 1200 ? 'This is the lowest number Diet AI plans for women, and it is lower than most people need. Check who it suits before you start.' : `Three real days at ${nf(k)} kcal, from three different kitchens, with the amounts written the way a cook would say them.`,
     cta: ['Find my own number', `/?utm_source=cal-${k}#planner`], links: 1,
-    body: `${plateFig(ds[0][2].meals[1])}
-<h2>Who gets ${nf(k)} kcal</h2>
+    fig: ds[0][2].meals[1], body: `<h2>Who gets ${nf(k)} kcal</h2>
 ${w.length ? `<p>People the planner sends to about this number:</p><ul class="tips">${w.map(e => `<li><b>${e.sex === 'male' ? 'Man' : 'Woman'}, ${e.age}, ${e.h} cm, ${e.w} kg</b><span>${ACT[e.act]}, ${e.goal === 'lose' ? 'to lose fat' : 'to stay the same weight'}: about ${nf(e.t)} kcal</span></li>`).join('')}</ul>` : ''}
 ${k === 1200 ? '<p style="margin-top:12px">Diet AI does not plan under 1,200 kcal for women or 1,500 for men, and it does not make a fat-loss plan for anyone already underweight. If you are always hungry, tired or dizzy on 1,200, eat more and talk to a doctor.</p>' : ''}
 <h2>Three days at ${nf(k)} kcal</h2>
@@ -223,14 +229,14 @@ ${tips([['Vegetables first', 'A katori of lauki sabzi is about [u laukik] kcal a
   const xs = F.DISHES.filter(d => !d.vr && /[LD]/.test(d.s)).map(d => F.dish(d, 'none')).filter(x => x.g === 'v').sort((a, b) => b.p / b.k - a.p / a.k).slice(0, 40);
   page({ slug: 'vegetarian-indian-diet-plan', h1: 'Vegetarian Indian diet plan', kind: 'need', name: 'Vegetarian diet plan', hi: 'शाकाहारी डाइट प्लान', title: 'Vegetarian Indian Diet Plan: 3 Days, and 40 High-Protein Dishes', desc: 'Three vegetarian days at 1,500 kcal in rotis, katoris and grams, and the 40 vegetarian Indian meals with the most protein for their calories. Free, no sign-up.',
     lead: 'No egg, no meat, no fish, and no protein powder either. The protein comes from dal, chana, dahi, milk and paneer, and it adds up faster when you know which dishes carry it.', cta: ['Make it for my weight', '/?diet=veg&utm_source=guide-veg#planner'], links: 1,
-    body: `${plateFig(ds[0][1].meals[1])}\n<h2>Three days at 1,500 kcal</h2>\n${ds.map(([h, d], i) => dayTable(d, `Day ${i + 1}, mostly from ${F.STATES[h]}`)).join('\n')}
+    fig: ds[0][1].meals[1], body: `<h2>Three days at 1,500 kcal</h2>\n${ds.map(([h, d], i) => dayTable(d, `Day ${i + 1}, mostly from ${F.STATES[h]}`)).join('\n')}
 <h2>Where the protein is</h2>\n${tips([['Dal is the base', 'A katori of dal has about [up dal] g of protein, rajma about [up rajmak] g, chole about [up chole] g.'], ['Dahi and milk fill the gaps', 'A katori of dahi has about [up dahi] g and a glass of milk about [up doodh] g.'], ['Paneer in small amounts', '50 g of paneer has about [qp paneerg 50] g of protein. It also has fat, so 50 to 75 g is usually enough.'], ['Soya if you want more', '30 g of dry soya chunks has about [qp soyachunks 30] g, more than any dal. The planner adds it only if you ask for more protein.']])}
 <h2>40 vegetarian meals, by protein</h2>\n${dishTable(xs, 'Most protein for the calories first')}`,
     faq: [['How much protein can a vegetarian Indian day have at 1,500 kcal?', `The three days above have ${list(ds.map(x => x[1].totP + ' g'))}, from home food.`], ['Is egg included?', 'Not on this page. In the planner you can choose "Veg and egg" and egg dishes join the list.'], ['Does it work without onion and garlic?', 'Yes, choose that rule, or Jain, in the planner.']] });
   const g = [['PB', 'nonveg'], ['MH', 'veg'], ['KL', 'nonveg']].map(([h, d], i) => [h, d, days(h, d, 'none', 2800, 1, {}, i * 2 + 1)[0]]);
   page({ slug: 'indian-diet-plan-for-weight-gain', h1: 'Indian diet plan for weight gain', kind: 'need', name: 'Weight gain diet plan', hi: 'वज़न बढ़ाने का डाइट प्लान', title: 'Indian Diet Plan for Weight Gain: 3 Days at 2,800 kcal', desc: 'Three full days of Indian home food at 2,800 kcal for building muscle, with amounts, calories and protein. Milk, banana, peanuts and roti instead of a mass gainer. Free.',
     lead: 'Gaining well is the same plate, bigger, plus training. Milk, banana, peanuts and one more roti do what a tin of mass gainer promises.', cta: ['Make it for my weight', '/?goal=gain&utm_source=guide-gain#planner'], links: 1,
-    body: `${plateFig(g[0][2].meals[1])}\n<h2>Three days at 2,800 kcal</h2>\n<p>About right for many young men who train. Yours may differ.</p>\n${g.map(([h, d, x], i) => dayTable(x, `Day ${i + 1}, mostly from ${F.STATES[h]}, ${d === 'veg' ? 'vegetarian' : 'with egg, fish or meat'}`)).join('\n')}
+    fig: g[0][2].meals[1], body: `<h2>Three days at 2,800 kcal</h2>\n<p>About right for many young men who train. Yours may differ.</p>\n${g.map(([h, d, x], i) => dayTable(x, `Day ${i + 1}, mostly from ${F.STATES[h]}, ${d === 'veg' ? 'vegetarian' : 'with egg, fish or meat'}`)).join('\n')}
 <h2>Good to know</h2>\n${tips([['About 300 kcal above what you use', 'The planner adds roughly 300 kcal a day to what you burn. Much more than that mostly becomes fat.'], ['Protein at 1.6 g per kg', 'That is what it aims for when you choose Build muscle. Studies of people who lift find little extra gain above it.'], ['Easy calories', 'A glass of milk is about [u doodh] kcal, a banana about [u bananaf] kcal, and 30 g of peanuts about ' + Math.round(F.part('peanutsg', 'none').k * 30) + ' kcal.']])}`,
     faq: [['Can I gain weight on vegetarian food?', `Yes. Day 2 above is vegetarian: ${nf(g[1][2].totK)} kcal and ${g[1][2].totP} g of protein.`], ['Do I need a mass gainer?', 'Not for the calories. They are mostly sugar and milk powder. Two glasses of milk, two bananas and a handful of peanuts bring about ' + nf(F.part('doodh', 'none').k * 2 + F.part('bananaf', 'none').k * 2 + F.part('peanutsg', 'none').k * 30) + ' kcal.'], ['I am underweight. Is this for me?', 'Build muscle suits you better than a fat-loss plan. If you lost weight without trying, see a doctor first.']] });
 }
@@ -239,15 +245,15 @@ ${tips([['Vegetables first', 'A katori of lauki sabzi is about [u laukik] kcal a
 {
   const all = F.DISHES.filter(d => !d.vr).map(d => F.dish(d, 'none')), by = {}; all.forEach(x => { const k = x.st[0] || '-'; (by[k] = by[k] || []).push(x); });
   const order = ['-'].concat(Object.keys(F.STATES)).filter(k => by[k]);
-  const basics = ['roti', 'paratha', 'bhakri', 'bajraroti', 'idli', 'dosa', 'rice', 'matta', 'khichdi', 'pulao', 'biryani', 'dal', 'rajmak', 'chole', 'sambar', 'rasam', 'kadhi', 'sabzi', 'laukik', 'bhindik', 'aloosabzi', 'palakpaneer', 'paneersabzi', 'dahi', 'chaas', 'doodh', 'kachumber', 'chutney', 'ghee1', 'gur'].map(id => { const c = F.part(id, 'none'); return { id: 'x-' + id, t: F.say({ c, q: 1 }).replace(/^./, m => m.toUpperCase()), hi: F.say({ c, q: 1 }, 'hi'), ps: [], k: c.k, p: c.p }; });
-  const row = x => `<tr id="${x.id}"><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span>${x.ps.length ? `<small>${esc(F.sayAll(x.ps))}</small>` : ''}</td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`;
-  const head = '<thead><tr><th scope="col">Dish</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead>';
+  const basics = ['roti', 'paratha', 'bhakri', 'bajraroti', 'idli', 'dosa', 'rice', 'matta', 'khichdi', 'pulao', 'biryani', 'dal', 'rajmak', 'chole', 'sambar', 'rasam', 'kadhi', 'sabzi', 'laukik', 'bhindik', 'aloosabzi', 'palakpaneer', 'paneersabzi', 'dahi', 'chaas', 'doodh', 'kachumber', 'chutney', 'ghee1', 'gur'].map(id => { const c = F.part(id, 'none'); return { id: 'x-' + id, t: F.say({ c, q: 1 }).replace(/^./, m => m.toUpperCase()), hi: F.say({ c, q: 1 }, 'hi'), ps: [], pic: `<img src="${ctx.picUrl(ctx.picOf({ c, q: 1 }), 1)}" alt="" width="46" height="46" loading="lazy">`, k: c.k, p: c.p }; });
+  const row = x => `<tr id="${x.id}"><td class="th">${x.pic || thumb(x)}</td><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span>${x.ps.length ? `<small>${esc(F.sayAll(x.ps))}</small>` : ''}</td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`;
+  const head = '<thead><tr><th scope="col" colspan="2">Dish</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead>';
   page({ slug: 'indian-food-calorie-chart', h1: 'Indian food calorie chart', kind: 'need', name: 'Calorie chart', hi: 'खाने का कैलोरी चार्ट', title: `Indian Food Calorie Chart: ${all.length} Home Dishes by Plate`,
     desc: `Calories and protein for ${all.length} Indian home dishes from 31 states and territories, one plate each, in rotis, katoris and grams. Search by dish or state.`,
     lead: `${all.length} home dishes from every state, measured the way they are served: one plate, in rotis, katoris and grams, not "per 100 g".`, cta: ['Size these to my own number', '/?utm_source=chart#planner'], links: 1,
     body: `<div class="find"><label for="q" style="position:absolute;left:-9999px">Find a dish or a state</label><input id="q" type="search" placeholder="Find a dish or a state" autocomplete="off"></div><p id="qn" class="note" style="margin-top:8px" role="status"></p>
-<section class="grp" data-s="basics roti rice dal"><h2>One roti, one katori</h2><div class="tw"><table>${head}<tbody>${basics.map(row).join('')}</tbody></table></div></section>
-${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere everyday').toLowerCase())}"><h2>${esc(F.STATES[k] || 'Everyday food, all over India')}</h2><div class="tw"><table>${head}<tbody>${by[k].map(row).join('')}</tbody></table></div></section>`).join('\n')}
+<section class="grp" data-s="basics roti rice dal"><h2>One roti, one katori</h2><div class="card tw"><table>${head}<tbody>${basics.map(row).join('')}</tbody></table></div></section>
+${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere everyday').toLowerCase())}"><h2>${esc(F.STATES[k] || 'Everyday food, all over India')}</h2><div class="card tw"><table>${head}<tbody>${by[k].map(row).join('')}</tbody></table></div></section>`).join('\n')}
 <script>(function(){var q=document.getElementById('q'),n=document.getElementById('qn'),g=[].slice.call(document.querySelectorAll('.grp'));q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),c=0;g.forEach(function(s){var all=v&&s.dataset.s.indexOf(v)>=0,m=0;[].forEach.call(s.querySelectorAll('tbody tr'),function(r){var ok=!v||all||r.textContent.toLowerCase().indexOf(v)>=0;r.hidden=!ok;if(ok)m++;});s.hidden=!m;c+=m;});n.textContent=v?c+(c===1?' dish':' dishes'):'';});})();</script>`,
     faq: [['How many calories are in one roti?', 'About [u roti] kcal for a home roti made from about 32 g of atta with a little oil. With a spoon of ghee on it, add about [u ghee1].'], ['How many calories are in one katori of rice?', 'About [u rice] kcal for a small steel katori (150 ml) of cooked white rice.'], ['How many calories are in one katori of dal?', 'About [u dal] kcal and [up dal] g of protein for ordinary home toor dal with a small tadka.'], ['Where do these numbers come from?', 'Each dish is an ordinary home recipe written as raw grams, and the calories are added up from standard Indian and international food tables. Restaurant versions usually have more oil.']] });
 }
@@ -258,10 +264,10 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
   const own = {}; pages.forEach(p => { if (p.kind === 'state') own[p.home] = p.slug; });
   const EN = '31-kitchens-in-31-days', HI = 'hi/31-din-31-rasoi', alt = [['en-IN', EN], ['hi-IN', HI], ['x-default', EN]];
   const card = lang => ([st, veg, non], i) => { const x = dish(veg), n = non && dish(non), hi = lang === 'hi', name = hi ? hiSt[st] : F.STATES[st];
-    return `<li id="d${i + 1}">${ctx.plateSVG(x.ps, { label: hi ? x.hi : x.t })}<span class="d">${i + 1} ${hi ? 'जनवरी' : 'January'}</span><b>${esc(hi ? x.hi : x.t)}</b><span>${!hi && own[st] ? `<a href="/${own[st]}/">${esc(name)}</a>` : esc(name)}, ${nf(x.k)}&nbsp;${hi ? 'कैलोरी' : 'kcal'}</span>${n ? `<small>${hi ? 'या ' : 'or '}${esc(hi ? n.hi : n.t)}</small>` : ''}</li>`; };
-  const css = '<style>.tour{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 16px;margin-top:18px}.tour li{display:flex;flex-direction:column;line-height:1.28;scroll-margin-top:80px}.tour svg{width:100%;height:auto;margin-bottom:6px}.tour .d{color:var(--soft);font-size:16px}.tour b{font-weight:650;font-size:18.5px;margin:1px 0}.tour span,.tour small{font-size:16px;color:var(--soft)}.act .btn{margin:0 8px 10px 0}</style>';
+    return `<li id="d${i + 1}"><div class="disc">${ctx.plateSVG(x.ps, { s: 1, label: hi ? x.hi : x.t })}</div><span class="d">${i + 1} ${hi ? 'जनवरी' : 'January'}</span><b>${esc(hi ? x.hi : x.t)}</b><span>${!hi && own[st] ? `<a href="/${own[st]}/">${esc(name)}</a>` : esc(name)}, ${nf(x.k)}&nbsp;${hi ? 'कैलोरी' : 'kcal'}</span>${n ? `<small>${hi ? 'या ' : 'or '}${esc(hi ? n.hi : n.t)}</small>` : ''}</li>`; };
+  const css = '<style>.tour{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 16px;margin-top:18px}.tour li{display:flex;flex-direction:column;line-height:1.28;scroll-margin-top:80px}.tour .disc{margin-bottom:14px}.tour svg{width:100%;height:auto}.tour .d{color:var(--soft);font-size:16px}.tour b{font-weight:650;font-size:18.5px;margin:1px 0}.tour span,.tour small{font-size:16px;color:var(--soft)}.act .btn{margin:0 8px 10px 0}</style>';
   const wa = t => 'https://wa.me/?text=' + encodeURIComponent(t);
-  page({ slug: EN, h1: '31 kitchens in 31 days', short: 'January tour', kind: 'tour', name: '31 kitchens in 31 days', hi: '31 दिन, 31 रसोइयाँ', hs: HI, og: 'og-31.png', alt, links: 1,
+  page({ slug: EN, h1: '31 kitchens in 31 days', short: 'January tour', kind: 'tour', name: '31 kitchens in 31 days', hi: '31 दिन, 31 रसोइयाँ', hs: HI, og: 'og-31.jpg', alt, links: 1,
     title: '31 Kitchens in 31 Days: One Dish from Every Indian State', desc: 'One home dish a day through January, from 28 states, Delhi, Jammu and Kashmir and Ladakh, with calories. A veg dish every day, and Jain versions. Free.',
     lead: 'January has 31 days. India has 28 states, and with Delhi, Jammu and Kashmir and Ladakh that makes 31 kitchens. Cook one home dish from a new one each day.',
     cta: ['Put today\u2019s dish on my plate', '/?tour=1&utm_source=31days#planner'], cta2: ['Invite the family', wa(`31 kitchens in 31 days: one home dish from a new state every day of January. Cook along with me? ${SITE}/${EN}/`)],
@@ -274,7 +280,7 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
       ['We are vegetarian, or keep Jain food. Does it work for us?', 'Yes. Every one of the 31 days has a vegetarian dish, and each of them can be cooked without onion, garlic, potato or other roots. Choose your food rule once and the app changes the ingredients.'],
       ['What if I cannot get an ingredient?', 'Open that state in the Kitchens tab and pick another of its dishes. Any dish from the state counts for the day.'],
       ['Is this a weight-loss diet?', 'Only if you want it to be. Everyone gets the same dish, and the amounts follow your own calories. The planner does not make a fat-loss plan for anyone who is underweight or under 18.']] });
-  page({ slug: HI, lang: 'hi', h1: '31 दिन, 31 रसोइयाँ', short: 'जनवरी का सफ़र', kind: 'tourhi', og: 'og-31-hi.png', alt,
+  page({ slug: HI, lang: 'hi', h1: '31 दिन, 31 रसोइयाँ', short: 'जनवरी का सफ़र', kind: 'tourhi', og: 'og-31-hi.jpg', alt,
     title: '31 दिन, 31 रसोइयाँ: हर राज्य का एक व्यंजन', desc: 'जनवरी में हर दिन एक नए राज्य का घर का खाना: 28 राज्य, दिल्ली, जम्मू-कश्मीर और लद्दाख। हर दिन एक शाकाहारी व्यंजन, जो जैन रसोई में भी बनता है। मुफ़्त।',
     lead: 'जनवरी में 31 दिन होते हैं। भारत के 28 राज्य, और दिल्ली, जम्मू-कश्मीर व लद्दाख मिलाकर 31 रसोइयाँ बनती हैं। हर दिन एक नई रसोई का घर का खाना बनाइए।',
     cta: ['आज का व्यंजन मेरी थाली में रखें', '/hi/?tour=1&utm_source=31days-hi#planner'], cta2: ['घर वालों को बुलाएँ', wa(`31 दिन, 31 रसोइयाँ: जनवरी में हर दिन एक नए राज्य का घर का खाना। साथ बनाएँगे? ${SITE}/${HI}/`)],
@@ -291,7 +297,9 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
 
 /* policies */
 page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privacy and refunds', kind: 'policy', noindex: 0, nonote: 1, title: 'Terms, Privacy and Refunds', desc: 'The terms of use, pricing, privacy, delivery and refund policy of Diet AI (dietai.in).',
-  lead: 'Last updated 25 December 2026.', body: fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim() });
+  lead: 'Last updated 25 December 2026.', body: priced(fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim()).replace('{{contact}}', CONTACT
+    ? `Write to <a href="mailto:${CONTACT}">${CONTACT}</a>. For a payment, add your payment ID, which starts with pay_.`
+    : 'Write to the address in the payment receipt Razorpay sends you, and add your payment ID, which starts with pay_. The receipt also names the business you paid.') });
 
 /* ---------- links between pages, then write everything ---------- */
 const link = p => `<a href="/${p.slug}/">${esc(p.name || p.h1)}</a>`;
@@ -312,5 +320,5 @@ fs.writeFileSync(path.join(ROOT, 'tools', 'guides.json'), JSON.stringify(front.m
 const today = new Date().toISOString().slice(0, 10), urls = [['/', '1.0'], ['/hi/', '0.9'], ['/hi/31-din-31-rasoi/', '0.8']].concat(front.map(p => ['/' + p.slug + '/', p.kind === 'kcal' || p.kind === 'region' ? '0.7' : '0.8']));
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 const N = Math.floor(F.DISHES.length / 10) * 10;
-fs.writeFileSync(path.join(ROOT, 'llms.txt'), fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8').replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);
+fs.writeFileSync(path.join(ROOT, 'llms.txt'), priced(fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8')).replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);
 console.log(pages.length + ' pages, ' + urls.length + ' URLs in the sitemap, largest ' + Math.max(...pages.map(p => p.html.length)) + ' bytes');

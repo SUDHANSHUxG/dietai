@@ -9,8 +9,8 @@
    What runs for real: the site, and the Worker's own code (worker/index.js), called in
    this process for every request the page makes to dietai-events. What is faked:
    Razorpay's servers and its checkout window (tools/fake-razorpay.js), which sign
-   payments exactly as Razorpay documents — HMAC-SHA256 of "order_id|payment_id" with a
-   key secret generated fresh for this run. Nothing can reach the live Worker, the live
+   payments exactly as Razorpay documents: HMAC-SHA256 of "order_id|payment_id" (for a
+   subscription "payment_id|subscription_id") with a key secret generated fresh for this run. Nothing can reach the live Worker, the live
    funnel data or a real payment. Exits non-zero if any check fails. */
 'use strict';
 const fs = require('fs');
@@ -29,7 +29,9 @@ const GUIDES = JSON.parse(fs.readFileSync(path.join(__dirname, 'guides.json'), '
 /* pages that were already in Google before v3: their addresses must never disappear */
 const OLD_PAGES = ['indian-diet-plan-for-weight-loss', 'north-indian-diet-plan', 'south-indian-diet-plan', 'east-indian-diet-plan', 'west-indian-diet-plan', 'central-indian-diet-plan',
   'north-east-indian-diet-plan', '1200-calorie-indian-diet-plan', '1500-calorie-indian-diet-plan', '1800-calorie-indian-diet-plan', '2000-calorie-indian-diet-plan', 'vegetarian-indian-diet-plan', 'indian-diet-plan-for-weight-gain'];
-const TOKEN_RE = /^v1\.pay_[A-Za-z0-9]{6,40}\.\d{9,11}\.[a-f0-9]{64}$/;
+const TOKEN_RE = /^v1\.pay_[A-Za-z0-9]{6,40}\.\d{9,11}\.[a-f0-9]{64}$/;       // the ₹99 pack sold until December 2026
+const PLUS_RE = /^v2\.(pay|sub)_[A-Za-z0-9]{6,40}\.[a-z0-9_]{2,14}\.\d{1,11}\.\d{9,11}\.[a-f0-9]{64}$/;
+const PLANS = require('./src/plans.js'), DAYS = 86400;
 
 let failed = 0;
 const ok = (cond, label, detail) => {
@@ -72,27 +74,31 @@ async function section(title, fn) {
   ok(!r.text.includes(KEY_SECRET), 'health never contains the key secret');
   r = await call('/api/health', null, { method: 'GET', env: ENV_OFF });
   ok(r.data.payments.configured === false && r.data.payments.mode === 'off', 'health reports payments off when keys are missing');
-  r = await call('/pay/order', {}, { env: ENV_OFF });
+  r = await call('/pay/order', { plan: 'me_y' }, { env: ENV_OFF });
   ok(r.status === 503 && r.data.error === 'payments_not_configured', 'pay endpoints answer 503 until the keys are set');
   r = await call('/pay/order', null, { method: 'GET' });
   ok(r.status === 405, 'GET on a pay endpoint is refused');
 
-  console.log('\nWorker: order creation — the price is set by the server, never the page');
-  r = await call('/pay/order', { amount: 1, region: 'south', diet: 'veg<script>' });
-  const sentOrder = rz.calls.filter((c) => c.path === '/orders').pop();
-  ok(r.status === 200 && /^order_/.test(r.data.order_id), 'order created', r.data.order_id);
-  ok(sentOrder.body.amount === 9900 && sentOrder.body.currency === 'INR', 'Razorpay asked for exactly ₹99 even though the page sent amount=1', JSON.stringify({ amount: sentOrder.body.amount }));
-  ok(sentOrder.body.notes.product === 'dietai' && sentOrder.body.notes.diet === 'vegscript', 'order tagged as Diet AI; page-supplied notes sanitised', JSON.stringify(sentOrder.body.notes));
-  ok(sentOrder.body.receipt.length <= 40, 'receipt within Razorpay\'s 40-character limit', sentOrder.body.receipt);
+  console.log('\nWorker: prices are set by the server, never the page');
+  const ENV_ON = Object.assign({}, ENV, { RENEWALS: 'on' }), nowS = () => Math.floor(Date.now() / 1000);
+  let ipP = 0; const buyer = () => '10.7.' + (ipP >> 8) + '.' + (++ipP & 255);
+  /* order, pay as a customer would, confirm: what the page does */
+  const buy = async (plan, o = {}) => { const ip = buyer(), q = (await call('/pay/order', { plan }, Object.assign({ ip }, o))).data, id = q.subscription_id || q.order_id, pd = rz.pay(id, 'success'); return { id, q, pd, r: await call('/pay/verify', { order_id: q.order_id, subscription_id: q.subscription_id, payment_id: pd.payment_id, signature: pd.signature }, Object.assign({ ip }, o)) }; };
+  const wrong = [];
+  for (const k of Object.keys(PLANS)) { const x = await call('/pay/order', { plan: k, amount: 1 }, { ip: buyer() }), c = rz.calls.filter((y) => y.path === '/orders').pop().body; if (x.status !== 200 || x.data.amount !== PLANS[k].r * 100 || c.amount !== PLANS[k].r * 100 || c.currency !== 'INR' || c.notes.plan !== k || c.notes.product !== 'dietai' || Object.keys(c.notes).length !== 2 || c.receipt.length > 40) wrong.push(k); }
+  ok(wrong.length === 0 && Object.keys(PLANS).length === 10, 'all ten plans: Razorpay is asked for exactly the price in the page\'s own table, even though the page sent amount=1', wrong.join() || Object.keys(PLANS).map((k) => k + ' ' + PLANS[k].r).join(', '));
+  const noPlan = []; for (const pl of [undefined, '', 'me_x', 'constructor', '__proto__', 'old']) if ((await call('/pay/order', { plan: pl }, { ip: buyer() })).status !== 400) noPlan.push(pl);
+  ok(noPlan.length === 0, 'an unknown plan is refused');
+  r = await call('/pay/order', { plan: 'me_y' });
   ok(r.data.key_id === KEY_ID && !r.text.includes(KEY_SECRET), 'response carries the public key id, never the secret');
 
   console.log('\nWorker: verifying a payment');
   const order1 = r.data.order_id;
   const p1 = rz.pay(order1, 'success');
   r = await call('/pay/verify', { order_id: order1, payment_id: p1.payment_id, signature: p1.signature });
-  ok(r.status === 200 && TOKEN_RE.test(r.data.token || ''), 'genuine Razorpay signature → unlock token', (r.data.token || '').slice(0, 32) + '…');
+  ok(r.status === 200 && PLUS_RE.test(r.data.token || '') && r.data.plan === 'me_y' && Math.abs(r.data.until - nowS() - 365 * DAYS) < 60, 'genuine Razorpay signature → an unlock that runs a year', (r.data.token || '').slice(0, 40) + '…');
   const token1 = r.data.token;
-  ok(paidRows(p1.payment_id).length === 1, 'server records the sale (test keys → payment_verified_test, never a real sale)');
+  ok(paidRows(p1.payment_id).length === 1 && JSON.parse(paidRows(p1.payment_id)[0].meta).plan === 'me_y', 'server records the sale with its plan (test keys → payment_verified_test, never a real sale)');
   r = await call('/pay/verify', { order_id: order1, payment_id: p1.payment_id, signature: p1.signature });
   ok(r.status === 200 && paidRows(p1.payment_id).length === 1, 'repeat confirmation does not double-count the sale');
   const bad = (p1.signature[0] === 'a' ? 'b' : 'a') + p1.signature.slice(1);
@@ -101,19 +107,21 @@ async function section(title, fn) {
   const forged = crypto.createHmac('sha256', 'not-the-secret').update(order1 + '|' + p1.payment_id).digest('hex');
   r = await call('/pay/verify', { order_id: order1, payment_id: p1.payment_id, signature: forged });
   ok(r.status === 400 && !r.data.token, 'signature made with a guessed secret → rejected');
-  const orderX = (await call('/pay/order', {})).data.order_id;
+  const orderX = (await call('/pay/order', { plan: 'home_ever' })).data.order_id;
   r = await call('/pay/verify', { order_id: orderX, payment_id: p1.payment_id, signature: rz.sign(orderX, p1.payment_id) });
   ok(r.status === 400 && r.data.error === 'order_mismatch', 'a real payment cannot be replayed against another order', r.data.error);
   r = await call('/pay/verify', { order_id: 'order_x', payment_id: 'pay_<x>', signature: 'zz' });
   ok(r.status === 400 && r.data.error === 'bad_request', 'malformed IDs rejected before any work');
-  const orderA = (await call('/pay/order', {})).data.order_id;
+  const orderA = (await call('/pay/order', { plan: 'me_m' })).data.order_id;
   const pA = rz.pay(orderA, 'authorized');
   r = await call('/pay/verify', { order_id: orderA, payment_id: pA.payment_id, signature: pA.signature });
-  ok(r.status === 200 && rz.payments.get(pA.payment_id).status === 'captured' && rz.calls.some((c) => c.path === '/payments/' + pA.payment_id + '/capture'),
-    'authorized (held) payment is captured so Razorpay does not auto-refund it');
+  ok(r.status === 200 && r.data.plan === 'me_m' && Math.abs(r.data.until - nowS() - 30 * DAYS) < 60 && rz.payments.get(pA.payment_id).status === 'captured' && rz.calls.some((c) => c.path === '/payments/' + pA.payment_id + '/capture'),
+    'authorized (held) payment is captured so Razorpay does not auto-refund it; a month buys a month');
+  r = (await buy('home_ever')).r;
+  ok(r.data.plan === 'home_ever' && r.data.until === 0, '"for good" has no end date');
 
   console.log('\nWorker: order status — for when the UPI app took over the phone');
-  const orderP = (await call('/pay/order', {})).data.order_id;
+  const orderP = (await call('/pay/order', { plan: 'home_y' })).data.order_id;
   r = await call('/pay/status', { order_id: orderP });
   ok(r.data.paid === false && r.data.state === 'no_attempt', 'unpaid order: no_attempt');
   const pP = rz.pay(orderP, 'pending');
@@ -121,8 +129,8 @@ async function section(title, fn) {
   ok(r.data.paid === false && r.data.state === 'created', 'UPI request out, not approved: created (keep waiting)');
   rz.payments.get(pP.payment_id).status = 'captured';
   r = await call('/pay/status', { order_id: orderP });
-  ok(r.data.paid === true && TOKEN_RE.test(r.data.token || '') && paidRows(pP.payment_id).length === 1, 'approved → paid, token issued, sale recorded once');
-  const orderF = (await call('/pay/order', {})).data.order_id;
+  ok(r.data.paid === true && r.data.plan === 'home_y' && PLUS_RE.test(r.data.token || '') && paidRows(pP.payment_id).length === 1, 'approved → paid, token issued, sale recorded once');
+  const orderF = (await call('/pay/order', { plan: 'me_y' }, { ip: buyer() })).data.order_id;
   rz.pay(orderF, 'fail');
   r = await call('/pay/status', { order_id: orderF });
   ok(r.data.paid === false && r.data.state === 'failed' && r.data.reason === 'payment_timed_out', 'failed UPI payment reported with its reason', r.data.reason);
@@ -130,7 +138,13 @@ async function section(title, fn) {
   console.log('\nWorker: restore from a payment ID');
   const pagePay = rz.addPayment({ notes: { email: 'buyer@example.com', phone: '+910000000000' } }); // old payment page: no product note
   r = await call('/pay/restore', { payment_id: pagePay.id });
-  ok(r.status === 200 && TOKEN_RE.test(r.data.token || ''), 'a ₹99 payment from the old Razorpay payment page restores');
+  ok(r.status === 200 && TOKEN_RE.test(r.data.token || '') && r.data.plan === 'old' && r.data.until === 0, 'a ₹99 payment from the old Razorpay payment page restores, for good');
+  const tokenOld = r.data.token;
+  r = await call('/pay/restore', { payment_id: p1.payment_id });
+  ok(r.status === 200 && r.data.plan === 'me_y' && r.data.until === rz.payments.get(p1.payment_id).created_at + 365 * DAYS, 'a plan restores with its own end date, not a new one');
+  const lastMonth = rz.addPayment({ amount: 14900, order_id: orderA, created_at: nowS() - 31 * DAYS });
+  r = await call('/pay/restore', { payment_id: lastMonth.id });
+  ok(r.status === 410 && r.data.error === 'ended' && !r.data.token, 'a month bought 31 days ago is over, and says so');
   const cf = rz.addPayment({ amount: 49900, notes: { product: 'claimfight' } });
   r = await call('/pay/restore', { payment_id: cf.id });
   ok(r.status === 404, 'a ClaimFight (₹499) payment does not unlock Diet AI');
@@ -140,6 +154,9 @@ async function section(title, fn) {
   const cheap = rz.addPayment({ amount: 100, notes: { product: 'dietai' } }); // checkout opened with the public key and a made-up ₹1
   r = await call('/pay/restore', { payment_id: cheap.id });
   ok(r.status === 404, 'a ₹1 payment that claims to be Diet AI does not unlock');
+  const claims = [rz.addPayment({ amount: 14900, notes: { product: 'dietai', plan: 'home_ever' } }), rz.addPayment({ amount: 249900, notes: { product: 'dietai', plan: 'home_ever' } })], cl = []; for (const x of claims) cl.push((await call('/pay/restore', { payment_id: x.id })).status);
+  const oM = (await call('/pay/order', { plan: 'me_m' }, { ip: buyer() })).data.order_id, half = rz.addPayment({ order_id: oM, amount: 100 }); cl.push((await call('/pay/restore', { payment_id: half.id })).status);
+  ok(cl.every((x) => x === 404), 'the plan is read from the order the server made, never from what the browser wrote on the payment', cl.join());
   const refunded = rz.addPayment({ amount_refunded: 9900, refund_status: 'full' });
   r = await call('/pay/restore', { payment_id: refunded.id });
   ok(r.status === 410 && r.data.error === 'refunded', 'refunded payment does not unlock');
@@ -149,19 +166,58 @@ async function section(title, fn) {
   r = await call('/pay/restore', { payment_id: rid('pay') });
   ok(r.status === 404, 'unknown payment ID → not found');
 
+  const shared = await buy('me_ever'), famly = await buy('home_ever'); let one = 0, six = 0;
+  for (let i = 0; i < 40; i++) { const x = await call('/pay/check', { token: shared.r.data.token, new_phone: true }, { ip: buyer() }); if (x.data.ok) one++; const y = await call('/pay/restore', { payment_id: famly.pd.payment_id }, { ip: buyer() }); if (y.status === 200) six++; }
+  ok(one === 10 && six === 30 && (await call('/pay/check', { token: shared.r.data.token })).data.ok, 'a link or payment ID posted for the whole world opens 10 phones (30 for a family) and then no more; phones already open stay open', one + ' and ' + six);
+
+  console.log('\nWorker: plans that renew (Razorpay Subscriptions), once they are switched on');
+  r = await call('/api/health', null, { method: 'GET', env: ENV_ON });
+  ok(r.data.payments.renewals === true && (await call('/api/health', null, { method: 'GET' })).data.payments.renewals === false, 'health tells the page whether renewals are on');
+  const nPlans = rz.plans.size, yr = await buy('me_y', { env: ENV_ON }), sub1 = rz.subs.get(yr.id);
+  ok(/^sub_/.test(yr.id) && !yr.q.order_id && Math.abs(sub1.start_at - nowS() - 7 * DAYS) < 60 && sub1.customer_notify === true && rz.plans.get(sub1.plan_id).period === 'yearly' && rz.plans.get(sub1.plan_id).item.amount === 79900, 'a yearly plan becomes a subscription with seven free days, and Razorpay tells the customer before each charge');
+  ok(yr.r.data.ok && yr.r.data.renews === true && yr.r.data.next === sub1.start_at && Math.abs(yr.r.data.until - sub1.start_at) <= 2 * DAYS && rz.payments.get(yr.pd.payment_id).amount === 500, 'open at once; only the ₹5 check was taken, and the first real payment is dated', new Date(yr.r.data.next * 1000).toISOString().slice(0, 10));
+  await buy('me_y', { env: ENV_ON }); ok(rz.plans.size === nPlans + 1, 'the price is set up at Razorpay once, then reused');
+  r = await call('/pay/verify', { subscription_id: yr.id, payment_id: yr.pd.payment_id, signature: rz.sign(yr.id, yr.pd.payment_id) }); ok(r.status === 400 && r.data.error === 'bad_signature', 'a subscription signed the wrong way round is refused');
+  const subPay = rz.charge(yr.id, nowS()); r = await call('/pay/check', { token: yr.r.data.token }, { env: ENV_ON });
+  ok(r.data.ok && r.data.until > nowS() + 364 * DAYS && PLUS_RE.test(r.data.token) && r.data.renews === true, 'after the first charge the same unlock comes back a year longer');
+  r = await call('/pay/restore', { payment_id: subPay.id }); ok(r.status === 200 && r.data.plan === 'me_y' && r.data.token.includes(yr.id), 'the payment ID on a renewal receipt restores the plan on a new phone');
+  r = await call('/pay/cancel', { token: yr.r.data.token }, { env: ENV_ON });
+  ok(r.data.ok && r.data.renews === false && sub1.cancelAtEnd === true && r.data.until === sub1.current_end, 'stopping: no further charge, and the paid year stays open to its last day');
+  r = await call('/pay/check', { token: yr.r.data.token }, { env: ENV_ON }); ok(r.data.ok && r.data.renews === false && r.data.next === null, 'every phone then sees that it no longer renews');
+  sub1.status = 'cancelled'; sub1.current_end = nowS() - 60; r = await call('/pay/check', { token: yr.r.data.token }, { env: ENV_ON }); ok(!r.data.ok && r.data.error === 'ended', 'and when the year is over it closes');
+  const tr = await buy('home_y', { env: ENV_ON }); r = await call('/pay/cancel', { token: tr.r.data.token }, { env: ENV_ON });
+  ok(r.data.ok && rz.subs.get(tr.id).status === 'cancelled' && r.data.until === rz.subs.get(tr.id).start_at && r.data.renews === false, 'stopped during the free days: nothing is ever charged, and the free days are kept');
+  const mo = await buy('me_m', { env: ENV_ON }), sm = rz.subs.get(mo.id); ok(mo.q.first_charge === 0 && !sm.start_at && rz.payments.get(mo.pd.payment_id).amount === 14900 && mo.r.data.until === sm.current_end + 2 * DAYS, 'monthly is charged today, and a renewal that comes two days late locks nobody out');
+  sm.status = 'halted'; r = await call('/pay/check', { token: mo.r.data.token }, { env: ENV_ON }); ok(r.data.ok && r.data.renews === false, 'a month whose renewal failed for good still runs to its end');
+  const once = await buy('me_30', { env: ENV_ON }); ok(/^order_/.test(once.id) && Math.abs(once.r.data.until - nowS() - 30 * DAYS) < 60, 'somebody who wants to pay just once still can');
+  r = await call('/pay/cancel', { token: token1 }); ok(r.status === 400, 'a plan paid once has nothing to stop');
+
+  console.log('\nWorker: gifts');
+  const gf = await buy('gift_home'), code = gf.r.data.gift;
+  ok(/^g1\.pay_/.test(code || '') && !gf.r.data.token, 'buying a gift gives a code to pass on, and does not open Plus for the buyer');
+  r = await call('/pay/gift', { code: code.slice(0, -1) + (code.endsWith('a') ? 'b' : 'a') }); ok(r.status === 404, 'an edited code opens nothing');
+  r = await call('/pay/gift', { code: code.replace('gift_home', 'gift_me') }); ok(r.status === 404, 'nor does a code changed to another gift');
+  r = await call('/pay/gift', { code }); const gUntil = r.data.until;
+  ok(r.data.ok && r.data.plan === 'gift_home' && Math.abs(gUntil - nowS() - 365 * DAYS) < 60 && PLUS_RE.test(r.data.token), 'the year starts on the day it is opened');
+  let opens = 1; for (let i = 0; i < 8; i++) { const x = await call('/pay/gift', { code }, { ip: buyer() }); if (x.data.ok && x.data.until === gUntil) opens++; else break; }
+  ok(opens === 5, 'the link opens again on the same person\'s other phones, five times in all, always to the same day', opens + ' times');
+  r = await call('/pay/restore', { payment_id: gf.pd.payment_id }); ok(r.data.gift === code, 'a buyer who lost the link gets it back from the payment ID');
+  Object.assign(rz.payments.get(gf.pd.payment_id), { amount_refunded: 129900, refund_status: 'full' }); r = await call('/pay/gift', { code }, { ip: buyer() }); ok(r.status === 410, 'a refunded gift no longer opens');
+
   console.log('\nWorker: unlock tokens');
   r = await call('/pay/check', { token: token1 });
-  ok(r.data.ok === true && r.data.payment_id === p1.payment_id, 'issued token checks out');
-  const parts = token1.split('.');
-  r = await call('/pay/check', { token: [parts[0], parts[1], String(Number(parts[2]) + 1), parts[3]].join('.') });
-  ok(r.data.ok === false, 'token with an edited timestamp fails');
-  r = await call('/pay/check', { token: [parts[0], rid('pay'), parts[2], parts[3]].join('.') });
-  ok(r.data.ok === false, 'token moved to another payment ID fails');
+  ok(r.data.ok === true && r.data.payment_id === p1.payment_id && r.data.plan === 'me_y', 'issued token checks out');
+  ok((await call('/pay/check', { token: tokenOld })).data.plan === 'old', 'so does one from the ₹99 pack');
+  const parts = token1.split('.'), edits = [[3, String(Number(parts[3]) + 9e6)], [2, 'home_y'], [1, rid('pay')], [4, String(Number(parts[4]) + 1)]], through = [];
+  for (const [n, v] of edits) { const t = parts.slice(); t[n] = v; if ((await call('/pay/check', { token: t.join('.') })).data.ok !== false) through.push(n); }
+  ok(through.length === 0, 'a token with a later end date, a bigger plan, another payment or another issue time fails');
+  const oldParts = tokenOld.split('.'); r = await call('/pay/check', { token: [oldParts[0], rid('pay'), oldParts[2], oldParts[3]].join('.') });
+  ok(r.data.ok === false, 'an old token moved to another payment ID fails');
   r = await call('/pay/check', { token: token1 }, { env: Object.assign({}, ENV, { RAZORPAY_KEY_SECRET: 'rotated' }) });
   ok(r.data.ok === false, 'tokens die with a rotated Razorpay secret (the page re-issues from the payment ID)');
 
   console.log('\nWorker: who may call it');
-  const LIVE = Object.assign({}, ENV, { RAZORPAY_KEY_ID: 'rzp_live_' + KEY_ID.slice(9) });
+  const LIVE = Object.assign({}, ENV, { RAZORPAY_KEY_ID: 'rzp_live_' + KEY_ID.slice(9) }); rz.alsoKey(LIVE.RAZORPAY_KEY_ID);
   r = await call('/pay/check', { token: token1 }, { env: LIVE, origin: 'http://localhost:8099' });
   ok(r.status === 403 && r.data.error === 'origin_not_allowed', 'live keys: a page that is not dietai.in is refused');
   r = await call('/pay/check', { token: token1 }, { env: LIVE, origin: null });
@@ -169,7 +225,7 @@ async function section(title, fn) {
   r = await call('/pay/check', { token: token1 }, { env: LIVE, origin: 'https://dietai.in' });
   ok(r.status === 200 && r.headers.get('Access-Control-Allow-Origin') === 'https://dietai.in', 'live keys: dietai.in allowed, CORS header set');
   ok(!db.rows.some((x) => x.event === 'payment_verified'), 'no test-key payment was ever logged as a real sale');
-  const oL = (await call('/pay/order', {})).data.order_id;
+  const oL = (await call('/pay/order', { plan: 'me_y' }, { ip: buyer() })).data.order_id;
   const pL = rz.pay(oL, 'success');
   r = await call('/pay/verify', { order_id: oL, payment_id: pL.payment_id, signature: pL.signature }, { env: LIVE, origin: 'https://dietai.in' });
   ok(r.status === 200 && paidRows(pL.payment_id, 'payment_verified').length === 1 && paidRows(pL.payment_id).length === 0, 'live keys: the same flow is logged as payment_verified, the real sale count');
@@ -179,7 +235,7 @@ async function section(title, fn) {
   for (let i = 1; i <= 20 && !limitedAt; i++) { const x = await call('/pay/restore', { payment_id: rid('pay') }, { ip: '10.1.2.3' }); if (x.status === 429) limitedAt = i; }
   ok(limitedAt === 16, 'restore guesses rate-limited per visitor (16th try in 10 min refused)', 'refused at try ' + limitedAt);
   rz.setDown(true);
-  r = await call('/pay/order', {}, { ip: '10.4.4.4' });
+  r = await call('/pay/order', { plan: 'me_y' }, { ip: '10.4.4.4' });
   rz.setDown(false);
   ok(r.status === 502 && r.data.error === 'razorpay_error', 'Razorpay outage → clean 502 the page can explain');
 
@@ -225,10 +281,10 @@ async function section(title, fn) {
     ctx.setDefaultTimeout(6000);
     return ctx;
   }
-  const errs = [];
+  const errs = [], missing = new Set();
   async function newPage(ctx) {
     const page = await ctx.newPage();
-    page.on('pageerror', (e) => errs.push(e.message));
+    page.on('pageerror', (e) => errs.push(e.message)); page.on('response', (r) => { if (r.status() === 404 && r.url().startsWith(BASE + '/food/')) missing.add(r.url().replace(BASE, '')); });
     return page;
   }
   /* a plan without walking the questions; the questions themselves have their own section */
@@ -250,8 +306,9 @@ async function section(title, fn) {
     await fill(page, 32, 175, 90, { tab: 'today' });
     await sleep(250);
     ok(sent.some((e) => e.event === 'plan_generated'), 'plan_generated sent');
-    ok(await page.evaluate(() => document.querySelectorAll('#previewOut details.daycard .ln').length === 5), 'today is shown in full, free');
-    ok(await page.evaluate(() => { const l = [...document.querySelectorAll('#previewOut .locked')]; return l.length === 6 && l.every((x) => !/\d+ kcal/.test(x.textContent) && x.querySelector('[aria-hidden="true"]')); }), 'the other six days are locked: blurred plates and the states they come from, no amounts');
+    const pk = await page.evaluate(() => { openTab('week'); const o = { days: document.querySelectorAll('#strip button').length, locked: $('previewOut').querySelectorAll('.locked').length, menu: $('previewOut').querySelectorAll('.menu li').length, num: /\d+ kcal|katori|\d+ g\b/.test($('previewOut').innerText) }; $('strip').children[3].click(); o.other = $('previewOut').querySelector('h3').textContent; $('strip').children[0].click(); o.lines = $('previewOut').querySelectorAll('.ln').length; o.free = /kcal/.test($('previewOut').innerText) && !$('previewOut').querySelector('.locked'); openTab('today'); return o; });
+    ok(pk.days === 7 && pk.locked === 1 && pk.menu === 4 && !pk.num, 'all seven days show what is on their plates; the amounts of the coming days are not given away', JSON.stringify(pk));
+    ok(pk.lines === 4 && pk.free, 'today is shown in full, free');
     ok(await page.evaluate(() => document.getElementById('payBtn').tagName === 'BUTTON' && !document.querySelector('a[href*="pages.razorpay.com"]')), 'pay button opens checkout on the page; no payment-page link left');
     ok(await page.isVisible('#weekCta'), 'a "see all seven days" link sits under the free day');
     await page.tap('#weekCta');
@@ -261,17 +318,18 @@ async function section(title, fn) {
     const unlocked1 = await waitUnlocked(page);
     ok(unlocked1, 'tap → Razorpay checkout → payment → unlocked on the same page');
     const opened = await page.evaluate(() => window.__rzpOpened[window.__rzpOpened.length - 1]);
-    ok(opened && opened.amount === 9900 && opened.currency === 'INR' && /^order_/.test(opened.order_id) && opened.key === KEY_ID, 'checkout opened for ₹99 with a server-made order', opened ? opened.order_id : 'not opened');
+    ok(opened && opened.amount === 79900 && opened.currency === 'INR' && /^order_/.test(opened.order_id) && !opened.subscription_id && opened.key === KEY_ID, 'checkout opened for the year, ₹799, with a server-made order', opened ? opened.order_id : 'not opened');
     ok(opened && opened.config.display.sequence[0] === 'block.upi' && opened.config.display.blocks.upi.instruments[0].method === 'upi' && opened.config.display.preferences.show_default_blocks === true, 'UPI shown first; cards and netbanking still offered');
     ok(opened && opened.modal.confirm_close === true && opened.modal.backdropclose === false && opened.retry.enabled === true, 'checkout asks before closing and allows retries');
     const u1 = await unlockOf(page);
-    ok(u1 && TOKEN_RE.test(u1.t), 'browser holds a server-signed unlock token', u1 ? u1.t.slice(0, 28) + '…' : 'none');
+    ok(u1 && PLUS_RE.test(u1.t), 'browser holds a server-signed unlock token', u1 ? u1.t.slice(0, 28) + '…' : 'none');
     const pay1 = u1 ? u1.t.split('.')[1] : '';
     ok(paidRows(pay1).length === 1 && JSON.parse(paidRows(pay1)[0].meta).via === 'checkout', 'server recorded the sale');
     await sleep(300);
     ok(sent.some((e) => e.event === 'premium_click') && sent.some((e) => e.event === 'checkout_opened') && sent.some((e) => e.event === 'premium_unlocked' && e.meta && e.meta.via === 'checkout'), 'premium_click → checkout_opened → premium_unlocked logged');
     ok(await page.evaluate(() => document.querySelectorAll('#weekOut details').length === 7), '7-day week built straight away');
-    ok(await page.evaluate((p) => document.getElementById('payIdShow').textContent === p, pay1), 'payment ID shown so the customer can restore later');
+    const card = await page.evaluate(() => { openTab('me'); const t = $('mePlus').innerText; openTab('week'); return t; });
+    ok(card.includes(pay1) && /Open until .*202\d\. It ends by itself\./.test(card), 'You shows the plan, the day it ends and the payment ID', card.split('\n').slice(0, 2).join(': '));
     ok(await page.evaluate(() => localStorage.getItem('dietai_pending_order') === null), 'pending order cleared');
     await page.evaluate(() => { lastWeek = null; openTab('today'); openTab('week'); });
     await sleep(300);
@@ -288,7 +346,7 @@ async function section(title, fn) {
     await page.waitForFunction(() => /No money was taken/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
     const failMsg = await status(page);
     ok(/timed out/.test(failMsg) && /No money was taken/.test(failMsg), 'customer told plainly: timed out, no money taken, try again', failMsg.slice(0, 80));
-    ok(await page.isVisible('#premLocked') && !(await unlockOf(page)), 'still locked after a failed payment');
+    ok(await page.isVisible('#offer') && !(await unlockOf(page)), 'still locked after a failed payment');
     ok(await page.evaluate(() => !document.getElementById('payBtn').disabled), 'pay button usable again');
     await sleep(250);
     ok(sent.some((e) => e.event === 'payment_failed' && e.meta && e.meta.reason === 'payment_timed_out'), 'payment_failed logged with Razorpay\'s reason');
@@ -304,7 +362,7 @@ async function section(title, fn) {
     await page.evaluate(() => { window.__rzpScenario = 'dismiss'; });
     await page.tap('#payBtn');
     await page.waitForFunction(() => /nothing was charged/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
-    ok(/nothing was charged/.test(await status(page)) && await page.isVisible('#premLocked'), 'closing checkout says nothing was charged and stays locked');
+    ok(/nothing was charged/.test(await status(page)) && await page.isVisible('#offer'), 'closing checkout says nothing was charged and stays locked');
     ok(await page.evaluate(() => localStorage.getItem('dietai_pending_order') === null), 'abandoned order forgotten');
     await ctx.close();
   });
@@ -345,7 +403,7 @@ async function section(title, fn) {
     await page.fill('#restoreId', rid('pay'));
     await page.click('#restoreBtn');
     await page.waitForFunction(() => /couldn't find/.test(document.getElementById('payStatus').textContent), null, { timeout: 5000 }).catch(() => {});
-    ok(/couldn't find/.test(await status(page)) && await page.isVisible('#premLocked'), 'unknown payment ID: explained, stays locked');
+    ok(/couldn't find/.test(await status(page)) && await page.isVisible('#offer'), 'unknown payment ID: explained, stays locked');
     await page.fill('#restoreId', refunded.id);
     await page.click('#restoreBtn');
     await page.waitForFunction(() => /refunded/.test(document.getElementById('payStatus').textContent), null, { timeout: 5000 }).catch(() => {});
@@ -366,7 +424,7 @@ async function section(title, fn) {
 
     ctx = await newCtx(); page = await newPage(ctx);
     const tp = paidToken.split('.');
-    await page.goto(BASE + '/?restore=' + [tp[0], rid('pay'), tp[2], tp[3]].join('.'), { waitUntil: 'networkidle' });
+    tp[1] = rid('pay'); await page.goto(BASE + '/?restore=' + tp.join('.'), { waitUntil: 'networkidle' });
     await page.waitForFunction(() => /didn't check out/.test(document.getElementById('topNote').textContent), null, { timeout: 5000 }).catch(() => {});
     ok(await page.isVisible('#topNote') && /didn't check out/.test(await status(page)) && !(await page.evaluate(() => isPremium())), 'edited restore link refused, and the visitor is told on the first page');
     await ctx.close();
@@ -398,12 +456,96 @@ async function section(title, fn) {
     ok(!(await unlockOf(page)) && !(await page.evaluate(() => isPremium())), 'a hand-made token is caught at the server re-check and removed');
     await ctx.close();
   });
+  await section('The plans on the page', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const land = await page.evaluate(() => $('priceCols').innerText);
+    ok(/₹0/.test(land) && /₹67/.test(land) && /₹799 for the year/.test(land) && /₹1,299 for the year/.test(land), 'the first page says what is free and what Plus costs');
+    await fill(page, 30, 170, 80);
+    const see = () => page.evaluate(() => ({ list: [...$('planList').children].map((b) => b.innerText.replace(/\n+/g, ' ')), on: ($('planList').querySelector('[aria-checked="true"]') || {}).dataset && $('planList').querySelector('[aria-checked="true"]').dataset.k, btn: $('payBtn').textContent, note: $('payNote').textContent, sub: $('offerSub').textContent }));
+    let v = await see();
+    ok(v.list.length === 3 && v.on === 'me_y' && /₹799/.test(v.btn) && /Nothing renews/.test(v.note) && /7 days/.test(v.note), 'renewals off: a year, 30 days or for good, each paid once, and it says so', v.btn + ' | ' + v.list.join(' | '));
+    await page.tap('#planList [data-k="me_m"]'); v = await see(); ok(/₹149/.test(v.btn), 'choosing another plan changes the button', v.btn);
+    await page.tap('#whoSeg [data-who="home"]'); v = await see(); ok(v.on === 'home_m' && /₹249/.test(v.btn) && /Up to six/.test(v.sub), 'the family price is one tap away', v.btn);
+    await page.tap('#giftBtn'); v = await see(); ok(v.on === 'gift_home' && /₹1,299/.test(v.btn) && /their year starts on the day they open it/.test(v.note), 'and so is the gift', v.btn);
+    await ctx.close();
+    workerEnv = ENV_ON; ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await page.waitForFunction(() => PAY.renew, null, { timeout: 5000 });
+    await fill(page, 30, 170, 80); v = await see();
+    const due = await page.evaluate(() => day(Date.now() / 1000 + 7 * 86400));
+    ok(v.list.length === 2 && v.on === 'me_y' && /7 free days/.test(v.btn) && v.note.includes('On ' + due + ' it pays ₹799, then every year') && /Stop before that and you pay nothing/.test(v.note) && /tells you a day before/.test(v.note), 'renewals on: the button says free, and the line under it says the amount, the date, and how to stop', v.note.slice(0, 120));
+    await page.tap('#onceBtn'); v = await see(); ok(v.list.length === 2 && v.on === 'me_30' && /Nothing renews/.test(v.note), 'whoever does not want a renewal finds the plans paid once');
+    const all = await page.evaluate(() => { const o = []; for (const w of ['me', 'home']) for (const x of [false, true]) { once = x; setWho(w); o.push($('offer').innerText); } once = false; setWho('me'); gifting = true; renderOffer(); o.push($('offer').innerText); gifting = false; renderOffer(); return o.join('\n'); });
+    ok(!/only today|hurry|last chance|limited time|left at this price|don't miss|expires in|people are (buying|viewing)|\d+:\d\d/i.test(all), 'no countdown, no rush, no shaming anywhere in the offer');
+    // the free days, the first payment, stopping
+    await page.tap('#payBtn'); ok(await waitUnlocked(page), 'agreeing to the plan opens the week at once');
+    const so = await page.evaluate(() => window.__rzpOpened.pop()); ok(/^sub_/.test(so.subscription_id || '') && !so.order_id && !so.amount, 'checkout is opened for the subscription, not for an amount');
+    await page.evaluate(() => openTab('me')); let me = await page.innerText('#mePlus'); ok(me.includes('₹799 a year, next on ' + due) && await page.isVisible('#stopBtn'), 'You shows the amount and date of the next payment, with the way to stop', me.split('\n')[1]);
+    await page.evaluate(() => { window.confirm = () => true; }); await page.tap('#stopBtn'); await page.waitForFunction(() => /Nothing more will be charged/.test($('toast').textContent), null, { timeout: 5000 }).catch(() => {});
+    me = await page.innerText('#mePlus'); ok(/Open until/.test(me) && !(await page.$('#stopBtn')) && rz.subs.get(so.subscription_id).status === 'cancelled' && await page.evaluate(() => isPremium()), 'two taps stop it; the days already given stay', me.split('\n')[1]);
+    ok(sent.some((e) => e.event === 'plan_chosen'), 'which plan was looked at is counted');
+    await ctx.close(); workerEnv = ENV;
+  });
+  await section('A plan that has ended, and moving up to the family', async () => {
+    const mine = await buy('me_m', { env: ENV_ON }); const seed = async (tok, extra) => { const c = await newCtx(); await c.addInitScript(([t, e]) => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_unlock', JSON.stringify(Object.assign({ t, v: Date.now() }, e || {}))); } }, [tok, extra]); const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(pg, 30, 170, 80); return [c, pg]; };
+    const ended = 'v2.pay_EndedPlan0001.me_m.' + (nowS() - 3 * DAYS) + '.' + (nowS() - 33 * DAYS) + '.' + 'a'.repeat(64);
+    [ctx, page] = await seed(ended); await page.evaluate(() => openTab('me'));
+    ok(!(await page.evaluate(() => isPremium())) && /Your plan ended on/.test(await page.innerText('#mePlus')) && /Today's plate stays free/.test(await page.innerText('#mePlus')), 'when the time is over the week closes, today stays, and You says when it ended');
+    await ctx.close();
+    workerEnv = ENV_ON; [ctx, page] = await seed(mine.r.data.token, { r: true, n: mine.r.data.next }); await page.waitForFunction(() => PAY.renew, null, { timeout: 5000 });
+    ok(await page.isVisible('#premUnlocked') && !(await page.isVisible('#offer')), 'somebody with Plus is not shown the offer');
+    await page.evaluate(() => { openTab('me'); $('mePlus').querySelector('[data-fam="buy"]').click(); }); await sleep(200);
+    ok(await page.isVisible('#offer') && await page.evaluate(() => planKey() === 'home_y'), 'but the family plan is one tap away when they ask for it');
+    await page.tap('#payBtn'); await page.waitForFunction(() => plusPeople() === 6, null, { timeout: 8000 }).catch(() => {}); await sleep(500);
+    ok(await page.evaluate(() => plusPeople() === 6) && rz.subs.get(mine.id).cancelAtEnd === true, 'after moving up, the earlier plan is told not to renew, so nobody pays twice');
+    await ctx.close(); workerEnv = ENV;
+  });
+  await section('One pot, everybody\'s own plate', async () => {
+    ctx = await newCtx(); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || '')));
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { home: 'PB', diet: 'nonveg', sex: 'female', tab: 'today' });
+    ok(await page.evaluate(() => $('famToday').querySelectorAll('.trio svg').length === 3), 'Today shows a child\'s, a usual and a big plate of the same food');
+    await page.tap('#famToday [data-fam="edit"]'); await sleep(300);
+    await page.fill('#famBox .ppl > div:nth-child(1) input[type=text]', 'NAMEPAPA'); await page.tap('#famBox .ppl > div:nth-child(1) [data-z="3"]'); await page.tap('#famBox [data-add]'); await page.fill('#famBox .ppl > div:nth-child(2) input[type=text]', 'NAMEDADI'); await page.tap('#famBox .ppl > div:nth-child(2) [data-z="1"]'); await page.tap('#famBox .ppl > div:nth-child(2) .tick'); await page.tap('#famBox [data-add]'); await page.tap('#famBox .ppl > div:nth-child(3) [data-z="0"]');
+    const f = await page.evaluate(() => { openTab('today'); let bad = [], veg = 0, two = 0; const grains = (e, s) => all(e.d.meals[s]).filter((x) => x.c.P.grain).reduce((a, x) => a + x.c.k * x.q, 0);
+      for (let i = TODAY; i < TODAY + 21; i++) { const l = everyone(i); for (let s = 0; s < 4; s++) { const mine = l[0].d.meals[s], pot = potOf(l, s), need = {}; l.forEach((e) => all(e.d.meals[s]).forEach((x) => { need[x.c.id] = (need[x.c.id] || 0) + x.q; }));
+          if (!pot.every((x) => x.q >= need[x.c.id] - 1e-6 && x.q <= need[x.c.id] + (x.c.P.u === 'g' ? 50 : 1)) || pot.length !== Object.keys(need).length) bad.push('pot ' + i + s);
+          if (l[2].d.meals[s].g !== 'v') bad.push('dadi ' + i + s); if (mine.g !== 'v') { veg++; if (l[2].d.meals[s].id !== mine.id) two++; } else if (l[2].d.meals[s].id !== mine.id) bad.push('other dish ' + i + s); if (l[1].d.meals[s].id !== mine.id || l[3].d.meals[s].id !== mine.id) bad.push('dish ' + i + s); }
+        const k = l.map((e) => e.d.totK); if (Math.abs(k[1] - 2710) > 2710 * .06 || Math.abs(k[2] - 1660) > 1660 * .07 || Math.abs(k[3] - 1500) > 1500 * .07) bad.push('size ' + i + ' ' + k.join()); }
+      return { bad: bad.slice(0, 4), veg, two, rows: $('famToday').querySelectorAll('.fam li').length, txt: $('famToday').innerText, msg: planText('en'), on: famOn(), prem: isPremium() }; });
+    ok(f.on && !f.prem && f.rows === 4 && /Cook in all, for 4/.test(f.txt) && /Free today/.test(f.txt), 'the first day is free: four plates and the pot, before anybody pays');
+    ok(f.bad.length === 0 && f.veg > 8 && f.two === f.veg, 'three weeks: everybody eats the same dish in their own size, the pot covers all of it, and the one who eats veg gets a veg dish on every egg, fish or meat meal', f.bad.join(' | ') || f.two + ' veg plates beside meat');
+    ok(/for 4 people/.test(f.msg) && /Cook in all: /.test(f.msg) && /• NAMEPAPA: /.test(f.msg) && /• NAMEDADI: /.test(f.msg) && !/kcal|protein|weight/i.test(f.msg), 'the kitchen gets the total and each plate by name, still without calories');
+    ok(!/\d+ kcal/.test(f.txt), 'nobody else\'s calories are shown');
+    const nx = await page.evaluate(() => { fam.on = TODAY - 1; save('dietai_fam', fam); renderAll(); return { on: famOn(), txt: $('famToday').innerText, msg: planText('en') }; });
+    ok(!nx.on && /part of Plus for families/.test(nx.txt) && /for one person/.test(nx.msg), 'from the second day it asks for the family plan, and the message is for one again');
+    await page.tap('#famToday [data-fam="buy"]'); await sleep(300); ok(await page.evaluate(() => planKey() === 'home_y'), 'its button opens the family price');
+    await page.tap('#payBtn'); ok(await waitUnlocked(page), 'and paying opens the week for four');
+    const w = await page.evaluate(() => { const A = weekBag(lastWeek); $('weekWho').querySelector('[data-f="me"]').click(); const B = weekBag(lastWeek), g = groceryText('en'); $('weekWho').querySelector('[data-f="all"]').click(); const G = groceryText('en'); return { ratio: Object.keys(B).reduce((n, k) => n + (A[k] >= B[k] - 1e-6 ? 0 : 1), 0), atta: [Math.round(A.atta), Math.round(B.atta)], one: /one person/.test(g), four: /4 people/.test(G), txt: $('weekOut').innerText }; });
+    ok(w.ratio === 0 && w.atta[0] > w.atta[1] * 3 && w.one && w.four && /For 4: /.test(w.txt), 'the week and the grocery list are for four, or for one at a tap', w.atta.join(' g and ') + ' g of atta');
+    await sleep(300); ok(!/NAMEPAPA|NAMEDADI/.test(reqs.join('\n')), 'the names are in no request');
+    await ctx.close();
+  });
+  await section('A gift, from buying to the other person\'s first plate', async () => {
+    ctx = await newCtx(); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 30, 170, 80);
+    await page.tap('#giftBtn'); await page.tap('#payBtn'); await page.waitForFunction(() => gifts.length === 1, null, { timeout: 8000 }).catch(() => {});
+    ok(await page.evaluate(() => gifts.length === 1 && !isPremium()) && /Your gift is ready/.test(await status(page)), 'the buyer gets a link, and pays for nobody else\'s week by mistake');
+    const text = await page.evaluate(() => { let t = ''; navigator.share = (o) => { t = o.text; return Promise.resolve(); }; $('giftSend').click(); openTab('me'); const again = !!$('mePlus').querySelector('[data-gift]'); return { t, again }; });
+    const link = (text.t.match(/https:\/\/dietai\.in\/\?gift=\S+/) || [''])[0]; ok(!!link && text.again && sent.some((e) => e.event === 'gift_sent'), 'one tap sends it, and it stays under You', text.t.slice(0, 60));
+    await ctx.close(); ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + link.replace('https://dietai.in', ''), { waitUntil: 'networkidle' }); await page.waitForFunction(() => isPremium() && !$('planner').hidden, null, { timeout: 6000 }).catch(() => {});
+    ok(await page.evaluate(() => isPremium() && !$('planner').hidden && !/gift=/.test(location.href)) && /Your gift is open/.test(await page.textContent('#toast')), 'the other phone: the gift opens, the questions start, and the code leaves the address bar');
+    await fill(page, 58, 158, 66, { tab: 'today' }); ok(await waitUnlocked(page), 'then their week is ready');
+    await page.goto(BASE + '/?gift=g1.pay_Nobody000001.gift_me.' + 'b'.repeat(64), { waitUntil: 'networkidle' }); await sleep(300); ok(/isn't complete/.test(await status(page)) || await page.evaluate(() => isPremium()), 'a wrong link is explained');
+    await ctx.close();
+  });
   await section('When payments cannot run', async () => {
     workerEnv = ENV_OFF;
     ctx = await newCtx(); page = await newPage(ctx);
     let old = ''; await ctx.route('**://pages.razorpay.com/**', (r) => { old = r.request().url(); r.abort(); });
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await fill(page, 30, 170, 80);
+    await page.waitForFunction(() => PAY.on === false, null, { timeout: 5000 }); await fill(page, 30, 170, 80);
+    const om = await page.evaluate(() => ({ plans: $('planList').children.length, text: $('offer').innerText + $('priceCols').textContent, faq: getComputedStyle(document.querySelector('.faq .pl')).display, seg: $('whoSeg').hidden, gift: $('giftBtn').hidden }));
+    ok(om.plans === 1 && /₹99/.test(om.text) && !/₹799|₹149|₹1,299/.test(om.text) && om.faq === 'none' && om.seg && om.gift, 'until then only what can really be bought is offered, at its real price, everywhere on the page');
     await page.tap('#payBtn');
     await page.waitForFunction(() => /Razorpay's secure payment page/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
     ok(/Razorpay's secure payment page/.test(await status(page)), 'until the keys are on the Worker: the buyer is told and sent to the old Razorpay page');
@@ -430,7 +572,7 @@ async function section(title, fn) {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/?run=a', { waitUntil: 'networkidle' });
     await fill(page, 30, 170, 70);
-    ok(await page.isVisible('#premLocked'), 'offer shown in the first tab');
+    ok(await page.isVisible('#offer'), 'offer shown in the first tab');
     const tabB = await newPage(ctx);
     await tabB.goto(BASE + '/?restore=' + encodeURIComponent(paidToken), { waitUntil: 'networkidle' });
     await waitUnlocked(tabB);
@@ -449,7 +591,8 @@ async function section(title, fn) {
     const out = []; page.on('request', (r) => { if (!r.url().startsWith(BASE)) out.push(new URL(r.url()).host); });
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     ok(out.every((h) => h === new URL(WORKER).host), 'the first page loads nothing from any other company', [...new Set(out)].join(', ') || 'none');
-    ok(await page.evaluate(() => document.querySelectorAll('#landTiles button').length === 31 && !!document.querySelector('#heroPlate svg')), 'the plate and 31 kitchens are drawn');
+    await page.evaluate(() => $('kitchens').scrollIntoView()); await page.waitForSelector('#landTiles [data-st="GJ"]');
+    ok(await page.evaluate(() => document.querySelectorAll('#landTiles button').length === 31 && !!document.querySelector('#heroPlate svg') && document.querySelectorAll('#landState .dishlist li').length > 2), 'the plate and 31 kitchens are drawn, one of them already open');
     await page.tap('#landTiles [data-st="GJ"]');
     ok(await page.evaluate(() => /Gujarat/.test(document.getElementById('landState').textContent) && document.querySelectorAll('#landState .dishlist li').length >= 5), 'tapping a state shows its dishes with amounts');
     await page.tap('#landState [data-home="GJ"]');
@@ -458,7 +601,7 @@ async function section(title, fn) {
     const rules = await page.evaluate(() => [...document.querySelectorAll('#ruleSeg button')].map((b) => b.dataset.rule));
     ok(rules.join() === 'none,jain,satvik,vegan' && !(await page.isVisible('#dayBlock')), 'veg homes see the veg rules and no "days without non-veg"', rules.join(', '));
     await page.tap('#stepBack'); ok(await page.isVisible('.step[data-step="diet"]'), 'Back goes one question back');
-    await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#goalSeg [data-goal="lose"]');
+    await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]');
     await page.tap('#makeBtn'); await sleep(100);
     ok(/female or male/.test(await page.textContent('#toast')), 'nothing is guessed: it asks for what is missing');
     await page.tap('#sexSeg [data-sex="female"]'); await page.fill('#age', '34'); await page.fill('#weight', '68'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3');
@@ -493,11 +636,27 @@ async function section(title, fn) {
     await page.tap('#daySeg [data-d="1"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="maintain"]'); await page.tap('#sexSeg [data-sex="male"]');
     await page.fill('#age', '41'); await page.fill('#weight', '74'); await page.fill('#hFt', '5'); await page.fill('#hIn', '8'); await page.tap('#makeBtn');
     await page.waitForFunction(() => document.body.classList.contains('home') && document.getElementById('planner').hidden, null, { timeout: 6000 });
-    const r = await page.evaluate(() => { let meat = 0, bad = []; for (let i = TODAY; i < TODAY + 56; i++) { const d = dayOf2(i), m = d.meals.some((x) => x.g !== 'v'); if (i % 7 === 1 && m) bad.push(i); if (m) meat++; } return { meat, bad, vd: lastPlan.vd }; });
+    const r = await page.evaluate(() => { let meat = 0, bad = []; for (let i = TODAY; i < TODAY + 56; i++) { const d = dayOf(i), m = d.meals.some((x) => x.g !== 'v'); if (i % 7 === 1 && m) bad.push(i); if (m) meat++; } return { meat, bad, vd: lastPlan.vd }; });
     ok(r.vd.join() === '1' && r.bad.length === 0 && r.meat >= 30, 'eight weeks: no egg, fish or meat on any Tuesday, plenty on other days', `${r.meat} of 56 days`);
-    const v = await page.evaluate(() => { $('vratBtn').click(); const d = dayOf(TODAY), raw = {}; d.meals.forEach((m) => m.ps.concat(m.adds).forEach((x) => Object.keys(x.c.raw).forEach((k) => { raw[k] = 1; }))); const msg = planText('en'); const o = { vrat: d.vrat, raw: Object.keys(raw), note: /Vrat today: no grain, dal, onion or garlic/.test(msg), text: document.getElementById('now').innerText, tom: dayOf2(TODAY + 1).vrat }; $('vratBtn').click(); o.back = dayOf(TODAY).vrat; return o; });
+    const v = await page.evaluate(() => { $('vratBtn').click(); const d = dayOf(TODAY), raw = {}; d.meals.forEach((m) => m.ps.concat(m.adds).forEach((x) => Object.keys(x.c.raw).forEach((k) => { raw[k] = 1; }))); const msg = planText('en'); const o = { vrat: d.vrat, raw: Object.keys(raw), note: /Vrat today: no wheat, rice, dal, onion or garlic/.test(msg), text: document.getElementById('now').innerText, tom: dayOf(TODAY + 1).vrat }; $('vratBtn').click(); o.back = dayOf(TODAY).vrat; return o; });
     ok(v.vrat === true && v.note && !v.tom && !v.back, '"Keeping a vrat today?" changes today only, tells the kitchen, and can be undone');
     ok(v.raw.every((k) => !['rice', 'atta', 'toor', 'moongdal', 'chanadal', 'besan', 'onion', 'egg', 'chicken', 'fish', 'mutton', 'soya', 'sooji', 'poha'].includes(k)), 'nothing on a vrat plate is grain, dal, onion, egg or meat', v.raw.join(', '));
+    await ctx.close();
+  });
+  await section('Foods somebody never eats', async () => {
+    ctx = await newCtx(); page = await newPage(ctx); const reqs = []; page.on('request', (q) => reqs.push(q.url() + ' ' + (q.postData() || '')));
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.tap('.hero [data-start]'); await page.tap('#regionSeg [data-region="west"]'); await page.tap('#stateSeg [data-state="MH"]'); await page.tap('#dietSeg [data-diet="veg"]');
+    const chips = await page.evaluate(() => { const a = [...$('noSeg').children].map((b) => b.dataset.no); $('ruleSeg').querySelector('[data-rule="jain"]').click(); const b = [...$('noSeg').children].map((x) => x.dataset.no); $('ruleSeg').querySelector('[data-rule="none"]').click(); return { a, b }; });
+    ok(!chips.a.includes('chicken') && chips.a.includes('soya') && !chips.b.includes('potato') && !chips.b.includes('brinjal'), 'only foods the diet and the rule could still bring are offered', chips.a.join(', '));
+    await page.tap('#noSeg [data-no="milk"]'); await page.tap('#noSeg [data-no="nuts"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="lose"]'); await page.tap('#sexSeg [data-sex="female"]');
+    ok(/healthy adults only/.test(await page.innerText('.step[data-step="body"]')) && /pregnant, breastfeeding/.test(await page.innerText('.step[data-step="body"]')), 'before any plan is made the page says who it is not for');
+    await page.fill('#age', '39'); await page.fill('#weight', '70'); await page.fill('#hFt', '5'); await page.fill('#hIn', '4'); await page.tap('#makeBtn'); await page.waitForFunction(() => document.body.classList.contains('home') && $('planner').hidden, null, { timeout: 6000 });
+    const z = await page.evaluate(() => { const bad = [], look = (no) => { const b = {}; no.forEach((k) => F.NEVER[k][2].forEach((r) => { b[r] = 1; })); for (let i = TODAY; i < TODAY + 28; i++) dayOf(i).meals.forEach((m) => all(m).forEach((x) => { for (const r in x.c.raw) if (b[r]) bad.push(m.t); })); dishRows('MH', true).concat(dishRows('GJ', true)).forEach((x) => { if (F.hasRefused(x, no)) bad.push('list ' + x.t); }); };
+      look(['milk', 'nuts']); const msg = planText('en'), hi = planText('hi'); openTab('me'); const on = [...$('noBox').querySelectorAll('.on')].map((b) => b.dataset.no); $('noBox').querySelector('[data-no="wheat"]').click(); look(['milk', 'nuts', 'wheat']); const packed = packPlan().n; $('noBox').querySelector('[data-no="milk"]').click(); return { bad: bad.slice(0, 4), msg, hi, on, packed, now: lastPlan.no }; });
+    ok(z.bad.length === 0, 'eight weeks without milk, nuts and then wheat: in no meal, no addition and no list', z.bad.join(' | ')); ok(/Never in this home: milk, dahi, paneer, peanuts and nuts/.test(z.msg) && /इस घर में कभी नहीं/.test(z.hi), 'the kitchen is told');
+    ok(z.on.join() === 'nuts,milk' && z.packed.join() === 'milk,nuts,wheat' && z.now.join() === 'nuts,wheat', 'You shows the choice, one tap changes it, and it travels to the other phone', z.now.join(', '));
+    await sleep(200); ok(!/"no"|NEVER|dahi, paneer|"nuts"/.test(reqs.join('\n')), 'and it is in no request');
     await ctx.close();
   });
   await section('Bad input is refused, never guessed', async () => {
@@ -555,7 +714,7 @@ async function section(title, fn) {
       await fill(page, c[4], c[5], c[6], { home: c[0], diet: c[1], rule: c[2], sex: c[3], goal: c[7] });
       const r = await page.evaluate(() => {
         const cards = [...document.querySelectorAll('#weekOut details.daycard')], num = (s) => Number(String(s).replace(/,/g, ''));
-        const days = cards.map((d) => { const ln = [...d.querySelectorAll('.ln')], k = ln.slice(0, 4).map((x) => num((x.textContent.match(/\(([\d,]+) kcal\)/) || [])[1])), tot = num((ln[4].textContent.match(/Day: ([\d,]+) kcal/) || [])[1]); return { sum: k.reduce((a, b) => a + b, 0), tot }; });
+        const days = cards.map((d) => { const ln = [...d.querySelectorAll('.ln')], k = ln.slice(0, 4).map((x) => num((x.querySelector('small').textContent.match(/([\d,]+) kcal/) || [])[1])), tot = num((d.querySelector('.sum').textContent.match(/([\d,]+) kcal/) || [])[1]); return { sum: k.reduce((a, b) => a + b, 0), tot }; });
         const bag = F.groceries(lastWeek), shown = document.querySelectorAll('#weekOut .gro-row').length;
         return { days, target: lastPlan.target, bag: Object.keys(bag).length, shown, junk: /NaN|undefined|\[object/.test(document.getElementById('weekOut').innerText) };
       });
@@ -595,7 +754,7 @@ async function section(title, fn) {
     await fill(page, 47, 171, 93, { home: 'MH', diet: 'nonveg', tab: 'today' });
     const r = await page.evaluate(() => {
       const bad = []; let n = 0;
-      for (const h of ['pan'].concat(Object.keys(F.STATES))) for (const di of ['veg', 'nonveg']) { lastPlan.home = h; lastPlan.diet = di; for (let i = TODAY; i < TODAY + 5; i++) for (const l of ['en', 'hi']) { const t = planText(l, i); n++; if ((/kcal|calorie|कैलोरी|protein|प्रोटीन|\bkg\b|किलो|\bweight\b|वज़न|\bgoal\b|लक्ष्य/i.test(t) || /NaN|undefined/.test(t))) bad.push(h + l); const d = dayOf2(i); if (!d.meals.every((m) => t.includes(F.sayAll(m.ps.concat(m.adds), l)))) bad.push('amounts ' + h); if (l === 'hi' && /[A-Za-z]{3,}/.test(t.replace(/https?:\S+/, ''))) bad.push('english in hindi ' + h + ': ' + t.match(/[A-Za-z]{3,}/)[0]); } }
+      for (const h of ['pan'].concat(Object.keys(F.STATES))) for (const di of ['veg', 'nonveg']) { lastPlan.home = h; lastPlan.diet = di; for (let i = TODAY; i < TODAY + 5; i++) for (const l of ['en', 'hi']) { const t = planText(l, i); n++; if ((/kcal|calorie|कैलोरी|protein|प्रोटीन|\bkg\b|किलो|\bweight\b|वज़न|\bgoal\b|लक्ष्य/i.test(t) || /NaN|undefined/.test(t))) bad.push(h + l); const d = dayOf(i); if (!d.meals.every((m) => t.includes(F.sayAll(m.ps.concat(m.adds), l)))) bad.push('amounts ' + h); if (l === 'hi' && /[A-Za-z]{3,}/.test(t.replace(/https?:\S+/, ''))) bad.push('english in hindi ' + h + ': ' + t.match(/[A-Za-z]{3,}/)[0]); } }
       let url = ''; const o = window.open; window.open = (u) => { url = u; return null; }; msgLang = 'hi'; $('kitchenBtn').click(); window.open = o;
       renderMsg(); return { bad: bad.slice(0, 5), n, url: decodeURIComponent(url), preview: $('msg').textContent };
     });
@@ -667,7 +826,7 @@ async function section(title, fn) {
       const g = await page.evaluate(() => ({ n: document.querySelectorAll('.tour li').length, d4: document.getElementById('d4').innerText, w: document.documentElement.scrollWidth, wa: document.querySelectorAll('.act a')[1].href, og: document.querySelector('meta[property="og:image"]').content, lang: document.documentElement.lang }));
       ok(g.n === 31 && g.d4.includes('4 ' + day) && g.d4.includes(st) && g.w <= 390 && /^https:\/\/wa\.me\/\?text=/.test(g.wa) && decodeURIComponent(g.wa).includes('https://dietai.in' + u) && (await page.request.get(BASE + new URL(g.og).pathname)).status() === 200, u + ': 31 days, the family invitation carries its own link, the preview picture exists', g.lang);
       await page.tap('.act .btn'); await page.waitForLoadState('networkidle');
-      await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="PB"]'); await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#goalSeg [data-goal="maintain"]'); await page.tap('#sexSeg [data-sex="female"]');
+      await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="PB"]'); await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="maintain"]'); await page.tap('#sexSeg [data-sex="female"]');
       await page.fill('#age', '41'); await page.fill('#weight', '60'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3'); await page.tap('#makeBtn'); await page.clock.runFor(4000);
       const k = await page.evaluate(() => ({ put: Object.values(lastPlan.put).includes('gujarati-thali'), from: Object.values(lastPlan.from || {}).join(), url: location.href, today: document.getElementById('tabToday').classList.contains('on') }));
       ok(k.put && k.from === 'GJ' && k.today && !/tour=1/.test(k.url), u + ': its button makes the plan and the day\u2019s dish is on the plate', k.from);
@@ -710,7 +869,7 @@ async function section(title, fn) {
     // things that must not work
     const O = { origin: 'http://localhost:8099' }, ses = await page.evaluate(() => ACCT.s), rowId = row[0].id;
     let x = await call('/acct/load', { session: ses.slice(0, -1) + (ses.endsWith('a') ? 'b' : 'a') }, O); ok(x.status === 401, 'an edited session is refused');
-    x = await call('/acct/load', { session: ses.replace(rowId, 'A' + rowId.slice(1)) }, O); ok(x.status === 401, 'a session cannot be moved to another account');
+    x = await call('/acct/load', { session: ses.replace(rowId, (rowId[0] === 'A' ? 'B' : 'A') + rowId.slice(1)) }, O); ok(x.status === 401, 'a session cannot be moved to another account');
     x = await call('/acct/save', { session: ses, box: '<script>', rev: 1 }, O); ok(x.status === 400, 'only a locked box can be saved');
     x = await call('/acct/save', { session: ses, box: 'A'.repeat(20) + '.' + 'B'.repeat(17000), rev: 1 }, O); ok(x.status === 400, 'and not an oversized one');
     const cap = await pB.evaluate(async () => { const c = (await payApi('/acct/start')).challenge, cr = await navigator.credentials.get({ publicKey: { challenge: toBytes(c), rpId: 'localhost', userVerification: 'required' } }), r = cr.response; return { id: cr.id, ad: bytesTo64(r.authenticatorData), cdj: bytesTo64(r.clientDataJSON), sig: bytesTo64(r.signature) }; });
@@ -735,8 +894,8 @@ async function section(title, fn) {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     await fill(page, 30, 170, 72, { home: 'WB', diet: 'nonveg', tab: 'today' });
-    const r = await page.evaluate(async () => { kit.WB = { d: 'x', i: 1, c: 'y' }; const one = async (f) => { const b = await f(), bm = await createImageBitmap(b), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const x = c.getContext('2d'); x.drawImage(bm, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 997) s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return { type: b.type, w: c.width, h: c.height, kb: Math.round(b.size / 1024), colours: s.size }; }; return [await one(planImage), await one(mapImage)]; });
-    ok(r.every((x) => x.type === 'image/png' && x.w === 1080 && x.h === 1350) && r[0].colours > 25 && r[1].colours > 5, 'the plate picture and the map picture are drawn', JSON.stringify(r));
+    const r = await page.evaluate(async () => { kit.WB = { d: 'macher-jhol-and-bhaat', i: 1, c: 'y' }; const one = async (f) => { const b = await f(), bm = await createImageBitmap(b), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const x = c.getContext('2d'); x.drawImage(bm, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 997) s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return { type: b.type, w: c.width, h: c.height, kb: Math.round(b.size / 1024), colours: s.size }; }; const o = []; for (const s of [0, 1, 2, 3]) { selSlot = s; o.push(await one(plateImage)); } return o.concat(await one(mapImage)); });
+    ok(r.every((x) => x.type === 'image/png' && x.w === 1080 && x.h === 1350) && r.slice(0, 4).every((x) => x.colours > 40) && r[4].colours > 12, 'a picture of each meal\'s plate, and of the map, is drawn', JSON.stringify(r));
     await ctx.close();
   });
   await section('Hindi page', async () => {
@@ -748,7 +907,7 @@ async function section(title, fn) {
     const q = await page.evaluate(() => { const o = []; for (const s of STEPS) { form.home = form.home || 'GJ'; form.diet = 'nonveg'; showStep(s); o.push(document.querySelector('.step[data-step="' + s + '"]').innerText); } closeSetup(); return o.join('\n'); });
     await fill(page, 34, 160, 68, { home: 'GJ', rule: 'jain', sex: 'female', tab: 'today' });
     const app = await page.evaluate(() => { const o = []; for (const t of ['today', 'week', 'kitchens', 'me']) { openTab(t); o.push(document.getElementById('app').innerText); } return o.join('\n'); });
-    const words = (s) => [...new Set((s.replace(/https?:\S+/g, '').match(/[A-Za-z][A-Za-z'-]+/g) || []).filter((w) => !/^(Diet|AI|WhatsApp|Razorpay|UPI|GPay|PhonePe|Paytm|PDF|Payment|ID|pay|English|Mifflin-St|Jeor|ChatGPT|kg|SMS|XXXXXXXXXXXXXX|[A-Z]{2})$/.test(w)))];
+    const words = (s) => [...new Set((s.replace(/https?:\S+/g, '').match(/[A-Za-z][A-Za-z'-]+/g) || []).filter((w) => !/^(Diet|AI|WhatsApp|Razorpay|UPI|GPay|PhonePe|Paytm|PDF|Payment|ID|pay|English|Mifflin-St|Jeor|ChatGPT|kg|SMS|Plus|Autopay|XXXXXXXXXXXXXX|[A-Z]{2})$/.test(w)))];
     ok(words(land.t).length === 0, 'first page: no English left in it', words(land.t).slice(0, 12).join(' '));
     ok(words(q).length === 0, 'questions: no English left in them', words(q).slice(0, 12).join(' '));
     ok(words(app).length === 0, 'the four tabs: no English left in them', words(app).slice(0, 12).join(' '));
@@ -784,10 +943,11 @@ async function section(title, fn) {
   await section('Printing the paid week', async () => {
     ctx = await newCtx(); await ctx.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
     page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { home: 'PB' });
-    await page.evaluate(() => { document.querySelectorAll('#weekOut details').forEach((d) => { d.open = true; }); });
-    await page.emulateMedia({ media: 'print' });
-    const p = await page.evaluate(() => { const shown = (s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0); return { leaks: ['.bar', '.tabbar', 'footer', '#payBtn', '#restoreBox', '.weekacts', '#tabToday', '.firstvisit', '.noprint'].filter(shown), week: document.querySelectorAll('#weekOut .daycard').length, head: shown('#printHead'), gro: shown('.gro'), ink: getComputedStyle(document.querySelector('#weekOut .ln b')).color }; });
-    ok(p.leaks.length === 0 && p.week === 7 && p.head && p.gro, 'seven days and the grocery list, no buttons or offers', p.leaks.join(', ') || p.ink);
+    await page.evaluate(() => { let n = 0; window.print = () => { n++; }; printPack(); }); await page.emulateMedia({ media: 'print' }); await page.setViewportSize({ width: 703, height: 1046 }); await sleep(400);
+    const p = await page.evaluate(() => { const shown = (s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0); return { leaks: ['.bar', '.tabbar', 'footer', '#payBtn', '#restoreBox', '.weekacts', '#tabToday', '.firstvisit', '.noprint'].filter(shown), week: [...document.querySelectorAll('#printWeek tbody tr')].filter((e) => e.getClientRects().length && e.querySelectorAll('td svg').length === 4).length, once: !shown('#weekOut .daycard'), head: shown('#printHead'), gro: shown('.gro'), ink: getComputedStyle(document.querySelector('#printWeek b')).color, tick: shown('.gro input'), high: document.getElementById('printWeek').offsetHeight }; });
+    ok(p.leaks.length === 0 && p.week === 7 && p.once && p.head && p.gro && p.tick && p.high < 992, 'the week fits one page, the grocery list has its boxes, no buttons or offers', p.leaks.join(', ') || p.high + ' of 1000 points high');
+    const pages = {}; for (const [home, diet, rule, target, n] of [['KL', 'nonveg', 'none', 1800, 0], ['AP', 'veg', 'satvik', 1400, 0], ['AS', 'nonveg', 'none', 2100, 5], ['MH', 'veg', 'vegan', 2000, 0], ['pan', 'egg', 'none', 1700, 2], ['TN', 'veg', 'none', 3200, 3]]) pages[home] = await page.evaluate(([home, diet, rule, target, n]) => { lastPlan = Object.assign({}, lastPlan, { home, diet, rule, target, protein: Math.round(target * .045), put: {}, sw: {} }); fam = { on: TODAY, at: 1, p: Array.from({ length: n }, (x, k) => ({ n: 'Person ' + k, z: k % 4, v: k % 2 })) }; renderAll(); printPack(); return document.getElementById('printWeek').offsetHeight; }, [home, diet, rule, target, n]);
+    ok(Object.values(pages).every((x) => x < 1000), 'and so it does for six very different homes', JSON.stringify(pages));
     await ctx.close();
   });
   await section('Works without internet after the first visit', async () => {
@@ -796,7 +956,7 @@ async function section(title, fn) {
     await page.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; await new Promise((r) => setTimeout(r, 800)); });
     await page.reload({ waitUntil: 'networkidle' }); await ctx.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); await sleep(500);
-    ok(await page.evaluate(() => typeof F === 'object' && document.body.classList.contains('home') && !!document.querySelector('#now svg.plate')), 'today\'s plate opens with no internet');
+    ok(await page.evaluate(async () => { const im = [...document.querySelectorAll('#reel image')].map((x) => x.getAttribute('href')), ok_ = await Promise.all(im.map((u) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }))); return typeof F === 'object' && document.body.classList.contains('home') && im.length > 8 && ok_.every(Boolean); }), 'today\'s four plates open with no internet, pictures included');
     await ctx.setOffline(false); await ctx.close();
   });
   await section('Guide pages', async () => {
@@ -830,17 +990,18 @@ async function section(title, fn) {
     const get = async (u) => { const r = await page.request.get(BASE + u); return { s: r.status(), t: r.status() === 200 ? await r.text() : '' }; };
     for (const u of ['/', '/hi/']) { await page.goto(BASE + u, { waitUntil: 'domcontentloaded' }); ok(await page.evaluate(() => { const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).find((x) => x['@type'] === 'FAQPage').mainEntity, vis = [...document.querySelectorAll('.faq details')].map((d) => [d.querySelector('summary').textContent, d.querySelector('.fa').textContent]); return ld.length === vis.length && ld.every((x, i) => x.name === vis[i][0] && x.acceptedAnswer.text === vis[i][1]); }), u + ' questions match the search markup word for word'); }
     const pol = await get('/policies/');
-    ok(['terms', 'pricing', 'privacy', 'delivery', 'refunds'].every((id) => pol.t.includes(`id="${id}"`)) && /₹99, one time/.test(pol.t) && /Email us within 7 days of paying and you get your ₹99 back in full\./.test(pol.t) && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(pol.t.replace(/@(font-face|media)/g, '')), '/policies/: all five parts, the 7-day refund as on the payment page, no address printed');
-    ok(/state, food rule, fasting days/.test(pol.t) && /with its region, diet, goal and calorie target/.test(pol.t), '/policies/: says what stays on the phone and what is counted, as the privacy test above found it');
+    ok(['terms', 'pricing', 'privacy', 'delivery', 'refunds'].every((id) => pol.t.includes(`id="${id}"`)) && Object.keys(PLANS).every((k) => pol.t.includes('₹' + PLANS[k].r.toLocaleString('en-IN'))) && /The ₹99 week pack/.test(pol.t) && /at least 24 hours before each renewal/.test(pol.t) && /Email us within 7 days of a payment, a renewal included, and you get that payment back in full\./.test(pol.t) && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(pol.t.replace(/@(font-face|media)/g, '')), '/policies/: all five parts, every price, how a renewal is stopped, the 7-day refund, no address printed');
+    ok(/state, food rule, fasting days, the people you add/.test(pol.t) && /with its region, diet, goal and calorie target/.test(pol.t), '/policies/: says what stays on the phone and what is counted, as the privacy test above found it');
     const l = await get('/llms.txt'), links = (l.t.match(/\]\((https:\/\/dietai\.in\/[^)]*)\)/g) || []).map((m) => m.slice(2, -1).replace('https://dietai.in', '')); let open = links.length > 30; for (const u of links) if ((await page.request.get(BASE + u)).status() !== 200) open = false;
-    ok(/^# Diet AI\n/.test(l.t) && open && /not medical advice/i.test(l.t) && /₹99/.test(l.t), '/llms.txt: every page it lists opens', links.length + ' links');
+    ok(/^# Diet AI\n/.test(l.t) && open && /not medical advice/i.test(l.t) && /₹799 for a year/.test(l.t), '/llms.txt: every page it lists opens', links.length + ' links');
     const rb = await get('/robots.txt'); ok(/Disallow: \/\*\?restore=/.test(rb.t) && /Sitemap: https:\/\/dietai\.in\/sitemap\.xml/.test(rb.t), 'robots.txt keeps restore links out of search and points to the sitemap');
     ok((await get('/googlea16ee8de3adc33ae.html')).t.trim() === 'google-site-verification: googlea16ee8de3adc33ae.html', 'Google verification file served');
-    const site = ['index.html', 'hi/index.html', 'foods.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'manifest.json', 'og-v3.png', 'og-31.png', 'og-31-hi.png', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'icon-192.png', 'CNAME', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', '2cae93f145dcf1d71723273726fad40a.txt'];
+    const site = ['index.html', 'hi/index.html', 'foods.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'manifest.json', 'og-v3.jpg', 'og-31.jpg', 'og-31-hi.jpg', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'icon-192.png', 'CNAME', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', '2cae93f145dcf1d71723273726fad40a.txt'];
     const cfg = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8'), ex = ((cfg.match(/^exclude:\n((?:[ \t]+-[^\n]*\n?)+)/m) || [])[1] || '').split('\n').map((x) => x.replace(/^\s*-\s*/, '').trim()).filter(Boolean);
     ok(site.every((f) => fs.existsSync(path.join(ROOT, f)) && !ex.includes(f.split('/')[0])) && ['REVENUE-NOTES.md', 'README.md', 'worker', 'tools'].every((x) => ex.includes(x)), 'every file the site needs is published, and the notes, tools and Worker source are not');
     const gz = require('zlib').gzipSync; const size = ['index.html', 'foods.js', 'events.js'].reduce((s, f) => s + gz(fs.readFileSync(path.join(ROOT, f))).length, 0) + fs.statSync(path.join(ROOT, 'fonts/anek.woff2')).size;
-    ok(size < 120e3, 'the whole first visit stays small', Math.round(size / 1024) + ' KB');
+    const first = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/id="heroPlate">[\s\S]*?<\/svg>/) || [''])[0], pics = [...new Set((first.match(/\/food\/[a-z0-9/]+\.webp/g) || []))], picKB = pics.reduce((s, f) => s + fs.statSync(path.join(ROOT, f)).size, 0);
+    ok(size < 135e3 && pics.length >= 4 && picKB < 170e3, 'the whole first visit stays small, and the first plate is in the page before any script runs', Math.round(size / 1024) + ' KB, and ' + pics.length + ' pictures of ' + Math.round(picKB / 1024) + ' KB');
     const cp = require('child_process').spawnSync('bash', [path.join(__dirname, 'build.sh')], { env: Object.assign({}, process.env, { OUT: '/tmp/rebuild' }), encoding: 'utf8' });
     const same = ['index.html', 'hi/index.html', 'foods.js', 'llms.txt', 'jain-diet-plan/index.html', 'policies/index.html'].filter((f) => { try { return fs.readFileSync(path.join('/tmp/rebuild', f), 'utf8') !== fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return true; } });
     ok(cp.status === 0 && same.length === 0, 'building again from tools/src gives the same pages', same.join(', ') || 'identical');
@@ -863,6 +1024,7 @@ async function section(title, fn) {
 
   console.log('\nPage errors');
   ok(errs.length === 0, 'no uncaught errors', errs.join(' | ') || 'none');
+  ok(missing.size === 0, 'no food without its picture', [...missing].slice(0, 6).join(', ') || 'none');
 
   await browser.close();
   console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');

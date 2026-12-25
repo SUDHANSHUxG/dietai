@@ -48,12 +48,12 @@ var REGION_OF={};Object.keys(REGIONS).forEach(function(r){REGIONS[r].st.forEach(
 var RULES={
   none:{n:'No special rules',s:'Everything your diet allows'},
   jain:{n:'Jain',s:'No onion, garlic, potato or other roots',veg:1},
-  satvik:{n:'No onion or garlic',s:'Vaishnav, Swaminarayan and satvik homes'},
-  halal:{n:'Halal',s:'Halal chicken, mutton and fish',meat:1},
+  satvik:{n:'No onion or garlic',s:'As Vaishnav, Swaminarayan and other homes keep it'},
+  halal:{n:'Halal',s:'Meat is marked halal in the list and the message',meat:1},
   sikh:{n:'No halal (kutha) meat',s:'For Sikh homes that keep this',meat:1},
   vegan:{n:'Vegan',s:'No milk, curd, paneer or ghee',veg:1},
   /* a fasting day, not an everyday rule: chosen for one day at a time */
-  vrat:{n:'Vrat food',s:'No grain, dal, onion or garlic',veg:1,day:1}
+  vrat:{n:'Vrat food',s:'No wheat, rice, dal, onion or garlic',veg:1,day:1}
 };
 var VRAT_OK={};'kuttu jhangora sabudana rajgira potato arbi shakarkand pumpkin lauki rawbanana tomato cucumber papaya milk curd paneer ghee oil peanuts almonds makhana coconut banana fruit jaggery sugar greens'.split(' ').forEach(function(x){VRAT_OK[x]=1;});
 var VEGAN_RAW={ghee:'oil',curd:'soycurd',milk:'soymilk',paneer:'tofu'};
@@ -140,11 +140,31 @@ function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function shuffle(a,seed){a=a.slice();var r=rng(seed);for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 var SLOTS=[['Breakfast','B','नाश्ता'],['Lunch','L','दोपहर का खाना'],['Evening snack','S','शाम का नाश्ता'],['Dinner','D','रात का खाना']];
 function tagsFor(diet,meatFree){return meatFree||diet==='veg'?'v':diet==='egg'?'ve':'ven';}
-/* All dishes one home could be given for a meal, own state first, then the region, then everyday food. */
-function pool(home,slot,tags,rule){
+/* What somebody never eats, whatever the reason: every raw food behind each choice. A dish with any of them is not
+   offered at all; nothing is quietly left out of it. */
+var NEVER={brinjal:['Brinjal','बैंगन',['brinjal']],mushroom:['Mushroom','मशरूम',['mushroom']],bhindi:['Bhindi','भिंडी',['bhindi']],lauki:['Lauki','लौकी',['lauki']],potato:['Potato','आलू',['potato']],coconut:['Coconut','नारियल',['coconut','cocomilk']],
+  soya:['Soya','सोया',['soya','tofu','soymilk','soycurd','fsoy','bhatt']],nuts:['Peanuts and nuts','मूँगफली और मेवे',['peanuts','almonds','soycurd']],milk:['Milk, dahi, paneer','दूध, दही, पनीर',['milk','curd','paneer']],wheat:['Wheat','गेहूँ',['atta','maida','sooji','dalia','bread','pav','noodles']],
+  egg:['Egg','अंडा',['egg']],chicken:['Chicken','चिकन',['chicken']],mutton:['Mutton','मटन',['mutton']],fish:['Fish and prawns','मछली और झींगा',['fish','prawn']]};
+var banCache={};
+function bans(no){var k=(no||[]).join();if(!banCache[k]){var o={};(no||[]).forEach(function(n){(NEVER[n]?NEVER[n][2]:[]).forEach(function(r){o[r]=1;});});banCache[k]=o;}return banCache[k];}
+function refused(c,no){if(!no||!no.length)return false;var b=bans(no);for(var r in c.raw)if(b[r])return true;return false;}
+function hasRefused(x,no){return !!no&&no.length>0&&x.ps.some(function(y){return refused(y.c,no);});}
+/* All dishes one home could be given for a meal, own state first, then the region, then everyday food. When what is
+   never eaten leaves too little of that, the rest of India helps out. */
+function pool(home,slot,tags,rule,no){
+  var P=poolOf(home,slot,tags,rule,no);if(!no||!no.length||P.own.length+P.near.length+P.any.length>4)return P;
+  var have={};P.own.concat(P.near,P.any).forEach(function(x){have[x.id]=1;});
+  function more(l){l.forEach(function(x){if(!have[x.id]){have[x.id]=1;P.any.push(x);}});}
+  P.any=P.any.slice();more(poolOf('pan',slot,tags,rule,no).own);
+  if(!P.own.length&&!P.near.length&&P.any.length<2)['L','D','B','S'].forEach(function(s){var Q=poolOf('pan',s,tags,rule,no);more(Q.own);more(Q.any);}); /* a fast with half its foods refused: any vrat dish, at any meal */
+  return P;
+}
+/* can a fasting day be made at all without what this person never eats? */
+function vratOk(plan){return !plan.no||!plan.no.length||pool('pan','L','v','vrat',plan.no).any.concat(pool('pan','L','v','vrat',plan.no).own).length>=4;}
+function poolOf(home,slot,tags,rule,no){
   var reg=REGIONS[home]?home:REGION_OF[home],own=[],near=[],any=[];
   DISHES.forEach(function(d){
-    if(d.s.indexOf(slot)<0||(d.vr&&rule!=='vrat'))return;var x=dish(d,rule);if(!x||tags.indexOf(x.g)<0)return;
+    if(d.s.indexOf(slot)<0||(d.vr&&rule!=='vrat'))return;var x=dish(d,rule);if(!x||tags.indexOf(x.g)<0||hasRefused(x,no))return;
     if(!d.st.length)any.push(x);
     else if(home==='pan'||d.st.indexOf(home)>=0||(home===reg&&d.st.some(function(s){return REGION_OF[s]===reg;})))own.push(x);
     else if(d.st.some(function(s){return REGION_OF[s]===reg;}))near.push(x);
@@ -154,18 +174,18 @@ function pool(home,slot,tags,rule){
 var weekCache={};
 /* A week is chosen as a whole, so no main dish comes twice in it. w counts weeks from a fixed Monday. */
 function pickWeek(plan,w,alone){
-  var lean=plan.target<1700,key=[plan.home,plan.diet,plan.rule,(plan.vd||[]).join(''),lean?1:0,w,alone?'a':''].join('/');if(weekCache[key])return weekCache[key];
+  var lean=plan.lean===undefined?plan.target<1700:!!plan.lean,key=[plan.home,plan.diet,plan.rule,(plan.vd||[]).join(''),lean?1:0,w,alone?'a':'',(plan.no||[]).join()].join('/');if(weekCache[key])return weekCache[key];
   var used={},out=[],nMain=7;
   /* what was served in the last days of the week before does not come straight back */
   if(!alone)pickWeek(plan,w-1,true).slice(3).forEach(function(d){d.dishes.forEach(function(c){used[c.x.id]=.5;});});
-  if(plan.diet!=='veg'){var MP=pool(plan.home,'D',plan.diet==='egg'?'e':'en',plan.rule);nMain=Math.min(plan.diet==='egg'?4:6,MP.own.length+MP.near.length+MP.any.length);}
+  if(plan.diet!=='veg'){var MP=pool(plan.home,'D',plan.diet==='egg'?'e':'en',plan.rule,plan.no);nMain=Math.min(plan.diet==='egg'?4:6,MP.own.length+MP.near.length+MP.any.length);}
   for(var d=0;d<7;d++){
     var free=plan.diet!=='veg'&&(plan.vd||[]).indexOf(d)>=0,tags=tagsFor(plan.diet,free),day=[],mains={};
     var withMeat=tags.length>1&&(d*nMain)%7<nMain?((w*7+d)%2?'D':'L'):'';
     ['B','L','S','D'].forEach(function(slot){
       var tg=tags;if((slot==='L'||slot==='D')&&tags.length>1)tg=slot===withMeat?tags.replace('v',''):'v';
-      var P=pool(plan.home,slot,tg,plan.rule);
-      if(tg!=='v'&&P.own.length+P.near.length+P.any.length<1)P=pool(plan.home,slot,tags,plan.rule);
+      var P=pool(plan.home,slot,tg,plan.rule,plan.no);
+      if(tg!=='v'&&P.own.length+P.near.length+P.any.length<1)P=pool(plan.home,slot,tags,plan.rule,plan.no);
       var seed=hash(plan.home+slot+tg+plan.rule);
       /* Lunch comes from the home state for as long as there are dishes; dinner takes turns with the
          neighbours and everyday food. A different order every week. */
@@ -197,11 +217,21 @@ function pickWeek(plan,w,alone){
   }
   return weekCache[key]=out;
 }
+/* Somebody who eats veg at a table where the others have egg, fish or meat: a veg dish with the same bread or
+   rice, so only the curry is cooked twice. */
+function vegFor(plan,x,s,i,day){
+  var P=pool(plan.home,SLOTS[s][1],'v',plan.rule||'none',plan.no),l=P.own.concat(P.near,P.any).filter(function(y){return !day.dishes.some(function(c){return c.x.id===y.id;});});
+  var g=x.ps.filter(function(y){return y.c.P.grain;})[0],same=g?l.filter(function(y){return y.ps.some(function(z){return z.c.id===g.c.id;});}):[];
+  if(same.length)l=same;return l.length?l[hash(plan.home+i+'-'+s)%l.length]:x;
+}
 /* "Swap": the next dish for that meal that is not already on this day. */
 function withSwaps(plan,day,i){
+  var l=swapped(plan,day,i);return plan.only==='v'?l.map(function(x,s){return x.g==='v'?x:vegFor(plan,x,s,i,day);}):l;
+}
+function swapped(plan,day,i){
   var sw=plan.sw||{},put=plan.put||{};
   return day.dishes.map(function(c,s){
-    var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y)return y;
+    var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y&&!hasRefused(y,plan.no))return y;
     var n=sw[i+'-'+s]|0;if(!n)return c.x;
     var others=c.mix.filter(function(x){return x.id!==c.x.id&&!day.dishes.some(function(o){return o!==c&&o.x.id===x.id;});});
     n=n%(others.length+1);return n?others[n-1]:c.x;
@@ -253,7 +283,7 @@ function boosters(tags,rule,i,more){
 }
 var EXTRAS=[{id:'doodh',slot:0,max:2,step:1},{id:'bananaf',slot:2,max:2,step:1},{id:'peanutsg',slot:2,max:60,step:15},{id:'roti',slot:3,max:4,step:1}];
 function buildDay(plan,i){
-  if(plan.vr&&plan.vr[i]){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
+  if(plan.vr&&plan.vr[i]&&vratOk(plan)){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
   var W=pickWeek(plan,Math.floor(i/7)),D=W[((i%7)+7)%7],T=plan.target,PT=plan.protein,rule=plan.rule||'none';
   var picked=withSwaps(plan,D,i);
   var meals=picked.map(function(x,s){return {slot:s,x:x,ps:x.ps.map(function(y){return {c:x.st.length?y.c:inHome(y.c,plan.home),b:y.q,q:y.q};}),adds:[]};});
@@ -264,7 +294,7 @@ function buildDay(plan,i){
     var pM=0;meals.forEach(function(m){pM+=sum(m.ps).p;});
     var gap=PT-pM,room=Math.max(0,T*1.02-kMin(meals)),next=[];
     if(gap>6)B.forEach(function(b){
-      if(gap<=3)return;var c=part(b.id,rule);if(!c)return;
+      if(gap<=3)return;var c=part(b.id,rule);if(!c||refused(c,plan.no))return;
       if(b.id==='soyachunks'&&meals.some(function(m){return m.ps.some(function(x){return x.c.raw.soya;});}))return;
       var slot=null;b.slots.forEach(function(s){
         if(slot!==null)return;var with_=meals[s].ps.concat(next.filter(function(a){return a.slot===s;}));
@@ -287,8 +317,11 @@ function buildDay(plan,i){
   while(T-t.k>Math.max(60,T*.03)&&guard++<12){
     var did=false;
     for(var e=0;e<EXTRAS.length;e++){
-      var E=EXTRAS[e],id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
-      if(!c2||T-t.k<c2.k*E.step*.6)continue;
+      /* one more of the bread or rice that is on the dinner plate anyway, so nobody bakes a second kind for one roti */
+      var E=EXTRAS[e],own=E.id==='roti'&&meals[3].ps.filter(function(x){return x.c.P.grain&&x.c.id===x.c.P.id;})[0];
+      if(own)E={id:own.c.id,slot:3,max:own.c.P.u==='pc'?4:3,step:own.c.P.u==='pc'?1:.5};
+      var id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=own?own.c:part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
+      if(!c2||refused(c2,plan.no)||T-t.k<c2.k*E.step*.6)continue;
       if(have&&have.q>=E.max)continue;
       if(have)have.q+=E.step;else adds.push({id:id,c:inHome(c2,plan.home),q:E.step,slot:E.slot,ex:1});
       did=true;t=total();if(T-t.k<=Math.max(60,T*.03))break;

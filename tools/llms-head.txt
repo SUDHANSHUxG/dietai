@@ -5,19 +5,24 @@
 ## Who it is for
 
 - Adults in India, or anyone who eats Indian food, who want a home-style meal plan for losing fat, staying the same weight or building muscle.
-- Homes with food rules: Jain (no onion, garlic, potato or other roots), no onion or garlic, halal, Sikh homes that avoid halal meat, vegan, days without non-veg such as Tuesday, and vrat (fasting) days.
+- Homes with food rules: Jain (no onion, garlic, potato or other roots), no onion or garlic, halal, Sikh homes that avoid halal meat, vegan, days without non-veg such as Tuesday, and vrat (fasting) days. Foods somebody never eats, such as brinjal, mushroom, soya, milk or wheat, can be left out for good. It is not an allergy tool.
+- Families: a child's, small, usual or big plate for each person, all from one pot.
 - Homes where one person plans and another cooks: the day goes to the kitchen on WhatsApp in Hindi or English, without anybody's weight or calories.
 - It is not meant for anyone under 18, or for anyone who is pregnant or managing a health condition without their doctor's or dietitian's advice. It does not make a fat-loss plan for someone who is already underweight, and it does not plan under 1,200 kcal for women or 1,500 kcal for men.
 
 ## What is free
 
-- Today's plates, every day, with a new plate each day and a Swap button on every meal.
+- Today's four plates with exact amounts, every day, with a new day each morning and a Swap button on every meal.
 - The message to the kitchen, the map of 31 kitchens, and the food, water and weight logs.
 - The guide pages and the calorie chart listed below.
 
 ## What is paid
 
-- One optional purchase, the week pack: all seven days at once and the grocery list. It costs ₹99, paid once through Razorpay. There is no subscription.
+- Plus is optional. It opens every day at once (these seven and the next seven), swaps on any day, one grocery list and a page to print.
+- Plus for one person: {{me_y}} for a year, {{me_m}} for a month, or {{me_ever}} once and kept for good.
+- Plus for a family of up to six people: {{home_y}} for a year, {{home_m}} for a month, or {{home_ever}} once. One pot is cooked; the app shows everybody's own plate, how much to cook in all, and one grocery list.
+- A year of Plus can be given to somebody as a gift link.
+- Payment is through Razorpay (UPI, card, netbanking). Whether a plan renews is shown before paying, a renewal can be stopped in two taps, and a full refund is possible within 7 days.
 
 ## How it works out a plan
 
@@ -28,4 +33,4 @@
 ## Things to know
 
 - Everything on Diet AI is a general nutrition estimate for education. It is not medical advice, and the calorie and protein figures are approximations.
-- What a person types (age, height, weight, state, food rule, logs) stays in their own browser and is not sent to Diet AI. There is an optional account with a passkey instead of a password; it stores the plan and food rule in a box locked on the person's phone, which Diet AI cannot read. Age, height and weight are never in it. The site counts anonymous events, such as a page view or that a plan was made, along with that plan's region, diet, goal and calorie target. No name, age, height or weight is sent.
+- What a person types (age, height, weight, state, food rule, logs) stays in their own browser and is not sent to Diet AI. There is an optional account with a passkey instead of a password; it stores the plan, food rule and family list in a box locked on the person's phone with a key that Diet AI never receives. Age, height and weight are never in it. The site counts events without a name or number, such as a page view or that a plan was made, along with that plan's region (not the state), diet, goal and calorie target. No name, age, height or weight is sent.
