@@ -371,9 +371,11 @@
     if (!m.foodN) { fill(box, kids.concat([gn ? el('p', { style: 'margin-top:8px', text: rs(m.groc - m.gapart) + ' on ' + plural(gn, 'grocery order') + '.' }) : null, yr])); return; }
     var figs = [];
     if (fn) figs.push([rs(m.food - m.apart), 'on ' + plural(fn, 'food order') + (m.days && m.foodN === a.foodOrders.length ? ' in ' + m.days + ' days' : '')]);
-    figs.push([rs(m.avg), 'a food order, on average']);
+    /* the average uses every order with a total, so say so when some of them are set aside */
+    figs.push([rs(m.avg), fn && m.apartN ? 'on average, over all ' + m.foodN + ' food orders' : 'a food order, on average']);
     if (m.perWeek) figs.push(['~' + rs(m.perWeek), 'a week at this pace']); else if (gn) figs.push([rs(m.groc - m.gapart), 'on ' + plural(gn, 'grocery order')]);
     kids.push(el('div', { 'class': 'figs', style: 'grid-template-columns:repeat(' + figs.length + ',minmax(0,1fr))' }, figs.map(function (f) { return el('div', {}, [el('b', { text: f[0] }), el('span', { text: f[1] })]); })));
+    if (m.perWeek && gn) kids.push(el('p', { style: 'margin-top:12px', text: 'Groceries, on top of that: ' + rs(m.groc - m.gapart) + ' on ' + plural(gn, 'order') + '.' }));
     if (yr) kids.push(yr);
     kids.push(el('p', { 'class': 'lab', text: 'How many people does one order feed?' }), seg('How many people does one order feed?', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], S.people, again('money', function (v) { S.people = v; })));
     if (!S.people) { fill(box, kids.concat([el('p', { 'class': 'small', style: 'margin-top:10px', text: 'Tap a number to see what you pay per person, and what the same money buys as home food.' })])); return; }
