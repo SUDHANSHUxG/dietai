@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "diet-ai": {
+      "type": "streamable-http",
+      "url": "https://dietai-chatgpt.sudhanshuxg.workers.dev/mcp",
+      "extensions": { "com.openai": { "auth": { "type": "none" } } }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diet AI</title>
+<style>
+:root{--bg:#fff;--ink:#1f2327;--soft:#5a646c;--line:#dfe4e7;--tap:#0b6b3a}
+[data-theme=dark]{--bg:#212121;--ink:#f3f3f3;--soft:#b9c0c5;--line:#3b4045;--tap:#6fd39a}
+*{box-sizing:border-box;margin:0}body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--ink);background:transparent;padding:14px}
+h1{font-size:17px;font-weight:600}.sub{color:var(--soft);font-size:14px;margin:2px 0 12px}
+.day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(min-width:620px){.day{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.m svg{display:block;width:min(100%,190px);margin:0 auto}.m b{display:block;font-weight:600;margin-top:4px}.m i{font-style:normal;color:var(--soft);font-size:13px}.m p{color:var(--soft);font-size:13.5px;margin-top:2px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+button{font:inherit;font-weight:600;color:var(--tap);background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}button:focus-visible{outline:2px solid var(--tap);outline-offset:2px}button[disabled]{opacity:.5}
+</style></head><body><div id="root"><p class="sub">Laying the plates…</p></div>
+<script>
+(function(){
+  var root=document.getElementById('root'),last=null,args={},seq=0,wait={};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function post(m){m.jsonrpc='2.0';parent.postMessage(m,'*');}
+  function ask(method,params){return new Promise(function(ok,no){var id=++seq;wait[id]=[ok,no];post({id:id,method:method,params:params});setTimeout(function(){if(wait[id]){delete wait[id];no(new Error('timeout'));}},20000);});}
+  function size(){post({method:'ui/notifications/size-changed',params:{height:Math.ceil(document.documentElement.getBoundingClientRect().height)}});}
+  function theme(c){if(c&&c.theme)document.documentElement.dataset.theme=c.theme;}
+  function draw(r){
+    var d=r&&(r.structuredContent||r.structured_content),p=r&&r._meta&&r._meta.plates;if(!d||!d.meals)return;last=d;
+    root.innerHTML='<h1>'+esc(d.title)+'</h1><p class="sub">'+esc(d.total_kcal.toLocaleString('en-IN')+' kcal, '+d.total_protein_g+' g protein'+(d.food_rule_text?'. '+d.food_rule_text:''))+'</p><div class="day">'+d.meals.map(function(m,i){
+      return '<div class="m">'+(p&&p[i]||'')+'<b>'+esc(m.dish)+'</b><i>'+esc(m.meal+', '+m.kcal+' kcal')+'</i><p>'+esc(m.items.map(function(x){return x.amount;}).join(', '))+'</p></div>';}).join('')+'</div>'+
+      '<div class="foot"><button id="next">Another day</button><button id="open">Size it to me on dietai.in</button></div>';
+    document.getElementById('next').onclick=function(){var b=this;b.disabled=true;args=Object.assign({},d.request||args,{other_day:((d.request&&d.request.other_day)||0)+1});ask('tools/call',{name:'plan_indian_meals',arguments:args}).then(draw).catch(function(){b.disabled=false;});};
+    document.getElementById('open').onclick=function(){ask('ui/open-link',{url:d.open_url}).catch(function(){});};
+    size();
+  }
+  addEventListener('message',function(e){
+    if(e.source!==parent)return;var m=e.data;if(!m||m.jsonrpc!=='2.0')return;
+    if(m.id!=null&&wait[m.id]&&!m.method){var w=wait[m.id];delete wait[m.id];m.error?w[1](m.error):w[0](m.result);return;}
+    if(m.method==='ui/notifications/tool-input')args=(m.params&&m.params.arguments)||args;
+    else if(m.method==='ui/notifications/tool-result')draw(m.params);
+    else if(m.method==='ui/notifications/host-context-changed'){theme(m.params);size();}
+    else if(m.method==='ui/resource-teardown'&&m.id!=null)post({id:m.id,result:{}});
+  });
+  ask('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'Diet AI',version:'1.0.0'},appCapabilities:{}}).then(function(r){theme(r&&r.hostContext);post({method:'ui/notifications/initialized',params:{}});size();}).catch(function(){});
+  /* older ChatGPT builds hand the result over on window.openai */
+  var o=window.openai;if(o&&o.toolOutput&&!last)draw({structuredContent:o.toolOutput,_meta:o.toolResponseMetadata&&(o.toolResponseMetadata._meta||o.toolResponseMetadata)});
+  addEventListener('openai:set_globals',function(){var o=window.openai;if(o&&o.toolOutput&&!last)draw({structuredContent:o.toolOutput,_meta:o.toolResponseMetadata&&(o.toolResponseMetadata._meta||o.toolResponseMetadata)});});
+  if(window.ResizeObserver)new ResizeObserver(size).observe(document.body);
+})();
+</script></body></html>
