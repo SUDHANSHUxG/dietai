@@ -1,6 +1,6 @@
 /* Diet AI service worker — offline-first for the app shell */
-var CACHE = 'dietai-v11'; /* v11: the WhatsApp text goes to whoever cooks: dishes and portions, no numbers */
-var ASSETS = ['/', '/index.html', '/events.js', '/manifest.json', '/app-192.png', '/app-512.png'];
+var CACHE = 'dietai-v12'; /* v12: the new planner: food tables, fonts and a Hindi page */
+var ASSETS = ['/', '/hi/', '/foods.js?v=12', '/fonts/anek.woff2', '/fonts/anek-rupee.woff2', '/events.js', '/manifest.json', '/app-192.png', '/app-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -40,7 +40,7 @@ self.addEventListener('fetch', function (e) {
         return r;
       }).catch(function () {
         return caches.match(e.request, { ignoreSearch: true }).then(function (m) {
-          return m || caches.match('/index.html').then(function (x) { return x || caches.match('/'); });
+          return m || caches.match('/');
         });
       })
     );
@@ -53,7 +53,7 @@ self.addEventListener('fetch', function (e) {
         var copy = r.clone();
         caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
         return r;
-      }).catch(function () { return caches.match(e.request); })
+      }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); })
     );
     return;
   }

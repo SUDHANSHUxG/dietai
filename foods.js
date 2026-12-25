@@ -1,0 +1,1143 @@
+/* Diet AI: the food tables and the portion maths. Built by tools/build-site.js from tools/src. */
+(function(root){
+'use strict';
+/* Diet AI food table. Everything the planner says about food comes from here:
+   RAW    raw ingredients, per 100 g (or per piece where the unit says so)
+   PARTS  what a cook puts on the plate (1 roti, 1 katori dal), written as raw grams
+   DISHES the meals, written as parts, with the state they come from
+   Calories, protein, portions, the grocery list, the food rules and the Hindi message are all
+   worked out from these three tables, so they can't disagree with each other.
+   Values: rounded from standard food tables (IFCT 2017 / USDA) and pack labels; recipes are
+   ordinary home amounts. 1 katori = a small steel bowl, about 150 ml. Estimates, not lab results. */
+
+/* id | English | Hindi | aisle | kcal | protein | flags | unit
+   aisle: g grains, p pulses, d dairy and eggs, m meat and fish, v vegetables and fruit, n nuts and sweet, o oil
+   flags: O onion or garlic, R grows as a root, J kept out of Jain kitchens for another reason,
+          U pulse, W raw curd or milk, D dairy, M meat or fish, E egg, G wheat */
+var RAW_T = `
+rice|Rice|चावल|g|356|7.9|
+redrice|Red or matta rice|लाल चावल|g|354|9.2|
+blackrice|Black rice|काला चावल|g|354|9|
+riceflour|Rice flour|चावल का आटा|g|360|7|
+atta|Atta|गेहूँ का आटा|g|320|10.6|G
+maida|Maida|मैदा|g|352|10.4|G
+sooji|Sooji|सूजी|g|334|11.4|G
+dalia|Dalia|दलिया|g|330|11|G
+noodles|Noodles|नूडल्स|g|350|11|G
+poha|Poha|पोहा|g|354|7.4|
+murmura|Murmura|मुरमुरा|g|355|7.5|
+oats|Oats|ओट्स|g|379|13.2|
+jowar|Jowar flour|ज्वार का आटा|g|334|10|
+bajra|Bajra flour|बाजरे का आटा|g|348|11|
+ragi|Ragi flour|रागी का आटा|g|321|7.2|
+makki|Makki flour|मक्के का आटा|g|344|9|
+kuttu|Buckwheat flour|कुट्टू का आटा|g|343|13.2|
+jhangora|Jhangora (barnyard millet)|झंगोरा|g|320|9|
+sabudana|Sabudana|साबूदाना|g|351|0.2|J
+bread|Bread|ब्रेड|g|250|8.5|GJ
+pav|Pav|पाव|g|265|8.2|GJ
+toor|Toor dal|अरहर दाल|p|331|21.7|U
+moongdal|Moong dal|मूँग दाल|p|326|23.9|U
+masoor|Masoor dal|मसूर दाल|p|322|24.4|U
+chanadal|Chana dal|चना दाल|p|329|21.6|U
+urad|Urad dal|उड़द दाल|p|324|23.1|U
+moong|Whole moong|साबुत मूँग|p|294|22.5|U
+sprout|Whole moong or matki (to sprout)|साबुत मूँग या मटकी (अंकुरित करने को)|p|292|21|UJ
+rajma|Rajma|राजमा|p|299|19.9|U
+kchana|Kabuli chana|काबुली चना|p|310|19|U
+kalachana|Kala chana|काला चना|p|300|18.8|U
+lobia|Lobia|लोबिया|p|320|20.8|U
+kulthi|Kulthi (horse gram)|कुलथी|p|330|21.7|U
+bhatt|Bhatt (black soybean)|भट्ट|p|380|36|U
+drypeas|Dry peas|सूखी मटर|p|303|20.4|U
+besan|Besan|बेसन|p|360|21.5|U
+sattu|Sattu|सत्तू|p|380|21|U
+rchana|Roasted chana|भुना चना|p|369|21|U
+soya|Soya chunks|सोया चंक्स|p|345|52|U
+fsoy|Fermented soybean (kinema, axone)|किनेमा|p|190|17|UJ
+curd|Curd|दही|d|65|3.4|DW
+milk|Toned milk|टोंड दूध|d|60|3.2|D|ml
+paneer|Paneer|पनीर|d|265|18|D
+ghee|Ghee|घी|o|900|0|D
+egg|Eggs|अंडे|d|78|6.3|E|pc
+tofu|Tofu|टोफू|d|145|16|U
+soymilk|Soy milk|सोया दूध|d|45|3.3|U|ml
+soycurd|Soy or peanut curd|सोया या मूँगफली का दही|d|62|3.6|U
+chicken|Chicken (boneless)|चिकन (बिना हड्डी)|m|125|21.5|M
+mutton|Mutton (lean, boneless)|मटन|m|150|20|M
+fish|Fish|मछली|m|100|18|M
+prawn|Prawns|झींगा|m|90|20|M
+onion|Onion|प्याज़|v|48|1.5|O
+tomato|Tomato|टमाटर|v|20|0.9|
+potato|Potato|आलू|v|70|1.6|R
+carrot|Carrot|गाजर|v|35|1|R
+arbi|Colocasia (arbi)|अरबी|v|88|3.3|R
+lotus|Lotus stem|कमल ककड़ी|v|66|2|R
+rawbanana|Raw banana|कच्चा केला|v|90|1.2|
+veg|Mixed vegetables|मिली-जुली सब्ज़ी|v|30|2|
+greens|Leafy greens|हरी पत्तेदार सब्ज़ी|v|26|2.4|
+sarson|Sarson leaves|सरसों का साग|v|30|3.5|
+methi|Methi leaves|मेथी|v|34|3.7|
+beans|Beans|बीन्स|v|25|2.1|
+peas|Green peas|हरी मटर|v|81|7.2|U
+cabbage|Cabbage|पत्ता गोभी|v|22|1.4|J
+gobhi|Cauliflower|फूल गोभी|v|23|2.2|J
+bhindi|Bhindi|भिंडी|v|28|2.1|
+lauki|Lauki|लौकी|v|11|0.5|
+turai|Ridge gourd|तोरई|v|14|0.9|
+pumpkin|Pumpkin|कद्दू|v|23|0.8|
+ashgourd|Ash gourd|पेठा|v|17|0.8|
+papaya|Raw papaya|कच्चा पपीता|v|24|0.9|
+brinjal|Brinjal|बैंगन|v|25|1.5|J
+capsicum|Capsicum|शिमला मिर्च|v|16|1.1|
+mushroom|Mushroom|मशरूम|v|27|3.7|J
+bamboo|Bamboo shoot|बाँस की कोपल|v|20|2.2|J
+jackfruit|Raw jackfruit|कच्चा कटहल|v|36|2.6|
+bflower|Banana flower|केले का फूल|v|35|1.7|
+kersangri|Ker sangri (dried)|केर सांगरी|v|275|16|
+corn|Fresh corn|ताज़ी मक्का|v|88|3.4|
+cucumber|Cucumber|खीरा|v|16|0.8|
+fruit|Seasonal fruit|मौसमी फल|v|60|0.6|
+banana|Bananas|केला|v|105|1.2||pc
+coconut|Fresh coconut|ताज़ा नारियल|v|409|3.8|
+cocomilk|Coconut milk (thin)|नारियल का दूध|v|100|1|
+peanuts|Peanuts|मूँगफली|n|565|25|
+almonds|Almonds|बादाम|n|609|18.4|
+til|Til|तिल|n|508|21.7|
+poppy|Poppy seed|खसखस|n|536|18|J
+makhana|Makhana|मखाना|n|350|9.7|
+jaggery|Jaggery|गुड़|n|370|0.5|
+sugar|Sugar|चीनी|n|398|0|
+oil|Cooking oil|खाने का तेल|o|900|0||ml
+`;
+
+/* id | English (singular/plural) | Hindi | unit | step | raw amounts | options | colour on the thali
+   unit: pc, katori, glass, g, bowl, plate, spoon. Options: grain = the part we cut or add first;
+   jain=x, satvik=x, vegan=x = the part used instead under that food rule, 0 = no such dish. */
+var PARTS_T = `
+roti|roti|रोटी|pc|.5|atta 32,oil .5|grain|t
+paratha|paratha|पराठा|pc|.5|atta 40,oil 5|grain|t
+missiroti|missi roti|मिस्सी रोटी|pc|.5|atta 22,besan 18,onion 5,oil 2|grain|t
+bajraroti|bajra roti|बाजरे की रोटी|pc|.5|bajra 45,ghee 2|grain|b
+bhakri|jowar bhakri|ज्वार की भाकरी|pc|.5|jowar 45|grain|t
+makkiroti|makki roti|मक्के की रोटी|pc|.5|makki 45,ghee 2|grain|y
+mandua|mandua roti|मंडुवे की रोटी|pc|.5|ragi 35,atta 10|grain|b
+mudde|ragi mudde|रागी मुद्दे|pc|.5|ragi 58,rice 8|grain|b
+panparatha|paneer paratha|पनीर पराठा|pc|.5|atta 45,paneer 35,oil 5|grain vegan=tofparatha|t
+tofparatha|tofu paratha|टोफू पराठा|pc|.5|atta 45,tofu 40,oil 5|grain|t
+alooparatha|aloo paratha|आलू पराठा|pc|.5|atta 45,potato 50,oil 5|grain jain=kelaparatha|t
+kelaparatha|raw banana paratha|कच्चे केले का पराठा|pc|.5|atta 45,rawbanana 50,oil 5|grain|t
+sattuparatha|sattu paratha|सत्तू पराठा|pc|.5|atta 45,sattu 25,onion 5,oil 5|grain|t
+thepla|thepla|थेपला|pc|.5|atta 22,besan 4,methi 8,oil 3|grain jain=dudhithepla|t
+dudhithepla|dudhi thepla|दूधी थेपला|pc|.5|atta 25,lauki 12,oil 3|grain|t
+khakhra|khakhra|खाखरा|pc|1|atta 18,oil 2|grain|t
+kulcha|kulcha|कुलचा|pc|.5|maida 45,oil 2|grain|t
+litti|litti|लिट्टी|pc|.5|atta 34,sattu 22,onion 4,ghee 3|grain|b
+baati|baati|बाटी|pc|.5|atta 45,ghee 6|grain|b
+bafla|bafla|बाफला|pc|.5|atta 42,ghee 5|grain|b
+siddu|siddu|सिड्डू|pc|.5|atta 55,urad 10,ghee 3|grain|w
+khambir|khambir (Ladakhi bread)|खंबीर|pc|.5|atta 55|grain jain=0|t
+khura|buckwheat pancake|कुट्टू का चीला|pc|.5|kuttu 38,oil 2|grain|b
+luchi|luchi|लूची|pc|1|maida 18,oil 5|grain|t
+appam|appam|अप्पम|pc|1|rice 28,coconut 7|grain|w
+idli|idli|इडली|pc|1|rice 14,urad 6|grain|w
+dosa|dosa|डोसा|pc|.5|rice 28,urad 9,oil 4|grain|t
+setdosa|set dosa|सेट डोसा|pc|1|rice 24,urad 7,poha 3,oil 2|grain|t
+adai|adai|अडै|pc|.5|rice 18,chanadal 9,toor 9,urad 4,oil 3|grain|o
+pesarattu|pesarattu|पेसरट्टू|pc|.5|moong 38,rice 5,onion 10,oil 4|grain|g
+neerdosa|neer dosa|नीर डोसा|pc|1|rice 22,coconut 4,oil 1|grain|w
+akkiroti|akki roti|अक्की रोटी|pc|.5|riceflour 45,onion 10,carrot 8,oil 4|grain|w
+chilka|chilka roti|छिलका रोटी|pc|.5|rice 25,chanadal 15,oil 3|grain|t
+cgchila|rice chila|चावल का चीला|pc|1|rice 34,oil 3|grain|w
+besanchilla|besan chilla|बेसन चीला|pc|.5|besan 28,onion 8,tomato 10,oil 4|grain|y
+moongchilla|moong dal chilla|मूँग दाल चीला|pc|.5|moongdal 30,onion 5,oil 4|grain|y
+thalipeeth|thalipeeth|थालीपीठ|pc|.5|jowar 16,bajra 10,besan 12,atta 10,onion 12,oil 4|grain|b
+dibba|dibba rotti|डिब्बा रोटी|pc|.5|urad 25,rice 25,oil 5|grain|t
+sarvapindi|sarva pindi|सर्व पिंडी|pc|.5|riceflour 42,chanadal 6,peanuts 6,til 2,onion 5,oil 4|grain|t
+chakuli|chakuli pitha|चकुली पीठा|pc|1|rice 25,urad 9,oil 2|grain|w
+dhuska|dhuska|धुस्का|pc|1|rice 20,chanadal 12,oil 7|grain|o
+pavroti|pav|पाव|pc|1|pav 40|grain|t
+toast|slice of toast/slices of toast|टोस्ट|pc|1|bread 28|grain|t
+puttu|puttu|पुट्टू|pc|.5|riceflour 45,coconut 9|grain|w
+idiyappam|idiyappam|इडियप्पम|pc|1|riceflour 22|grain|w
+dalpitha|dal pitha|दाल पीठा|pc|1|riceflour 26,chanadal 12|grain|w
+putharo|putharo|पुथारो|pc|1|riceflour 30|grain|w
+fara|fara|फरा|pc|1|riceflour 13,til 1,oil .5|grain|w
+muthiya|steamed muthiya|मुठिया|pc|1|atta 8,besan 5,lauki 12,oil 1.5|grain|g
+dhokla|khaman dhokla|खमण ढोकला|pc|1|besan 13,oil 1.2,sugar 1|grain|y
+handvo|piece of handvo/pieces of handvo|हांडवो|pc|1|rice 13,chanadal 6,toor 4,lauki 15,curd 8,til 1,oil 4|grain jain=0|o
+khandvi|khandvi|खांडवी|pc|1|besan 5,curd 10,oil 1|jain=0 vegan=0|y
+bafauri|bafauri|बफौरी|pc|1|chanadal 13,onion 3|grain|y
+kothimbir|kothimbir vadi|कोथिंबीर वडी|pc|1|besan 11,riceflour 2,greens 8,oil 2|grain|g
+paniyaram|kuzhi paniyaram|कुझी पनियारम|pc|1|rice 8,urad 3,onion 3,oil 1.4|grain|t
+vegmomo|steamed veg momo/steamed veg momos|वेज मोमो|pc|1|maida 10,cabbage 10,carrot 4,onion 3,oil .7|grain jain=panmomo satvik=panmomo|w
+panmomo|steamed paneer momo/steamed paneer momos|पनीर मोमो|pc|1|maida 10,paneer 7,capsicum 6,oil .4|grain vegan=vegmomo|w
+chmomo|steamed chicken momo/steamed chicken momos|चिकन मोमो|pc|1|maida 10,chicken 10,onion 4,oil .4|grain|w
+rice|rice|चावल|katori|.25|rice 45|grain|w
+matta|matta rice|मट्टा चावल|katori|.25|redrice 45|grain|r
+jeerarice|jeera rice|जीरा राइस|katori|.25|rice 45,ghee 2.5|grain|w
+stickyrice|sticky rice|चिपचिपा चावल|katori|.25|rice 48|grain|w
+curdrice|curd rice|दही-चावल|katori|.25|rice 34,curd 70,oil 2|grain vegan=0|w
+lemonrice|lemon rice|नींबू-चावल|katori|.25|rice 45,peanuts 6,chanadal 2,oil 4|grain|y
+pulihora|pulihora (tamarind rice)|पुलिहोरा|katori|.25|rice 45,peanuts 6,chanadal 3,oil 4|grain|y
+tehri|tehri|तहरी|katori|.25|rice 36,potato 20,peas 12,oil 4|grain|y
+pulao|veg pulao|वेज पुलाव|katori|.25|rice 38,beans 12,peas 12,carrot 8,oil 4|grain|t
+masalabhaat|masala bhaat|मसाला भात|katori|.25|rice 38,veg 22,peanuts 3,coconut 3,oil 4|grain|o
+bisibele|bisi bele bath|बिसी बेले भात|katori|.25|rice 22,toor 14,veg 30,peanuts 2,oil 4|grain|o
+pongal|ven pongal|पोंगल|katori|.25|rice 26,moongdal 13,ghee 4|grain|w
+khichdi|dal khichdi|दाल खिचड़ी|katori|.25|rice 24,moongdal 16,veg 15,ghee 3|grain|y
+bajrakhichdi|bajra khichdi|बाजरे की खिचड़ी|katori|.25|bajra 26,moongdal 14,ghee 3|grain|b
+khichuri|khichuri|खिचुड़ी|katori|.25|rice 24,moongdal 17,veg 20,oil 3|grain|y
+biryani|chicken biryani|चिकन बिरयानी|katori|.25|rice 34,chicken 48,onion 10,curd 8,oil 4|grain|o
+galho|galho (rice and greens)|गल्हो|katori|.25|rice 24,greens 25,veg 15,oil 1|grain|g
+chgalho|chicken galho|चिकन गल्हो|katori|.25|rice 22,chicken 38,greens 25,oil 1|grain|g
+sawhchiar|chicken sawhchiar|चिकन सॉह्छियार|katori|.25|rice 20,chicken 38,ghee 1|grain|w
+jadoh|chicken jadoh|चिकन जादोह|katori|.25|rice 40,chicken 40,onion 10,oil 4|grain|o
+pakhala|pakhala bhaat|पखाला भात|katori|.25|rice 38,curd 15|grain jain=0 vegan=rice|w
+chura|chura (flattened rice)|चूड़ा|katori|.25|poha 32|grain|w
+kanji|rice kanji|चावल की कांजी|katori|.25|redrice 24|grain|r
+zan|zan (millet porridge)|ज़ान|katori|.25|ragi 36|grain|b
+sabukhichdi|sabudana khichdi|साबूदाना खिचड़ी|katori|.25|sabudana 38,peanuts 12,potato 20,oil 4|grain jain=0|w
+pohaplate|plate of poha/plates of poha|पोहा (प्लेट)|pc|.25|poha 50,peanuts 6,onion 20,potato 15,oil 5|grain|y
+indoripoha|plate of Indori poha/plates of Indori poha|इंदौरी पोहा (प्लेट)|pc|.25|poha 50,besan 6,onion 10,oil 6|grain|y
+chirer|plate of chirer pulao/plates of chirer pulao|चिरेर पुलाव (प्लेट)|pc|.25|poha 48,peanuts 8,peas 10,potato 15,oil 5|grain|y
+upma|plate of upma/plates of upma|उपमा (प्लेट)|pc|.25|sooji 45,veg 20,onion 15,oil 6|grain|w
+daliamilk|bowl of dalia in milk/bowls of dalia in milk|दूध वाला दलिया (बड़ा कटोरा)|pc|.25|dalia 38,milk 200,jaggery 5|grain vegan=daliaveg|t
+daliaveg|bowl of veg dalia/bowls of veg dalia|वेज दलिया (बड़ा कटोरा)|pc|.25|dalia 45,veg 40,moongdal 10,oil 4|grain|t
+oatsmilk|bowl of oats in milk/bowls of oats in milk|दूध वाले ओट्स (बड़ा कटोरा)|pc|.25|oats 42,milk 200|grain vegan=oatssoy|t
+oatssoy|bowl of oats in soy milk/bowls of oats in soy milk|सोया दूध वाले ओट्स|pc|.25|oats 42,soymilk 200|grain|t
+koozh|glass of bajra koozh/glasses of bajra koozh|बाजरे का कूझ (गिलास)|pc|.5|bajra 34,curd 60|grain vegan=0|b
+redporridge|bowl of red rice porridge/bowls of red rice porridge|लाल चावल का दलिया|pc|.25|redrice 42,greens 20|grain|r
+skyu|bowl of skyu/bowls of skyu|स्क्यू (बड़ा कटोरा)|pc|.25|atta 48,veg 70,potato 20,milk 20,oil 4|grain vegan=thukpa|o
+thukpa|bowl of veg thukpa/bowls of veg thukpa|वेज थुकपा (बड़ा कटोरा)|pc|.25|noodles 52,veg 80,onion 8,oil 4|grain|o
+chthukpa|bowl of chicken thukpa/bowls of chicken thukpa|चिकन थुकपा (बड़ा कटोरा)|pc|.25|noodles 50,chicken 90,veg 50,oil 4|grain|o
+daldhokli|dal dhokli|दाल ढोकली|katori|.25|atta 18,toor 15,peanuts 3,tomato 12,oil 3|grain|y
+`;
+PARTS_T += `
+dal|dal|दाल|katori|.25|toor 28,onion 8,tomato 15,oil 3||y
+masoordal|masoor dal|मसूर दाल|katori|.25|masoor 28,onion 8,tomato 15,oil 3||o
+moongdalk|moong dal|मूँग दाल|katori|.25|moongdal 28,tomato 12,ghee 3||y
+dalmakhani|dal makhani (light)|दाल मखनी|katori|.25|urad 22,rajma 7,onion 8,tomato 22,ghee 5|vegan=dal|b
+panchmel|panchmel dal|पंचमेल दाल|katori|.25|toor 8,moongdal 7,chanadal 7,urad 6,tomato 15,ghee 4||y
+chanadalk|chana dal|चना दाल|katori|.25|chanadal 30,tomato 12,oil 3||y
+cholar|cholar dal|छोलार दाल|katori|.25|chanadal 30,coconut 4,ghee 3||y
+sambar|sambar|सांभर|katori|.25|toor 18,veg 35,carrot 6,onion 10,tomato 10,oil 2||o
+rasam|rasam|रसम|katori|.25|toor 5,tomato 28,oil 1.5||r
+pappu|dal with greens (pappu)|पप्पू (साग वाली दाल)|katori|.25|toor 28,greens 28,onion 6,oil 3||g
+muddapappu|mudda pappu|मुद्दा पप्पू|katori|.25|toor 32,ghee 3||y
+dalma|dalma|दालमा|katori|.25|toor 21,pumpkin 25,rawbanana 15,papaya 20,coconut 3,ghee 2||y
+khattidal|khatti dal|खट्टी दाल|katori|.25|toor 28,tomato 20,onion 5,oil 3||y
+dalcha|lauki dalcha|लौकी दालचा|katori|.25|chanadal 24,lauki 50,onion 8,oil 3||y
+rajmak|rajma|राजमा|katori|.25|rajma 32,onion 20,tomato 25,oil 5||r
+chole|chole|छोले|katori|.25|kchana 32,onion 20,tomato 25,oil 5||o
+kalachanak|kala chana curry|काला चना|katori|.25|kalachana 32,onion 15,tomato 20,oil 4||b
+kadala|kadala curry|कडला करी|katori|.25|kalachana 32,coconut 9,onion 15,oil 4||b
+ghugni|ghugni|घुगनी|katori|.25|drypeas 32,onion 15,tomato 10,oil 4||y
+usal|matki usal|मटकी उसळ|katori|.25|sprout 30,onion 15,coconut 4,oil 4|jain=lobiak|b
+misal|misal|मिसळ|katori|.25|sprout 30,besan 8,onion 18,oil 7|jain=0|r
+lobiak|lobia|लोबिया|katori|.25|lobia 30,onion 15,tomato 20,oil 4||b
+cholia|green chana curry|हरे चने की सब्ज़ी|katori|.25|kchana 24,tomato 25,onion 15,oil 5||g
+kadhi|kadhi|कढ़ी|katori|.25|curd 75,besan 9,oil 2|vegan=dal|y
+kadhipakora|kadhi pakora|कढ़ी पकौड़ा|katori|.25|curd 70,besan 20,onion 8,oil 6|vegan=dal|y
+dubkikadhi|dubki kadhi|डुबकी कढ़ी|katori|.25|curd 60,urad 15,oil 2|vegan=dal|y
+pithla|pithla|पिठलं|katori|.25|besan 28,onion 15,oil 5||y
+zunka|zunka|झुणका|katori|.25|besan 32,onion 20,oil 6||y
+gatte|gatte ki sabzi|गट्टे की सब्ज़ी|katori|.25|besan 28,curd 40,oil 7|vegan=pithla|y
+mangodi|mangodi ki sabzi|मंगोड़ी की सब्ज़ी|katori|.25|moongdal 24,tomato 30,oil 5||y
+papadsabzi|papad ki sabzi|पापड़ की सब्ज़ी|katori|.25|curd 60,urad 16,oil 4|vegan=mangodi|y
+nimona|nimona (green pea curry)|निमोना|katori|.25|peas 90,potato 20,onion 10,tomato 15,oil 5||g
+madra|chana madra|चना मदरा|katori|.25|kchana 28,curd 50,ghee 5|vegan=chole|w
+kafuli|kafuli|काफुली|katori|.25|greens 120,curd 20,riceflour 4,oil 4|vegan=xaak|g
+chainsoo|chainsoo|चैंसू|katori|.25|urad 30,oil 4||b
+phaanu|phaanu (kulthi dal)|फाणु|katori|.25|kulthi 30,oil 4||g
+churkani|bhatt ki churkani|भट्ट की चुड़कानी|katori|.25|bhatt 28,riceflour 4,onion 10,oil 4||b
+ulavacharu|ulavacharu (horse gram)|उलवचारु|katori|.25|kulthi 24,onion 6,oil 3||b
+ooti|ooti (pea curry)|ऊटी (मटर)|katori|.25|drypeas 28,onion 6,oil 3||g
+nei|dai nei iong (black til dal)|काले तिल की दाल|katori|.25|masoor 26,til 8,onion 8,oil 3||b
+tungrymbai|tungrymbai|तुंगरिम्बाई|katori|.25|fsoy 65,til 5,onion 10,oil 4|jain=nei|b
+kinema|kinema curry|किनेमा करी|katori|.25|fsoy 68,tomato 20,onion 10,oil 4|jain=churpi|b
+axone|axone with vegetables|अखुनी और सब्ज़ी|katori|.25|fsoy 50,veg 60,onion 8,oil 4|jain=0|b
+chanaros|chana ros|चना रोस|katori|.25|kchana 28,coconut 14,onion 15,oil 3||o
+moonggathi|moong gathi|मूँगाची गाठी|katori|.25|sprout 28,coconut 13,jaggery 2,oil 2|jain=chanaros|g
+payar|cheru payar (green gram)|चेरुपयर (मूँग)|katori|.25|moong 30,coconut 6,oil 2||g
+dhokar|dhokar dalna|धोकार डालना|katori|.25|chanadal 28,tomato 20,potato 15,oil 8||o
+chanab|boiled chana|उबले चने|katori|.25|kalachana 32||b
+chanachaat|chana chaat|चना चाट|katori|.25|kchana 32,onion 10,tomato 18,cucumber 15||t
+sproutchaat|sprouts chaat|स्प्राउट चाट|katori|.25|sprout 34,onion 10,tomato 18|jain=chanachaat|g
+sundal|sundal|सुंडल|katori|.25|kchana 32,coconut 5,oil 2||t
+kosambari|kosambari|कोसंबरी|katori|.25|moongdal 24,cucumber 45,coconut 4||y
+sabzi|mixed sabzi|मिक्स सब्ज़ी|katori|.25|veg 90,carrot 15,onion 8,oil 5||g
+bhindik|bhindi|भिंडी|katori|.25|bhindi 100,onion 10,oil 5||g
+laukik|lauki sabzi|लौकी की सब्ज़ी|katori|.25|lauki 150,tomato 15,oil 4||g
+beansk|beans sabzi|बीन्स की सब्ज़ी|katori|.25|beans 110,onion 6,oil 4||g
+palakpaneer|palak paneer|पालक पनीर|katori|.25|greens 100,paneer 50,onion 10,oil 5|vegan=paltofu|g
+paltofu|palak tofu|पालक टोफू|katori|.25|greens 100,tofu 70,onion 10,oil 5||g
+paneersabzi|paneer sabzi|पनीर की सब्ज़ी|katori|.25|paneer 60,tomato 40,onion 20,capsicum 20,oil 5|vegan=tofusabzi|o
+tofusabzi|tofu sabzi|टोफू की सब्ज़ी|katori|.25|tofu 85,tomato 40,onion 20,capsicum 20,oil 5||o
+bhurji|paneer bhurji|पनीर भुर्जी|katori|.25|paneer 70,onion 15,tomato 20,capsicum 10,oil 4|vegan=tofubhurji|o
+tofubhurji|tofu bhurji|टोफू भुर्जी|katori|.25|tofu 95,onion 15,tomato 20,capsicum 10,oil 4||o
+chhanar|chhanar dalna|छानार डालना|katori|.25|paneer 60,tomato 25,potato 20,oil 5|vegan=tofusabzi|y
+chaman|Kashmiri chaman|कश्मीरी चमन (पनीर)|katori|.25|paneer 62,curd 15,tomato 15,oil 4|vegan=tofusabzi|r
+soyakeema|soya keema|सोया कीमा|katori|.25|soya 26,peas 12,tomato 25,onion 15,oil 4||b
+aloosabzi|aloo sabzi|आलू की सब्ज़ी|katori|.25|potato 100,tomato 15,oil 4|jain=kelasabzi|y
+kelasabzi|raw banana sabzi|कच्चे केले की सब्ज़ी|katori|.25|rawbanana 95,tomato 10,oil 4||y
+bharta|baingan bharta|बैंगन भरता|katori|.25|brinjal 130,tomato 25,onion 12,oil 4|jain=tamchokha|p
+chokha|baingan-tamatar chokha|बैंगन-टमाटर चोखा|katori|.25|brinjal 100,tomato 50,onion 10,oil 3|jain=tamchokha|p
+tamchokha|tomato chokha|टमाटर चोखा|katori|.25|tomato 140,oil 3||r
+ennegayi|stuffed brinjal|भरवां बैंगन|katori|.25|brinjal 105,peanuts 10,til 3,coconut 3,oil 5|jain=bharwacap|p
+bharwacap|stuffed capsicum|भरवां शिमला मिर्च|katori|.25|capsicum 110,peanuts 10,til 3,coconut 3,oil 5||g
+sarsonsaag|sarson ka saag|सरसों का साग|katori|.25|sarson 130,greens 30,makki 4,onion 5,ghee 5||g
+kersangrik|ker sangri|केर सांगरी|katori|.25|kersangri 24,oil 6||b
+sevtameta|sev tameta|सेव टमेटा|katori|.25|tomato 100,besan 14,oil 8||r
+undhiyu|undhiyu (light)|उंधियू|katori|.25|beans 45,rawbanana 30,potato 25,besan 10,atta 5,peanuts 4,coconut 3,oil 7||g
+santula|santula|संतुला|katori|.25|veg 115,milk 20,oil 2|vegan=sabzi|g
+shukto|shukto|शुक्तो|katori|.25|veg 80,rawbanana 20,potato 15,brinjal 10,milk 20,oil 4|jain=0 vegan=labra|w
+posto|jhinge posto|झींगे पोस्तो|katori|.25|turai 125,poppy 10,oil 4|jain=laukik|w
+labra|labra|लाबड़ा|katori|.25|pumpkin 45,beans 35,potato 20,brinjal 15,oil 4||o
+mocha|mochar ghonto|मोचार घोंटो|katori|.25|bflower 90,potato 20,coconut 4,oil 5||b
+poriyal|poriyal|पोरियल|katori|.25|beans 90,coconut 8,oil 3||g
+kurma|veg kurma|वेज कुरमा|katori|.25|beans 40,peas 20,carrot 15,coconut 9,onion 10,oil 4||y
+vegstew|veg stew in coconut milk|नारियल दूध का वेज स्टू|katori|.25|beans 40,peas 15,potato 20,carrot 10,cocomilk 45,oil 2||w
+avial|avial|अवियल|katori|.25|veg 60,rawbanana 20,carrot 10,coconut 13,curd 12,oil 3|vegan=erissery|y
+erissery|erissery|एरिशेरी|katori|.25|pumpkin 75,lobia 14,coconut 12,oil 2||o
+olan|olan|ओलन|katori|.25|ashgourd 75,lobia 11,cocomilk 40||w
+kootu|kootu|कूटू|katori|.25|moongdal 16,veg 60,coconut 6||y
+masiyal|keerai masiyal|कीरै मसियल|katori|.25|greens 100,moongdal 11,oil 2||g
+soppu|soppu saaru|सोप्पु सारु|katori|.25|greens 60,toor 18,coconut 3,oil 2||g
+sagu|veg sagu|वेज सागु|katori|.25|beans 30,peas 20,potato 25,carrot 10,coconut 6,oil 3||y
+khatkhate|khatkhate|खतखते|katori|.25|veg 45,rawbanana 15,carrot 10,toor 12,coconut 13||o
+khar|khar|खार|katori|.25|papaya 120,masoor 6,oil 3||g
+pitika|aloo pitika|आलू पिटिका|katori|.25|potato 110,onion 8,oil 4|jain=kelapitika|t
+kelapitika|raw banana pitika|कच्चे केले का पिटिका|katori|.25|rawbanana 100,oil 4||t
+xaak|greens (saag)|साग|katori|.25|greens 110,oil 3||g
+tengadal|ou tenga dal|औ टेंगा दाल|katori|.25|masoor 28,tomato 10,oil 3||o
+bai|bai (greens and vegetables)|बाई|katori|.25|greens 60,veg 60,rice 4||g
+hinkejvu|hinkejvu|हिनकेजवु|katori|.25|arbi 55,cabbage 40,beans 25|jain=beansk|g
+gundruk|gundruk soup|गुंद्रुक सूप|katori|.25|greens 80,tomato 20,potato 20,oil 3|jain=xaak|g
+churpi|churpi and greens|छुरपी और साग|katori|.25|greens 80,paneer 35,onion 8,oil 3|vegan=paltofu|g
+chakhwi|chakhwi|चखवी|katori|.25|bamboo 25,jackfruit 45,papaya 40,riceflour 6|jain=khar|g
+chamthong|chamthong (veg stew)|चमथोंग|katori|.25|veg 115,potato 18,oil 1||g
+singju|singju salad|सिंगजू|katori|.25|cabbage 60,peas 25,besan 6,oil 1|jain=kachumber|g
+nadru|nadru yakhni|नदरू यखनी|katori|.25|lotus 90,curd 70,ghee 4|jain=laukiyakhni vegan=haak|w
+laukiyakhni|lauki yakhni|लौकी यखनी|katori|.25|lauki 120,curd 75,ghee 4|vegan=laukik|w
+haak|haak saag|हाक साग|katori|.25|greens 150,oil 4||g
+dumaloo|dum aloo|दम आलू|katori|.25|potato 105,curd 20,oil 5|jain=kelasabzi vegan=aloosabzi|r
+bhuttekees|bhutte ka kees|भुट्टे का कीस|katori|.25|corn 105,milk 40,ghee 3|vegan=cornusli|y
+cornusli|corn usli|मक्के की उसली|katori|.25|corn 110,coconut 4,oil 3||y
+rugra|mushroom curry (rugra)|रुगड़ा (मशरूम)|katori|.25|mushroom 120,onion 20,oil 5|jain=paneersabzi|b
+pavbhaji|bhaji (for pav)|भाजी|katori|.25|veg 60,potato 50,peas 15,tomato 30,ghee 5|jain=kelabhaji vegan=sabzi|o
+kelabhaji|raw banana bhaji (for pav)|कच्चे केले की भाजी|katori|.25|veg 60,rawbanana 45,peas 15,tomato 30,ghee 5||o
+yam|steamed veg (chhum han)|उबली सब्ज़ियाँ|katori|.25|veg 130||g
+chcurry|chicken curry|चिकन करी|g|10|chicken 100,onion 30,tomato 30,oil 6||o
+chjhol|light chicken curry|हल्की चिकन करी|g|10|chicken 100,onion 25,tomato 25,oil 4||o
+chcoco|coconut chicken curry|नारियल वाली चिकन करी|g|10|chicken 100,onion 25,coconut 10,oil 5||o
+chtikka|chicken tikka|चिकन टिक्का|g|10|chicken 100,curd 20,oil 3||r
+chstew|chicken stew in coconut milk|नारियल दूध का चिकन स्टू|g|10|chicken 100,potato 20,cocomilk 45,oil 3||w
+mutcurry|mutton curry|मटन करी|g|10|mutton 100,onion 35,curd 15,oil 6||r
+haleem|haleem|हलीम|katori|.25|dalia 13,chanadal 10,mutton 50,ghee 4||b
+kebab|grilled kebab/grilled kebabs|सींक कबाब|pc|1|mutton 40,onion 6,oil 1.5||b
+fishcurry|fish curry|मछली की करी|g|10|fish 100,tomato 20,onion 12,oil 5||o
+fishcoco|coconut fish curry|नारियल वाली मछली|g|10|fish 100,coconut 10,onion 10,oil 4||o
+fishmustard|mustard fish curry|सरसों वाली मछली|g|10|fish 100,til 4,oil 5||y
+tenga|masor tenga (sour fish curry)|मासोर टेंगा|g|10|fish 100,tomato 40,oil 4||r
+fishfry|pan-fried fish|तवा मछली|g|10|fish 100,sooji 5,oil 6||t
+fishgrill|grilled fish|ग्रिल्ड मछली|g|10|fish 100,oil 2||t
+doimaach|doi maach|दोई माछ|g|10|fish 100,curd 35,onion 12,oil 5||w
+prawncurry|prawn curry|झींगा करी|g|10|prawn 100,coconut 8,onion 15,oil 5||o
+eggb|boiled egg/boiled eggs|उबला अंडा|pc|1|egg 1||w
+eggcurry|curry|अंडों की करी|egg|1|egg 1,onion 15,tomato 15,oil 3||o
+eggomelette|omelette|अंडों का ऑमलेट|egg|1|egg 1,onion 8,oil 3||y
+eggbhurji|bhurji|अंडों की भुर्जी|egg|1|egg 1,onion 12,tomato 10,oil 3||y
+eggroast|roast|अंडों का रोस्ट|egg|1|egg 1,onion 28,tomato 10,oil 4||o
+dahi|dahi|दही|katori|.25|curd 150|vegan=soydahi|w
+soydahi|soy or peanut dahi|सोया या मूँगफली का दही|katori|.25|soycurd 150||w
+raita|kheera raita|खीरे का रायता|katori|.25|curd 120,cucumber 35|vegan=kachumber|w
+chaas|glass of chaas/glasses of chaas|छाछ (गिलास)|pc|.5|curd 65|vegan=nimbupani|w
+lassi|glass of thin lassi/glasses of thin lassi|पतली लस्सी (गिलास)|pc|.5|curd 160|vegan=soydahi|w
+nimbupani|glass of nimbu pani/glasses of nimbu pani|नींबू पानी (गिलास)|pc|1|sugar 2||y
+solkadhi|glass of sol kadhi/glasses of sol kadhi|सोल कढ़ी (गिलास)|pc|.5|cocomilk 55||p
+doodh|glass of milk/glasses of milk|दूध (गिलास)|pc|.5|milk 200|vegan=soydoodh|w
+soydoodh|glass of soy milk/glasses of soy milk|सोया दूध (गिलास)|pc|.5|soymilk 200||w
+sattudrink|glass of sattu sharbat/glasses of sattu sharbat|सत्तू शरबत (गिलास)|pc|.5|sattu 32||t
+kahwa|cup of kahwa/cups of kahwa|कहवा (कप)|pc|1|almonds 3,sugar 3||y
+kachumber|kachumber salad|कचूमर सलाद|katori|.5|cucumber 60,tomato 35,onion 12||g
+chutney|coconut chutney|नारियल की चटनी|spoon|1|coconut 6||w
+greenchutney|green chutney|हरी चटनी|spoon|1|greens 8||g
+papad|roasted papad|भुना पापड़|pc|1|urad 9,oil .3||y
+ghee1|ghee|घी|spoon|.5|ghee 4.5|vegan=0|y
+gur|gur|गुड़|spoon|1|jaggery 5||b
+rchanag|roasted chana|भुने चने|g|10|rchana 100||t
+peanutsg|peanuts|मूँगफली|g|5|peanuts 100||t
+makhanak|roasted makhana|भुने मखाने|katori|.5|makhana 16,ghee 2||w
+almond|almond/almonds|बादाम|pc|2|almonds 1.2||b
+bananaf|banana/bananas|केला|pc|.5|banana 1||y
+steamban|steamed nendran banana/steamed nendran bananas|भाप में पका केला|pc|.5|banana 1.4||y
+fruitf|apple, guava or orange/apples, guavas or oranges|फल (सेब, अमरूद या संतरा)|pc|.5|fruit 130||r
+fruitbowl|cut fruit|कटे फल|katori|.5|fruit 120||r
+chikki|peanut chikki|मूँगफली की चिक्की|pc|1|peanuts 10,jaggery 9||b
+jhalmuri|jhalmuri|झालमुड़ी|katori|.5|murmura 12,peanuts 4,kalachana 5,onion 6,oil 1.2||t
+chhenapoda|piece of chhena poda/pieces of chhena poda|छेना पोड़ा|pc|1|paneer 32,sugar 8,sooji 3|vegan=0|b
+mishtidoi|small mishti doi/small mishti dois|मिष्टी दोई (छोटी)|pc|1|curd 100,sugar 10|vegan=0|w
+jhangorakheer|jhangora kheer|झंगोरे की खीर|katori|.25|jhangora 16,milk 150,sugar 8|vegan=0|w
+chakhao|black rice kheer (chakhao)|काले चावल की खीर|katori|.25|blackrice 18,milk 140,sugar 8|vegan=0|p
+soyachunks|soya chunks (weighed dry)|सोया चंक्स (सूखे तौलकर)|g|10|soya 100||b
+paneerg|paneer|पनीर|g|25|paneer 100|vegan=tofug|w
+tofug|tofu|टोफू|g|25|tofu 100||w
+`;
+/* Title | Hindi | states (first = where it is from, - = everywhere) | meals: B L D S | parts */
+var DISHES_T = `
+Dal, roti, sabzi, dahi|दाल, रोटी, सब्ज़ी, दही|-|LD|roti 2,dal 1,sabzi 1,dahi .75
+Rice, dal, bhindi|दाल-चावल और भिंडी|-|LD|rice 1.25,dal 1.25,bhindik 1,kachumber .5
+Paneer bhurji and roti|पनीर भुर्जी और रोटी|-|LD|bhurji 1,roti 2,kachumber 1
+Palak paneer and roti|पालक पनीर और रोटी|-|LD|palakpaneer 1.25,roti 2,kachumber 1
+Soya keema and roti|सोया कीमा और रोटी|-|LD|soyakeema 1.5,roti 2,raita .75
+Lobia and rice|लोबिया-चावल|-|LD|lobiak 1.5,rice 1.5,kachumber 1
+Dal khichdi and dahi|दाल खिचड़ी और दही|-|D|khichdi 2,dahi .75,papad 1
+Veg pulao and raita|वेज पुलाव और रायता|-|LD|pulao 1.75,raita 1,chanachaat .5
+Lauki, chana dal, roti|लौकी, चना दाल, रोटी|-|D|chanadalk 1.25,laukik 1,roti 2
+Paneer sabzi and roti|पनीर की सब्ज़ी और रोटी|-|LD|paneersabzi 1.25,roti 2,kachumber .5
+Egg curry and roti|अंडा करी और रोटी|-|LD|eggcurry 2,roti 2,kachumber 1
+Egg bhurji and roti|अंडा भुर्जी और रोटी|-|BD|eggbhurji 2,roti 2
+Egg fried rice, home style|घर वाला अंडा फ्राइड राइस|-|LD|rice 1.5,eggbhurji 2,sabzi .75
+Masala omelette, roti, salad|मसाला ऑमलेट, रोटी, सलाद|-|D|eggomelette 2,roti 2,kachumber 1
+Egg pulao and raita|अंडा पुलाव और रायता|-|LD|pulao 1.5,eggb 2,raita .75
+Chicken curry and roti|चिकन करी और रोटी|-|LD|chcurry 150,roti 2,kachumber 1
+Chicken curry and rice|चिकन करी और चावल|-|LD|chcurry 140,rice 1.25,kachumber 1
+Chicken tikka, roti, salad|चिकन टिक्का, रोटी, सलाद|-|D|chtikka 170,roti 2,kachumber 1,greenchutney 1
+Grilled fish, rice, beans|ग्रिल्ड मछली, चावल, बीन्स|-|D|fishgrill 170,rice 1,beansk 1
+Oats, milk, banana|ओट्स, दूध, केला|-|B|oatsmilk 1,bananaf 1
+Dalia in milk and almonds|दूध-दलिया और बादाम|-|B|daliamilk 1,almond 10
+Besan chilla and chutney|बेसन चीला और चटनी|-|B|besanchilla 2,greenchutney 1,chaas 1
+Moong dal chilla and chutney|मूँग दाल चीला और चटनी|-|B|moongchilla 2,greenchutney 2,fruitf 1
+Sprouts chaat and toast|स्प्राउट चाट और टोस्ट|-|B|sproutchaat 1.5,toast 2
+Omelette and toast|ऑमलेट और टोस्ट|-|B|eggomelette 2,toast 2
+Boiled eggs, toast, fruit|उबले अंडे, टोस्ट, फल|-|B|eggb 2,toast 2,fruitf 1
+Upma and dahi|उपमा और दही|-|B|upma 1.25,dahi .5
+Roasted chana and chaas|भुने चने और छाछ|-|S|rchanag 30,chaas 1
+Chana chaat|चना चाट|-|S|chanachaat 1.25
+Fruit and peanuts|फल और मूँगफली|-|S|fruitf 1,peanutsg 20
+Dahi and fruit|दही और फल|-|S|dahi .75,fruitbowl 1
+Makhana and milk|मखाना और दूध|-|S|makhanak 1,doodh .5
+Two boiled eggs|दो उबले अंडे|-|S|eggb 2
+Lassi and almonds|लस्सी और बादाम|PB|S|lassi 1,almond 10
+Paneer paratha and dahi|पनीर पराठा और दही|PB|B|panparatha 1,dahi 1
+Aloo paratha and dahi|आलू पराठा और दही|PB,DL|B|alooparatha 1,dahi 1
+Missi roti and dahi|मिस्सी रोटी और दही|PB,HR|B|missiroti 1.5,dahi 1
+Makki roti and sarson saag|मक्के की रोटी और सरसों का साग|PB|LD|makkiroti 2,sarsonsaag 1.25,gur 1,chaas 1
+Rajma-chawal|राजमा-चावल|PB,JK,DL|LD|rajmak 1.25,rice 1.5,kachumber 1
+Kadhi pakora and rice|कढ़ी पकौड़ा और चावल|PB,HR|LD|kadhipakora 1.25,rice 1.5,kachumber 1
+Dal makhani and roti|दाल मखनी और रोटी|PB,DL|D|dalmakhani 1.5,roti 2,kachumber 1
+Tandoori chicken and roti|तंदूरी चिकन और रोटी|PB|D|chtikka 180,roti 2,kachumber 1
+Pan-fried fish and roti, Amritsar style|अमृतसरी तवा मछली और रोटी|PB|LD|fishfry 150,roti 2,kachumber 1,greenchutney 1
+Chole kulche|छोले कुलचे|DL,PB|L|chole 1.25,kulcha 1.5,kachumber 1
+Moong chilla with paneer|पनीर वाला मूँग चीला|DL|BD|moongchilla 2,paneerg 50,greenchutney 1
+Chicken kebabs and roti|कबाब और रोटी|DL,UP|D|kebab 3,roti 2,kachumber 1,greenchutney 1
+Delhi fruit chaat|दिल्ली की फ्रूट चाट|DL|S|fruitbowl 1.5,rchanag 10
+Bajra khichdi and dahi|बाजरे की खिचड़ी और दही|HR,RJ|LD|bajrakhichdi 2,dahi 1
+Green chana sabzi and roti|हरे चने की सब्ज़ी और रोटी|HR|LD|cholia 1.5,roti 2.5,kachumber .5
+Besan roti and chaas|बेसनी रोटी और छाछ|HR|B|missiroti 2,chaas 1
+Bajra roti, saag, chaas|बाजरे की रोटी, साग, छाछ|HR|D|bajraroti 2,xaak 1,chaas 1,gur 1
+Peanuts and gur|मूँगफली और गुड़|HR|S|peanutsg 25,gur 1
+Tehri and raita|तहरी और रायता|UP|LD|tehri 2,raita 1
+Nimona and rice|निमोना और चावल|UP|LD|nimona 1.5,rice 1.5,kachumber .5
+Arhar dal, rice, lauki|अरहर दाल, चावल, लौकी|UP|LD|dal 1.5,rice 1.5,laukik 1
+Baati chokha and dal|बाटी चोखा और दाल|UP,BR|L|baati 1.5,chokha 1,dal .75
+Matar ghugni|मटर की घुगनी|UP,BR|S|ghugni 1.25,fruitf .5
+Lucknowi biryani and raita|लखनवी बिरयानी और रायता|UP|L|biryani 2.25,raita .75
+Lobia curry and roti|लोबिया और रोटी|UP|D|lobiak 1.5,roti 2,kachumber 1
+Kafuli and rice|काफुली और चावल|UK|LD|kafuli 1.5,rice 1.5,dal .5
+Chainsoo and rice|चैंसू और चावल|UK|LD|chainsoo 1.25,rice 1.5,kachumber 1
+Mandua roti and bhatt ki churkani|मंडुवे की रोटी और चुड़कानी|UK|LD|mandua 2,churkani 1.25,kachumber .5
+Phaanu and rice|फाणु और चावल|UK|LD|phaanu 1.25,rice 1.5,kachumber 1
+Mandua roti, ghee and gur|मंडुवे की रोटी, घी-गुड़|UK|B|mandua 2,ghee1 .5,gur 1
+Jhangora kheer|झंगोरे की खीर|UK|S|jhangorakheer 1
+Siddu and dahi|सिड्डू और दही|HP|B|siddu 1.25,dahi 1
+Chana madra and rice|चना मदरा और चावल|HP|LD|madra 1.25,rice 1.5
+Trout, rice and greens|कुल्लू की ट्राउट, चावल और साग|HP|D|fishgrill 160,rice 1.25,xaak 1
+Himachali khatti dal and rice|हिमाचली खट्टी दाल और चावल|HP|LD|khattidal 1.5,rice 1.5,beansk .75
+Apple and walnuts, almonds|सेब और बादाम|HP,JK|S|fruitf 1,almond 12
+Haak and rice with dahi|हाक, चावल और दही|JK|LD|haak 1.5,rice 1.5,dahi 1
+Kashmiri chaman and rice|कश्मीरी चमन और चावल|JK|LD|chaman 1.25,rice 1.25,haak .5
+Nadru yakhni and rice|नदरू यखनी और चावल|JK|LD|nadru 1.5,rice 1.5
+Rogan josh and rice|रोगन जोश और चावल|JK|LD|mutcurry 120,rice 1.5,kachumber .5
+Dum aloo and roti|दम आलू और रोटी|JK|LD|dumaloo 1.25,roti 2,dahi .75
+Kahwa and almonds|कहवा और बादाम|JK|S|kahwa 1,almond 14
+Roti, dahi, almonds|रोटी, दही और बादाम|JK,HP|B|roti 2,dahi 1,almond 6
+Skyu|स्क्यू|LA|LD|skyu 1.75,dahi .75
+Khambir, dahi and apricot|खंबीर, दही और फल|LA|B|khambir 1.25,dahi 1,fruitf .5
+Thukpa with paneer|पनीर वाला थुकपा|LA,SK|LD|thukpa 1.5,paneerg 50
+Buckwheat pancake and dahi|कुट्टू का चीला और दही|LA,AR|BD|khura 2,dahi 1
+Apricots and almonds|फल और बादाम|LA|S|fruitbowl 1,almond 12
+Dal baati (light)|दाल बाटी (हल्की)|RJ|L|panchmel 1.25,baati 1.5,kachumber 1,ghee1 .5
+Gatte ki sabzi and roti|गट्टे की सब्ज़ी और रोटी|RJ|LD|gatte 1.25,roti 2,kachumber 1
+Ker sangri and bajra roti|केर सांगरी और बाजरे की रोटी|RJ|LD|kersangrik 1,bajraroti 2,chaas 1
+Panchmel dal and roti|पंचमेल दाल और रोटी|RJ|LD|panchmel 1.5,roti 2.5,kachumber 1
+Papad ki sabzi and roti|पापड़ की सब्ज़ी और रोटी|RJ|D|papadsabzi 1.5,roti 2.5
+Mangodi ki sabzi and roti|मंगोड़ी की सब्ज़ी और रोटी|RJ|LD|mangodi 1.5,roti 2,dahi .5
+Laal maas and bajra roti|लाल मांस और बाजरे की रोटी|RJ|LD|mutcurry 110,bajraroti 1.5,kachumber 1
+Moong chilla, Jaipur style|जयपुरी मूँग चीला|RJ|B|moongchilla 2.5,greenchutney 1
+Bajra roti, dahi, gur|बाजरे की रोटी, दही, गुड़|RJ|B|bajraroti 1.5,dahi 1,gur 1
+Roasted papad and chana|भुना पापड़ और चने|RJ|S|papad 2,rchanag 25
+Thepla and dahi|थेपला और दही|GJ|B|thepla 2,dahi 1
+Khaman dhokla and chutney|खमण ढोकला और चटनी|GJ|BS|dhokla 4,greenchutney 1
+Handvo and chaas|हांडवो और छाछ|GJ|B|handvo 2,chaas 1
+Steamed muthiya and dahi|मुठिया और दही|GJ|BS|muthiya 4,dahi .5
+Gujarati thali|गुजराती थाली|GJ|L|roti 2,khattidal 1,laukik 1,kachumber 1,rice .5
+Dal dhokli|दाल ढोकली|GJ|D|daldhokli 2.5,kachumber 1,peanutsg 10
+Sev tameta and bajra rotla|सेव टमेटा और बाजरे का रोटला|GJ|LD|sevtameta 1.25,bajraroti 1.5,chaas 1
+Baingan olo and rotla|बैंगन का ओलो और रोटला|GJ|D|bharta 1.25,bajraroti 2,chaas 1
+Khichdi and kadhi|खिचड़ी और कढ़ी|GJ|D|khichdi 1.75,kadhi 1.25
+Undhiyu and roti|उंधियू और रोटी|GJ|L|undhiyu 1.25,roti 2,chaas 1
+Khakhra and peanuts|खाखरा और मूँगफली|GJ|S|khakhra 2,peanutsg 10
+Khandvi|खांडवी|GJ|S|khandvi 5
+Kanda poha|कांदा पोहा|MH|B|pohaplate 1,chanab .5
+Misal pav|मिसळ पाव|MH|B|misal 1.25,pavroti 1.5
+Thalipeeth and dahi|थालीपीठ और दही|MH|B|thalipeeth 1.25,dahi 1
+Sabudana khichdi and dahi|साबूदाना खिचड़ी और दही|MH|B|sabukhichdi 1,dahi 1
+Pithla bhakri|पिठलं भाकरी|MH|LD|pithla 1.25,bhakri 2,kachumber 1
+Varan bhaat and bhaji|वरण भात और भाजी|MH|LD|dal 1.5,rice 1.5,beansk 1,ghee1 .5
+Usal and bhakri|उसळ भाकरी|MH|LD|usal 1.25,bhakri 2,kachumber 1
+Bharli vangi and bhakri|भरली वांगी और भाकरी|MH|LD|ennegayi 1.25,bhakri 2,chaas 1
+Zunka bhakri|झुणका भाकरी|MH|D|zunka 1.25,bhakri 2,kachumber 1
+Masala bhaat and koshimbir|मसाला भात और कोशिंबीर|MH|L|masalabhaat 2,raita 1
+Kolhapuri chicken and bhakri|कोल्हापुरी चिकन और भाकरी|MH|LD|chcoco 140,bhakri 1.5,kachumber 1
+Konkan fish, rice, sol kadhi|कोंकणी मछली, चावल, सोल कढ़ी|MH,GA|LD|fishfry 150,rice 1.25,solkadhi 1
+Anda rassa and bhakri|अंडा रस्सा और भाकरी|MH|D|eggcurry 2,bhakri 2,kachumber .5
+Akuri and toast, Parsi style|पारसी अकुरी और टोस्ट|MH,GJ|B|eggbhurji 2,toast 2
+Pav bhaji (home style)|पाव भाजी (घर वाली)|MH|D|pavbhaji 2,pavroti 2,kachumber 1
+Kothimbir vadi|कोथिंबीर वडी|MH|S|kothimbir 3
+Peanut chikki and chaas|चिक्की और छाछ|MH|S|chikki 1,chaas 1
+Goan fish curry and rice|गोवा की मछली करी और चावल|GA|LD|fishcoco 150,rice 1.5,kachumber .5
+Khatkhate and rice|खतखते और चावल|GA|LD|khatkhate 1.5,rice 1.5,moonggathi .5
+Moong gathi and roti|मूँगाची गाठी और रोटी|GA|LD|moonggathi 1.5,roti 2.5
+Prawn curry and rice|झींगा करी और चावल|GA|LD|prawncurry 140,rice 1.5,kachumber 1
+Chicken xacuti and rice|चिकन शाकुती और चावल|GA|D|chcoco 140,rice 1.25,kachumber 1
+Chana ros and pav|चना रोस और पाव|GA|B|chanaros 1,pavroti 1.5
+Banana and peanuts|केला और मूँगफली|GA|S|bananaf 1,peanutsg 15
+Indori poha|इंदौरी पोहा|MP|B|indoripoha 1,chanab .5
+Bhutte ka kees|भुट्टे का कीस|MP|S|bhuttekees 1.25
+Dal bafla (light)|दाल बाफला (हल्का)|MP|L|dal 1.5,bafla 1.5,kachumber 1
+Kadhi-chawal|कढ़ी-चावल|MP|LD|kadhi 1.5,rice 1.5,beansk 1
+Dal, roti, lauki|दाल, रोटी, लौकी|MP|D|dal 1.5,roti 2.5,laukik 1
+Bhopali chicken and roti|भोपाली चिकन और रोटी|MP|D|chcurry 150,roti 2,raita .5
+Moong chilla, dahi|मूँग चीला और दही|MP|B|moongchilla 2,dahi 1
+Guava and roasted chana|अमरूद और भुने चने|MP|S|fruitf 1,rchanag 25
+Rice chila and tomato chutney|चावल का चीला और टमाटर चटनी|CG|B|cgchila 2,tamchokha .5,chaas 1
+Fara and chutney|फरा और चटनी|CG|BS|fara 5,greenchutney 1
+Dubki kadhi and rice|डुबकी कढ़ी और चावल|CG|LD|dubkikadhi 1.5,rice 1.5,xaak 1
+Bafauri|बफौरी|CG|S|bafauri 4,greenchutney 1
+Chhattisgarhi bhaat, dal, bhaji|भात, दाल, भाजी|CG|LD|rice 1.75,dal 1.25,xaak 1
+Village chicken curry and rice|देसी चिकन और भात|CG,JH|D|chjhol 150,rice 1.5
+Macher jhol and bhaat|माछेर झोल और भात|WB|LD|fishcurry 150,rice 1.5,beansk .5
+Luchi and cholar dal|लूची और छोलार दाल|WB|B|luchi 2,cholar 1
+Khichuri and labra|खिचुड़ी और लाबड़ा|WB|LD|khichuri 2,labra 1,papad 1
+Shukto, dal, bhaat|शुक्तो, दाल, भात|WB|L|shukto 1,masoordal 1,rice 1.5
+Chhanar dalna and rice|छानार डालना और चावल|WB|LD|chhanar 1.25,rice 1.5
+Jhinge posto, dal, bhaat|झींगे पोस्तो, दाल, भात|WB|L|posto 1,moongdalk 1,rice 1.5
+Mochar ghonto, dal, rice|मोचार घोंटो, दाल, भात|WB|D|mocha 1,masoordal 1,rice 1.25
+Dhokar dalna and rice|धोकार डालना और चावल|WB|D|dhokar 1.25,rice 1.5
+Dim'er jhol and bhaat|डिमेर झोल और भात|WB|LD|eggcurry 2,rice 1.5,beansk .5
+Egg tadka dal and roti|अंडा तड़का दाल और रोटी|WB|D|dal 1.25,eggb 2,roti 1.5
+Doi maach and rice|दोई माछ और चावल|WB|D|doimaach 150,rice 1.25,xaak .5
+Kosha mangsho and roti|कोषा मांगशो और रोटी|WB|D|mutcurry 120,roti 2,kachumber 1
+Chirer pulao|चिरेर पुलाव|WB|B|chirer 1.25
+Jhalmuri|झालमुड़ी|WB|S|jhalmuri 1.5
+Mishti doi (small)|मिष्टी दोई (छोटी)|WB|S|mishtidoi 1,almond 6
+Litti-chokha|लिट्टी-चोखा|BR,JH|LD|litti 2,chokha 1,kachumber .5
+Sattu paratha and dahi|सत्तू पराठा और दही|BR|B|sattuparatha 1,dahi 1
+Sattu sharbat and banana|सत्तू शरबत और केला|BR|BS|sattudrink 1.5,bananaf 1
+Dahi-chura|दही-चूड़ा|BR,AS|B|chura 1.25,dahi 1.25,gur 2
+Ghugni and chura|घुगनी-चूड़ा|BR|B|ghugni 1.25,chura 1.25
+Bhaat, dal, bhujia|भात, दाल, भुजिया|BR|LD|rice 1.5,dal 1.25,aloosabzi .75
+Dal pitha|दाल पीठा|BR|D|dalpitha 3,tamchokha 1
+Champaran mutton and roti|चंपारण मटन और रोटी|BR|D|mutcurry 120,roti 2,kachumber 1
+Rohu in mustard and bhaat|सरसों वाली रोहू और भात|BR|LD|fishmustard 150,rice 1.5
+Egg curry, bhaat, saag|अंडा करी, भात, साग|BR,OD,AS|LD|eggcurry 2,rice 1.5,xaak .5
+Roasted makhana|भुने मखाने|BR|S|makhanak 1.5,chaas 1
+Dalma and rice|दालमा और भात|OD|LD|dalma 1.75,rice 1.5,xaak .5
+Pakhala, saag, badi chura|पखाला, साग और बड़ी|OD|L|pakhala 2,xaak 1,chanab .75,dahi .5
+Chakuli pitha and ghuguni|चकुली पीठा और घुगनी|OD|B|chakuli 2,ghugni .75
+Santula and roti|संतुला और रोटी|OD|D|santula 1.25,roti 2.5,moongdalk 1
+Machha besara and bhaat|माछ बेसर और भात|OD|LD|fishmustard 150,rice 1.5,santula .5
+Chhena poda|छेना पोड़ा|OD|S|chhenapoda 1
+Chuda, dahi, banana|चूड़ा, दही, केला|OD|B|chura 1,dahi 1,bananaf 1
+Chilka roti and chana dal|छिलका रोटी और चना दाल|JH|BD|chilka 2,chanadalk 1
+Dhuska and ghugni|धुस्का और घुगनी|JH|B|dhuska 1,ghugni 1,greenchutney 1
+Rugra curry and rice|रुगड़ा और चावल|JH|LD|rugra 1.25,rice 1.5,masoordal .75
+Bhaat, dal, saag|भात, दाल, साग|JH|LD|rice 1.5,masoordal 1.25,xaak 1
+Boiled chana and lemon|उबले चने, नींबू|JH|S|chanab 1.25,kachumber .5
+Idli-sambar|इडली-सांभर|TN,KA|B|idli 3,sambar 1,chutney 1
+Ven pongal and sambar|पोंगल और सांभर|TN|B|pongal 1.25,sambar 1,chutney 1
+Adai and avial|अडै और अवियल|TN,KL|BD|adai 2,avial .75
+Dosa and sambar|डोसा और सांभर|TN|B|dosa 1.5,sambar 1,chutney 1
+Kambu koozh|कंबु कूझ|TN|B|koozh 1.5,peanutsg 15
+Sambar rice and poriyal|सांभर चावल और पोरियल|TN|LD|rice 1.5,sambar 1.5,poriyal 1
+Rasam rice, kootu, papad|रसम चावल, कूटू, पापड़|TN|LD|rice 1.5,rasam 1.25,kootu 1.25,papad 1
+Curd rice and poriyal|दही-चावल और पोरियल|TN|LD|curdrice 2,poriyal 1
+Keerai masiyal and rice|कीरै मसियल और चावल|TN|L|masiyal 1.5,rice 1.5,sundal .75
+Chettinad chicken and rice|चेट्टिनाड चिकन और चावल|TN|LD|chcoco 140,rice 1.25,poriyal .5
+Egg podimas and chapati|मुट्टै पोडिमास और चपाती|TN|D|eggbhurji 2,roti 2,dahi .5
+Meen kuzhambu and rice|मीन कुळंबु और चावल|TN|LD|fishcurry 150,rice 1.5,poriyal .5
+Chapati and veg kurma|चपाती और वेज कुरमा|TN|D|roti 2.5,kurma 1.25,dahi .5
+Sundal|सुंडल|TN|S|sundal 1.25
+Kuzhi paniyaram and chutney|कुझी पनियारम और चटनी|TN|S|paniyaram 3,chutney 1
+Puttu and kadala|पुट्टू और कडला|KL|B|puttu 1,kadala 1
+Appam and veg stew|अप्पम और वेज स्टू|KL|B|appam 2,vegstew 1
+Appam and egg roast|अप्पम और एग रोस्ट|KL|BD|appam 2,eggroast 2
+Egg roast and chapati|एग रोस्ट और चपाती|KL|D|eggroast 2,roti 2
+Idiyappam and egg curry|इडियप्पम और अंडा करी|KL|B|idiyappam 2,eggcurry 2
+Kerala meals: matta rice, sambar, thoran|मट्टा चावल, सांभर, तोरन|KL|L|matta 1.5,sambar 1.25,poriyal 1,chaas 1
+Avial, matta rice, dal|अवियल, मट्टा चावल, दाल|KL|LD|avial 1.25,matta 1.5,moongdalk .75
+Kanji and payar|कांजी और पयर|KL|D|kanji 2,payar 1.25,papad 2
+Erissery and rice|एरिशेरी और चावल|KL|LD|erissery 1.5,matta 1.5
+Olan, rice, payar|ओलन, चावल, पयर|KL|L|olan 1,matta 1.5,payar 1
+Meen moilee and rice|मीन मोइली और चावल|KL|LD|fishcoco 150,matta 1.5,poriyal .5
+Kerala chicken stew and appam|केरल चिकन स्टू और अप्पम|KL|D|chstew 150,appam 2
+Steamed nendran banana|भाप में पका नेंद्रन केला|KL|S|steamban 1
+Ragi mudde and soppu saaru|रागी मुद्दे और सोप्पु सारु|KA|LD|mudde 1.25,soppu 1.5,payar .5
+Bisi bele bath and raita|बिसी बेले भात और रायता|KA|L|bisibele 2.25,raita .75
+Akki roti and chutney|अक्की रोटी और चटनी|KA|B|akkiroti 1.25,chutney 2,dahi .5
+Set dosa and sagu|सेट डोसा और सागु|KA|B|setdosa 2,sagu 1
+Jolada rotti and ennegayi|ज्वार की रोटी और एन्नेगायी|KA|LD|bhakri 2,ennegayi 1.25,dahi .5
+Udupi saaru, rice, palya|उडुपी सारु, चावल, पल्या|KA|LD|sambar 1.5,rice 1.5,poriyal 1
+Neer dosa and chicken curry|नीर डोसा और चिकन करी|KA|D|neerdosa 3,chcoco 110
+Mangalore fish curry and rice|मंगलुरु मछली करी और चावल|KA|LD|fishcoco 150,rice 1.5,poriyal .5
+Kosambari|कोसंबरी|KA|S|kosambari 1.25
+Ragi mudde and egg curry|रागी मुद्दे और अंडा करी|KA|D|mudde 1.25,eggcurry 2
+Pesarattu and chutney|पेसरट्टू और चटनी|AP|BD|pesarattu 2,chutney 1
+Dibba rotti and chutney|डिब्बा रोटी और चटनी|AP|B|dibba 1.5,chutney 1
+Gongura pappu and rice|गोंगुरा पप्पू और चावल|AP|LD|pappu 1.5,rice 1.5,ghee1 .5
+Pulihora and dahi|पुलिहोरा और दही|AP|L|pulihora 1.75,dahi 1
+Mudda pappu, rice, greens|मुद्दा पप्पू, चावल, साग|AP|LD|muddapappu 1.5,rice 1.5,xaak 1
+Gutti vankaya and rice|गुत्ती वंकाया और चावल|AP|LD|ennegayi 1.25,rice 1.5,dal .5
+Ulavacharu and rice|उलवचारु और चावल|AP|LD|ulavacharu 1.75,rice 1.5,beansk .75
+Chepala pulusu and rice|चेपला पुलुसु और चावल|AP|LD|fishcurry 150,rice 1.5
+Andhra chicken curry and rice|आंध्र चिकन करी और चावल|AP|LD|chcurry 140,rice 1.5
+Royyala iguru and rice|रोय्यला इगुरु और चावल|AP|D|prawncurry 140,rice 1.5,xaak .5
+Kodi guddu pulusu and rice|अंडे का पुलुसु और चावल|AP|D|eggcurry 2,rice 1.5
+Guava and peanuts|अमरूद और मूँगफली|AP|S|fruitf 1,peanutsg 20
+Sarva pindi and dahi|सर्व पिंडी और दही|TS|B|sarvapindi 1.25,dahi .5
+Jonna rotte and pappu|ज्वार की रोटी और पप्पू|TS|LD|bhakri 2,pappu 1.5
+Bagara rice and dalcha|बघारा चावल और दालचा|TS|L|jeerarice 1.5,dalcha 1.5,kachumber 1
+Hyderabadi biryani and raita|हैदराबादी बिरयानी और रायता|TS|LD|biryani 2.25,raita .75
+Hyderabadi egg biryani and raita|हैदराबादी अंडा बिरयानी और रायता|TS|LD|jeerarice 1.5,eggroast 2,raita .75
+Sajja rotte and natu kodi|बाजरे की रोटी और देसी चिकन|TS|D|bajraroti 1.5,chcoco 130
+Haleem and salad|हलीम और सलाद|TS|D|haleem 2,kachumber 1,roti 1
+Tomato pappu and rice|टमाटर पप्पू और चावल|TS|LD|khattidal 1.5,rice 1.5,bhindik 1
+Telangana atukulu|अटुकुलु (पोहा)|TS|B|pohaplate 1,peanutsg 10,chaas 1
+Masor tenga and bhaat|मासोर टेंगा और भात|AS|LD|tenga 150,rice 1.5,xaak .5
+Khar, dal, bhaat|खार, दाल, भात|AS|L|khar 1,masoordal 1.25,rice 1.5
+Aloo pitika, dal, bhaat|आलू पिटिका, दाल, भात|AS|LD|pitika .75,masoordal 1.25,rice 1.25
+Ou tenga dal and rice|औ टेंगा दाल और चावल|AS|LD|tengadal 1.5,rice 1.5,xaak .75
+Sticky rice and boiled eggs|चिपचिपा चावल और अंडे|AS|B|stickyrice 1,eggb 2
+Assam chicken curry and bhaat|असमिया चिकन और भात|AS|D|chjhol 150,rice 1.5
+Doi-chira|दोई-चिरा|AS|B|chura 1.25,dahi 1.25,bananaf .5
+Boiled chana and herbs|उबले चने और हरा धनिया|AS|S|chanab 1.25
+Zan, greens and egg|ज़ान, साग और अंडा|AR|LD|zan 2,xaak 1,eggb 2
+Zan, greens and dal|ज़ान, साग और दाल|AR|LD|zan 2,xaak 1,masoordal 1.25
+Thukpa with tofu|टोफू वाला थुकपा|AR,SK|LD|thukpa 1.5,tofug 75
+Chicken thukpa|चिकन थुकपा|AR,SK|LD|chthukpa 1.5
+Egg thukpa|अंडा थुकपा|AR,SK|LD|thukpa 1.5,eggb 2
+Oranges and peanuts|संतरा और मूँगफली|AR|S|fruitf 1.5,peanutsg 15
+Kangshoi and rice|कांगशोई और चावल|MN|LD|chamthong 1.5,rice 1.5,ooti 1
+Ooti and rice|ऊटी और चावल|MN|LD|ooti 1.5,rice 1.5,xaak .5
+Nga thongba and rice|मणिपुरी मछली करी और चावल|MN|LD|fishcurry 150,rice 1.5,chamthong .5
+Chakhao kheer|चाखाओ खीर|MN|S|chakhao 1
+Singju and chana|सिंगजू और चना|MN|S|singju 1,chanab .75
+Chicken jadoh and salad|चिकन जादोह और सलाद|ML|LD|jadoh 2,kachumber 1
+Dai nei iong and rice|काले तिल की दाल और चावल|ML|LD|nei 1.5,rice 1.5,kachumber .5
+Tungrymbai and rice|तुंगरिम्बाई और चावल|ML|LD|tungrymbai 1,rice 1.5,xaak .5
+Putharo and dal|पुथारो और दाल|ML|B|putharo 2,masoordal 1
+Pineapple|अनानास|ML,TR|S|fruitbowl 1.5,peanutsg 10
+Bai and rice|बाई और चावल|MZ|LD|bai 1.5,rice 1.75,masoordal 1
+Chicken sawhchiar|चिकन सॉह्छियार|MZ|BD|sawhchiar 3
+Chhum han, rice, dal|उबली सब्ज़ियाँ, चावल, दाल|MZ|LD|yam 1.5,rice 1.75,moongdalk 1.25
+Veg galho|वेज गल्हो|NL|LD|galho 2.5,chanab 1.25,dahi .5
+Chicken galho|चिकन गल्हो|NL|LD|chgalho 3,xaak .5
+Hinkejvu, rice, dal|हिनकेजवु, चावल, दाल|NL|LD|hinkejvu 1.25,rice 1.5,masoordal 1
+Axone, vegetables, rice|अखुनी, सब्ज़ी और चावल|NL|LD|axone 1.25,rice 1.5,xaak .5
+Naga fish and rice|नागा मछली और चावल|NL|D|tenga 160,rice 1.5,xaak .5
+Kinema curry and rice|किनेमा करी और चावल|SK|LD|kinema 1,rice 1.5,xaak .5
+Churpi ningro and rice|छुरपी निंगरो और चावल|SK|LD|churpi 1.25,rice 1.5
+Gundruk soup, rice, dal|गुंद्रुक सूप, चावल, दाल|SK|LD|gundruk 1.25,rice 1.5,masoordal 1.25
+Steamed veg momos|स्टीम्ड वेज मोमो|SK,AR|S|vegmomo 4,greenchutney 1
+Steamed chicken momos|स्टीम्ड चिकन मोमो|SK,AR|S|chmomo 4
+Chakhwi and rice|चखवी और चावल|TR|LD|chakhwi 1.5,rice 1.75,moongdalk 1
+Bangui rice, dal, greens|बांगुई चावल, दाल, साग|TR|LD|stickyrice 1.5,masoordal 1.25,xaak 1
+Tripuri fish curry and rice|त्रिपुरा की मछली करी और चावल|TR|D|fishcurry 150,rice 1.5
+`;
+/* More of the traditional table, and food for vrat (fasting) days.
+   V in the state column: only served on a vrat day. */
+RAW_T += `
+tapioca|Tapioca (kappa)|कप्पा (टैपिओका)|v|160|1|R
+shakarkand|Sweet potato|शकरकंद|v|110|1.3|R
+rajgira|Rajgira flour|राजगिरा आटा|g|371|13.6|
+barley|Barley flour|जौ का आटा|g|345|10.5|
+`;
+PARTS_T += `
+langardal|langar dal|लंगर वाली दाल|katori|.25|urad 18,chanadal 12,onion 8,ghee 4||b
+gajarmatar|gajar matar|गाजर मटर|katori|.25|carrot 80,peas 40,oil 4|jain=0|o
+methiparatha|methi paratha|मेथी पराठा|pc|.5|atta 40,methi 20,oil 5|grain|g
+gobhiparatha|gobhi paratha|गोभी पराठा|pc|.5|atta 40,gobhi 40,oil 5|grain jain=0|t
+churamatar|plate of chura matar/plates of chura matar|चूड़ा मटर (प्लेट)|pc|.25|poha 42,peas 50,ghee 5|grain|g
+uradkhichdi|urad dal khichdi|उड़द दाल खिचड़ी|katori|.25|rice 24,urad 16,ghee 4|grain|w
+raab|glass of bajra raab/glasses of bajra raab|बाजरे की राब (गिलास)|pc|.5|bajra 22,curd 80,ghee 2|vegan=0|b
+girda|girda|गिर्दा|pc|.5|atta 48|grain jain=0|t
+nunchai|cup of nun chai/cups of nun chai|नून चाय (कप)|pc|.5|milk 90|vegan=0|p
+gahatparatha|gahat paratha|गहत का पराठा|pc|.5|atta 38,kulthi 16,oil 4|grain|t
+bhattjaula|bhatt ka jaula|भट्ट का जौला|katori|.25|rice 20,bhatt 14,ghee 2|grain|b
+gutke|aloo ke gutke|आलू के गुटके|katori|.25|potato 110,oil 5|jain=kelasabzi|y
+sepubadi|sepu badi|सेपू बड़ी|katori|.25|urad 26,greens 30,curd 20,oil 5|vegan=0 jain=0|g
+paba|paba|पाबा|pc|.5|barley 35,drypeas 20|grain|b
+tangthur|tangthur (greens in curd)|तंगथुर (दही वाला साग)|katori|.25|curd 120,greens 40|vegan=0 jain=0|g
+kadhibari|kadhi bari|कढ़ी बड़ी|katori|.25|curd 65,besan 20,oil 5|vegan=dal|y
+alooposto|aloo posto|आलू पोस्तो|katori|.25|potato 90,poppy 9,oil 4|jain=0|w
+biulirdal|biulir dal|बिउलिर दाल|katori|.25|urad 27,oil 2||w
+chingri|chingri malai curry|चिंगड़ी मलाई करी|g|10|prawn 100,cocomilk 60,onion 15,oil 3||o
+bhorta|aloo bhorta|आलू भर्ता|katori|.25|potato 110,onion 8,oil 4|jain=kelapitika|t
+pantabhaat|panta bhaat|पांता भात|katori|.25|rice 38|grain|w
+mudhi|puffed rice|मुढ़ी|katori|.5|murmura 11|grain|w
+chhaturai|chhatu rai (mushroom in mustard)|छतु राई|katori|.25|mushroom 120,tomato 15,oil 5|jain=0|b
+ghanta|ghanta tarkari|घंटा तरकारी|katori|.25|pumpkin 40,rawbanana 40,arbi 25,sprout 10,coconut 5,ghee 3|jain=0|y
+kurthidal|kurthi dal|कुर्थी दाल|katori|.25|kulthi 28,onion 6,oil 3||b
+sandhna|sandhna (bamboo shoot)|संधना (बाँस की कोपल)|katori|.25|bamboo 110,potato 30,oil 4|jain=0|w
+ghavan|ghavan|घावन|pc|.5|riceflour 32,coconut 3,oil 2|grain|w
+amboli|amboli|आंबोळी|pc|.5|rice 26,urad 8,oil 2|grain|w
+amti|amti|आमटी|katori|.25|toor 27,coconut 3,jaggery 3,oil 2||y
+danyachiamti|danyachi amti (peanut curry)|दाण्याची आमटी|katori|.25|peanuts 20,jaggery 2,ghee 2||b
+patra|piece of patra/pieces of patra|पात्रा (टुकड़े)|pc|1|besan 10,greens 14,jaggery 1,oil 1.5||g
+fadakhichdi|fada ni khichdi|फाड़ा नी खिचड़ी|katori|.25|dalia 22,moongdal 14,veg 20,ghee 3|grain|y
+dudhichana|dudhi chana nu shaak|दूधी चना नु शाक|katori|.25|lauki 90,chanadal 17,tomato 15,oil 4||y
+vagharelirotli|plate of vaghareli rotli/plates of vaghareli rotli|वघारेली रोटली (प्लेट)|pc|.25|atta 52,curd 70,oil 4|grain vegan=0|y
+tonak|alsande tonak|आळसांदे टोणक|katori|.25|lobia 28,coconut 6,onion 12,oil 3||o
+borebaasi|bore baasi|बोरे बासी|katori|.25|rice 36,curd 20|grain jain=0 vegan=0|w
+angakar|angakar roti|अंगाकर रोटी|pc|.5|riceflour 44,oil 1|grain|w
+vadacurry|vadacurry|वड़ाकरी|katori|.25|chanadal 27,onion 18,tomato 15,coconut 4,oil 5||o
+usili|paruppu usili|परुप्पु उसिली|katori|.25|toor 15,chanadal 9,beans 70,oil 5||g
+kuzhambu|vatha kuzhambu|वत्त कुळम्बु|katori|.25|onion 30,brinjal 40,tomato 20,oil 5|jain=0|r
+kappa|kappa (tapioca)|कप्पा (टैपिओका)|katori|.25|tapioca 115,coconut 4|grain jain=0|w
+pathiri|pathiri|पथिरी|pc|.5|riceflour 28|grain|w
+pulissery|pulissery|पुलिश्शेरी|katori|.25|curd 90,coconut 5,ashgourd 60|vegan=0|y
+elaada|ela ada|इला अडा|pc|.5|riceflour 28,coconut 10,jaggery 12|grain|w
+ragirotti|ragi rotti|रागी रोटी|pc|.5|ragi 45,onion 10,oil 2|grain|b
+donne|donne biryani|दोन्ने बिरयानी|katori|.25|rice 28,chicken 38,onion 10,curd 8,ghee 4|grain|g
+vangibath|vangi bath|वांगी भात|katori|.25|rice 34,brinjal 40,peanuts 3,oil 5|grain jain=0|y
+sangati|ragi sangati|रागी संगटी|pc|.5|ragi 55,rice 14|grain|b
+pachipulusu|pachi pulusu|पच्ची पुलुसु|katori|.25|onion 15,jaggery 2,oil 1||r
+ragijava|glass of ragi java/glasses of ragi java|रागी जावा (गिलास)|pc|.5|ragi 25,curd 70|vegan=0|b
+komalsaul|komal saul|कोमल सौल|katori|.25|rice 36|grain|w
+tilpitha|til pitha|तिल पीठा|pc|1|riceflour 20,til 6,jaggery 7||w
+eromba|eromba|एरोम्बा|katori|.25|potato 40,beans 30,greens 20,fish 15|jain=0|g
+pumaloi|pumaloi|पुमालोई|katori|.25|riceflour 34|grain|w
+bekang|bekang|बेकांग|katori|.25|fsoy 55,tomato 20,onion 10,oil 3|jain=0|b
+chhangban|chhangban|छंगबान|pc|.5|riceflour 40,jaggery 10||w
+rosep|rosep aon|रोसेप आओन|katori|.25|veg 60,beans 40,bamboo 20,greens 30|jain=0|g
+gudok|gudok|गुदोक|katori|.25|lobia 12,bamboo 35,beans 30,potato 25,fish 12|jain=0|g
+awan|awan bangwi|अवान बांगवी|pc|.5|rice 38,almonds 4,ghee 3,jaggery 4||w
+dhindo|dhindo|ढिंडो|katori|.25|makki 32|grain|b
+ngatok|ngatok (fish curry)|न्गातोक (मछली करी)|g|10|fish 100,tomato 15,oil 3||r
+kutturoti|kuttu roti|कुट्टू की रोटी|pc|.5|kuttu 36,potato 15,ghee 2|grain|b
+rajgiraroti|rajgira roti|राजगिरा रोटी|pc|.5|rajgira 36,potato 12,ghee 2|grain|t
+samak|samak rice|समक के चावल|katori|.25|jhangora 40|grain|w
+samakkhichdi|samak khichdi|समक की खिचड़ी|katori|.25|jhangora 28,peanuts 8,potato 25,ghee 3|grain|w
+samakupma|plate of samak upma/plates of samak upma|समक का उपमा (प्लेट)|pc|.25|jhangora 46,peanuts 10,tomato 20,ghee 4|grain|w
+kaddu|kaddu sabzi|कद्दू की सब्ज़ी|katori|.25|pumpkin 150,ghee 4||o
+arbisabzi|arbi sabzi|अरबी की सब्ज़ी|katori|.25|arbi 90,ghee 4|jain=0|y
+vratpaneer|paneer in tomato gravy|टमाटर वाला पनीर|katori|.25|paneer 60,tomato 60,ghee 3|vegan=0|o
+laukiraita|lauki raita|लौकी रायता|katori|.25|curd 120,lauki 40|vegan=0|w
+dahialoo|dahi aloo|दही वाले आलू|katori|.25|potato 90,curd 70,ghee 3|jain=0 vegan=0|y
+shakchaat|sweet potato chaat|शकरकंद चाट|katori|.25|shakarkand 110|jain=0|o
+makhanakheer|makhana kheer|मखाने की खीर|katori|.25|makhana 12,milk 150,sugar 6|vegan=0|w
+`;
+DISHES_T += `
+Langar dal, roti, sabzi|लंगर वाली दाल, रोटी, सब्ज़ी|PB|LD|roti 2,langardal 1.25,sabzi .75
+Gajar matar, roti, dahi|गाजर मटर, रोटी, दही|PB,HR|LD|roti 2,gajarmatar 1.25,dahi 1
+Methi paratha and dahi|मेथी पराठा और दही|PB,DL|B|methiparatha 1.5,dahi 1
+Gobhi paratha and dahi|गोभी पराठा और दही|PB,HR|B|gobhiparatha 1.5,dahi 1
+Bajra roti and kadhi|बाजरे की रोटी और कढ़ी|HR,RJ|LD|bajraroti 2,kadhi 1.75,gur 1
+Banarasi chura matar and dahi|बनारसी चूड़ा मटर और दही|UP|B|churamatar 1,dahi .75
+Urad dal khichdi, dahi, papad|उड़द दाल की खिचड़ी, दही, पापड़|UP,BR|LD|uradkhichdi 2,dahi 1,papad 1
+Bajra raab and peanuts|बाजरे की राब और मूँगफली|RJ|BS|raab 1,peanutsg 15
+Girda, nun chai, almonds|गिर्दा, नून चाय, बादाम|JK|B|girda 1.5,nunchai 1,almond 15
+Gahat paratha and dahi|गहत का पराठा और दही|UK|B|gahatparatha 1.5,dahi .75
+Bhatt ka jaula and raita|भट्ट का जौला और रायता|UK|LD|bhattjaula 2,raita 1
+Mandua roti, aloo ke gutke, raita|मंडुवे की रोटी, आलू के गुटके, रायता|UK|LD|mandua 2,gutke .75,raita 1.25
+Sepu badi and rice|सेपू बड़ी और चावल|HP|LD|sepubadi 1.5,rice 1.25,kachumber 1
+Paba and tangthur|पाबा और तंगथुर|LA|LD|paba 2,tangthur 1.5
+Kadhi bari and bhaat|कढ़ी बड़ी और भात|BR|LD|kadhibari 1.5,rice 1.25,aloosabzi .5
+Aloo posto, biulir dal, bhaat|आलू पोस्तो, बिउलिर दाल, भात|WB|LD|rice 1.25,biulirdal 1.25,alooposto .75
+Chingri malai curry and bhaat|चिंगड़ी मलाई करी और भात|WB|LD|chingri 150,rice 1.25,kachumber 1
+Shorshe maach and bhaat|शोरशे माछ और भात|WB,TR|LD|fishmustard 150,rice 1.5,dal .5
+Panta bhaat and aloo bhorta|पांता भात और आलू भर्ता|WB,AS,TR|B|pantabhaat 1.25,bhorta .75,dal .5
+Mudhi mansa|मुढ़ी मांस|OD|D|mudhi 3,mutcurry 150,kachumber .5
+Chhatu rai, dal, rice|छतु राई, दाल, चावल|OD,JH|LD|rice 1.25,dal 1.25,chhaturai 1
+Ghanta tarkari, dal, rice|घंटा तरकारी, दाल, चावल|OD|LD|rice 1.25,dal 1.25,ghanta 1
+Madua roti, kurthi dal, saag|मडुआ रोटी, कुर्थी दाल, साग|JH|LD|mandua 2,kurthidal 1.5,xaak 1
+Sandhna, dal, bhaat|संधना, दाल, भात|JH|LD|rice 1.25,dal 1.25,sandhna 1
+Ghavan and chutney|घावन और चटनी|MH,GA|B|ghavan 2,chutney 2,chaas 1
+Amboli and usal|आंबोळी और उसळ|MH,GA|B|amboli 2,usal 1
+Amti bhaat and koshimbir|आमटी भात और कोशिंबीर|MH|LD|rice 1.5,amti 1.5,raita .75
+Varai bhaat and danyachi amti|वरई भात और दाण्याची आमटी|MH|D|samak 1.5,danyachiamti 1.25,laukiraita .75
+Patra and chaas|पात्रा और छाछ|GJ,MH|BS|patra 5,chaas 1
+Fada ni khichdi and kadhi|फाड़ा नी खिचड़ी और कढ़ी|GJ|LD|fadakhichdi 1.75,kadhi 1.25
+Dudhi chana nu shaak and rotli|दूधी चना नु शाक और रोटली|GJ|LD|roti 2,dudhichana 1.75,kachumber .5
+Vaghareli rotli and chaas|वघारेली रोटली और छाछ|GJ|B|vagharelirotli 1,chaas 1
+Ros omelette and pav|रॉस ऑमलेट और पाव|GA|B|eggomelette 2,chanaros .5,pavroti 1
+Alsande tonak and rice|आळसांदे टोणक और चावल|GA|LD|tonak 1.5,rice 1.25,kachumber .5
+Bore baasi, dal, bhaji|बोरे बासी, दाल, भाजी|CG|L|borebaasi 1.5,dal 1,xaak 1
+Angakar roti, tomato chutney, dahi|अंगाकर रोटी, टमाटर चटनी, दही|CG|B|angakar 1.5,tamchokha .5,dahi 1
+Dosa and vadacurry|डोसा और वड़ाकरी|TN|B|dosa 2,vadacurry 1
+Paruppu usili, rasam, rice|परुप्पु उसिली, रसम, चावल|TN|LD|rice 1.25,usili 1.25,rasam 1,dahi .5
+Vatha kuzhambu, paruppu, rice|वत्त कुळम्बु, परुप्पु, चावल|TN|LD|rice 1.25,kuzhambu .75,muddapappu 1.25
+Kappa and meen curry|कप्पा और मीन करी|KL|LD|kappa 1.25,fishcurry 160
+Pathiri and chicken curry|पथिरी और चिकन करी|KL|D|pathiri 3,chcoco 150,kachumber .5
+Pulissery, payar, matta rice|पुलिश्शेरी, पयर, मट्टा चावल|KL|LD|matta 1.25,pulissery 1,payar 1
+Ela ada|इला अडा|KL|S|elaada 1
+Ragi rotti and chutney|रागी रोटी और चटनी|KA,AP|B|ragirotti 2,chutney 2,chaas 1
+Donne biryani and raita|दोन्ने बिरयानी और रायता|KA|LD|donne 2,raita 1
+Vangi bath and raita|वांगी भात और रायता|KA,MH|LD|vangibath 1.75,raita 1,rchanag 20
+Ragi sangati and natu kodi pulusu|रागी संगटी और नाटु कोडि पुलुसु|AP|LD|sangati 1,chcurry 160,kachumber .5
+MLA pesarattu, with upma|एमएलए पेसरट्टू, उपमा के साथ|AP,TS|B|pesarattu 1,upma .5,chutney 2
+Pachi pulusu, pappu, rice|पच्ची पुलुसु, पप्पू, चावल|TS|LD|rice 1.25,pappu 1.5,pachipulusu 1
+Ragi java and peanuts|रागी जावा और मूँगफली|TS,AP,KA|BS|ragijava 1.5,peanutsg 15
+Komal saul, doi, gur|कोमल सौल, दोई, गुड़|AS|B|komalsaul 1,dahi 1.25,gur 1
+Til pitha|तिल पीठा|AS|S|tilpitha 1
+Fish in banana leaf, dal, bhaat|केले के पत्ते में मछली, दाल, भात|AS,TR|D|fishgrill 150,rice 1.25,dal .75,xaak 1
+Eromba, dal, rice|एरोम्बा, दाल, चावल|MN|LD|rice 1.25,eromba 1,dal 1.25
+Pumaloi and chicken curry|पुमालोई और चिकन करी|ML|D|pumaloi 1.5,chcurry 150,kachumber .5
+Bekang, rice, greens|बेकांग, चावल, साग|MZ|LD|rice 1.25,bekang 1.5,xaak 1
+Chhangban and kurtai|छंगबान और कुर्ताई|MZ|S|chhangban 1
+Rosep aon, dal, rice|रोसेप आओन, दाल, चावल|NL|LD|rice 1.25,dal 1.25,rosep 1
+Gudok, dal, rice|गुदोक, दाल, चावल|TR|LD|rice 1.25,dal 1.25,gudok 1
+Awan bangwi and dahi|अवान बांगवी और दही|TR|BS|awan 1,dahi .75
+Dhindo, gundruk, dal|ढिंडो, गुंद्रुक, दाल|SK|LD|dhindo 1.5,gundruk 1,dal 1.5
+Ngatok and rice|न्गातोक और चावल|AR|LD|ngatok 160,rice 1.5,xaak .5
+Kuttu roti, kaddu, dahi|कुट्टू की रोटी, कद्दू, दही|V|LD|kutturoti 2,kaddu 1,dahi 1
+Kuttu roti and paneer|कुट्टू की रोटी और पनीर|V|LD|kutturoti 2,vratpaneer 1.25
+Samak rice and dahi aloo|समक के चावल और दही वाले आलू|V|LD|samak 1.25,dahialoo 1.25
+Samak khichdi and lauki raita|समक की खिचड़ी और लौकी रायता|V|LD|samakkhichdi 1.75,laukiraita 1.25
+Rajgira roti, lauki sabzi, paneer|राजगिरा रोटी, लौकी, पनीर|V|LD|rajgiraroti 2,laukik 1,paneerg 50
+Arbi, rajgira roti, dahi|अरबी, राजगिरा रोटी, दही|V|LD|rajgiraroti 1.5,arbisabzi .75,dahi 1.25
+Sabudana khichdi and lauki raita|साबूदाना खिचड़ी और लौकी रायता|V|LD|sabukhichdi 1.25,laukiraita 1.25
+Samak upma and dahi|समक का उपमा और दही|V|B|samakupma .75,dahi 1
+Makhana kheer and fruit|मखाने की खीर और फल|V|BS|makhanakheer 1,fruitf 1
+Fruit, dahi, almonds|फल, दही, बादाम|V|BS|fruitbowl 1,dahi 1,almond 15
+Milk, banana, peanuts|दूध, केला, मूँगफली|V|B|doodh 1,bananaf 1,peanutsg 15
+Sweet potato chaat|शकरकंद चाट|V|S|shakchaat 1,peanutsg 10
+`;
+/* ---------- parse the tables ---------- */
+var RAW={},PARTS={},DISHES=[];
+function rows(t){return t.split('\n').filter(function(l){return l.trim();}).map(function(l){return l.split('|');});}
+rows(RAW_T).forEach(function(r){RAW[r[0]]={id:r[0],n:r[1],hi:r[2],c:r[3],k:+r[4],p:+r[5],f:r[6]||'',u:r[7]||'g'};});
+rows(PARTS_T).forEach(function(r){
+  var nm=r[1].split('/'),o={};
+  (r[6]||'').split(' ').forEach(function(x){if(!x)return;var i=x.indexOf('=');if(i<0)o[x]=1;else o[x.slice(0,i)]=x.slice(i+1);});
+  PARTS[r[0]]={id:r[0],n:nm[0],ns:nm[1]||nm[0],hi:r[2],u:r[3],step:+r[4],
+    raw:r[5].split(',').map(function(x){var a=x.split(' ');return [a[0],+a[1]];}),
+    grain:!!o.grain,jain:o.jain,satvik:o.satvik,vegan:o.vegan,col:r[7]||'t'};
+});
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+rows(DISHES_T).forEach(function(r){
+  DISHES.push({id:slug(r[0]),t:r[0],hi:r[1],st:r[2]==='-'||r[2]==='V'?[]:r[2].split(','),vr:r[2]==='V',s:r[3],
+    parts:r[4].split(',').map(function(x){var a=x.trim().split(' ');return [a[0],+a[1]];})});
+});
+
+var STATES={PB:'Punjab',HR:'Haryana',DL:'Delhi',UP:'Uttar Pradesh',UK:'Uttarakhand',HP:'Himachal Pradesh',JK:'Jammu and Kashmir',LA:'Ladakh',RJ:'Rajasthan',
+  GJ:'Gujarat',MH:'Maharashtra',GA:'Goa',MP:'Madhya Pradesh',CG:'Chhattisgarh',WB:'West Bengal',BR:'Bihar',OD:'Odisha',JH:'Jharkhand',
+  TN:'Tamil Nadu',KL:'Kerala',KA:'Karnataka',AP:'Andhra Pradesh',TS:'Telangana',
+  AS:'Assam',AR:'Arunachal Pradesh',MN:'Manipur',ML:'Meghalaya',MZ:'Mizoram',NL:'Nagaland',SK:'Sikkim',TR:'Tripura'};
+var REGIONS={
+  north:{n:'North',st:['PB','RJ','UP','DL','HR','JK','HP','UK','LA'],f:'paratha, rajma, saag'},
+  south:{n:'South',st:['TN','KL','KA','AP','TS'],f:'idli, sambar, fish curry'},
+  east:{n:'East',st:['WB','BR','OD','JH'],f:'macher jhol, litti, dalma'},
+  west:{n:'West',st:['MH','GJ','GA'],f:'thepla, bhakri, usal'},
+  central:{n:'Central',st:['MP','CG'],f:'poha, dal bafla, fara'},
+  northeast:{n:'North-East',st:['AS','SK','MN','ML','NL','MZ','TR','AR'],f:'tenga, thukpa, galho'},
+  pan:{n:'All India',st:[],f:'a bit of everywhere'}
+};
+var REGION_OF={};Object.keys(REGIONS).forEach(function(r){REGIONS[r].st.forEach(function(s){REGION_OF[s]=r;});});
+
+/* ---------- food rules ----------
+   What a home does not cook. Jain: no onion, garlic, roots, eggs, meat, brinjal, mushroom, sprouts,
+   yeast, and no raw curd in the same meal as pulses (dwidal). Raw banana stands in for potato.
+   Practice differs from family to family, so every dish can still be swapped. */
+var RULES={
+  none:{n:'No special rules',s:'Everything your diet allows'},
+  jain:{n:'Jain',s:'No onion, garlic, potato or other roots',veg:1},
+  satvik:{n:'No onion or garlic',s:'Vaishnav, Swaminarayan and satvik homes'},
+  halal:{n:'Halal',s:'Halal chicken, mutton and fish',meat:1},
+  sikh:{n:'No halal (kutha) meat',s:'For Sikh homes that keep this',meat:1},
+  vegan:{n:'Vegan',s:'No milk, curd, paneer or ghee',veg:1},
+  /* a fasting day, not an everyday rule: chosen for one day at a time */
+  vrat:{n:'Vrat food',s:'No grain, dal, onion or garlic',veg:1,day:1}
+};
+var VRAT_OK={};'kuttu jhangora sabudana rajgira potato arbi shakarkand pumpkin lauki rawbanana tomato cucumber papaya milk curd paneer ghee oil peanuts almonds makhana coconut banana fruit jaggery sugar greens'.split(' ').forEach(function(x){VRAT_OK[x]=1;});
+var VEGAN_RAW={ghee:'oil',curd:'soycurd',milk:'soymilk',paneer:'tofu'};
+var DROP={jain:/[ORJ]/,satvik:/O/,vrat:/O/};
+var cache={};
+/* The part as this home would make it: what it weighs, its calories and protein, or null. */
+function part(id,rule){
+  rule=rule||'none';var key=id+'/'+rule;if(key in cache)return cache[key];
+  var P=PARTS[id],hops=0;if(!P)throw new Error('no part '+id);
+  while(hops++<5){
+    var alt=rule==='jain'?P.jain:rule==='satvik'?P.satvik:rule==='vegan'?P.vegan:undefined;
+    if(alt===undefined)break;
+    if(alt==='0')return cache[key]=null;
+    P=PARTS[alt];
+  }
+  var raw={},k=0,p=0,k0=0,f='',div=P.u==='g'?100:1;
+  P.raw.forEach(function(x){
+    var R=RAW[x[0]],a=x[1];if(!R)throw new Error('no raw '+x[0]+' in '+id);
+    var per=R.u==='pc'?1:100;k0+=R.k*a/per;
+    if(DROP[rule]&&DROP[rule].test(R.f))return;
+    if(rule==='vrat'&&!VRAT_OK[R.id]){k0=1e9;return;}
+    if(rule==='vegan'&&VEGAN_RAW[x[0]]){R=RAW[VEGAN_RAW[x[0]]];}
+    raw[R.id]=(raw[R.id]||0)+a/div;k+=R.k*a/per;p+=R.p*a/per;f+=R.f;
+  });
+  if(k<k0*0.55)return cache[key]=null; /* the main thing in it is not cooked in this home */
+  return cache[key]={id:P.id,P:P,k:k/div,p:p/div,raw:raw,f:f,swapped:P.id!==id};
+}
+var CURD_FOR_JAIN={dahi:['paneerg',40],raita:['kachumber',1],laukiraita:['kachumber',1],chaas:['nimbupani',1],lassi:['doodh',1]};
+/* curd that is not cooked: a Jain home does not serve it in the same meal as dal, besan or soya */
+var RAWCURD={dahi:1,raita:1,laukiraita:1,chaas:1,lassi:1,curdrice:1,koozh:1,ragijava:1,mishtidoi:1};
+function dwidal(ps){return ps.some(function(x){return RAWCURD[x.c.id];})&&ps.some(function(x){return /U/.test(x.c.f)&&!RAWCURD[x.c.id];});}
+var SIDE={kachumber:1,chutney:1,greenchutney:1,papad:1,ghee1:1,gur:1,nimbupani:1};
+var dishCache={};
+/* A dish under a food rule: its parts, its own name if something changed, veg / egg / non-veg. */
+function dish(d,rule){
+  rule=rule||'none';var key=d.id+'/'+rule;if(key in dishCache)return dishCache[key];
+  var ps=[],changed=false;
+  for(var i=0;i<d.parts.length;i++){
+    var c=part(d.parts[i][0],rule);if(!c)return dishCache[key]=null;
+    if(c.swapped)changed=true;
+    ps.push({c:c,q:d.parts[i][1]});
+  }
+  if(rule==='jain'&&ps.some(function(x){return CURD_FOR_JAIN[x.c.id];})&&ps.some(function(x){return /U/.test(x.c.f)&&!CURD_FOR_JAIN[x.c.id];})){
+    ps=ps.map(function(x){var s=CURD_FOR_JAIN[x.c.id];if(!s)return x;changed=true;return {c:part(s[0],rule),q:s[0]==='paneerg'?Math.round(s[1]*x.q/25)*25:s[1]*x.q};})
+      .filter(function(x){return x.q>0;});
+  }
+  var seen={},merged=[];ps.forEach(function(x){if(seen[x.c.id])seen[x.c.id].q+=x.q;else{seen[x.c.id]=x;merged.push(x);}});ps=merged;
+  var f=ps.map(function(x){return x.c.f;}).join('');
+  var g=/M/.test(f)?'n':/E/.test(f)?'e':'v',k=0,p=0;ps.forEach(function(x){k+=x.c.k*x.q;p+=x.c.p*x.q;});
+  var o={id:d.id,d:d,t:d.t,hi:d.hi,st:d.st,s:d.s,g:g,ps:ps,k:Math.round(k),p:Math.round(p*10)/10};
+  if(changed){o.t=nameOf(ps,'en');o.hi=nameOf(ps,'hi');}
+  if(d.id==='kanda-poha'&&DROP[rule]){o.t=rule==='satvik'?'Batata poha':'Poha and boiled chana';o.hi=rule==='satvik'?'बटाटा पोहा':'पोहा और उबला चना';}
+  return dishCache[key]=o;
+}
+function nameOf(ps,lang){
+  var m=ps.filter(function(x){return !SIDE[x.c.id];});if(!m.length)m=ps;
+  var n=m.map(function(x){var P=x.c.P;if(P.u==='egg')return lang==='hi'?P.hi.replace('अंडों','अंडा'):'egg '+P.n;return lang==='hi'?P.hi.replace(/ \((प्लेट|गिलास|कप|बड़ा कटोरा|अंडे)\)/,''):P.ns.replace(/^(plates?|glasses|bowls?|cups?|pieces?|slices?) of /,'').replace(/ \(.*\)/,'');});
+  var s=n.length<2?n[0]:n.slice(0,-1).join(', ')+(lang==='hi'?' और ':' and ')+n[n.length-1];
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+
+/* ---------- amounts, the way a cook says them ---------- */
+var FR={'0.25':'¼','0.5':'½','0.75':'¾'};
+function num(q){var w=Math.floor(q+1e-6),f=Math.round((q-w)*100)/100;if(f>=.99){w++;f=0;}return (w?String(w):'')+(FR[f]||(f?String(f).slice(1):''))||'0';}
+var UNIT_HI={katori:'कटोरी',spoon:'चम्मच',g:'ग्राम'};
+function say(x,lang){
+  var P=x.c.P,q=x.q,n=num(q);
+  if(lang==='hi')return n+' '+(UNIT_HI[P.u]?UNIT_HI[P.u]+' ':'')+P.hi;
+  if(P.u==='egg')return n+'-egg '+P.n;
+  if(P.u==='g')return n+' g '+P.n;
+  if(P.u==='katori')return n+' katori '+P.n;
+  if(P.u==='spoon')return n+(q>1?' spoons ':' spoon ')+P.n;
+  return n+' '+(q>1?P.ns:P.n);
+}
+function sayAll(ps,lang){return ps.map(function(x){return say(x,lang);}).join(', ');}
+
+/* ---------- which dish on which day ---------- */
+function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)|0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function shuffle(a,seed){a=a.slice();var r=rng(seed);for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var SLOTS=[['Breakfast','B','नाश्ता'],['Lunch','L','दोपहर का खाना'],['Evening snack','S','शाम का नाश्ता'],['Dinner','D','रात का खाना']];
+function tagsFor(diet,meatFree){return meatFree||diet==='veg'?'v':diet==='egg'?'ve':'ven';}
+/* All dishes one home could be given for a meal, own state first, then the region, then everyday food. */
+function pool(home,slot,tags,rule){
+  var reg=REGIONS[home]?home:REGION_OF[home],own=[],near=[],any=[];
+  DISHES.forEach(function(d){
+    if(d.s.indexOf(slot)<0||(d.vr&&rule!=='vrat'))return;var x=dish(d,rule);if(!x||tags.indexOf(x.g)<0)return;
+    if(!d.st.length)any.push(x);
+    else if(home==='pan'||d.st.indexOf(home)>=0||(home===reg&&d.st.some(function(s){return REGION_OF[s]===reg;})))own.push(x);
+    else if(d.st.some(function(s){return REGION_OF[s]===reg;}))near.push(x);
+  });
+  return {own:own,near:near,any:any};
+}
+var weekCache={};
+/* A week is chosen as a whole, so no main dish comes twice in it. w counts weeks from a fixed Monday. */
+function pickWeek(plan,w,alone){
+  var lean=plan.target<1700,key=[plan.home,plan.diet,plan.rule,(plan.vd||[]).join(''),lean?1:0,w,alone?'a':''].join('/');if(weekCache[key])return weekCache[key];
+  var used={},out=[],nMain=7;
+  /* what was served in the last days of the week before does not come straight back */
+  if(!alone)pickWeek(plan,w-1,true).slice(3).forEach(function(d){d.dishes.forEach(function(c){used[c.x.id]=.5;});});
+  if(plan.diet!=='veg'){var MP=pool(plan.home,'D',plan.diet==='egg'?'e':'en',plan.rule);nMain=Math.min(plan.diet==='egg'?4:6,MP.own.length+MP.near.length+MP.any.length);}
+  for(var d=0;d<7;d++){
+    var free=plan.diet!=='veg'&&(plan.vd||[]).indexOf(d)>=0,tags=tagsFor(plan.diet,free),day=[],mains={};
+    var withMeat=tags.length>1&&(d*nMain)%7<nMain?((w*7+d)%2?'D':'L'):'';
+    ['B','L','S','D'].forEach(function(slot){
+      var tg=tags;if((slot==='L'||slot==='D')&&tags.length>1)tg=slot===withMeat?tags.replace('v',''):'v';
+      var P=pool(plan.home,slot,tg,plan.rule);
+      if(tg!=='v'&&P.own.length+P.near.length+P.any.length<1)P=pool(plan.home,slot,tags,plan.rule);
+      var seed=hash(plan.home+slot+tg+plan.rule);
+      /* Lunch comes from the home state for as long as there are dishes; dinner takes turns with the
+         neighbours and everyday food. A different order every week. */
+      var o=shuffle(P.own,seed+w*7919),n=shuffle(P.near,seed+w*104729),a=shuffle(P.any,seed+w*1299709),oth=[],mix=[],k=0,few=P.own.length<8?o.map(function(x){return x.id;}):[];
+      /* outside the north, everyday roti-sabzi is further from home than a neighbour's rice and dal */
+      var near=REGION_OF[plan.home]==='north'||plan.home==='north'||plan.home==='pan'?1:3;
+      while(n.length||a.length){for(k=0;k<near&&n.length;k++)oth.push(n.shift());if(a.length)oth.push(a.shift());}
+      if(slot==='L')mix=o.concat(oth);
+      else while(o.length||oth.length){if(o.length)mix.push(o.shift());if(slot==='B'&&o.length)mix.push(o.shift());if(oth.length)mix.push(oth.shift());}
+      var pickOne=function(strict){
+        var best=null,seen=0;
+        for(var i=0;i<mix.length;i++){var x=mix[i],m=x.ps[0].c.id;
+          if(strict>0&&used[x.id]&&!(used[x.id]<1&&few.indexOf(x.id)>=0))continue;
+          if(strict>1&&(mains[m]||(slot!=='S'&&x.p<(slot==='B'?6:10))))continue;
+          if(!lean||slot==='S')return x;
+          /* on a small calorie target, the dish with more protein for its calories out of the next three */
+          var v=x.p/x.k;if(!best||v>best.v)best={x:x,v:v};if(++seen>=3)break;
+        }
+        return best&&best.x;
+      };
+      /* a small list has to come round again: then the dish served longest ago, never one already on this day */
+      var least=function(){var b=null;mix.forEach(function(x){if(day.some(function(c){return c.x.id===x.id;}))return;if(!b||(used[x.id]||0)<(used[b.id]||0))b=x;});return b||mix[0];};
+      var got=pickOne(2)||pickOne(1)||least();
+      if(!got)throw new Error('nothing for '+key+' '+slot);
+      used[got.id]=(used[got.id]||0)+1;got.ps.forEach(function(x){if(!SIDE[x.c.id]&&!x.c.P.grain)mains[x.c.id]=1;});mains[got.ps[0].c.id]=1;
+      day.push({slot:slot,x:got,mix:mix});
+    });
+    out.push({dishes:day,free:free,tags:tags});
+  }
+  return weekCache[key]=out;
+}
+/* "Swap": the next dish for that meal that is not already on this day. */
+function withSwaps(plan,day,i){
+  var sw=plan.sw||{},put=plan.put||{};
+  return day.dishes.map(function(c,s){
+    var f=put[i+'-'+s],d=f&&DISHES.filter(function(x){return x.id===f;})[0],y=d&&dish(d,plan.rule);if(y)return y;
+    var n=sw[i+'-'+s]|0;if(!n)return c.x;
+    var others=c.mix.filter(function(x){return x.id!==c.x.id&&!day.dishes.some(function(o){return o!==c&&o.x.id===x.id;});});
+    n=n%(others.length+1);return n?others[n-1]:c.x;
+  });
+}
+function swapCount(plan,i,s){var day=pickWeek(plan,Math.floor(i/7))[i%7];return day.dishes[s].mix.length;}
+
+/* ---------- portions ----------
+   Cutting calories starts with the roti and rice; dal, paneer, egg and fish stay close to a full
+   serving, so protein holds up. Every amount is rounded to what a kitchen can measure (half a roti,
+   a quarter katori) and the day total is the sum of those rounded amounts, not of a formula. */
+function sum(ps){var k=0,p=0;ps.forEach(function(x){k+=x.c.k*x.q;p+=x.c.p*x.q;});return {k:k,p:p};}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function rnd(q,step){return Math.max(step,Math.round(q/step)*step);}
+function sizeMeals(meals,M){
+  var all=[];meals.forEach(function(m){m.ps.forEach(function(x){all.push(x);});});
+  var g=all.filter(function(x){return x.c.P.grain;}),o=all.filter(function(x){return !x.c.P.grain;});
+  function tot(a,f){var s=0;a.forEach(function(x){s+=x.c.k*(f?x.b:x.q);});return s;}
+  var kG=tot(g,1),kO=tot(o,1),sG=1,sO=1;
+  if(M<kG+kO){sG=(M-kO)/kG;if(sG<.62){sG=.62;sO=(M-.62*kG)/kO;if(sO<.78){sO=.78;sG=Math.max(.5,(M-.78*kO)/kG);}}}
+  else{var r=M/(kG+kO);sG=Math.min(1.6,r+(r-1)*.25);sO=Math.min(1.4,(M-sG*kG)/kO);}
+  g.forEach(function(x){x.q=rnd(x.b*sG,x.c.P.step);});
+  o.forEach(function(x){x.q=SIDE[x.c.id]?x.b:rnd(x.b*sO,x.c.P.step);});
+  /* settle the rounding, roti and rice first */
+  var lo=M<1450?.6:.75;
+  for(var i=0;i<30;i++){
+    var diff=M-tot(all),best=null;if(Math.abs(diff)<22)break;
+    [[g,.5,1.8],[o,lo,1.5]].forEach(function(L){
+      L[0].forEach(function(x){
+        if(SIDE[x.c.id])return;var st=x.c.P.step,q=x.q+(diff>0?st:-st),e=x.c.k*st;
+        if(q<Math.max(st,x.b*L[1])-1e-6||q>x.b*L[2]+1e-6)return;
+        var after=Math.abs(Math.abs(diff)-e)+(L[0]===o?14:0);
+        if(after<Math.abs(diff)-1&&(!best||after<best.after))best={x:x,q:q,after:after};
+      });
+    });
+    if(!best)break;best.x.q=best.q;
+  }
+}
+/* Protein that is still missing, added to a meal instead of listed as a supplement. Ordinary food takes
+   turns: dahi, milk, paneer, roasted chana. Soya only comes in when more protein is asked for, or when a
+   day would otherwise fall under the daily minimum. */
+function boosters(tags,rule,i,more){
+  var b=[],v=rule==='vegan',t=((i%3)+3)%3,milk={id:v?'soydoodh':'doodh',slots:[0,2],max:1,step:.5},dahi={id:v?'soydahi':'dahi',slots:[1,3],max:1,step:.5},
+    pan={id:v?'tofug':'paneerg',slots:[3,1],max:v?125:75,step:25},soya={id:'soyachunks',slots:[1,3],max:more?50:40,step:10},chana={id:'rchanag',slots:[2],max:30,step:10};
+  if(tags.indexOf('e')>=0)b.push({id:'eggb',slots:[0,2],max:3,step:1});
+  if(t===0)b.push(dahi,pan,milk);else if(t===1)b.push(pan,milk,chana,dahi);else b.push(dahi,pan,chana,milk);
+  if(more)b.unshift(soya);
+  return b;
+}
+var EXTRAS=[{id:'doodh',slot:0,max:2,step:1},{id:'bananaf',slot:2,max:2,step:1},{id:'peanutsg',slot:2,max:60,step:15},{id:'roti',slot:3,max:4,step:1}];
+function buildDay(plan,i){
+  if(plan.vr&&plan.vr[i]){var q={};for(var z in plan)q[z]=plan[z];q.rule='vrat';q.diet='veg';q.vd=[];q.vr=null;var o=buildDay(q,i);o.vrat=true;return o;}
+  var W=pickWeek(plan,Math.floor(i/7)),D=W[((i%7)+7)%7],T=plan.target,PT=plan.protein,rule=plan.rule||'none';
+  var picked=withSwaps(plan,D,i);
+  var meals=picked.map(function(x,s){return {slot:s,x:x,ps:x.ps.map(function(y){return {c:y.c,b:y.q,q:y.q};}),adds:[]};});
+  var adds=[],B=boosters(D.tags,rule,i,plan.more);
+  for(var round=0;round<7;round++){
+    var kA=0;adds.forEach(function(a){kA+=a.c.k*a.q;});
+    sizeMeals(meals,T-kA);
+    var pM=0;meals.forEach(function(m){pM+=sum(m.ps).p;});
+    var gap=PT-pM,room=Math.max(0,T*1.02-kMin(meals)),next=[];
+    if(gap>6)B.forEach(function(b){
+      if(gap<=3)return;var c=part(b.id,rule);if(!c)return;
+      if(b.id==='soyachunks'&&meals.some(function(m){return m.ps.some(function(x){return x.c.raw.soya;});}))return;
+      var slot=null;b.slots.forEach(function(s){
+        if(slot!==null)return;var with_=meals[s].ps.concat(next.filter(function(a){return a.slot===s;}));
+        if(/^(paneerg|tofug)$/.test(b.id)&&with_.some(function(x){return x.c.raw.paneer||x.c.raw.tofu;}))return;
+        if(/dahi|doodh/.test(b.id)&&with_.some(function(x){return x.c.raw.curd||x.c.raw.milk||x.c.raw.soycurd||x.c.raw.soymilk;}))return;
+        if(rule==='jain'&&dwidal(with_.concat([{c:c}])))return;
+        slot=s;});
+      if(slot===null)return;
+      var q=Math.min(b.max,Math.ceil(gap/c.p/b.step-.2)*b.step,Math.floor(room/c.k/b.step)*b.step);
+      if(!(q>0)||(b.id==='soyachunks'&&q<20))return;
+      next.push({id:b.id,c:c,q:q,slot:slot});gap-=q*c.p;room-=q*c.k;
+    });
+    var same=JSON.stringify(next.map(function(a){return [a.id,a.q];}))===JSON.stringify(adds.map(function(a){return [a.id,a.q];}));
+    adds=next;if(same)break;
+  }
+  var kA2=0;adds.forEach(function(a){kA2+=a.c.k*a.q;});sizeMeals(meals,T-kA2);
+  function total(){var k=0,p=0;meals.forEach(function(m){var s=sum(m.ps);k+=s.k;p+=s.p;});adds.forEach(function(a){k+=a.c.k*a.q;p+=a.c.p*a.q;});return {k:k,p:p};}
+  /* a very high target: everyday foods on top, because a portion can only grow so far */
+  var t=total(),guard=0;
+  while(T-t.k>Math.max(60,T*.03)&&guard++<12){
+    var did=false;
+    for(var e=0;e<EXTRAS.length;e++){
+      var E=EXTRAS[e],id=E.id==='doodh'&&rule==='vegan'?'soydoodh':E.id==='roti'&&rule==='vrat'?'kutturoti':E.id,c2=part(id,rule),have=adds.filter(function(a){return a.id===id&&a.ex;})[0];
+      if(!c2||T-t.k<c2.k*E.step*.6)continue;
+      if(have&&have.q>=E.max)continue;
+      if(have)have.q+=E.step;else adds.push({id:id,c:c2,q:E.step,slot:E.slot,ex:1});
+      did=true;t=total();if(T-t.k<=Math.max(60,T*.03))break;
+    }
+    if(!did)break;
+  }
+  /* a spoonful of rice next to a roti is nobody's lunch: it becomes half a roti */
+  meals.forEach(function(m){var gr=m.ps.filter(function(x){return x.c.P.grain;});if(gr.length<2)return;gr.forEach(function(x){
+    if(x.c.P.u!=='katori'||x.q>.25)return;var y=gr.filter(function(z){return z!==x&&z.c.P.u==='pc';})[0];if(!y)return;y.q+=y.c.P.step;x.q=0;});m.ps=m.ps.filter(function(x){return x.q>0;});});
+  adds.forEach(function(a){
+    var same=meals[a.slot].ps.filter(function(x){return x.c.id===a.c.id;})[0];
+    if(same)same.q+=a.q;else meals[a.slot].adds.push(a);
+  });
+  var out={i:i,target:T,protein:PT,free:D.free,meals:meals.map(function(m){
+    var s=sum(m.ps.concat(m.adds)),nm=SLOTS[m.slot][0];
+    return {slot:m.slot,name:nm,hiName:SLOTS[m.slot][2],id:m.x.id,t:m.x.t,hi:m.x.hi,g:m.x.g,st:m.x.st,ps:m.ps,adds:m.adds,k:Math.round(s.k),p:Math.round(s.p)};
+  })};
+  out.totK=out.meals.reduce(function(s,m){return s+m.k;},0);out.totP=out.meals.reduce(function(s,m){return s+m.p;},0);
+  out.off=out.totK-T;out.low=!!plan.pmin&&out.totP<plan.pmin;
+  /* below the daily minimum (0.83 g per kg, the ICMR-NIN figure): build the day again with soya allowed */
+  if(out.low&&!plan.more){var again={};for(var y in plan)again[y]=plan[y];again.more=1;var o2=buildDay(again,i);if(o2.totP>out.totP)return o2;}
+  return out;
+}
+function kMin(meals){var k=0;meals.forEach(function(m){m.ps.forEach(function(x){k+=x.c.k*x.b*(x.c.P.grain?.55:SIDE[x.c.id]?1:.85);});});return k;}
+
+/* ---------- groceries: the raw amounts of everything on the plates ---------- */
+function groceries(days){
+  var bag={};days.forEach(function(d){d.meals.forEach(function(m){m.ps.concat(m.adds).forEach(function(x){for(var r in x.c.raw)bag[r]=(bag[r]||0)+x.c.raw[r]*x.q;});});});
+  return bag;
+}
+var AISLES=[['g','Grains and flour','अनाज और आटा'],['p','Dal and pulses','दालें'],['d','Dairy and eggs','दूध, दही, अंडे'],['m','Meat and fish','मांस और मछली'],['v','Vegetables and fruit','सब्ज़ी और फल'],['n','Nuts and sweet','मेवे और मीठा'],['o','Oil and ghee','तेल और घी']];
+function amount(id,q){
+  var R=RAW[id];if(R.u==='pc')return Math.max(1,Math.ceil(q-.05))+'';
+  var u=R.u==='ml'?['ml','L']:['g','kg'];
+  if(q>=950)return (Math.ceil(q/100)/10)+' '+u[1];
+  return (q<50?Math.max(5,Math.ceil(q/5)*5):Math.ceil(q/25)*25)+' '+u[0];
+}
+var API={RAW:RAW,PARTS:PARTS,DISHES:DISHES,STATES:STATES,REGIONS:REGIONS,REGION_OF:REGION_OF,RULES:RULES,SLOTS:SLOTS,AISLES:AISLES,SIDE:SIDE,part:part,dish:dish,pool:pool,pickWeek:pickWeek,buildDay:buildDay,swapCount:swapCount,groceries:groceries,amount:amount,say:say,sayAll:sayAll,num:num,tagsFor:tagsFor,dwidal:dwidal};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.FOOD=API;
+})(typeof window!=='undefined'?window:this);

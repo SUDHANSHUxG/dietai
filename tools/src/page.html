@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!-- Diet AI v3 -->
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8"/>
+<script>/* http:// visitors go to https://dietai.in: payments, the unlock and saved plans live there */(function(l){if(l.protocol==='http:'&&/(^|\.)dietai\.in$/i.test(l.hostname))l.replace('https://dietai.in'+l.pathname+l.search+l.hash)})(location);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title data-hi="Diet AI: मुफ़्त भारतीय डाइट प्लान, आपके राज्य और घर के नियमों के हिसाब से">Diet AI: Free Indian Diet Plan by State, Veg, Jain or Non-Veg</title>
+<meta name="description" content="Free Indian diet plan from your own kitchen. Choose your state and food rules (Jain, no onion-garlic, halal, vegan) and see exact portions for every meal. No sign-up." data-hi="अपनी रसोई का मुफ़्त डाइट प्लान। अपना राज्य और घर के खाने के नियम चुनिए (जैन, बिना प्याज़-लहसुन, हलाल, वीगन) और हर खाने की सही मात्रा देखिए। साइन-अप नहीं।"/>
+<meta name="theme-color" content="#EEF1F3"/>
+<link rel="canonical" href="https://dietai.in/"/>
+<link rel="alternate" hreflang="en-IN" href="https://dietai.in/"/>
+<link rel="alternate" hreflang="hi-IN" href="https://dietai.in/hi/"/>
+<link rel="alternate" hreflang="x-default" href="https://dietai.in/"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Diet AI"/>
+<meta property="og:title" content="Free Indian diet plan, from your own kitchen"/>
+<meta property="og:description" content="{{DISHES}} home dishes from 31 states and territories, Jain to non-veg, with exact portions for you. Free, no sign-up."/>
+<meta property="og:url" content="https://dietai.in/"/>
+<meta property="og:image" content="https://dietai.in/og-v3.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="apple-touch-icon" href="/app-192.png"/>
+<link rel="icon" href="/app-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Diet AI"/>
+<link rel="preload" href="/fonts/anek.woff2" as="font" type="font/woff2" crossorigin/>
+<!-- Loaded here, not deferred: it must define dietaiLog() before the main script runs. -->
+<script src="/events.js"></script>
+<style>/*CSS*/</style>
+<!--LD-->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBFCFD"/><stop offset=".35" stop-color="#C5CDD3"/><stop offset=".6" stop-color="#EEF1F3"/><stop offset="1" stop-color="#A3AEB6"/></linearGradient><radialGradient id="gSteel" cx="36%" cy="30%" r="85%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E9EDF0"/><stop offset=".85" stop-color="#C9D1D6"/><stop offset="1" stop-color="#B3BDC4"/></radialGradient></defs></svg>
+
+<header class="bar"><div class="wrap">
+  <a class="mark" href="/">Diet AI</a>
+  <nav><a class="lang noprint" id="langLink" href="/hi/" lang="hi" hreflang="hi">हिंदी</a><button type="button" class="btn sm firstvisit" id="topStart" data-start data-hi="प्लान बनाएँ">Make my plan</button></nav>
+</div></header>
+
+<main id="main">
+<!-- ================= first visit ================= -->
+<div class="firstvisit">
+  <div class="wrap"><div id="topNote" class="paystatus" role="status" aria-live="polite" hidden></div></div>
+  <section class="hero"><div class="wrap">
+    <div>
+      <h1 data-hi="आपकी अपनी रसोई का मुफ़्त डाइट प्लान">Free Indian diet plan, from your own kitchen</h1>
+      <p class="lead" data-hi="अपना राज्य और घर के खाने के नियम चुनिए। देखिए कि थाली में ठीक कितना आएगा: 1½ रोटी, 1 कटोरी दाल, ¾ कटोरी दही।">Choose your state and your family's food rules. See exactly what goes on your plate: 1½ roti, 1 katori dal, ¾ katori dahi.</p>
+      <button type="button" class="btn" data-start data-hi="मेरा प्लान बनाएँ">Make my plan</button>
+      <p class="fine" data-hi="मुफ़्त। साइन-अप नहीं। कोई आपको कॉल नहीं करेगा।">Free. No sign-up. Nobody will call you.</p>
+    </div>
+    <figure class="hero-plate"><div id="heroPlate"></div><figcaption id="heroCap"></figcaption></figure>
+  </div></section>
+
+  <section class="sec" id="rules"><div class="wrap">
+    <h2 data-hi="आपके घर के नियम, पहले से मालूम">It already knows your family's rules</h2>
+    <p class="lead" data-hi="व्यंजन, किराने की लिस्ट और रसोई का संदेश, सब नियम के हिसाब से बदलते हैं। आलू की जगह कच्चा केला, प्याज़ हटा दिया जाता है।">The dishes, the grocery list and the message to the kitchen all change with the rule. Potato becomes raw banana, onion is left out.</p>
+    <ul class="rulelist">
+      <li><button type="button" data-start data-rule="jain"><span><b data-hi="जैन">Jain</b><span data-hi="प्याज़, लहसुन, आलू और ज़मीन के नीचे उगने वाली कोई सब्ज़ी नहीं">No onion, garlic, potato or other roots</span></span><i data-hi="बनाएँ">Make it</i></button></li>
+      <li><button type="button" data-start data-rule="satvik"><span><b data-hi="बिना प्याज़-लहसुन">No onion or garlic</b><span data-hi="वैष्णव, स्वामिनारायण और सात्विक घरों के लिए">Vaishnav, Swaminarayan and satvik homes</span></span><i data-hi="बनाएँ">Make it</i></button></li>
+      <li><button type="button" data-start data-rule="days"><span><b data-hi="मंगलवार को नॉन-वेज नहीं">No non-veg on Tuesdays</b><span data-hi="या शनिवार, गुरुवार, जो भी दिन आपके घर में मानते हैं">Or Saturdays, or Thursdays, whichever days your home keeps</span></span><i data-hi="बनाएँ">Make it</i></button></li>
+      <li><button type="button" data-start data-rule="vrat"><span><b data-hi="व्रत और नवरात्रि">Vrat and Navratri</b><span data-hi="कुट्टू, समक, साबूदाना, मखाना। अनाज, दाल, प्याज़, लहसुन नहीं">Kuttu, samak, sabudana, makhana. No grain, dal, onion or garlic</span></span><i data-hi="बनाएँ">Make it</i></button></li>
+      <li><button type="button" data-start data-rule="halal"><span><b data-hi="हलाल">Halal</b><span data-hi="सूअर का मांस या शराब किसी भी व्यंजन में नहीं">No pork or alcohol in any dish</span></span><i data-hi="बनाएँ">Make it</i></button></li>
+      <li><button type="button" data-start data-rule="sikh"><span><b data-hi="सिख घर">Sikh homes</b><span data-hi="हलाल (कुठा) मांस नहीं">No halal (kutha) meat</span></span><i data-hi="बनाएँ">Make it</i></button></li>
+      <li><button type="button" data-start data-rule="vegan"><span><b data-hi="वीगन">Vegan</b><span data-hi="दूध, दही, पनीर या घी नहीं">No milk, curd, paneer or ghee</span></span><i data-hi="बनाएँ">Make it</i></button></li>
+    </ul>
+    <p class="small" style="margin-top:12px" data-hi="Diet AI के किसी भी व्यंजन में गोमांस या सूअर का मांस नहीं है।">There is no beef or pork in any Diet AI dish.</p>
+  </div></section>
+
+  <section class="sec" id="cook"><div class="wrap split">
+    <div><h2 data-hi="बनाने वाले तक सही मात्रा पहुँचे">Whoever cooks gets the exact amounts</h2>
+    <p class="lead" data-hi="माँ, पति, पत्नी या खाना बनाने वाली दीदी: एक बार छूकर WhatsApp पर, हिंदी या अंग्रेज़ी में। आपका वज़न और कैलोरी उसमें नहीं जाती।">Your mother, your husband, your wife or your cook: one tap sends it on WhatsApp, in Hindi or English. Your weight and calories stay out of it.</p></div>
+    <div class="msg demo" lang="hi"><!--DEMO--></div>
+  </div></section>
+
+  <section class="sec" id="kitchens"><div class="wrap">
+    <h2 data-hi="31 राज्यों और प्रदेशों की रसोई">Kitchens from 31 states and territories</h2>
+    <p class="lead" data-hi="अपने राज्य को छूकर देखिए वहाँ का खाना और एक प्लेट में कितना आता है।">Tap your state to see its food, and what one plate of it holds.</p>
+    <div class="tiles" id="landTiles"></div>
+    <div id="landState"></div>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <h2 data-hi="यह संख्या कहाँ से आती है">Where the numbers come from</h2>
+    <div class="how" style="margin-top:20px">
+      <div><h3 data-hi="आपकी ज़रूरत">Your need</h3><p data-hi="उम्र, कद, वज़न और दिनभर की मेहनत से, Mifflin-St Jeor फ़ॉर्मूले से। यह अनुमान है, डॉक्टर की सलाह नहीं।">From your age, height, weight and activity, with the Mifflin-St Jeor equation. It is an estimate, not medical advice.</p></div>
+      <div><h3 data-hi="आपकी मात्रा">Your portions</h3><p data-hi="पहले रोटी और चावल घटते या बढ़ते हैं। दाल, पनीर, अंडा और मछली लगभग पूरी रहती है, ताकि प्रोटीन बना रहे।">Roti and rice are cut or added first. Dal, paneer, egg and fish stay close to a full serving, so protein holds up.</p></div>
+      <div><h3 data-hi="आपका जोड़">Your total</h3><p data-hi="हर दिन का जोड़ थाली की असली मात्रा से बनता है, जो आधी रोटी और चौथाई कटोरी में नापी जा सके।">Each day's total is added up from the real amounts on the plate, in half rotis and quarter katoris a kitchen can measure.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sec faq" id="faq"><div class="wrap">
+    <h2 style="margin-bottom:18px" data-hi="लोग क्या पूछते हैं">Questions people ask</h2>
+<!--FAQ-->
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <h2 data-hi="राज्य और ज़रूरत के हिसाब से प्लान (अंग्रेज़ी में)">Plans by state, rule and need</h2>
+    <div class="guides"><!--GUIDES--></div>
+  </div></section>
+</div>
+
+<!-- ================= the questions ================= -->
+<section class="setup" id="planner" role="dialog" aria-modal="true" aria-label="Make your plan" hidden>
+  <div class="setup-top">
+    <button type="button" id="stepBack" aria-label="Back"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <button type="button" id="stepClose" data-hi="बंद करें">Close</button>
+  </div>
+  <div class="steps" id="steps">
+    <div class="step" data-step="home"><h2 id="lblRegion" data-hi="आपके घर का खाना कहाँ का है?">Where is your home food from?</h2><p data-hi="रोज़ का खाना, जो आप सच में खाते हैं।">The everyday food you really eat.</p><div class="opts" id="regionSeg" role="group" aria-labelledby="lblRegion"></div></div>
+    <div class="step" data-step="state"><h2 id="lblState" data-hi="किस राज्य की रसोई?">Which state's kitchen?</h2><p data-hi="हम आपके राज्य के व्यंजन सबसे ज़्यादा रखेंगे।">We'll serve your own state's dishes most often.</p><div class="opts" id="stateSeg" role="group" aria-labelledby="lblState"></div></div>
+    <div class="step" data-step="diet"><h2 id="lblDiet" data-hi="आप क्या खाते हैं?">What do you eat?</h2><p></p><div class="opts" id="dietSeg" role="group" aria-labelledby="lblDiet">
+      <button type="button" data-diet="veg"><svg class="mk" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="4" fill="#fff" stroke="#0F8A3C" stroke-width="3"/><circle cx="15" cy="15" r="6.5" fill="#0F8A3C"/></svg><span><b data-hi="शाकाहारी">Veg</b><span class="d" data-hi="दाल, पनीर, दही, सब्ज़ी">Dal, paneer, dahi, sabzi</span></span></button>
+      <button type="button" data-diet="egg"><svg class="mk" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="4" fill="#fff" stroke="#8A4A1C" stroke-width="3"/><ellipse cx="15" cy="16" rx="6" ry="7.5" fill="#F5B301"/></svg><span><b data-hi="शाकाहारी और अंडा">Veg and egg</b><span class="d" data-hi="अंडा हाँ, मांस-मछली नहीं">Eggs, but no meat or fish</span></span></button>
+      <button type="button" data-diet="nonveg"><svg class="mk" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="4" fill="#fff" stroke="#8A4A1C" stroke-width="3"/><path d="M15 8l7.5 13h-15z" fill="#8A4A1C"/></svg><span><b data-hi="नॉन-वेज">Non-veg</b><span class="d" data-hi="चिकन, मछली, मटन, अंडा भी">Chicken, fish, mutton and eggs too</span></span></button>
+    </div></div>
+    <div class="step" data-step="rule"><h2 id="lblRule" data-hi="घर में खाने का कोई नियम है?">Any food rules at home?</h2><p data-hi="यह चुनाव आपके फ़ोन से बाहर नहीं जाता।">This choice never leaves your phone.</p><div class="opts" id="ruleSeg" role="group" aria-labelledby="lblRule"></div>
+      <div class="block" id="dayBlock"><b data-hi="किन दिनों नॉन-वेज या अंडा नहीं?">Days without non-veg or egg</b><p class="small" data-hi="जो दिन मानते हैं, उन्हें चुनिए। कोई नहीं तो आगे बढ़िए।">Tap the days you keep. None? Just continue.</p><div class="days" id="daySeg" role="group"></div></div>
+      <div class="stepfoot"><button type="button" class="btn" id="ruleNext" data-hi="आगे">Continue</button></div></div>
+    <div class="step" data-step="goal"><h2 id="lblGoal" data-hi="आप क्या चाहते हैं?">What do you want?</h2><p></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
+      <button type="button" data-goal="lose"><span><b data-hi="वज़न घटाना">Lose fat</b><span class="d" data-hi="रोज़ की ज़रूरत से करीब 500 कैलोरी कम">About 500 kcal a day below what you use</span></span></button>
+      <button type="button" data-goal="maintain"><span><b data-hi="वज़न बनाए रखना">Stay steady</b><span class="d" data-hi="जितना खर्च, उतना खाना">Eat what you use, eat it better</span></span></button>
+      <button type="button" data-goal="gain"><span><b data-hi="मसल बनाना">Build muscle</b><span class="d" data-hi="ज़रूरत से करीब 300 ज़्यादा, कसरत के साथ">About 300 kcal above, with training</span></span></button>
+    </div></div>
+    <div class="step" data-step="body"><h2 data-hi="थोड़ा अपने बारे में">A little about you</h2><p data-hi="मात्रा निकालने के लिए। यह सब आपके फ़ोन में ही रहता है।">To work out portions. All of this stays on your phone.</p>
+      <div class="lbl" id="lblSex" data-hi="फ़ॉर्मूले के लिए">For the formula</div>
+      <div class="seg" id="sexSeg" role="group" aria-labelledby="lblSex"><button type="button" data-sex="female" data-hi="महिला">Female</button><button type="button" data-sex="male" data-hi="पुरुष">Male</button></div>
+      <div class="fields">
+        <div><label for="age" data-hi="उम्र">Age</label><input id="age" type="number" min="18" max="100" inputmode="numeric" placeholder="28"></div>
+        <div><label for="weight" data-hi="वज़न (किलो)">Weight (kg)</label><input id="weight" type="number" min="30" max="300" inputmode="decimal" placeholder="68"></div>
+        <div class="full"><label for="height"><span data-hi="कद">Height</span> <span class="unit" role="group" aria-label="Height unit"><button type="button" id="uFt" class="on" aria-pressed="true" data-hi="फ़ुट">ft</button><button type="button" id="uCm" aria-pressed="false" data-hi="सेमी">cm</button></span></label>
+          <input id="height" type="number" min="120" max="230" inputmode="numeric" placeholder="170" aria-label="Height in centimetres" hidden>
+          <div class="ftin" id="ftin"><input id="hFt" type="number" min="3" max="7" inputmode="numeric" placeholder="5" aria-label="Height, feet"><span data-hi="फ़ुट">ft</span><input id="hIn" type="number" min="0" max="11" inputmode="numeric" placeholder="6" aria-label="Height, inches"><span data-hi="इंच">in</span></div></div>
+        <div class="full"><label for="activity" data-hi="दिन कैसा रहता है">Your usual day</label><select id="activity">
+          <option value="1.2" data-hi="ज़्यादातर बैठकर">Mostly sitting</option>
+          <option value="1.375" selected data-hi="थोड़ा चलना, या हफ़्ते में 1 से 3 बार कसरत">Some walking, or 1 to 3 workouts a week</option>
+          <option value="1.55" data-hi="हफ़्ते में 3 से 5 बार कसरत">3 to 5 workouts a week</option>
+          <option value="1.725" data-hi="लगभग रोज़ कड़ी कसरत">Hard training almost every day</option>
+          <option value="1.9" data-hi="दिनभर मेहनत वाला काम">Physical work all day</option></select></div>
+      </div>
+      <div class="stopbox" id="lowStop" role="status" tabindex="-1" hidden>
+        <b data-hi="इसके लिए हम वज़न घटाने का प्लान नहीं बनाएँगे।">We won't make a fat-loss plan for this one.</b>
+        <p data-hi="आपका वज़न आपके कद के हिसाब से सामान्य सीमा से पहले ही कम है। वज़न बनाए रखना या बढ़ाना आपके लिए बेहतर रहेगा।">Your weight is already below the usual healthy range for your height. Staying steady, or building up, will do you more good.</p>
+        <div class="row"><button type="button" class="btn sm" id="lowSteady" data-hi="वज़न बनाए रखें">Keep my weight steady</button><button type="button" class="btn sm" id="lowGain" data-hi="मेरा वज़न बढ़ाएँ">Build me up</button></div>
+        <p class="small" data-hi="पक्का नहीं हैं, या खाने या वज़न को लेकर चिंता है? किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए। वे मदद कर सकते हैं।">Not sure, or is food or your weight worrying you? Please talk to a doctor or a registered dietitian. They can help.</p>
+      </div>
+      <div class="stepfoot"><button type="button" class="btn" id="makeBtn" data-hi="मेरी थाली दिखाएँ">Show my plate</button></div></div>
+  </div>
+  <div class="making" id="making" hidden><div><div class="pl"></div><ul></ul></div></div>
+</section>
+
+<!-- ================= the app ================= -->
+<div class="app" id="app">
+  <section class="tabpage on" id="tabToday" aria-label="Today">
+    <p class="when" id="when"></p>
+    <div class="meals4" id="meals4" role="group"></div>
+    <div class="now" id="now"></div>
+    <div class="line kitchen" id="kitchen">
+      <h3 data-hi="आज का खाना रसोई तक पहुँचाएँ">Tell the kitchen</h3>
+      <p class="small" data-hi="व्यंजन और मात्रा जाती है। आपकी कैलोरी, वज़न या लक्ष्य नहीं।">The dishes and amounts go. Your calories, weight and goal don't.</p>
+      <div class="seg" id="msgLang" role="group"><button type="button" data-l="hi" lang="hi">हिंदी</button><button type="button" data-l="en">English</button></div>
+      <div class="msg" id="msg"></div>
+      <button type="button" class="btn wide" id="kitchenBtn" data-hi="WhatsApp पर भेजें">Send on WhatsApp</button>
+    </div>
+    <div class="line"><h3 id="weekHead"></h3><div class="week7" id="week7"></div><p class="small" id="weekNote" style="margin-top:10px"></p></div>
+    <div class="line" id="tomorrow"></div>
+    <div class="line"><h3><span data-hi="पानी">Water</span> <span class="small" id="waterLbl"></span></h3><div class="glasses" id="glasses"></div></div>
+    <details class="more" id="moreFood"><summary data-hi="कुछ और खाया? यहाँ जोड़ें">Ate something else? Add it</summary>
+      <div class="add-row">
+        <div class="full"><label for="fName" data-hi="क्या खाया">Food</label><input id="fName" type="text" list="foodDB" autocomplete="off"><datalist id="foodDB"></datalist></div>
+        <div><label for="fCal" data-hi="कैलोरी">Calories</label><input id="fCal" type="number" min="0" inputmode="numeric"></div>
+        <div><label for="fProt" data-hi="प्रोटीन (ग्राम)">Protein (g)</label><input id="fProt" type="number" min="0" inputmode="numeric"></div>
+        <button type="button" class="btn full" id="addFood" data-hi="जोड़ें">Add</button>
+      </div><div id="log"></div></details>
+  </section>
+
+  <section class="tabpage" id="tabWeek" aria-label="Week">
+    <div id="premium">
+      <div id="premLocked">
+        <h2 id="weekTitle"></h2>
+        <p class="small" style="margin-top:8px" data-hi="आज का दिन हमेशा मुफ़्त है और रोज़ बदलता है। हफ़्ते के पैक में अगले सातों दिन एक साथ मिलते हैं, ताकि एक ही बार में सामान आ जाए।">Today is free, every day, and changes daily. The week pack opens all seven days at once, so you shop once.</p>
+        <div id="previewOut" style="margin-top:14px"></div>
+        <div class="price">₹99 <small data-hi="एक बार। सब्सक्रिप्शन नहीं।">once, not a subscription</small></div>
+        <ul class="ticks">
+          <li data-hi="सातों दिन की पूरी थाली, हर हफ़्ते नई">All seven days in full, new every week</li>
+          <li data-hi="किराने की लिस्ट, ग्राम और किलो में">The grocery list, in grams and kilos</li>
+          <li data-hi="हर दिन का संदेश रसोई के लिए, हिंदी या अंग्रेज़ी में">Each day's message for the kitchen, in Hindi or English</li>
+          <li data-hi="प्रिंट या PDF, फ्रिज पर लगाने के लिए">Print or PDF, for the fridge</li>
+        </ul>
+        <button type="button" class="btn wide" id="payBtn"></button>
+        <p class="paynote" data-hi="GPay, PhonePe, Paytm या किसी भी UPI ऐप, कार्ड या नेटबैंकिंग से। भुगतान Razorpay पर सुरक्षित होता है। पसंद न आए तो 7 दिन के अंदर पूछिए, पूरे पैसे वापस।">Any UPI app, card or netbanking, through Razorpay's secure checkout. Not happy? Ask within 7 days and get all of it back.</p>
+        <div id="payStatus" class="paystatus" role="status" aria-live="polite" hidden></div>
+        <details class="restore" id="restoreBox"><summary data-hi="पहले भुगतान किया है?">Already paid?</summary>
+          <label for="restoreId" data-hi="Razorpay रसीद से Payment ID">Payment ID from your Razorpay receipt</label>
+          <div class="restore-row"><input id="restoreId" type="text" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="44"><button type="button" class="btn quiet" id="restoreBtn" data-hi="वापस लाएँ">Restore</button></div>
+          <p class="small" data-hi="यह pay_ से शुरू होता है और Razorpay के ईमेल या SMS में है।">It starts with pay_ and is in the email or SMS Razorpay sent you.</p></details>
+      </div>
+      <div id="premUnlocked" style="display:none">
+        <h2 id="weekTitle2"></h2>
+        <div class="seg noprint" id="whichWeek" role="group" style="margin:14px 0 4px;max-width:360px"><button type="button" class="on" data-w="0" data-hi="ये 7 दिन">These 7 days</button><button type="button" data-w="1" data-hi="अगले 7 दिन">Next 7 days</button></div>
+        <div id="printHead"></div>
+        <div id="weekOut"></div>
+        <div class="weekacts noprint" id="weekActions">
+          <button type="button" class="btn" id="groShareBtn" data-hi="लिस्ट WhatsApp करें">WhatsApp the list</button>
+          <button type="button" class="btn quiet" id="printBtn" data-hi="प्रिंट या PDF">Print or PDF</button>
+        </div>
+        <div class="line noprint"><h3 data-hi="अपना पैक संभालकर रखें">Keep your access</h3>
+          <p class="small"><span data-hi="भुगतान इस ब्राउज़र में सेव है। नए फ़ोन पर रिस्टोर लिंक या यह Payment ID काम आएगा:">Your purchase is saved in this browser. On a new phone, use your restore link or this payment ID:</span> <b id="payIdShow">pay_</b></p>
+          <button type="button" class="link" id="copyRestoreBtn" data-hi="मेरा रिस्टोर लिंक कॉपी करें">Copy my restore link</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tabpage" id="tabKitchens" aria-label="Kitchens">
+    <h2 id="kitHead"></h2>
+    <p class="small" style="margin-top:6px" data-hi="किसी राज्य का एक व्यंजन खाइए, उसका खाना रंग जाता है। राज्य को छूकर उसके व्यंजन देखिए।">Eat a dish from a state and its square takes the colour of that dish. Tap a state to see its food.</p>
+    <div class="tiles" id="kitTiles"></div>
+    <button type="button" class="btn quiet wide" id="mapBtn" style="margin-top:12px" data-hi="अपना नक्शा तस्वीर में भेजें">Share my map as a picture</button>
+    <div id="kitState"></div>
+  </section>
+
+  <section class="tabpage" id="tabMe" aria-label="You">
+    <h2 data-hi="आपका प्लान">Your plan</h2>
+    <ul class="rows" id="meRows"></ul>
+    <button type="button" class="btn quiet wide" data-start data-hi="जवाब बदलें">Change my answers</button>
+    <div class="line" id="moreBox"><h3 data-hi="ज़्यादा प्रोटीन चाहिए?">Want more protein?</h3><p class="small" id="moreText"></p><button type="button" class="link" id="moreBtn"></button></div>
+    <div class="line" id="keepBox"><h3 data-hi="हर फ़ोन पर रखें">Keep it on every phone</h3>
+      <div id="acctBox" hidden><p class="small" id="acctText"></p><button type="button" class="btn wide" id="acctBtn" style="margin-top:12px"></button><button type="button" class="link" id="acctIn"></button><button type="button" class="link" id="acctOut" hidden></button></div>
+      <div id="linkBox"><p class="small" data-hi="एक निजी लिंक बनाइए और अपने दूसरे फ़ोन पर खोलिए। लिंक में आपका प्लान है, उम्र या वज़न नहीं।">Make a private link and open it on your other phone. It holds your plan, not your age or weight.</p><button type="button" class="link" id="moveBtn" data-hi="लिंक भेजें या कॉपी करें">Send or copy the link</button></div></div>
+    <div class="line"><h3 data-hi="थाली कब देखेंगे?">When will you look at your plate?</h3><p class="small" data-hi="किसी रोज़ की आदत से जोड़ दीजिए। आपके कैलेंडर में रोज़ का रिमाइंडर लग जाएगा।">Tie it to something you already do. It adds a daily reminder to your calendar.</p>
+      <div class="opts" id="nudge" style="margin-top:12px"><button type="button" data-h="8"><b data-hi="सुबह की चाय के साथ, 8 बजे">With my morning chai, at 8</b></button><button type="button" data-h="13"><b data-hi="दोपहर के खाने से पहले, 1 बजे">Before lunch, at 1</b></button><button type="button" data-h="21"><b data-hi="रात के खाने के बाद, 9 बजे">After dinner, at 9</b></button></div>
+      <button type="button" class="btn quiet wide" id="installBtn" hidden style="margin-top:10px" data-hi="होम स्क्रीन पर लगाएँ">Put Diet AI on my home screen</button></div>
+    <div class="line"><h3 data-hi="वज़न">Weight</h3><p class="small" data-hi="हफ़्ते में एक बार काफ़ी है। रोज़ का उतार-चढ़ाव ज़्यादातर पानी होता है।">Once a week is enough. Daily ups and downs are mostly water.</p>
+      <div style="display:flex;gap:9px;margin-top:10px"><input id="wIn" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="kg" aria-label="Weight in kilograms"><button type="button" class="btn quiet" id="wBtn" data-hi="लिखें">Save</button></div>
+      <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p></div>
+    <div class="line"><p class="small" data-hi="सामान्य पोषण का अनुमान है, डॉक्टर की सलाह नहीं। गर्भवती हैं, 18 से कम उम्र है या कोई बीमारी है, तो पहले डॉक्टर या डाइटीशियन से पूछिए।">General nutrition estimates, not medical advice. If you are pregnant, under 18 or managing an illness, ask a doctor or registered dietitian first.</p>
+      <p style="margin-top:10px"><a href="/policies/" data-hi="नियम, निजता और रिफ़ंड">Terms, privacy and refunds</a></p>
+      <button type="button" class="link" id="wipeBtn" data-hi="इस फ़ोन से सब मिटाएँ">Erase everything on this phone</button></div>
+  </section>
+
+  <nav class="tabbar" aria-label="Diet AI"><div>
+    <button type="button" class="on" data-tab="today"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="14" cy="14" r="11"/><circle cx="14" cy="14" r="6"/></svg><span data-hi="आज">Today</span></button>
+    <button type="button" data-tab="week"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="21" height="19" rx="4"/><path d="M3.5 11h21M9 2.5v4M19 2.5v4"/></svg><span data-hi="हफ़्ता">Week</span></button>
+    <button type="button" data-tab="kitchens"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="8.5" height="8.5" rx="2"/><rect x="15.5" y="4" width="8.5" height="8.5" rx="2"/><rect x="4" y="15.5" width="8.5" height="8.5" rx="2"/><rect x="15.5" y="15.5" width="8.5" height="8.5" rx="2" fill="currentColor"/></svg><span data-hi="रसोइयाँ">Kitchens</span></button>
+    <button type="button" data-tab="me"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="14" cy="9.5" r="5"/><path d="M4.5 24c1.2-5 5-7.5 9.5-7.5s8.300 2.500 9.500 7.500"/></svg><span data-hi="आप">You</span></button>
+  </div></nav>
+</div>
+</main>
+
+<footer><div class="wrap">© 2026 dietai.in, <a href="/policies/" data-hi="नियम, निजता और रिफ़ंड">terms, privacy and refunds</a>
+  <p data-hi="Diet AI सामान्य पोषण का अनुमान देता है, सिर्फ़ जानकारी के लिए। यह डॉक्टर की सलाह नहीं है और कैलोरी व प्रोटीन की संख्या अनुमानित है। खाने में बड़ा बदलाव करने से पहले डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए, ख़ासकर अगर आप गर्भवती हैं, 18 से कम हैं या कोई बीमारी है।">Diet AI gives general nutrition estimates for education. It is not medical advice, and calorie and protein figures are approximations. Ask a qualified doctor or registered dietitian before a big change in what you eat, especially if you are pregnant, under 18 or managing a health condition.</p>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/foods.js?v=12"></script>
+<script>/*JS*/</script>
+</body>
+</html>

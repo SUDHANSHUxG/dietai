@@ -24,9 +24,11 @@ const { createFakeRazorpay, createFakeD1, CHECKOUT_JS, rid } = require('./fake-r
 
 const BASE = process.env.BASE || 'http://localhost:8099';
 const WORKER = 'https://dietai-events.sudhanshuxg.workers.dev';
-const GUIDES = ['indian-diet-plan-for-weight-loss', 'north-indian-diet-plan', 'south-indian-diet-plan',
-  'east-indian-diet-plan', 'west-indian-diet-plan', 'central-indian-diet-plan', 'north-east-indian-diet-plan'];
-const CAL_PAGES = [1200, 1500, 1800, 2000];
+const ROOT = path.join(__dirname, '..');
+const GUIDES = JSON.parse(fs.readFileSync(path.join(__dirname, 'guides.json'), 'utf8')).map((g) => g.slug);
+/* pages that were already in Google before v3: their addresses must never disappear */
+const OLD_PAGES = ['indian-diet-plan-for-weight-loss', 'north-indian-diet-plan', 'south-indian-diet-plan', 'east-indian-diet-plan', 'west-indian-diet-plan', 'central-indian-diet-plan',
+  'north-east-indian-diet-plan', '1200-calorie-indian-diet-plan', '1500-calorie-indian-diet-plan', '1800-calorie-indian-diet-plan', '2000-calorie-indian-diet-plan', 'vegetarian-indian-diet-plan', 'indian-diet-plan-for-weight-gain'];
 const TOKEN_RE = /^v1\.pay_[A-Za-z0-9]{6,40}\.\d{9,11}\.[a-f0-9]{64}$/;
 
 let failed = 0;
@@ -229,8 +231,12 @@ async function section(title, fn) {
     page.on('pageerror', (e) => errs.push(e.message));
     return page;
   }
-  const fill = (page, a, h, w) => page.evaluate(([a, h, w]) => { document.getElementById('age').value = a; document.getElementById('height').value = h; document.getElementById('weight').value = w; generatePlan(); }, [a, h, w]);
-  const status = (page) => page.evaluate(() => document.getElementById('payStatus').hidden ? '' : document.getElementById('payStatus').textContent);
+  /* a plan without walking the questions; the questions themselves have their own section */
+  const fill = (page, a, h, w, o = {}) => page.evaluate(([a, h, w, o]) => {
+    form.home = o.home || 'south'; form.diet = o.diet || 'veg'; form.rule = o.rule || 'none'; form.vd = o.vd || []; form.goal = o.goal || 'lose'; form.sex = o.sex || 'male';
+    setHUnit('cm', true); $('age').value = a; $('height').value = h; $('weight').value = w; $('activity').value = o.act || '1.375';
+    const r = generatePlan(true); if (r && o.tab !== 'today') openTab('week'); return r; }, [a, h, w, o]);
+  const status = (page) => page.evaluate(() => ['payStatus', 'topNote'].map((id) => document.getElementById(id)).filter((e) => !e.hidden).map((e) => e.textContent).join(' '));
   const unlockOf = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('dietai_unlock') || 'null'); } catch (e) { return null; } });
   const waitUnlocked = (page, ms = 8000) => page.waitForSelector('#premUnlocked', { state: 'visible', timeout: ms }).then(() => true, () => false);
 
@@ -241,17 +247,16 @@ async function section(title, fn) {
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     ok(await page.evaluate(() => typeof window.dietaiLog === 'function'), 'logger defined before the app runs');
     ok(!(await page.evaluate(() => !!document.querySelector('script[src*="premium.js"]'))), 'retired premium.js not loaded');
-    await page.evaluate(() => { region = 'south'; diet = 'veg'; });
-    await fill(page, 32, 175, 90);
+    await fill(page, 32, 175, 90, { tab: 'today' });
     await sleep(250);
     ok(sent.some((e) => e.event === 'plan_generated'), 'plan_generated sent');
-    ok(await page.evaluate(() => document.querySelectorAll('#previewOut .pv-row').length >= 4), 'free Monday preview renders');
-    ok(await page.evaluate(() => !!document.querySelector('#previewOut .pv-locked')), 'Tuesday–Sunday locked');
+    ok(await page.evaluate(() => document.querySelectorAll('#previewOut details.daycard .ln').length === 5), 'today is shown in full, free');
+    ok(await page.evaluate(() => { const l = [...document.querySelectorAll('#previewOut .locked')]; return l.length === 6 && l.every((x) => !/\d+ kcal/.test(x.textContent) && x.querySelector('[aria-hidden="true"]')); }), 'the other six days are locked: blurred plates and the states they come from, no amounts');
     ok(await page.evaluate(() => document.getElementById('payBtn').tagName === 'BUTTON' && !document.querySelector('a[href*="pages.razorpay.com"]')), 'pay button opens checkout on the page; no payment-page link left');
-    ok(await page.isVisible('#weekCta'), 'a "see all 7 days" button sits right under the free plan');
+    ok(await page.isVisible('#weekCta'), 'a "see all seven days" link sits under the free day');
     await page.tap('#weekCta');
     await page.waitForTimeout(900);
-    ok(sent.some((e) => e.event === 'week_cta_click') && sent.some((e) => e.event === 'premium_seen'), 'tapping it scrolls to the offer; week_cta_click and premium_seen logged');
+    ok(sent.some((e) => e.event === 'week_cta_click') && sent.some((e) => e.event === 'premium_seen'), 'tapping it opens the offer; week_cta_click and premium_seen logged');
     await page.tap('#payBtn');
     const unlocked1 = await waitUnlocked(page);
     ok(unlocked1, 'tap → Razorpay checkout → payment → unlocked on the same page');
@@ -268,7 +273,7 @@ async function section(title, fn) {
     ok(await page.evaluate(() => document.querySelectorAll('#weekOut details').length === 7), '7-day week built straight away');
     ok(await page.evaluate((p) => document.getElementById('payIdShow').textContent === p, pay1), 'payment ID shown so the customer can restore later');
     ok(await page.evaluate(() => localStorage.getItem('dietai_pending_order') === null), 'pending order cleared');
-    await page.evaluate(() => { lastWeek = null; buildWeek(false); });
+    await page.evaluate(() => { lastWeek = null; openTab('today'); openTab('week'); });
     await sleep(300);
     ok(sent.some((e) => e.event === 'pack_opened'), 'pack_opened sent when the week is built');
     paidToken = u1.t;
@@ -295,6 +300,7 @@ async function section(title, fn) {
   await section('Checkout closed without paying', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 30, 170, 80);
     await page.evaluate(() => { window.__rzpScenario = 'dismiss'; });
     await page.tap('#payBtn');
     await page.waitForFunction(() => /nothing was charged/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
@@ -317,6 +323,7 @@ async function section(title, fn) {
   await section('UPI request sent, approved a little later', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 30, 170, 80);
     await page.evaluate(() => { window.__rzpScenario = 'pending'; });
     await page.tap('#payBtn');
     await page.waitForEvent('load', { timeout: 6000 }).catch(() => {});
@@ -330,6 +337,7 @@ async function section(title, fn) {
   await section('Restore on a new phone', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 30, 170, 80);
     await page.click('#restoreBox summary');
     await page.fill('#restoreId', 'abc123');
     await page.click('#restoreBtn');
@@ -349,22 +357,25 @@ async function section(title, fn) {
 
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/?restore=' + encodeURIComponent(paidToken) + '&utm_source=whatsapp', { waitUntil: 'networkidle' });
-    ok(await waitUnlocked(page), 'restore link unlocks a fresh browser');
+    await page.waitForFunction(() => isPremium() && !document.getElementById('planner').hidden, null, { timeout: 6000 }).catch(() => {});
+    ok(await page.evaluate(() => isPremium() && !document.getElementById('planner').hidden), 'restore link on a phone without a plan: unlocked, and the questions open');
+    await fill(page, 30, 170, 80, { tab: 'today' });
+    ok(await waitUnlocked(page), 'after the questions the paid week opens by itself');
     ok(!page.url().includes('restore=') && page.url().includes('utm_source=whatsapp'), 'token removed from the address bar, other params kept', page.url().replace(BASE, ''));
     await ctx.close();
 
     ctx = await newCtx(); page = await newPage(ctx);
     const tp = paidToken.split('.');
     await page.goto(BASE + '/?restore=' + [tp[0], rid('pay'), tp[2], tp[3]].join('.'), { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => /didn't check out/.test(document.getElementById('payStatus').textContent), null, { timeout: 5000 }).catch(() => {});
-    ok(await page.isVisible('#premLocked') && /didn't check out/.test(await status(page)), 'edited restore link refused');
+    await page.waitForFunction(() => /didn't check out/.test(document.getElementById('topNote').textContent), null, { timeout: 5000 }).catch(() => {});
+    ok(await page.isVisible('#topNote') && /didn't check out/.test(await status(page)) && !(await page.evaluate(() => isPremium())), 'edited restore link refused, and the visitor is told on the first page');
     await ctx.close();
   });
   await section('The old free unlock is gone', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/?premium=unlocked', { waitUntil: 'networkidle' });
     await sleep(500);
-    ok(await page.isVisible('#premLocked') && !(await page.isVisible('#premUnlocked')), '/?premium=unlocked no longer unlocks');
+    ok(!(await page.evaluate(() => isPremium())), '/?premium=unlocked no longer unlocks');
     ok(!page.url().includes('premium='), 'old param removed from the address bar');
     ok(await page.evaluate(() => document.getElementById('restoreBox').open) && /no longer works/.test(await status(page)), 'paying customers from the old link are pointed to restore');
     ok(!sent.some((e) => e.event === 'premium_unlocked' && e.meta && e.meta.first !== undefined), 'no fake "sale" logged for the old link');
@@ -374,7 +385,8 @@ async function section(title, fn) {
     await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('dietai_premium', '1'); } });
     page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    ok(await page.isVisible('#premLocked') && await page.evaluate(() => localStorage.getItem('dietai_premium') === null), 'old "dietai_premium" flag no longer counts (and is cleared)');
+    await sleep(400);
+    ok(await page.evaluate(() => !isPremium() && localStorage.getItem('dietai_premium') === null), 'old "dietai_premium" flag no longer counts (and is cleared)');
     await ctx.close();
 
     ctx = await newCtx();
@@ -382,22 +394,32 @@ async function section(title, fn) {
       localStorage.setItem('dietai_unlock', JSON.stringify({ t: 'v1.pay_Forged00000000x1.' + Math.floor(Date.now() / 1000) + '.' + 'ab'.repeat(32), v: 0 })); } });
     page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await page.waitForSelector('#premLocked', { state: 'visible', timeout: 6000 }).catch(() => {});
-    ok(await page.isVisible('#premLocked') && !(await unlockOf(page)), 'a hand-made token is caught at the server re-check and removed');
+    await page.waitForFunction(() => !isPremium(), null, { timeout: 6000 }).catch(() => {});
+    ok(!(await unlockOf(page)) && !(await page.evaluate(() => isPremium())), 'a hand-made token is caught at the server re-check and removed');
     await ctx.close();
   });
   await section('When payments cannot run', async () => {
     workerEnv = ENV_OFF;
     ctx = await newCtx(); page = await newPage(ctx);
+    let old = ''; await ctx.route('**://pages.razorpay.com/**', (r) => { old = r.request().url(); r.abort(); });
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 30, 170, 80);
     await page.tap('#payBtn');
-    await page.waitForFunction(() => !document.getElementById('payStatus').hidden, null, { timeout: 6000 }).catch(() => {});
-    ok(/being switched on/.test(await status(page)) && await page.evaluate(() => !document.getElementById('payBtn').disabled), 'keys not set yet: clear message, button usable');
+    await page.waitForFunction(() => /Razorpay's secure payment page/.test(document.getElementById('payStatus').textContent), null, { timeout: 6000 }).catch(() => {});
+    ok(/Razorpay's secure payment page/.test(await status(page)), 'until the keys are on the Worker: the buyer is told and sent to the old Razorpay page');
+    await sleep(500);
+    ok(old === 'https://pages.razorpay.com/dietai-premium', 'and that is where the browser goes', old);
+    await ctx.close();
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/?premium=unlocked', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => !document.getElementById('planner').hidden, null, { timeout: 6000 }).catch(() => {});
+    ok(await page.evaluate(() => isPremium() && !document.getElementById('planner').hidden), 'a buyer coming back from the old page without a plan: open, and the questions start');
     await ctx.close();
     workerEnv = ENV;
     workerDown = true;
     ctx = await newCtx(); page = await newPage(ctx);
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 30, 170, 80);
     await page.tap('#payBtn');
     await page.waitForFunction(() => !document.getElementById('payStatus').hidden, null, { timeout: 20000 }).catch(() => {});
     ok(/couldn't open the secure checkout/.test(await status(page)) && /Nothing was charged/.test(await status(page)), 'no connection: says so, nothing charged');
@@ -419,591 +441,332 @@ async function section(title, fn) {
 
     // ---------------------------------------------------------------- app checks
   });
-  await section('Saved plan must never override what is on screen (free and paid visitors)', async () => {
-    // A non-veg East plan is saved; a vegetarian then opens the site from the South guide link.
-    for (const paid of [false, true]) {
-      const who = paid ? 'paid' : 'free';
-      const c2 = await newCtx();
-      if (paid) await c2.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
-      const pg = await newPage(c2);
-      await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
-      await pg.evaluate(() => { region = 'east'; diet = 'nonveg';
-        document.getElementById('age').value = 30; document.getElementById('height').value = 170; document.getElementById('weight').value = 70; generatePlan(); });
-      await pg.evaluate(() => { window.__stale = true; });
-      await pg.goto(BASE + '/?region=south&run=' + who + '#planner', { waitUntil: 'networkidle' });
-      ok(await pg.evaluate(() => !window.__stale), `[${who}] page really reloaded`);
-      ok(await pg.evaluate(() => isPremium()) === paid, `[${who}] visitor state set up`);
-      const st = await pg.evaluate(() => ({ region, diet, uiRegion: document.querySelector('#regionSeg button.on').dataset.region,
-        uiDiet: document.querySelector('#dietSeg button.on').dataset.diet }));
-      ok(st.region === 'south' && st.uiRegion === 'south', `[${who}] URL region wins over the saved plan`, JSON.stringify(st));
-      ok(st.diet === st.uiDiet, `[${who}] diet variable matches the highlighted button`, `${st.diet} vs ${st.uiDiet}`);
-      const nv = await pg.evaluate(() => { generatePlan();
-        return { region: lastPlan.region, diet: lastPlan.diet, nonveg: buildDay(0, lastPlan.target, lastPlan.protein).meals.filter((m) => m[2].g === 'n').map((m) => m[2].t) }; });
-      ok(nv.region === 'south' && nv.diet === 'veg' && nv.nonveg.length === 0, `[${who}] a Veg selection never produces non-veg meals`, JSON.stringify(nv));
-      await c2.close();
-    }
-    ctx = await newCtx();
-    await ctx.addInitScript((t) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); } }, paidToken);
-    page = await newPage(ctx);
+
+  // ================================================================ The planner
+  const DAY = 864e5;
+  await section('A Jain Gujarati customer answers the questions with her thumb', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    const out = []; page.on('request', (r) => { if (!r.url().startsWith(BASE)) out.push(new URL(r.url()).host); });
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    ok(out.every((h) => h === new URL(WORKER).host), 'the first page loads nothing from any other company', [...new Set(out)].join(', ') || 'none');
+    ok(await page.evaluate(() => document.querySelectorAll('#landTiles button').length === 31 && !!document.querySelector('#heroPlate svg')), 'the plate and 31 kitchens are drawn');
+    await page.tap('#landTiles [data-st="GJ"]');
+    ok(await page.evaluate(() => /Gujarat/.test(document.getElementById('landState').textContent) && document.querySelectorAll('#landState .dishlist li').length >= 5), 'tapping a state shows its dishes with amounts');
+    await page.tap('#landState [data-home="GJ"]');
+    ok(await page.isVisible('.step[data-step="diet"]'), 'starting from a state skips the two place questions');
+    await page.tap('#dietSeg [data-diet="veg"]');
+    const rules = await page.evaluate(() => [...document.querySelectorAll('#ruleSeg button')].map((b) => b.dataset.rule));
+    ok(rules.join() === 'none,jain,satvik,vegan' && !(await page.isVisible('#dayBlock')), 'veg homes see the veg rules and no "days without non-veg"', rules.join(', '));
+    await page.tap('#stepBack'); ok(await page.isVisible('.step[data-step="diet"]'), 'Back goes one question back');
+    await page.tap('#dietSeg [data-diet="veg"]'); await page.tap('#ruleSeg [data-rule="jain"]'); await page.tap('#goalSeg [data-goal="lose"]');
+    await page.tap('#makeBtn'); await sleep(100);
+    ok(/female or male/.test(await page.textContent('#toast')), 'nothing is guessed: it asks for what is missing');
+    await page.tap('#sexSeg [data-sex="female"]'); await page.fill('#age', '34'); await page.fill('#weight', '68'); await page.fill('#hFt', '5'); await page.fill('#hIn', '3');
+    await page.tap('#makeBtn');
+    await page.waitForFunction(() => document.body.classList.contains('home') && document.getElementById('planner').hidden, null, { timeout: 6000 });
+    const t = await page.evaluate(() => ({ plan: lastPlan, txt: document.getElementById('now').innerText, st: dayOf(TODAY).meals[selSlot].st, l: dayOf(TODAY).meals[1].st, btn: document.getElementById('ateBtn').getBoundingClientRect().bottom, bar: document.querySelector('.tabbar').getBoundingClientRect().top }));
+    ok(t.plan.home === 'GJ' && t.plan.rule === 'jain' && t.plan.diet === 'veg' && t.plan.goal === 'lose' && t.plan.target === 1350, 'the plan holds exactly her answers', JSON.stringify({ target: t.plan.target, protein: t.plan.protein, pmin: t.plan.pmin }));
+    ok(t.st.includes('GJ') && t.l.includes('GJ'), 'the first plate she sees, and lunch, are Gujarati');
+    ok(t.btn <= t.bar + 1, '"I ate this" is on the first screen, above the tabs', Math.round(t.btn) + ' of ' + Math.round(t.bar));
+    ok(sent.filter((e) => e.event === 'plan_generated').every((e) => Object.keys(e.meta).sort().join() === 'diet,goal,region,target'), 'the event about a plan carries region, diet, goal and calories only');
+    // eating
+    await page.tap('#ateBtn'); await sleep(200);
+    ok(/New kitchen: Gujarat/.test(await page.textContent('#toast')), 'the first dish from a state opens that kitchen');
+    await sleep(1400);
+    ok(await page.evaluate(() => count(TODAY) === 1 && Object.keys(kit).join() === 'GJ' && document.querySelectorAll('#kitTiles .got').length === 1), 'the plate is marked eaten, and the map has one coloured square');
+    await page.reload({ waitUntil: 'networkidle' });
+    ok(await page.evaluate(() => document.body.classList.contains('home') && count(TODAY) === 1), 'everything is still there after a reload');
+    // swap, vrat, more protein
+    const sw = await page.evaluate(() => { const a = dayOf(TODAY).meals.map((m) => m.id); const s = [0, 1, 2, 3].find((k) => !ate(TODAY, k)); selSlot = s; swapMeal(s); const b = dayOf(TODAY).meals; return { changed: a[s] !== b[s].id, rest: a.every((x, i) => i === s || x === b[i].id), off: Math.abs(dayOf(TODAY).totK - lastPlan.target) / lastPlan.target }; });
+    ok(sw.changed && sw.rest && sw.off < 0.06, 'Swap changes that meal only, and the day still adds up');
+    ok(!(await page.$('#vratBtn')), 'a Jain home is not offered the vrat plate (its fasts are different)');
+    const mp = await page.evaluate(() => { openTab('me'); const a = weekDays(0).reduce((s, d) => s + d.totP, 0) / 7; $('moreBtn').click(); const b = weekDays(0).reduce((s, d) => s + d.totP, 0) / 7, k = weekDays(0).map((d) => d.totK); const r = { a, b, k: Math.max(...k), t: lastPlan.target }; $('moreBtn').click(); return Object.assign(r, { back: weekDays(0).reduce((s, d) => s + d.totP, 0) / 7 }); });
+    ok(mp.b > mp.a + 6 && mp.k <= mp.t * 1.06 && Math.abs(mp.back - mp.a) < 0.01, '"Give me more protein" adds protein inside the same calories, and can be undone', `${mp.a.toFixed(0)} g to ${mp.b.toFixed(0)} g`);
+    await ctx.close();
   });
-  await section('Day totals tell the truth (meals + protein top-up + any extra = the number shown)', async () => {
-    const cases = [['north', 'nonveg', 'male', 32, 175, 90, 'lose'], ['south', 'veg', 'female', 45, 155, 95, 'lose'],
-      ['east', 'egg', 'male', 25, 180, 65, 'gain'], ['west', 'veg', 'female', 30, 160, 52, 'maintain'],
-      ['northeast', 'nonveg', 'male', 55, 168, 120, 'lose'], ['pan', 'veg', 'male', 19, 172, 48, 'gain'],
-      ['central', 'egg', 'female', 60, 150, 78, 'lose']];
-    for (const c of cases) {
-      const res = await page.evaluate(([rg, dt, sx, a, h, w, gl]) => {
-        region = rg; diet = dt; sex = sx; goal = gl;
-        document.getElementById('age').value = a; document.getElementById('height').value = h; document.getElementById('weight').value = w;
-        generatePlan(); lastWeek = null; buildWeek(true);
-        const days = [...document.querySelectorAll('#weekOut details.week-day')].map((d) => {
-          const meals = [...d.querySelectorAll('.wd-body > div')].map((x) => (x.textContent.match(/\((\d+) kcal \/ (\d+)g P\)/) || []).slice(1).map(Number)).filter((x) => x.length);
-          const tuTxt = (d.querySelector('.wd-body') .textContent.match(/\+(\d+)g protein, \+(\d+) kcal/) || []).slice(1).map(Number);
-          const exTxt = (d.querySelector('.wd-body').textContent.match(/\(\+(\d+) kcal, \+(\d+)g protein\)/) || []).slice(1).map(Number);
-          const tot = (d.querySelector('.daytot span:last-child').textContent.replace(/,/g, '').match(/(\d+) kcal · (\d+)g/) || []).slice(1).map(Number);
-          const sum = (d.querySelector('summary span').textContent.replace(/,/g, '').match(/(\d+) kcal · (\d+)g/) || []).slice(1).map(Number);
-          return { mealK: meals.reduce((s, m) => s + m[0], 0), mealP: meals.reduce((s, m) => s + m[1], 0), tuP: tuTxt[0] || 0, tuK: tuTxt[1] || 0, exK: exTxt[0] || 0, exP: exTxt[1] || 0,
-            totK: tot[0], totP: tot[1], sumK: sum[0], sumP: sum[1], note: !!d.querySelector('.daynote'), short: /short of your protein goal/.test(d.textContent) };
-        });
-        return { target: lastPlan.target, protein: lastPlan.protein, days };
-      }, c);
-      const addsUp = res.days.every((d) => d.mealK + d.tuK + d.exK === d.totK && d.mealP + d.tuP + d.exP === d.totP && d.totK === d.sumK && d.totP === d.sumP);
-      const onTarget = res.days.every((d) => d.totK <= res.target * 1.05 || d.note);
-      const shortSaid = res.days.every((d) => d.totP >= res.protein - 8 || d.short);
-      const worst = Math.max(...res.days.map((d) => d.totK - res.target));
-      ok(addsUp && onTarget && shortSaid, `${c[0]}/${c[1]}/${c[2]}/${c[5]}kg/${c[6]}`,
-        `target ${res.target} kcal, days ${Math.min(...res.days.map((d) => d.totK))}–${Math.max(...res.days.map((d) => d.totK))} kcal (worst ${worst >= 0 ? '+' : ''}${worst}), protein ${Math.min(...res.days.map((d) => d.totP))}–${Math.max(...res.days.map((d) => d.totP))} g of ${res.protein} g`);
-    }
-    const sweep = await page.evaluate(() => {
-      const bodies = [['male', 32, 175, 90, 'lose'], ['female', 45, 155, 95, 'lose'], ['male', 25, 180, 65, 'gain'], ['female', 30, 160, 52, 'maintain'], ['male', 55, 168, 120, 'lose']];
-      let n = 0, over = 0, flagged = 0, hidden = 0, maxOver = -1e9;
-      for (const rg of Object.keys(REGIONS)) for (const dt of ['veg', 'egg', 'nonveg']) for (const bd of bodies) {
-        region = rg; diet = dt; sex = bd[0]; goal = bd[4];
-        document.getElementById('age').value = bd[1]; document.getElementById('height').value = bd[2]; document.getElementById('weight').value = bd[3];
-        generatePlan();
-        for (let d = 0; d < 7; d++) {
-          const day = buildDay(d, lastPlan.target, lastPlan.protein, rg, dt); n++;
-          let k = 0; day.meals.forEach((m) => { k += Math.round(m[2].k * day.scale); });
-          const tuK = day.tu ? day.tu.items.reduce((s, it) => s + it.kcal, 0) : 0;
-          const exK = day.ex ? day.ex.items.reduce((s, it) => s + it.kcal, 0) : 0;
-          if (k + tuK + exK !== day.totK) hidden++;
-          const diff = day.totK - lastPlan.target, noted = diff > Math.max(60, lastPlan.target * 0.05); // dayTotalHTML shows a note then
-          if (noted) flagged++;
-          if (day.totK > lastPlan.target * 1.05 && !noted) over++;
-          maxOver = Math.max(maxOver, day.totK - lastPlan.target);
-        }
-      }
-      return { n, over, flagged, hidden, maxOver };
-    });
-    ok(sweep.hidden === 0 && sweep.over === 0 && sweep.flagged <= sweep.n * 0.02, `all ${sweep.n} plan-days (7 regions × 3 diets × 5 bodies × 7 days): nothing hidden, none >5% over without saying so`,
-      `worst day +${sweep.maxOver} kcal; ${sweep.flagged} day(s) carry an "over target" note`);
-    const pv = await page.evaluate(() => { localStorage.removeItem('dietai_unlock'); region = 'south'; diet = 'veg'; sex = 'female'; goal = 'lose';
-      document.getElementById('age').value = 45; document.getElementById('height').value = 155; document.getElementById('weight').value = 95; generatePlan();
-      const rows = [...document.querySelectorAll('#previewOut .pv-row .kk')].map((x) => Number((x.textContent.match(/(\d+) kcal/) || [0, 0])[1]));
-      const tot = Number(document.querySelector('#previewOut .daytot span:last-child').textContent.replace(/,/g, '').match(/(\d+) kcal/)[1]);
-      return { rows: rows.reduce((s, x) => s + x, 0), tot, monday: buildDay(0, lastPlan.target, lastPlan.protein, 'south', 'veg').totK };
-    });
-    ok(pv.rows === pv.tot && pv.tot === pv.monday, 'free Monday preview total = its rows = the paid Monday', JSON.stringify(pv));
-    await page.evaluate((t) => localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })), paidToken);
+  await section('A non-veg home in UP that keeps Tuesdays, and a vrat', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.tap('.hero [data-start]'); await page.tap('#regionSeg [data-region="north"]'); await page.tap('#stateSeg [data-state="UP"]'); await page.tap('#dietSeg [data-diet="nonveg"]');
+    const rules = await page.evaluate(() => [...document.querySelectorAll('#ruleSeg button')].map((b) => b.dataset.rule).join());
+    ok(rules === 'none,satvik,halal,sikh' && await page.isVisible('#dayBlock'), 'non-veg homes see their own rules and the weekday buttons', rules);
+    await page.tap('#daySeg [data-d="1"]'); await page.tap('#ruleNext'); await page.tap('#goalSeg [data-goal="maintain"]'); await page.tap('#sexSeg [data-sex="male"]');
+    await page.fill('#age', '41'); await page.fill('#weight', '74'); await page.fill('#hFt', '5'); await page.fill('#hIn', '8'); await page.tap('#makeBtn');
+    await page.waitForFunction(() => document.body.classList.contains('home') && document.getElementById('planner').hidden, null, { timeout: 6000 });
+    const r = await page.evaluate(() => { let meat = 0, bad = []; for (let i = TODAY; i < TODAY + 56; i++) { const d = dayOf2(i), m = d.meals.some((x) => x.g !== 'v'); if (i % 7 === 1 && m) bad.push(i); if (m) meat++; } return { meat, bad, vd: lastPlan.vd }; });
+    ok(r.vd.join() === '1' && r.bad.length === 0 && r.meat >= 30, 'eight weeks: no egg, fish or meat on any Tuesday, plenty on other days', `${r.meat} of 56 days`);
+    const v = await page.evaluate(() => { $('vratBtn').click(); const d = dayOf(TODAY), raw = {}; d.meals.forEach((m) => m.ps.concat(m.adds).forEach((x) => Object.keys(x.c.raw).forEach((k) => { raw[k] = 1; }))); const msg = planText('en'); const o = { vrat: d.vrat, raw: Object.keys(raw), note: /Vrat today: no grain, dal, onion or garlic/.test(msg), text: document.getElementById('now').innerText, tom: dayOf2(TODAY + 1).vrat }; $('vratBtn').click(); o.back = dayOf(TODAY).vrat; return o; });
+    ok(v.vrat === true && v.note && !v.tom && !v.back, '"Keeping a vrat today?" changes today only, tells the kitchen, and can be undone');
+    ok(v.raw.every((k) => !['rice', 'atta', 'toor', 'moongdal', 'chanadal', 'besan', 'onion', 'egg', 'chicken', 'fish', 'mutton', 'soya', 'sooji', 'poha'].includes(k)), 'nothing on a vrat plate is grain, dal, onion, egg or meat', v.raw.join(', '));
+    await ctx.close();
   });
-  await section('High calorie targets are met, not just flagged (muscle gain, very active)', async () => {
-    const r = await page.evaluate(() => {
-      const bodies = [['male', 22, 175, 60, '1.55', 'gain'], ['male', 30, 178, 72, '1.725', 'gain'], ['male', 25, 183, 80, '1.9', 'maintain'],
-        ['female', 24, 160, 48, '1.375', 'gain'], ['male', 32, 175, 90, '1.375', 'lose'], ['female', 45, 155, 95, '1.375', 'lose']];
-      let n = 0, under = 0, over = 0, ex = 0, loseEx = 0, worst = 0;
-      for (const rg of Object.keys(REGIONS)) for (const dt of ['veg', 'egg', 'nonveg']) for (const [sx, a, h, w, act, gl] of bodies) {
-        region = rg; diet = dt; sex = sx; goal = gl;
-        document.getElementById('age').value = a; document.getElementById('height').value = h; document.getElementById('weight').value = w; document.getElementById('activity').value = act;
-        generatePlan();
-        for (let d = 0; d < 7; d++) {
-          const day = buildDay(d, lastPlan.target, lastPlan.protein, rg, dt), diff = day.totK - lastPlan.target, lim = Math.max(60, lastPlan.target * 0.05); n++;
-          if (-diff > lim) under++; if (diff > lim) over++; if (day.ex) { ex++; if (gl === 'lose') loseEx++; }
-          if (Math.abs(diff) > Math.abs(worst)) worst = diff;
-        }
-      }
-      document.getElementById('activity').value = '1.375';
-      return { n, under, over, ex, loseEx, worst };
-    });
-    ok(r.under === 0 && r.over === 0, `all ${r.n} plan-days land within 5% of the target`, `worst ${r.worst > 0 ? '+' : ''}${r.worst} kcal; ${r.ex} days needed an extra`);
-    ok(r.loseEx === 0, 'fat-loss plans at light activity never get an extra');
-    const g = await page.evaluate(() => { region = 'north'; diet = 'veg'; sex = 'male'; goal = 'gain';
-      document.getElementById('age').value = 22; document.getElementById('height').value = 175; document.getElementById('weight').value = 60; document.getElementById('activity').value = '1.55';
-      generatePlan(); lastWeek = null; buildWeek(true);
-      const want = {}; lastWeek.forEach((w) => [w.day.tu, w.day.ex].forEach((x) => { if (x) x.items.forEach((it) => { if (it.k !== 'atta') want[it.k] = (want[it.k] || 0) + it.amt; }); }));
-      const rowFor = (label) => { const row = [...document.querySelectorAll('#weekOut .gro-row')].find((x) => x.firstChild.textContent.indexOf(label) === 0); return row ? row.lastChild.textContent : null; };
-      const kk = [...document.querySelectorAll('#mealPlan .meal .mk')].map((x) => Number((x.textContent.match(/(\d+) kcal/) || [0, 0])[1])).reduce((s, x) => s + x, 0);
-      const shown = Number(document.querySelector('#mealPlan .daytot span:last-child').textContent.replace(/,/g, '').match(/(\d+) kcal/)[1]);
-      const out = { want, banana: rowFor('Banana'), peanuts: rowFor('Peanuts'), plan: document.getElementById('mealPlan').textContent, note: document.getElementById('portionNote').textContent,
-        share: planText(), week: document.getElementById('weekOut').textContent, kk, shown, target: lastPlan.target };
-      document.getElementById('activity').value = '1.375';
+  await section('Bad input is refused, never guessed', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const bad = await page.evaluate(() => {
+      const out = {}; const go_ = (a, w, f, i) => { localStorage.removeItem('dietai_plan'); lastPlan = null; form.home = 'pan'; form.diet = 'veg'; form.rule = 'none'; form.goal = 'maintain'; form.sex = 'female'; setHUnit('ft', true); $('age').value = a; $('weight').value = w; $('hFt').value = f; $('hIn').value = i; const r = generatePlan(true); return { r, msg: $('toast').textContent, inv: ['age', 'weight', 'hFt', 'hIn'].filter((x) => $(x).getAttribute('aria-invalid') === 'true').join() }; };
+      out.kid = go_('16', '50', '5', '3'); out.blank = go_('', '60', '5', '3'); out.old = go_('130', '60', '5', '3'); out.w = go_('30', '700', '5', '3'); out.dec = go_('30', '60', '5.7', ''); out.inch = go_('30', '60', '5', '14'); out.odd = go_('30', '300', '3', '1'); out.good = go_('30', '60', '5', '3');
       return out;
     });
-    ok(/Extra to reach your target/.test(g.plan) && /with the protein top-up and the extra|with the extra/.test(g.note) && g.kk === g.shown && Math.abs(g.shown - g.target) <= g.target * 0.05,
-      'a muscle-gain plan shows the extra, and its rows add up to the day total', `${g.shown} of ${g.target} kcal`);
-    ok(/Extra to reach your target/.test(g.week) && /Also today/.test(g.share), 'the paid week and the WhatsApp text include the extra');
-    const num = (t) => (t ? parseFloat(t.replace(/[^\d.]/g, '')) * (/kg/.test(t) ? 1000 : 1) : 0);
-    ok((!g.want.banana || num(g.banana) >= g.want.banana) && (!g.want.peanuts || num(g.peanuts) >= g.want.peanuts), 'the grocery list covers the extras', `banana ${g.banana} for ${g.want.banana || 0}, peanuts ${g.peanuts} for ${g.want.peanuts || 0} g`);
-  });
-  await section('Grocery list', async () => {
-    const gro = await page.evaluate(() => { region = 'south'; diet = 'egg'; sex = 'male'; goal = 'lose';
-      document.getElementById('age').value = 32; document.getElementById('height').value = 175; document.getElementById('weight').value = 90;
-      generatePlan(); lastWeek = null; buildWeek(true);
-      const want = {}; lastWeek.forEach((w) => { if (w.day.tu) w.day.tu.items.forEach((it) => { want[it.k] = (want[it.k] || 0) + it.amt; }); });
-      const rowFor = (label) => { const r = [...document.querySelectorAll('#weekOut .gro-row')].find((x) => x.firstChild.textContent.indexOf(label) === 0); return r ? r.lastChild.textContent : null; };
-      return { want, soya: rowFor('Soya chunks'), junk: [...document.querySelectorAll('#weekOut .gro-row')].map((r) => r.textContent).filter((t) => /NaN|undefined|uava|× 0|\b0 g\b/.test(t)) };
-    });
-    const soyaG = gro.soya ? (/kg/.test(gro.soya) ? parseFloat(gro.soya) * 1000 : parseFloat(gro.soya)) : 0;
-    ok(gro.want.soya ? Math.abs(soyaG - gro.want.soya) <= 10 : true, 'top-up soya is on the shopping list in the right amount', `${gro.soya} for ${gro.want.soya || 0} g of top-ups`);
-    ok(gro.junk.length === 0, 'no malformed rows', gro.junk.join(' | ') || 'none');
-  });
-  await section('The paid week uses every dish the data allows', async () => {
-    const variety = await page.evaluate(() => {
-      const bad = [];
-      for (const rg of Object.keys(REGIONS)) for (const dt of ['veg', 'egg', 'nonveg']) for (const prot of [80, 140]) {
-        const seen = { B: new Set(), L: new Set(), D: new Set(), S: new Set() }, keys = ['B', 'L', 'D', 'S'];
-        for (let d = 0; d < 7; d++) buildDay(d, 2000, prot, rg, dt).meals.forEach((m, i) => seen[keys[i]].add(m[2].t));
-        const tags = allowedTags(dt);
-        keys.forEach((k) => { const avail = Math.min(7, REGIONS[rg].meals[k].filter((m) => tags.includes(m.g)).length);
-          if (seen[k].size < avail) bad.push(`${rg}/${dt}/${prot}g ${k}: ${seen[k].size} of ${avail}`); });
-      }
-      return bad;
-    });
-    ok(variety.length === 0, 'every slot rotates through all allowed dishes over 7 days', variety.slice(0, 4).join('; ') || 'all slots full');
-  });
-  await section('Bad input is rejected, never silently clamped', async () => {
-    for (const [age, h, w, field, why] of [[28, 170, 2, 'weight', 'weight 2 (typo for 72)'], [280, 170, 72, 'age', 'age 280 (typo for 28)'],
-        [28, 17, 72, 'height', 'height 17 (typo for 170)'], [28, 1700, 72, 'height', 'height 1700'], [12, 150, 45, 'age', 'age 12 (a child)'],
-        [17, 165, 55, 'age', 'age 17'], [30, 120, 290, 'weight', 'BMI over 80']]) {
-      const res = await page.evaluate(([a, hh, ww]) => { const before = JSON.stringify(lastPlan);
-        document.getElementById('age').value = a; document.getElementById('height').value = hh; document.getElementById('weight').value = ww;
-        generatePlan(); return { changed: JSON.stringify(lastPlan) !== before, invalid: [...document.querySelectorAll('[aria-invalid="true"]')].map((e) => e.id),
-          toast: document.getElementById('toast').textContent }; }, [age, h, w]);
-      ok(!res.changed && res.invalid.length === 1 && res.invalid[0] === field, `rejects ${why}, flags only that field`, `flags ${res.invalid.join(',') || 'nothing'}: "${res.toast.slice(0, 60)}"`);
-    }
-    const good = await page.evaluate(() => { document.getElementById('age').value = 18; document.getElementById('height').value = 170; document.getElementById('weight').value = 65;
-      generatePlan(); return { age18: !!lastPlan && lastPlan.w === 65, flagged: document.querySelectorAll('[aria-invalid="true"]').length }; });
-    ok(good.age18 && good.flagged === 0, 'accepts a valid 18-year-old and clears the error state');
+    ok(!bad.kid.r && /for adults/.test(bad.kid.msg) && /doctor/.test(bad.kid.msg), 'under 18: no plan, and why');
+    ok(['blank', 'old', 'w', 'dec', 'inch', 'odd'].every((k) => !bad[k].r && bad[k].inv), 'missing, impossible or "5.7" values are marked on the field', ['blank', 'old', 'w', 'dec', 'inch', 'odd'].map((k) => k + ':' + bad[k].inv).join(' '));
+    ok(bad.good.r === true, 'and good values pass');
+    await ctx.close();
   });
   await section('Nobody already underweight gets a fat-loss plan (free and paid visitors)', async () => {
-    const setBody = (pg, b) => pg.evaluate((x) => { goal = x.goal; sex = x.sex; region = 'south'; diet = 'veg';
-      document.querySelectorAll('#goalSeg button').forEach((e) => { const on = e.dataset.goal === x.goal; e.classList.toggle('on', on); e.setAttribute('aria-pressed', String(on)); });
-      document.getElementById('age').value = x.age; document.getElementById('height').value = x.h; document.getElementById('weight').value = x.w; document.getElementById('activity').value = '1.375'; }, b);
-    const seen = (pg) => pg.evaluate(() => ({ plan: lastPlan, saved: localStorage.getItem('dietai_plan'), shown: document.getElementById('planResults').classList.contains('show'),
-      stop: !document.getElementById('lowStop').hidden, kcal: document.getElementById('rKcal').textContent, meals: document.getElementById('mealPlan').textContent,
-      week: document.getElementById('weekOut').textContent, preview: document.getElementById('previewOut').textContent, stopText: document.getElementById('lowStop').textContent }));
     for (const paid of [false, true]) {
-      const who = paid ? 'paid' : 'free', c = await newCtx();
-      if (paid) await c.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
-      const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
-      /* a normal fat-loss plan is on screen and saved first, so there is something stale to clear */
-      await setBody(pg, { goal: 'lose', sex: 'female', age: 30, h: 170, w: 72 });
-      await pg.click('button:has-text("Generate my plan")');
-      const first = await seen(pg);
-      ok(first.plan && first.shown && !first.stop && first.saved, `[${who}] a healthy body still gets its fat-loss plan`, String(first.plan && first.plan.target));
-      const events = await pg.evaluate(() => { window.__ev = []; const o = window.logEv; window.logEv = (n, m) => { window.__ev.push(n); return o(n, m); }; return true; });
-      await setBody(pg, { goal: 'lose', sex: 'female', age: 30, h: 170, w: 50 });       // BMI 17.3, the case from the audit
-      await pg.click('button:has-text("Generate my plan")');
-      const s1 = await seen(pg);
-      ok(events && s1.stop && !s1.plan && !s1.shown && !s1.saved, `[${who}] BMI 17.3 + Lose fat: no plan is made, shown or saved`, JSON.stringify({ stop: s1.stop, plan: s1.plan, saved: s1.saved }));
-      ok(!/kcal/.test(s1.meals + s1.week + s1.preview), `[${who}] the earlier plan is gone from the day, the week and the free Monday`);
-      ok(await pg.evaluate(() => !window.__ev.includes('plan_generated')), `[${who}] a stopped plan is not counted as a plan made`);
-      ok(!/\d/.test(s1.stopText) && /doctor/.test(s1.stopText), `[${who}] the message has no numbers in it and points to a doctor`);
-      ok(await pg.evaluate(() => document.activeElement && document.activeElement.id === 'lowStop'), `[${who}] the message gets the focus, so a screen reader reads it`);
-      await pg.reload({ waitUntil: 'networkidle' });
-      ok(await pg.evaluate(() => !lastPlan && !localStorage.getItem('dietai_plan')), `[${who}] nothing comes back after a reload`);
-      await setBody(pg, { goal: 'lose', sex: 'female', age: 30, h: 170, w: 50 });
-      await pg.click('button:has-text("Generate my plan")');
-      await pg.click('#lowStop button:has-text("Keep my weight steady")');
-      const m = await pg.evaluate(() => ({ goal, t: lastPlan && lastPlan.target, need: Math.round((10 * 50 + 6.25 * 170 - 5 * 30 - 161) * 1.375 / 10) * 10, stop: !document.getElementById('lowStop').hidden,
-        on: document.querySelector('#goalSeg button.on').dataset.goal }));
-      ok(m.goal === 'maintain' && m.on === 'maintain' && !m.stop && m.t === m.need, `[${who}] one tap gives a plan that keeps the weight steady`, JSON.stringify(m));
-      await setBody(pg, { goal: 'lose', sex: 'male', age: 25, h: 180, w: 55 });
-      await pg.click('button:has-text("Generate my plan")');
-      await pg.click('#lowStop button:has-text("Build me up")');
-      ok(await pg.evaluate(() => goal === 'gain' && lastPlan.target > (10 * 55 + 6.25 * 180 - 5 * 25 + 5) * 1.375), `[${who}] the other tap gives a plan above maintenance`);
-      await c.close();
+      const who = paid ? 'paid' : 'free';
+      ctx = await newCtx();
+      if (paid) await ctx.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
+      page = await newPage(ctx);
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+      await fill(page, 24, 165, 60, { sex: 'female', goal: 'maintain', tab: 'today' });
+      const before = sent.length;
+      await page.evaluate(() => { openSetup({ keep: 1 }); showStep('body'); form.goal = 'lose'; setHUnit('cm', true); $('height').value = 165; $('weight').value = 47; });
+      await page.tap('#makeBtn'); await sleep(300);
+      const r = await page.evaluate(() => ({ stop: !$('lowStop').hidden, home: document.body.classList.contains('home'), saved: localStorage.getItem('dietai_plan'), target: localStorage.getItem('dietai_target'), txt: $('lowStop').innerText, num: /\d/.test($('lowStop').innerText) }));
+      ok(r.stop && !r.home && r.saved === null && r.target === null, `[${who}] stopped before any sum; the old plan is gone from the screen and the phone`);
+      ok(!r.num && /doctor or a registered dietitian/.test(r.txt), `[${who}] no number is shown, and it says who can help`);
+      ok(!sent.slice(before).some((e) => e.event === 'plan_generated'), `[${who}] no plan event is sent`);
+      await page.tap('#lowGain'); await page.waitForFunction(() => document.body.classList.contains('home'), null, { timeout: 6000 });
+      ok(await page.evaluate(() => lastPlan.goal === 'gain'), `[${who}] "Build me up" makes a plan that adds food`);
+      const edge = await page.evaluate(() => { const out = []; for (const h of [150, 160, 170, 180, 190]) for (let w = 30; w <= 70; w += 0.5) { const bmi = w / Math.pow(h / 100, 2); if (bmi < 12.2 || bmi > 21) continue; form.goal = 'lose'; form.sex = 'female'; $('height').value = h; $('weight').value = w; const r = generatePlan(true); if (r !== (bmi >= 18.5)) out.push([h, w, r]); } return out; });
+      ok(edge.length === 0, `[${who}] the line is BMI 18.5 at every height and weight tried`);
+      await ctx.close();
     }
-    /* plans saved on a phone before 25 Dec 2026: they hold no height or goal, so none is shown again (found by the second audit) */
-    for (const paid of [false, true]) {
-      const who = paid ? 'paid' : 'free', c = await newCtx();
-      if (paid) await c.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
-      await c.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
-        localStorage.setItem('dietai_plan', JSON.stringify({ target: 1220, protein: 80, carbs: 149, fat: 34, water: 2, region: 'south', diet: 'veg', w: 50, sw: [0, 0, 0, 0] }));
-        localStorage.setItem('dietai_target', '1220'); localStorage.setItem('dietai_weightlog', JSON.stringify([{ d: '2026-12-01', w: 50 }])); });
-      const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
-      const o = await pg.evaluate(() => ({ plan: lastPlan, saved: localStorage.getItem('dietai_plan'), target: localStorage.getItem('dietai_target'), box: document.getElementById('targetCal').value,
-        text: document.getElementById('previewOut').textContent + document.getElementById('weekOut').textContent + document.getElementById('mealPlan').textContent, log: localStorage.getItem('dietai_weightlog'),
-        note: [...document.querySelectorAll('#previewOut .pv-empty,#weekOut .pv-empty')].some((e) => e.offsetParent && /made the planner safer/.test(e.textContent)), share: typeof planText === 'function' ? planText() : '' }));
-      ok(!o.plan && !o.saved && !/1,?220|kcal/.test(o.text) && !o.share, `[${who}] a plan saved before the fix is not shown on the first load, in the free Monday, the week or the share text`, JSON.stringify({ plan: o.plan, saved: o.saved }));
-      ok(!o.target && !o.box, `[${who}] and its calorie target is gone from the tracker`);
-      ok(o.note && /2026-12-01/.test(o.log || ''), `[${who}] the page says why, and the weight log is kept`);
-      if (paid) { await pg.evaluate(() => buildWeek()); ok(await pg.evaluate(() => !document.querySelector('#weekOut details')), '[paid] no week can be built from the old plan'); }
-      await setBody(pg, { goal: 'lose', sex: 'female', age: 30, h: 170, w: 72 }); await pg.click('button:has-text("Generate my plan")'); await pg.reload({ waitUntil: 'networkidle' });
-      ok(await pg.evaluate(() => !!lastPlan && lastPlan.w === 72 && /kcal/.test(document.getElementById('previewOut').textContent + document.getElementById('weekOut').textContent) && !/made the planner safer/.test(document.getElementById('premium').innerText)), `[${who}] a new plan is remembered after a reload, as before`);
-      await c.close();
-    }
-    { const c = await newCtx(); await c.addInitScript(() => { localStorage.setItem('dietai_plan', JSON.stringify({ target: 1220, protein: 80, water: 2, region: 'south', diet: 'veg', w: 50 })); localStorage.setItem('dietai_target', '1800'); });
-      const pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' }); ok(await pg.evaluate(() => document.getElementById('targetCal').value === '1800' && !lastPlan), 'a tracker target typed by hand stays'); await c.close(); }
-    /* the exact edge, in both height units, for both sexes */
-    const c = await newCtx(), pg = await newPage(c); await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
-    const edge = await pg.evaluate(() => { const out = [], t = window.toast; window.toast = () => {};
-      const go = (sx, h, w, g) => { sex = sx; goal = g; lastPlan = null; document.getElementById('age').value = 30; document.getElementById('height').value = h; document.getElementById('weight').value = w; generatePlan(); return !!lastPlan; };
-      for (const sx of ['male', 'female']) for (const h of [150, 165, 180, 200]) { const cut = 18.5 * (h / 100) * (h / 100);
-        for (const w of [cut - 5, cut - 0.1, cut + 0.1, cut + 5]) { const made = go(sx, h, w, 'lose'); if (made !== (w >= cut)) out.push(`${sx} ${h} ${w.toFixed(1)}`); }
-        if (!go(sx, h, cut - 3, 'maintain') || !go(sx, h, cut - 3, 'gain')) out.push(`${sx} ${h} other goals`); }
-      setHUnit('ft'); document.getElementById('hFt').value = 5; document.getElementById('hIn').value = 7; goal = 'lose'; lastPlan = null; document.getElementById('weight').value = 50; generatePlan(); if (lastPlan) out.push('feet and inches');
-      setHUnit('cm'); window.toast = t; return out; });
-    ok(edge.length === 0, 'the line sits exactly at BMI 18.5: below it no fat-loss plan, at or above it yes, other goals always', edge.join(' | ') || '36 bodies');
-    const near = await pg.evaluate(() => { goal = 'lose'; sex = 'female'; document.getElementById('height').value = 170; document.getElementById('weight').value = 55; generatePlan(); return document.getElementById('rPace').textContent; });
-    ok(/before you reach 54 kg/.test(near), 'close to the low end, the plan says where to stop', near.slice(-90));
-    await c.close();
   });
-  await section('Tracker starts a new day at midnight, even in a tab left open', async () => {
-    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const g = await c.newPage();
-    await g.route(/^https:\/\//, (r) => r.abort());
-    await g.clock.install({ time: new Date('2026-11-15T23:50:00') });
-    await g.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-    await g.evaluate(() => { document.getElementById('fName').value = 'Roti / Chapati (1)'; document.getElementById('fCal').value = 120; document.getElementById('fProt').value = 3; addFood(); tapWater(2);
-      document.getElementById('wIn').value = 70; logWeight(); });
-    const before = await g.evaluate(() => ({ n: foods.length, w: waterN }));
-    await g.clock.fastForward('00:20:00');
-    const after = await g.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); return { n: foods.length, w: waterN, saved: localStorage.getItem('dietai_foods'), shown: document.getElementById('sCount').textContent }; });
-    ok(before.n === 1 && before.w === 3 && after.n === 0 && after.w === 0 && after.saved === '[]' && after.shown === '0', "yesterday's food and water clear on return after midnight", JSON.stringify({ before, after: { n: after.n, w: after.w } }));
-    await g.evaluate(() => { document.getElementById('fName').value = 'Banana (1)'; document.getElementById('fCal').value = 105; addFood(); });
-    ok(await g.evaluate(() => foods.length === 1 && JSON.parse(localStorage.getItem('dietai_foods')).length === 1), 'logging the next day works as normal');
-    const wl = await g.evaluate(() => { document.getElementById('wIn').value = 69.5; logWeight(); return JSON.parse(localStorage.getItem('dietai_weightlog')); });
-    ok(wl.length === 2 && wl[0].w === 70 && wl[1].w === 69.5 && wl[0].d !== wl[1].d, "a weight logged after midnight starts a new day instead of overwriting yesterday's", JSON.stringify(wl));
-    await c.close();
-  });
-  await section('Every body the form accepts gets a sane plan (ages 18–100, 120–230 cm, 30–300 kg)', async () => {
-    const f = await page.evaluate(() => {
-      const issues = []; let plans = 0, days = 0, weeks = 0, offNoted = 0;
-      const toastOrig = window.toast; window.toast = () => {};
-      const acts = ['1.2', '1.375', '1.55', '1.725', '1.9'], diets = ['veg', 'egg', 'nonveg'], regs = Object.keys(REGIONS);
-      let i = 0;
-      for (const a of [18, 30, 60, 100]) for (const h of [120, 150, 175, 200, 230]) for (const w of [30, 45, 70, 120, 200, 300]) for (const sx of ['male', 'female']) for (const gl of ['lose', 'maintain', 'gain']) {
-        const dt = diets[i % 3], rg = regs[i % regs.length];
-        region = rg; diet = dt; sex = sx; goal = gl; lastPlan = null;
-        document.getElementById('age').value = a; document.getElementById('height').value = h; document.getElementById('weight').value = w; document.getElementById('activity').value = acts[i % acts.length]; i++;
-        generatePlan();
-        if (!lastPlan || lastPlan.w !== w) continue;
-        plans++;
-        const L = lastPlan;
-        if (![L.target, L.protein, L.carbs, L.fat, L.water].every((x) => Number.isFinite(x) && x > 0)) issues.push(`numbers ${a}/${h}/${w}/${sx}/${gl}`);
-        for (let d = 0; d < 7; d++) {
-          const day = buildDay(d, L.target, L.protein, rg, dt); days++;
-          if (!Number.isFinite(day.totK) || day.totK <= 0 || !Number.isFinite(day.totP)) issues.push(`day ${a}/${h}/${w}/${sx}/${gl}`);
-          if (Math.abs(day.totK - L.target) > Math.max(60, L.target * 0.05)) { if (/daynote/.test(dayTotalHTML(day))) offNoted++; else issues.push(`silent miss ${a}/${h}/${w}/${sx}/${gl}`); }
-        }
-        if (i % 9 === 0) { lastWeek = null; buildWeek(true); weeks++;
-          if (/NaN|undefined|\[object/.test(document.getElementById('weekOut').innerHTML + planText())) issues.push(`junk ${a}/${h}/${w}/${sx}/${gl}`); }
-      }
-      window.toast = toastOrig; document.getElementById('activity').value = '1.375';
-      return { plans, days, weeks, offNoted, issues };
-    });
-    ok(f.plans > 400 && f.issues.length === 0, `${f.plans} accepted bodies × 7 days: no broken numbers, and every day that misses its target says so`,
-      `${f.days} days, ${f.weeks} weeks rendered; ${f.offNoted} extreme-body days carry a note${f.issues.length ? '; ' + f.issues.slice(0, 3).join(' | ') : ''}`);
-  });
-  await section('Errors visitors hit are reported (once each, at most 3 a page, nothing typed)', async () => {
-    const c = await newCtx();
-    const g = await c.newPage(); // no pageerror listener: these errors are on purpose
-    await g.goto(BASE + '/?utm_source=errtest', { waitUntil: 'networkidle' });
-    const before = sent.length;
-    await g.evaluate(() => {
-      const boom = (m) => { const s = document.createElement('script'); s.textContent = 'throw new Error(' + JSON.stringify(m) + ')'; document.head.appendChild(s); };
-      boom('boom-one'); boom('boom-one'); boom('boom-two'); boom('boom-three'); boom('boom-four'); boom('boom-five');
-    });
-    await sleep(400);
-    const errsSent = sent.slice(before).filter((e) => e.event === 'js_error');
-    const ms = errsSent.map((e) => e.meta && e.meta.m);
-    ok(errsSent.length === 3 && ms.filter((m) => /boom-one/.test(m)).length === 1 && errsSent.every((e) => e.meta.p === '/' && !/[?#]/.test(e.meta.f || '')),
-      'thrown errors arrive as js_error: each message once, capped at 3, path without the query', ms.join(' | '));
-    ok(eventStatus.filter((x) => x.ev === 'js_error').every((x) => x.status === 200), 'the Worker accepts js_error');
-    await c.close();
-  });
-  await section('Share my plan as an image', async () => {
-    const c = await newCtx(); const g = await newPage(c);
-    await g.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await g.evaluate(() => { region = 'north'; diet = 'veg'; sex = 'male'; goal = 'gain';
-      document.getElementById('age').value = 22; document.getElementById('height').value = 175; document.getElementById('weight').value = 60; document.getElementById('activity').value = '1.55'; generatePlan(); });
-    const dims = await g.evaluate(async () => { const b = await planImage(); const bm = await createImageBitmap(b); return { w: bm.width, h: bm.height, type: b.type, size: b.size }; });
-    ok(dims.w === 1080 && dims.h === 1350 && dims.type === 'image/png' && dims.size > 50000, 'plan card is a 1080×1350 PNG', JSON.stringify(dims));
-    const before = sent.length;
-    const [dl] = await Promise.all([g.waitForEvent('download'), g.click('#shareImgBtn')]);
-    await sleep(200);
-    ok(dl.suggestedFilename() === 'dietai-plan.png' && sent.slice(before).some((e) => e.event === 'share_plan' && e.meta && e.meta.as === 'image'),
-      'without a share sheet the card downloads, and the share is counted', dl.suggestedFilename());
-    await c.close();
-  });
-  await section('Today\'s food goes to whoever cooks, without anyone\'s numbers', async () => {
-    const c = await newCtx(); const g = await newPage(c); await g.setViewportSize({ width: 360, height: 760 });
-    await g.goto(BASE + '/', { waitUntil: 'networkidle' });
-    const before = sent.length;
-    const r = await g.evaluate(() => {
-      const bad = []; let n = 0, scaled = 0, longest = 0, sample = '';
-      const t = window.toast; window.toast = () => {};
-      ['pan', 'north', 'south', 'east', 'west', 'central', 'northeast'].forEach((rg) => ['veg', 'egg', 'nonveg'].forEach((dt) => [['lose', 72], ['maintain', 65], ['gain', 60]].forEach(([gl, w]) => {
-        region = rg; diet = dt; goal = gl; sex = 'male';
-        document.getElementById('age').value = 30; document.getElementById('height').value = 170; document.getElementById('weight').value = w; document.getElementById('activity').value = '1.375';
-        generatePlan(); n++;
-        const txt = planText(), day = buildDay(0, lastPlan.target, lastPlan.protein, rg, dt), at = day.meals.map((m) => txt.indexOf('*' + m[0] + '*: ' + m[2].t + ' — ' + m[2].d));
-        if (at.some((i) => i < 0)) bad.push(`dish missing ${rg}/${dt}/${gl}`);
-        if (!(at[0] < at[1] && at[1] < at[3] && at[3] < at[2])) bad.push(`order ${rg}/${dt}/${gl}`);
-        if (/kcal|calorie|protein|\bBMI\b|\bkg\b|weight|%/i.test(txt) || /NaN|undefined/.test(txt) || txt.includes(String(lastPlan.target)) || txt.includes(lastPlan.target.toLocaleString())) bad.push(`numbers ${rg}/${dt}/${gl}: ` + (txt.match(/.{0,25}(kcal|calorie|protein|BMI|\bkg\b|weight).{0,15}/i) || [''])[0]);
-        const extra = [].concat(day.tu ? day.tu.combo : [], day.ex ? day.ex.combo : []); if (extra.some((e) => !txt.includes(e))) bad.push(`extra missing ${rg}/${dt}/${gl}`);
-        const pct = Math.round(Math.abs(1 - day.scale) * 100); if ((pct >= 5) !== /Rice and roti: (a little|about a (fifth|quarter|third)|about half) (less|more) than written/.test(txt)) bad.push(`portion line ${rg}/${dt}/${gl}`); if (pct >= 5) scaled++;
-        if (/Aaj ka khana/.test(txt) === /^(south|east|northeast)$/.test(rg)) bad.push(`heading ${rg}`);
-        if (!txt.endsWith('https://dietai.in/?utm_source=kitchen')) bad.push(`link ${rg}`);
-        longest = Math.max(longest, txt.length); if (rg === 'pan' && dt === 'veg' && gl === 'lose') sample = txt;
-      })));
-      let opened = ''; const o = window.open; window.open = (u) => { opened = u; return null; };
-      const b = document.getElementById('kitchenBtn'), box = b.getBoundingClientRect(); b.click(); window.open = o; window.toast = t;
-      return { bad, n, scaled, longest, sample, url: opened.slice(0, 22), same: decodeURIComponent(opened.replace('https://wa.me/?text=', '')) === planText(), tall: Math.round(box.height), wide: document.documentElement.scrollWidth <= 360 };
-    });
-    await sleep(200);
-    ok(!r.bad.length, `all ${r.n} plans: the dishes and extras in cooking order, no calories, protein, goal or weight`, r.bad.slice(0, 4).join('; ') || `${r.scaled} with a portion line, longest ${r.longest} letters`);
-    ok(r.url.startsWith('https://wa.me/?text=') && r.same, 'the button opens WhatsApp with that text');
-    ok(r.tall >= 44 && r.wide, 'the button is easy to tap at 360 px and nothing overflows', `${r.tall} px high`);
-    ok(sent.slice(before).some((e) => e.event === 'share_plan' && e.meta && e.meta.as === 'kitchen'), 'the share is counted');
-    await c.close();
-  });
-  await section('Grocery list goes to WhatsApp for whoever shops', async () => {
-    const c = await newCtx(); const g = await newPage(c);
-    await g.goto(BASE + '/', { waitUntil: 'networkidle' });
-    const before = sent.length;
-    const r = await g.evaluate(() => {
-      region = 'south'; diet = 'egg'; sex = 'male'; goal = 'gain';
-      document.getElementById('age').value = 22; document.getElementById('height').value = 175; document.getElementById('weight').value = 60; document.getElementById('activity').value = '1.55';
-      generatePlan(); lastWeek = null; buildWeek(true);
-      let opened = ''; const o = window.open; window.open = (u) => { opened = u; return null; };
-      shareGrocery(); window.open = o; document.getElementById('activity').value = '1.375';
-      const text = decodeURIComponent(opened.replace('https://wa.me/?text=', ''));
-      const onScreen = [...document.querySelectorAll('#weekOut .gro-row')].map((x) => x.firstChild.textContent);
-      return { url: opened.slice(0, 22), text, onScreen, btn: !!document.getElementById('groShareBtn') };
-    });
-    await sleep(200);
-    const listed = r.onScreen.every((n) => r.text.includes(n));
-    ok(r.btn && r.url.startsWith('https://wa.me/?text='), 'button opens WhatsApp with the list', r.url);
-    ok(listed && /Grocery list for the week/.test(r.text) && /Banana|Toned milk|Peanuts/.test(r.text) && !/NaN|undefined/.test(r.text),
-      `every item on screen is in the message (${r.onScreen.length} items, extras included)`);
-    ok(sent.slice(before).some((e) => e.event === 'share_week' && e.meta && e.meta.what === 'grocery'), 'the share is counted');
-    await c.close();
-  });
-  await section('Accessibility', async () => {
-    const a11y = await page.evaluate(() => {
-      const name = (el) => (el.getAttribute('aria-label') || '').trim() || (el.labels && el.labels[0] ? el.labels[0].textContent.trim() : '') || el.textContent.trim();
-      return {
-        inputs: [...document.querySelectorAll('input,select')].filter((el) => el.type !== 'hidden' && !name(el)).map((el) => el.id),
-        buttons: [...document.querySelectorAll('button,a.btn')].filter((el) => el.offsetParent !== null && !name(el)).length,
-        pressed: [...document.querySelectorAll('#goalSeg button,#dietSeg button,#sexSeg button,#regionSeg button')].filter((b) => !b.hasAttribute('aria-pressed')).length,
-        tabs: document.querySelectorAll('[role="tab"][aria-selected]').length,
-        live: document.getElementById('payStatus').getAttribute('aria-live') };
-    });
-    ok(a11y.inputs.length === 0, 'every input has an accessible name', a11y.inputs.join(',') || 'all named');
-    ok(a11y.buttons === 0, 'every visible button has a name');
-    ok(a11y.pressed === 0, 'every toggle reports aria-pressed');
-    ok(a11y.tabs === 2, 'tabs expose aria-selected');
-    ok(a11y.live === 'polite', 'payment messages are announced to screen readers');
-  });
-  await section('Print (the paid pack)', async () => {
-    await page.evaluate(() => { region = 'north'; diet = 'veg'; generatePlan(); lastWeek = null; buildWeek(true); document.querySelectorAll('#weekOut details').forEach((d) => d.open = true); });
-    await page.emulateMedia({ media: 'print' });
-    const pr = await page.evaluate(() => {
-      const shown = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }; // false inside a hidden parent too
-      return { leaks: ['header', '.hero', '.app', '.faq', 'footer', '#payBtn', '.prem h2', '#premUnlocked>.btn', '#restoreBox', '#payStatus'].filter(shown),
-        pack: shown('#weekOut') && shown('#printHead'), totals: [...document.querySelectorAll('#weekOut .daytot')].filter((e) => e.getClientRects().length > 0).length,
-        head: document.getElementById('printHead').textContent, ink: getComputedStyle(document.querySelector('#weekOut .wd-body b')).color };
-    });
-    await page.emulateMedia({ media: 'screen' });
-    ok(pr.leaks.length === 0, 'no marketing or payment elements print', pr.leaks.join(',') || 'none');
-    ok(pr.pack && pr.totals === 7, 'plan, header and all 7 day totals print', pr.totals + ' totals');
-    ok(/Day totals include the protein top-up/.test(pr.head), 'printout says the totals include the top-up');
-    ok(pr.ink === 'rgb(17, 17, 17)', 'plan text prints dark', pr.ink);
+  await section('Plans saved by earlier versions', async () => {
+    ctx = await newCtx();
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ ck: 1, target: 1640, protein: 96, water: 2.75, region: 'south', diet: 'egg', goal: 'lose' })); localStorage.setItem('dietai_weightlog', JSON.stringify([{ d: '1/12/2026', w: 71 }, { d: '8/12/2026', w: 70.2 }])); } });
+    page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    ok(await page.evaluate(() => document.body.classList.contains('home') && lastPlan.v === 3 && lastPlan.home === 'south' && lastPlan.diet === 'egg' && lastPlan.target === 1640 && weights.length === 2), 'a plan from the last version opens straight away with the same target, and the weight log is kept');
+    await ctx.close();
+    ctx = await newCtx();
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('dietai_plan', JSON.stringify({ target: 1200, protein: 70, region: 'pan', diet: 'veg' })); localStorage.setItem('dietai_target', '1200'); } });
+    page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    ok(await page.evaluate(() => !document.body.classList.contains('home') && localStorage.getItem('dietai_plan') === null && /made the planner safer/.test($('toast').textContent)), 'a plan from before the underweight check is dropped, and the visitor is told why');
     await ctx.close();
   });
-  await section('Claims nobody qualified has checked are gone', async () => {
+  await section('What is on the screen adds up', async () => {
+    ctx = await newCtx();
+    await ctx.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
+    page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    for (const c of [['GJ', 'veg', 'jain', 'female', 34, 160, 68, 'lose'], ['WB', 'nonveg', 'none', 'male', 45, 170, 82, 'lose'], ['TN', 'veg', 'vegan', 'female', 28, 158, 55, 'maintain'], ['TS', 'nonveg', 'halal', 'male', 30, 176, 70, 'gain'], ['NL', 'egg', 'satvik', 'male', 52, 165, 78, 'lose'], ['pan', 'veg', 'none', 'female', 40, 155, 72, 'lose']]) {
+      await fill(page, c[4], c[5], c[6], { home: c[0], diet: c[1], rule: c[2], sex: c[3], goal: c[7] });
+      const r = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll('#weekOut details.daycard')], num = (s) => Number(String(s).replace(/,/g, ''));
+        const days = cards.map((d) => { const ln = [...d.querySelectorAll('.ln')], k = ln.slice(0, 4).map((x) => num((x.textContent.match(/\(([\d,]+) kcal\)/) || [])[1])), tot = num((ln[4].textContent.match(/Day: ([\d,]+) kcal/) || [])[1]); return { sum: k.reduce((a, b) => a + b, 0), tot }; });
+        const bag = F.groceries(lastWeek), shown = document.querySelectorAll('#weekOut .gro-row').length;
+        return { days, target: lastPlan.target, bag: Object.keys(bag).length, shown, junk: /NaN|undefined|\[object/.test(document.getElementById('weekOut').innerText) };
+      });
+      ok(r.days.length === 7 && r.days.every((d) => d.sum === d.tot && Math.abs(d.tot - r.target) <= r.target * 0.08) && r.bag === r.shown && !r.junk, c.join(' '), `target ${r.target}, days ${Math.min(...r.days.map((d) => d.tot))} to ${Math.max(...r.days.map((d) => d.tot))}, ${r.shown} groceries`);
+    }
+    await ctx.close();
+  });
+  await section('The engine: every home, diet, rule and body (tools/audit-foods.js)', async () => {
+    const o = require('child_process').execFileSync('node', [path.join(__dirname, 'audit-foods.js')], { cwd: __dirname, encoding: 'utf8', maxBuffer: 1e7 });
+    const m = o.match(/days (\d+) errors (\d+) .*violations (\d+)/), dist = JSON.parse(o.match(/close to target (\{.*?\})/)[1]), n = Object.values(dist).reduce((a, b) => a + b, 0);
+    ok(m && m[2] === '0' && m[3] === '0', 'no broken day, and no onion, root, egg, meat, grain, dal or curd-with-dal where the rule says no', m && m[1] + ' days');
+    ok((dist['3%'] + (dist['5%'] || 0)) / n > 0.985, 'calories land within 5% of the target on more than 98 of 100 days', JSON.stringify(dist));
+    const low = [...o.matchAll(/under RDA (\d+)%/g)].map((x) => +x[1]); ok(Math.max(...low) <= 15, 'days under the 0.83 g per kg protein minimum stay rare (only the smallest 1,200 kcal plans)', 'worst group ' + Math.max(...low) + '%');
+  });
+  await section('Food rules hold on every surface a person reads', async () => {
+    ctx = await newCtx();
+    await ctx.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
+    page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const BAN = { jain: /onion|garlic|potato|\baloo\b|carrot|arbi|colocasia|lotus|\begg|omelette|chicken|mutton|fish|prawn|brinjal|baingan|mushroom|sprout|\bpav\b|bread|toast/i, satvik: /onion|garlic/i, vegan: /\bmilk\b(?!less)|curd|paneer|ghee|\bdahi\b|lassi|chaas|raita|\begg|chicken|mutton|fish/i };
+    for (const [rule, homes] of [['jain', ['GJ', 'RJ', 'MH', 'pan', 'TN']], ['satvik', ['UP', 'WB', 'KL']], ['vegan', ['TN', 'PB', 'AS']]]) {
+      const bad = [];
+      for (const h of homes) {
+        await fill(page, 33, 165, 74, { home: h, rule });
+        const t = await page.evaluate(() => { const o = []; for (let i = TODAY; i < TODAY + 14; i++) o.push(planText('en', i).split('\n').filter((l) => !/^Please note/.test(l)).join('\n')); return o.join('\n') + '\n' + document.getElementById('weekOut').innerText + '\n' + groceryText('en') + '\n' + dishRows(F.STATES[lastPlan.home] ? lastPlan.home : 'GJ', true).map((x) => x.t + ' ' + F.sayAll(x.ps)).join('\n'); });
+        t.split('\n').forEach((l) => { const s = l.replace(/soy (milk|or peanut (curd|dahi))|soya or peanut dahi|soy dahi|coconut milk|glass(es)? of soy milk|peanut curd|butter ?milk/gi, ''); if (BAN[rule].test(s)) bad.push(h + ': ' + l.trim().slice(0, 70)); });
+      }
+      ok(bad.length === 0, `${rule}: two weeks of messages, the paid week, the grocery list and the kitchens list`, bad.slice(0, 3).join(' | ') || homes.join(', '));
+    }
+    const hal = await (async () => { await fill(page, 33, 175, 80, { home: 'TS', diet: 'nonveg', rule: 'halal' }); return page.evaluate(() => ({ g: groceryText('en'), hi: groceryText('hi'), m: Array.from({ length: 14 }, (_, k) => planText('en', TODAY + k)) })); })();
+    ok(/Chicken \(boneless\) \(halal\)|Chicken.*\(halal\)/.test(hal.g) && /हलाल/.test(hal.hi) && hal.m.some((x) => /Halal meat only/.test(x)), 'halal: the list and the kitchen message say so');
+    await ctx.close();
+  });
+  await section('The message to the kitchen: food only, in Hindi or English', async () => {
     ctx = await newCtx(); page = await newPage(ctx);
-    const BANNED = [/dietitians use/i, /most dietitians consider/i, /safe minimum/i, /exact calorie/i, /AI nutrition coach/i, /healthy weight/i,
-      /makes sure most of it comes from fat/i, /as good as a weight-loss lunch gets/i, /ideal weight-loss meal/i, /easiest cuisines in India to lose weight/i,
-      /what most adults should aim for/i, /healthy range for most adults/i, /same formulas dietitians/i, /keeps you full longer/i];
-    for (const u of ['/', ...GUIDES.map((g) => '/' + g + '/'), ...CAL_PAGES.map((k) => `/${k}-calorie-indian-diet-plan/`)]) {
-      const html = await (await page.request.get(BASE + u)).text();
-      const hits = BANNED.filter((re) => re.test(html)).map(String);
-      ok(hits.length === 0, 'no unchecked claims on ' + u, hits.join(' ') || 'clean');
-    }
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    const faq = await page.evaluate(() => {
-      const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).find((x) => x['@type'] === 'FAQPage').mainEntity;
-      const vis = [...document.querySelectorAll('.faq details')].map((d) => ({ q: d.querySelector('summary').textContent.trim(), a: d.querySelector('.fa').textContent.trim() }));
-      return ld.length === vis.length && ld.every((x, i) => x.name === vis[i].q && x.acceptedAnswer.text === vis[i].a);
+    const before = sent.length;
+    await fill(page, 47, 171, 93, { home: 'MH', diet: 'nonveg', tab: 'today' });
+    const r = await page.evaluate(() => {
+      const bad = []; let n = 0;
+      for (const h of ['pan'].concat(Object.keys(F.STATES))) for (const di of ['veg', 'nonveg']) { lastPlan.home = h; lastPlan.diet = di; for (let i = TODAY; i < TODAY + 5; i++) for (const l of ['en', 'hi']) { const t = planText(l, i); n++; if ((/kcal|calorie|कैलोरी|protein|प्रोटीन|\bkg\b|किलो|\bweight\b|वज़न|\bgoal\b|लक्ष्य/i.test(t) || /NaN|undefined/.test(t))) bad.push(h + l); const d = dayOf2(i); if (!d.meals.every((m) => t.includes(F.sayAll(m.ps.concat(m.adds), l)))) bad.push('amounts ' + h); if (l === 'hi' && /[A-Za-z]{3,}/.test(t.replace(/https?:\S+/, ''))) bad.push('english in hindi ' + h + ': ' + t.match(/[A-Za-z]{3,}/)[0]); } }
+      let url = ''; const o = window.open; window.open = (u) => { url = u; return null; }; msgLang = 'hi'; $('kitchenBtn').click(); window.open = o;
+      renderMsg(); return { bad: bad.slice(0, 5), n, url: decodeURIComponent(url), preview: $('msg').textContent };
     });
-    ok(faq, 'search-engine FAQ markup matches the FAQ visitors read, word for word');
-  });
-  await section('Guides', async () => {
-    for (const slug of GUIDES) {
-      const g = await newPage(ctx);
-      const res = await g.goto(`${BASE}/${slug}/`, { waitUntil: 'networkidle' });
-      const i = await g.evaluate(() => {
-        const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
-        return { faqMatch: ld.find((x) => x['@type'] === 'FAQPage').mainEntity.length === document.querySelectorAll('details').length,
-          tables: document.querySelectorAll('table').length, junk: /NaN|undefined|\[object/.test(document.body.innerText),
-          canonical: document.querySelector('link[rel=canonical]').href };
-      });
-      ok(res.status() === 200 && i.faqMatch && i.tables === 2 && !i.junk && i.canonical.endsWith('/' + slug + '/'), '/' + slug + '/');
-      await g.close();
-    }
-    await page.goto(`${BASE}/south-indian-diet-plan/`, { waitUntil: 'networkidle' });
-    await page.click('.cta .btn'); await page.waitForLoadState('networkidle');
-    ok(await page.evaluate(() => region === 'south' && document.querySelector('#regionSeg button.on').dataset.region === 'south'), 'guide CTA opens the planner preset to its region');
-    const sm = await (await page.request.get(BASE + '/sitemap.xml')).text();
-    ok(GUIDES.every((s) => sm.includes(`https://dietai.in/${s}/`)), 'sitemap lists every guide');
-    for (const k of CAL_PAGES) {
-      const g = await newPage(ctx);
-      const res = await g.goto(`${BASE}/${k}-calorie-indian-diet-plan/`, { waitUntil: 'networkidle' });
-      const i = await g.evaluate((k) => {
-        const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
-        const totals = [...document.querySelectorAll('table tfoot td.n:nth-of-type(2)')].map((td) => Number(td.textContent.replace(/,/g, '')));
-        return { faqMatch: ld.find((x) => x['@type'] === 'FAQPage').mainEntity.length === document.querySelectorAll('details').length,
-          tables: document.querySelectorAll('table').length, totals, junk: /NaN|undefined|\[object/.test(document.body.innerText),
-          linked: !!document.querySelector('a[href="/#planner"], a[href^="/?utm_source=cal-"]') };
-      }, k);
-      const near = i.totals.length === 3 && i.totals.every((t) => Math.abs(t - k) <= k * 0.03);
-      ok(res.status() === 200 && i.faqMatch && i.tables === 3 && !i.junk && near && i.linked, `/${k}-calorie-indian-diet-plan/: 3 days within 3% of ${k} kcal`, i.totals.join(', '));
-      await g.close();
-    }
-    ok(CAL_PAGES.every((k) => sm.includes(`https://dietai.in/${k}-calorie-indian-diet-plan/`)), 'sitemap lists every calorie page');
-    {
-      const g = await newPage(ctx);
-      const res = await g.goto(`${BASE}/vegetarian-indian-diet-plan/`, { waitUntil: 'networkidle' });
-      const i = await g.evaluate(() => {
-        const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
-        const dayTables = [...document.querySelectorAll('table')].filter((t) => t.querySelector('tfoot'));
-        return { faqMatch: ld.find((x) => x['@type'] === 'FAQPage').mainEntity.length === document.querySelectorAll('details').length,
-          tables: document.querySelectorAll('table').length,
-          totals: dayTables.map((t) => Number(t.querySelector('tfoot td.n:nth-of-type(2)').textContent.replace(/,/g, ''))),
-          meat: /\b(eggs?|omelette|chicken|fish|mutton|prawns?|keema)\b/i.test(dayTables.map((t) => t.querySelector('tbody').innerText).join(' ')),
-          junk: /NaN|undefined|\[object/.test(document.body.innerText),
-          canonical: document.querySelector('link[rel=canonical]').href };
-      });
-      ok(res.status() === 200 && i.faqMatch && i.tables === 4 && !i.junk && !i.meat && i.canonical === 'https://dietai.in/vegetarian-indian-diet-plan/'
-        && i.totals.length === 3 && i.totals.every((t) => Math.abs(t - 1500) <= 45), '/vegetarian-indian-diet-plan/: 3 days within 3% of 1,500 kcal, no egg or meat', i.totals.join(', '));
-      await g.click('.cta .btn'); await g.waitForLoadState('networkidle');
-      ok(await g.evaluate(() => diet === 'veg'), 'vegetarian page button opens the planner set to vegetarian');
-      await g.close();
-    }
-    ok(sm.includes('https://dietai.in/vegetarian-indian-diet-plan/'), 'sitemap lists the vegetarian page');
-    {
-      const g = await newPage(ctx);
-      const res = await g.goto(`${BASE}/indian-diet-plan-for-weight-gain/`, { waitUntil: 'networkidle' });
-      const i = await g.evaluate(() => {
-        const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
-        const tables = [...document.querySelectorAll('table')];
-        const rowsK = tables.map((t) => [...t.querySelectorAll('tbody tr')].reduce((s, r) => s + Number(r.querySelector('td.n').textContent.replace(/,/g, '')), 0));
-        const totals = tables.map((t) => Number(t.querySelector('tfoot td.n:nth-of-type(2)').textContent.replace(/,/g, '')));
-        return { faqMatch: ld.find((x) => x['@type'] === 'FAQPage').mainEntity.length === document.querySelectorAll('details').length,
-          n: tables.length, totals, rowsK, extras: tables.filter((t) => /^Extra/.test([...t.querySelectorAll('tbody th')].pop().textContent)).length,
-          meat: /chicken|fish|mutton|keema|prawn/i.test(tables[0].innerText), junk: /NaN|undefined|\[object/.test(document.body.innerText) };
-      });
-      ok(res.status() === 200 && i.faqMatch && i.n === 3 && !i.junk && i.meat && i.totals.every((t, k) => Math.abs(t - 2800) <= 84 && t === i.rowsK[k]) && i.extras === 3,
-        '/indian-diet-plan-for-weight-gain/: 3 days within 3% of 2,800 kcal, each with its extra row, rows add up', i.totals.join(', '));
-      await g.click('.cta .btn'); await g.waitForLoadState('networkidle');
-      ok(await g.evaluate(() => goal === 'gain' && document.querySelector('#goalSeg button.on').dataset.goal === 'gain'), 'weight-gain page button opens the planner set to Build muscle');
-      await g.close();
-    }
-    ok(sm.includes('https://dietai.in/indian-diet-plan-for-weight-gain/'), 'sitemap lists the weight-gain page');
-    {
-      const r = await page.request.get(BASE + '/policies/'); const t = await r.text();
-      const sections = ['terms', 'pricing', 'privacy', 'delivery', 'refunds'].every((id) => t.includes(`id="${id}"`));
-      /* 25 Dec 2026, a proposal waiting for the owner's yes: the refund line repeats what the Razorpay
-         payment page already promises ("Email us within 7 days for a full refund"), and the contact
-         line points to that page's "Contact Us" instead of printing an address on dietai.in. */
-      ok(r.status() === 200 && sections && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(t) && /₹99, one time/.test(t)
-        && /Email us within 7 days of paying and you get your ₹99 back in full\./.test(t)
-        && /Email the address shown under "Contact Us" on the Razorpay payment page/.test(t)
-        && t.includes('<b>Full refund if you ask within 7 days</b>')
-        && !/weight, plans, food log/.test(t)
-        && (t.match(/refund/gi) || []).length === 3,
-        '/policies/: terms, pricing, privacy, delivery and refunds; the 7-day refund line as on the payment page, no address printed');
-      {
-        /* tools/build-guides.js writes this page. A line typed into the page only is dropped by the
-           next rebuild without a word, as would have happened to the refund lines of 25 Dec 2026. */
-        const gen = fs.readFileSync(path.join(__dirname, 'build-guides.js'), 'utf8');
-        const block = (s) => (s.match(/<h2 id="terms">[\s\S]*?<\/main>/) || [''])[0];
-        const lede = (s) => (s.match(/Last updated \d+ \w+ \d{4}/) || [''])[0];
-        ok(block(t).length > 1000 && block(gen) === block(t) && lede(gen) === lede(t),
-          '/policies/ says exactly what tools/build-guides.js would write, so a rebuild changes nothing');
-      }
-      {
-        const lr = await page.request.get(BASE + '/llms.txt'); const lt = await lr.text();
-        const links = (lt.match(/\]\((https:\/\/dietai\.in\/[^)]*)\)/g) || []).map((m) => m.slice(2, -1));
-        const paths = links.map((u) => u.replace('https://dietai.in', ''));
-        let allOk = links.length >= 10;
-        for (const u of paths) if ((await page.request.get(BASE + u)).status() !== 200) allOk = false;
-        ok(lr.status() === 200 && /^# Diet AI\n/.test(lt) && allOk, '/llms.txt served, starts with the site name, every page it lists opens (' + links.length + ')');
-        ok(lt.includes("along with that plan's region, diet, goal and calorie target. No name, age, height or weight is sent.") && !/weight, plans, food log/.test(lt),
-          '/llms.txt: says what a plan event carries, as the home page and policies do');
-        ok(/₹99/.test(lt) && /not medical advice/i.test(lt) && !/@[a-z0-9-]+\.[a-z]/i.test(lt) && !/\b(users|customers|downloads|sales|rated|guarantee|cure|doctor-approved|clinically)\b/i.test(lt),
-          '/llms.txt: price and the not-medical-advice line are there; no address, no user or sales figures, no health promises');
-      }
-      const linksPol = async (u) => (await (await page.request.get(BASE + u)).text()).includes('href="/policies/"');
-      ok(await linksPol('/') && await linksPol('/north-indian-diet-plan/') && await linksPol('/1200-calorie-indian-diet-plan/') && await linksPol('/vegetarian-indian-diet-plan/') && await linksPol('/indian-diet-plan-for-weight-gain/'),
-        'every page links to the policies page');
-      ok(!sm.includes('/policies/'), 'policies page stays out of the sitemap');
-    }
-    const linksVeg = async (u) => (await (await page.request.get(BASE + u)).text()).includes('href="/vegetarian-indian-diet-plan/"');
-    ok(await linksVeg('/') && await linksVeg('/1500-calorie-indian-diet-plan/') && await linksVeg('/north-indian-diet-plan/'), 'homepage, calorie pages and guides link to the vegetarian page');
-    const linksGain = async (u) => (await (await page.request.get(BASE + u)).text()).includes('href="/indian-diet-plan-for-weight-gain/"');
-    ok(await linksGain('/') && await linksGain('/2000-calorie-indian-diet-plan/') && await linksGain('/south-indian-diet-plan/') && await linksGain('/vegetarian-indian-diet-plan/'), 'homepage, calorie pages, guides and the vegetarian page link to the weight-gain page');
-    ok((await (await page.request.get(BASE + '/googlea16ee8de3adc33ae.html')).text()).trim() === 'google-site-verification: googlea16ee8de3adc33ae.html', 'Google Search Console verification file served');
-    const robots = await (await page.request.get(BASE + '/robots.txt')).text();
-    ok(/Disallow: \/\*\?restore=/.test(robots), 'robots.txt keeps restore links out of search');
-    for (const f of ['/robots.txt', '/sitemap.xml']) ok((await page.request.get(BASE + f)).status() === 200, f + ' served');
+    await sleep(200);
+    ok(r.bad.length === 0, `${r.n} messages: every dish and amount, no calories, protein, weight or goal, and no English left in the Hindi ones`, r.bad.join('; '));
+    ok(r.url.startsWith('https://wa.me/?text=') && r.url.includes('आज का खाना'), 'the button opens WhatsApp with the Hindi text');
+    ok(r.preview.split('\n').filter(Boolean).every((l) => r.url.replace(/\*/g, '').includes(l)), 'what is previewed is what is sent');
+    ok(sent.slice(before).some((e) => e.event === 'share_plan' && e.meta.as === 'kitchen'), 'the share is counted');
     await ctx.close();
   });
-  await section('Only served on https://dietai.in (GitHub Pages still answers on http://)', async () => {
-    // A separate browser with Chrome's own http->https upgrade turned off, so a pass means the page did it.
-    const b = await chromium.launch({ args: ['--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable'] });
-    const ROOT = path.join(__dirname, '..');
-    const files = { '/': 'index.html', '/south-indian-diet-plan/': 'south-indian-diet-plan/index.html', '/1500-calorie-indian-diet-plan/': '1500-calorie-indian-diet-plan/index.html' };
-    async function visit(url, js = true) {
-      const c = await b.newContext({ javaScriptEnabled: js });
-      const httpHits = [];
-      await c.route(/^http:\/\/(www\.)?dietai\.in\//, (r) => {
-        const u = new URL(r.request().url());
-        httpHits.push(u.pathname);
-        const f = files[u.pathname];
-        return f ? r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(ROOT, f)) }) : r.fulfill({ status: 404, body: '' });
-      });
-      await c.route(/^https:\/\/dietai\.in\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>https</title><p>landed</p>' }));
-      await c.route(/^https:\/\/(?!dietai\.in\/)/, (r) => r.abort());
-      const p = await c.newPage();
-      await p.goto(url, { waitUntil: 'domcontentloaded' }).catch(() => {});
-      if (js) await p.waitForURL(/^https:\/\//, { timeout: 4000 }).catch(() => {}); else await sleep(400);
-      const out = { url: p.url(), httpHits };
-      await c.close();
-      return out;
+  await section('Privacy: nothing a person types leaves the phone', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    const reqs = []; page.on('request', (r) => reqs.push(r.url() + ' ' + (r.postData() || '') + ' ' + JSON.stringify(r.headers())));
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 37, 163, 71.3, { home: 'NL', rule: 'satvik', sex: 'female', tab: 'today' });
+    await page.evaluate(() => { $('moreFood').open = true; $('fName').value = 'MARKERFOOD'; $('fCal').value = 217; $('fProt').value = 9; $('addFood').click(); openTab('me'); $('wIn').value = '71.7'; $('wBtn').click(); $('ateBtn').click(); });
+    await sleep(1600);
+    await page.evaluate(() => { swapMeal([0, 1, 2, 3].find((k) => !ate(TODAY, k))); openTab('week'); openTab('kitchens'); openTab('today'); });
+    await sleep(400);
+    const all = reqs.join('\n');
+    const leak = ['71.3', '71.7', 'MARKERFOOD', 'satvik', '"NL"', 'Nagaland', '"age"', '"weight"', '"height"', '163'].filter((x) => all.includes(x));
+    ok(leak.length === 0, 'state, food rule, age, height, weight and food log: found in no request', leak.join(', ') || reqs.length + ' requests read');
+    await ctx.close();
+  });
+  await section('The day turns over, even in a tab left open', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 30, 170, 72, { tab: 'today' });
+    const r = await page.evaluate(() => { const a = dayOf(TODAY).meals.map((m) => m.id).join(); tapGlass(); function tapGlass() { $('glasses').querySelector('button').click(); } eat(1); const t0 = TODAY, D = Date; const off = 864e5; window.Date = class extends D { constructor(...x) { if (x.length) super(...x); else super(D.now() + off); } static now() { return D.now() + off; } }; document.dispatchEvent(new Event('visibilitychange')); const b = dayOf(TODAY).meals.map((m) => m.id).join(); const o = { next: TODAY - t0, changed: a !== b, water: waterN, kept: count(t0), today: count(TODAY) }; window.Date = D; return o; });
+    ok(r.next === 1 && r.changed && r.water === 0 && r.kept === 1 && r.today === 0, 'new plate, empty water row, and yesterday stays in the week', JSON.stringify(r));
+    await ctx.close();
+  });
+  await section('Moving to another phone', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 39, 172, 88.6, { home: 'KL', diet: 'nonveg', rule: 'halal', tab: 'today' });
+    const a = await page.evaluate(() => { kit.KL = { d: 'puttu-and-kadala', i: TODAY, c: 'b' }; let s = ''; navigator.share = (o) => { s = o.text; return Promise.resolve(); }; $('moveBtn').click(); return { s, plan: lastPlan }; });
+    const link = a.s.match(/https:\/\/dietai\.in\/#plan=\S+/)[0], body = Buffer.from(link.split('#plan=')[1], 'base64url').toString();
+    ok(!/88\.6|"age"|172|"weight"/.test(body), 'the link carries the plan, not age, height or weight');
+    const c2 = await newCtx(), p2 = await newPage(c2);
+    await p2.goto(BASE + '/' + link.slice(link.indexOf('#')), { waitUntil: 'networkidle' });
+    const b = await p2.evaluate(() => ({ plan: lastPlan, kit: Object.keys(kit).join(), hash: location.hash, home: document.body.classList.contains('home') }));
+    ok(b.home && b.plan.home === 'KL' && b.plan.rule === 'halal' && b.plan.target === a.plan.target && b.kit === 'KL' && b.hash === '', 'opens on the other phone with the same plan and kitchens, and the link is wiped from the address bar');
+    await p2.goto(BASE + '/#plan=' + Buffer.from('{"h":"XX","d":"veg","r":"<img>","t":1}').toString('base64url') + 'AAAAAAAA', { waitUntil: 'networkidle' }); await c2.close();
+    const c3 = await newCtx(), p3 = await newPage(c3);
+    await p3.goto(BASE + '/#plan=' + Buffer.from('{"h":"XX","d":"veg","r":"none","t":1500,"p":80}').toString('base64url'), { waitUntil: 'networkidle' });
+    ok(await p3.evaluate(() => !lastPlan && /didn't open/.test($('toast').textContent)), 'a broken link is refused with a plain message'); await c3.close();
+    await ctx.close();
+  });
+  await section('Pictures to share', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await fill(page, 30, 170, 72, { home: 'WB', diet: 'nonveg', tab: 'today' });
+    const r = await page.evaluate(async () => { kit.WB = { d: 'x', i: 1, c: 'y' }; const one = async (f) => { const b = await f(), bm = await createImageBitmap(b), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const x = c.getContext('2d'); x.drawImage(bm, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 997) s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return { type: b.type, w: c.width, h: c.height, kb: Math.round(b.size / 1024), colours: s.size }; }; return [await one(planImage), await one(mapImage)]; });
+    ok(r.every((x) => x.type === 'image/png' && x.w === 1080 && x.h === 1350) && r[0].colours > 25 && r[1].colours > 5, 'the plate picture and the map picture are drawn', JSON.stringify(r));
+    await ctx.close();
+  });
+  await section('Hindi page', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/hi/', { waitUntil: 'networkidle' });
+    const land = await page.evaluate(() => ({ lang: document.documentElement.lang, canon: document.querySelector('link[rel=canonical]').href, alt: [...document.querySelectorAll('link[hreflang]')].map((l) => l.hreflang).join(), t: document.querySelector('.firstvisit#x, main').innerText }));
+    ok(land.lang === 'hi' && land.canon === 'https://dietai.in/hi/' && land.alt === 'en-IN,hi-IN,x-default', 'marked as Hindi for browsers and search engines');
+    await page.evaluate(() => { openSetup({ keep: 1 }); });
+    const q = await page.evaluate(() => { const o = []; for (const s of STEPS) { form.home = form.home || 'GJ'; form.diet = 'nonveg'; showStep(s); o.push(document.querySelector('.step[data-step="' + s + '"]').innerText); } closeSetup(); return o.join('\n'); });
+    await fill(page, 34, 160, 68, { home: 'GJ', rule: 'jain', sex: 'female', tab: 'today' });
+    const app = await page.evaluate(() => { const o = []; for (const t of ['today', 'week', 'kitchens', 'me']) { openTab(t); o.push(document.getElementById('app').innerText); } return o.join('\n'); });
+    const words = (s) => [...new Set((s.replace(/https?:\S+/g, '').match(/[A-Za-z][A-Za-z'-]+/g) || []).filter((w) => !/^(Diet|AI|WhatsApp|Razorpay|UPI|GPay|PhonePe|Paytm|PDF|Payment|ID|pay|English|Mifflin-St|Jeor|ChatGPT|kg|SMS|XXXXXXXXXXXXXX|[A-Z]{2})$/.test(w)))];
+    ok(words(land.t).length === 0, 'first page: no English left in it', words(land.t).slice(0, 12).join(' '));
+    ok(words(q).length === 0, 'questions: no English left in them', words(q).slice(0, 12).join(' '));
+    ok(words(app).length === 0, 'the four tabs: no English left in them', words(app).slice(0, 12).join(' '));
+    await ctx.close();
+  });
+  await section('Easy to read and reach', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    for (const u of ['/', '/hi/']) for (const w of [320, 360, 390, 768, 1280]) {
+      await page.setViewportSize({ width: w, height: 760 }); await page.goto(BASE + u, { waitUntil: 'networkidle' });
+      const a = await page.evaluate(() => document.documentElement.scrollWidth);
+      await fill(page, 34, 160, 68, { home: 'GJ', rule: 'jain', sex: 'female', tab: 'today' });
+      const b = await page.evaluate(() => { const o = []; for (const t of ['today', 'week', 'kitchens', 'me']) { openTab(t); o.push(document.documentElement.scrollWidth); } localStorage.clear(); return Math.max(...o); });
+      if (a > w || b > w || w === 1280) ok(a <= w && b <= w, `${u} fits from 320 to ${w} px wide`, `${a}, ${b}`);
     }
-    let v = await visit('http://dietai.in/?restore=v1.pay_X.1.ab#week');
-    ok(v.httpHits.includes('/') && v.url === 'https://dietai.in/?restore=v1.pay_X.1.ab#week', 'http://dietai.in moves to https and keeps a restore link intact', v.url);
-    v = await visit('http://www.dietai.in/south-indian-diet-plan/');
-    ok(v.httpHits.length > 0 && v.url === 'https://dietai.in/south-indian-diet-plan/', 'http://www.dietai.in guide page moves to https://dietai.in', v.url);
-    v = await visit('http://dietai.in/1500-calorie-indian-diet-plan/');
-    ok(v.httpHits.length > 0 && v.url === 'https://dietai.in/1500-calorie-indian-diet-plan/', 'calorie page moves to https too', v.url);
-    v = await visit('http://dietai.in/', false);
-    ok(v.url === 'http://dietai.in/', 'the move comes from the page itself (with JavaScript off nothing moves)', v.url);
-    const c2 = await b.newContext(); const p2 = await c2.newPage();
-    await c2.route(/^https:\/\//, (r) => r.abort());
-    await p2.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await sleep(500);
-    ok(p2.url().startsWith(BASE), 'local and preview hosts are left alone', p2.url());
-    await c2.close(); await b.close();
-    const cfg = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8');
-    const ex = ((cfg.match(/^exclude:\n((?:[ \t]+-[^\n]*\n?)+)/m) || [])[1] || '').split('\n').map((l) => l.replace(/^\s*-\s*/, '').trim()).filter(Boolean);
-    ok(['REVENUE-NOTES.md', 'README.md', 'worker', 'tools'].every((x) => ex.includes(x)), 'GitHub Pages build leaves out the notes, README, Worker source and tools', ex.join(', '));
-    const site = ['index.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'premium.js', 'manifest.json', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'CNAME', 'googlea16ee8de3adc33ae.html', '2cae93f145dcf1d71723273726fad40a.txt', ...GUIDES, ...CAL_PAGES.map((k) => k + '-calorie-indian-diet-plan'), 'vegetarian-indian-diet-plan', 'indian-diet-plan-for-weight-gain', 'policies'];
-    ok(site.every((f) => !ex.includes(f) && fs.existsSync(path.join(ROOT, f))), 'every page and file the site needs is still published (' + site.length + ')');
-    ok(!/^(include|baseurl|permalink|plugins):/m.test(cfg), 'the config changes nothing else about the build');
+    await page.setViewportSize({ width: 390, height: 844 }); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { tab: 'today' });
+    const r = await page.evaluate(() => {
+      const name = (e) => (e.getAttribute('aria-label') || '').trim() || (e.labels && e.labels[0] ? e.labels[0].textContent.trim() : '') || (e.getAttribute('aria-labelledby') ? document.getElementById(e.getAttribute('aria-labelledby')).textContent : '') || e.textContent.trim();
+      const out = { noname: [], small: [], pressed: 0, contrast: [] };
+      const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }, rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+      const bgOf = (e) => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] > 0.9) return c.slice(0, 3); } return [255, 255, 255]; };
+      for (const t of ['today', 'week', 'kitchens', 'me']) { openTab(t);
+        document.querySelectorAll('button,input,select,a').forEach((e) => { if (!e.offsetParent) return; if (!name(e)) out.noname.push(e.id || e.outerHTML.slice(0, 60)); const b = e.getBoundingClientRect(); if (e.tagName === 'BUTTON' && (b.width < 32 || b.height < (e.closest('.tiles') ? 36 : 40))) out.small.push((e.id || e.textContent.slice(0, 20)) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)); });
+        document.querySelectorAll('p,h2,h3,b,span,li,button,small,label').forEach((e) => { if (!e.offsetParent || !e.textContent.trim() || e.children.length || e.closest('.locked')) return; const s = getComputedStyle(e), a = lum(rgb(s.color).slice(0, 3)), z = lum(bgOf(e)), c = (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05), big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && +s.fontWeight >= 650); if (c < (big ? 3 : 4.5)) out.contrast.push(e.textContent.trim().slice(0, 20) + ' ' + c.toFixed(1)); }); }
+      out.pressed = [...document.querySelectorAll('#regionSeg button,#dietSeg button,#goalSeg button,#sexSeg button,#meals4 button,#msgLang button')].filter((b) => !b.hasAttribute('aria-pressed')).length;
+      return out;
+    });
+    ok(r.noname.length === 0, 'every button, field and link has a name for screen readers', r.noname.slice(0, 4).join(' | '));
+    ok(r.small.length === 0, 'buttons are big enough for a thumb', [...new Set(r.small)].slice(0, 6).join(', '));
+    ok(r.contrast.length === 0, 'text stands out from its background (WCAG AA)', [...new Set(r.contrast)].slice(0, 6).join(', '));
+    ok(r.pressed === 0, 'choices say whether they are chosen');
+    await ctx.close();
+  });
+  await section('Printing the paid week', async () => {
+    ctx = await newCtx(); await ctx.addInitScript((t) => { localStorage.setItem('dietai_unlock', JSON.stringify({ t, v: Date.now() })); }, paidToken);
+    page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { home: 'PB' });
+    await page.evaluate(() => { document.querySelectorAll('#weekOut details').forEach((d) => { d.open = true; }); });
+    await page.emulateMedia({ media: 'print' });
+    const p = await page.evaluate(() => { const shown = (s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0); return { leaks: ['.bar', '.tabbar', 'footer', '#payBtn', '#restoreBox', '.weekacts', '#tabToday', '.firstvisit', '.noprint'].filter(shown), week: document.querySelectorAll('#weekOut .daycard').length, head: shown('#printHead'), gro: shown('.gro'), ink: getComputedStyle(document.querySelector('#weekOut .ln b')).color }; });
+    ok(p.leaks.length === 0 && p.week === 7 && p.head && p.gro, 'seven days and the grocery list, no buttons or offers', p.leaks.join(', ') || p.ink);
+    await ctx.close();
+  });
+  await section('Works without internet after the first visit', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { tab: 'today' });
+    await page.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; await new Promise((r) => setTimeout(r, 800)); });
+    await page.reload({ waitUntil: 'networkidle' }); await ctx.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); await sleep(500);
+    ok(await page.evaluate(() => typeof F === 'object' && document.body.classList.contains('home') && !!document.querySelector('#now svg.plate')), 'today\'s plate opens with no internet');
+    await ctx.setOffline(false); await ctx.close();
+  });
+  await section('Guide pages', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    ok(OLD_PAGES.every((s) => GUIDES.includes(s)), 'every address Google already knows still exists');
+    const sm = await (await page.request.get(BASE + '/sitemap.xml')).text(), titles = {}, descs = {}, bad = [];
+    const BANNED = [/dietitians use/i, /safe minimum/i, /exact calorie/i, /AI nutrition coach/i, /healthy weight/i, /ideal weight-loss/i, /keeps you full longer/i, /guarantee/i, /cure/i, /detox/i, /burns? fat/i, /clinically/i, /doctor-approved/i, /superfood/i, /—/];
+    for (const slug of GUIDES) {
+      const r = await page.goto(`${BASE}/${slug}/`, { waitUntil: 'domcontentloaded' });
+      const i = await page.evaluate(() => { const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent), f = ld.find((x) => x['@type'] === 'FAQPage'), vis = [...document.querySelectorAll('.g details')].map((d) => [d.querySelector('summary').textContent, d.querySelector('div').textContent]);
+        return { faq: f.mainEntity.length === vis.length && f.mainEntity.every((q, k) => q.name === vis[k][0] && q.acceptedAnswer.text === vis[k][1]), junk: /NaN|undefined|\[object|\[[kpau] /.test(document.body.innerText), canon: document.querySelector('link[rel=canonical]').href, title: document.title, desc: document.querySelector('meta[name=description]').content, h1: document.querySelectorAll('h1').length, wide: document.documentElement.scrollWidth, cta: document.querySelector('.act .btn').getAttribute('href'),
+          days: [...document.querySelectorAll('table')].filter((t) => t.tFoot).map((t) => ({ cap: t.caption.textContent, tot: +t.tFoot.querySelector('.n').textContent.replace(/,/g, ''), sum: [...t.tBodies[0].rows].reduce((s, x) => s + +x.querySelector('.n').textContent.replace(/,/g, ''), 0) })), head: [...document.querySelectorAll('h2')].map((x) => x.textContent).join(' ') }; });
+      const html = await r.text(), hits = BANNED.filter((x) => x.test(html.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '')));
+      const K = +((i.head.match(/at ([\d,]+) kcal/) || [])[1] || '0').replace(/,/g, ''), okDays = i.days.every((d, k) => d.sum === d.tot) && (!K || i.days.slice(0, 3).every((d) => Math.abs(d.tot - K) <= K * 0.05));
+      if (titles[i.title] || descs[i.desc]) bad.push(slug + ' repeats a title'); titles[i.title] = descs[i.desc] = 1;
+      if (!(r.status() === 200 && i.faq && !i.junk && i.canon === `https://dietai.in/${slug}/` && i.h1 === 1 && i.wide <= 390 && okDays && hits.length === 0 && sm.includes(`https://dietai.in/${slug}/`) && i.title.length <= 75 && i.desc.length <= 175)) bad.push(slug + ' ' + JSON.stringify({ s: r.status(), faq: i.faq, junk: i.junk, h1: i.h1, w: i.wide, okDays, hits: hits.map(String), t: i.title.length, d: i.desc.length }));
+    }
+    ok(bad.length === 0, `${GUIDES.length} pages: one heading, own title, questions match the search markup, day totals add up and land on the promised number, no loose claims`, bad.slice(0, 4).join(' || '));
+    for (const [slug, want] of [['bengali-diet-plan', { home: 'WB' }], ['jain-diet-plan', { rule: 'jain', diet: 'veg' }], ['south-indian-diet-plan', { home: 'south' }], ['halal-indian-diet-plan', { diet: 'nonveg' }], ['indian-diet-plan-for-weight-gain', { goal: 'gain' }], ['navratri-vrat-diet-plan', { vrat: 1 }]]) {
+      await page.goto(`${BASE}/${slug}/`, { waitUntil: 'domcontentloaded' }); await page.tap('.act .btn'); await page.waitForLoadState('networkidle');
+      const f = await page.evaluate(() => ({ open: !document.getElementById('planner').hidden, form }));
+      ok(f.open && Object.keys(want).every((k) => f.form[k] === want[k]), `/${slug}/: the button opens the questions, already answered`, JSON.stringify(want));
+    }
+    await page.goto(BASE + '/indian-food-calorie-chart/', { waitUntil: 'domcontentloaded' }); await page.fill('#q', 'rajma');
+    ok(await page.evaluate(() => { const v = [...document.querySelectorAll('tbody tr')].filter((r) => r.getClientRects().length); return v.length >= 2 && v.every((r) => /rajma/i.test(r.textContent)); }), 'the calorie chart finds a dish');
+    const front = await (await page.request.get(BASE + '/')).text(); ok(GUIDES.every((g) => front.includes(`href="/${g}/"`)), 'the first page links to every guide');
+    await ctx.close();
+  });
+  await section('Text files, policies and search engines', async () => {
+    ctx = await newCtx(); page = await newPage(ctx);
+    const get = async (u) => { const r = await page.request.get(BASE + u); return { s: r.status(), t: r.status() === 200 ? await r.text() : '' }; };
+    for (const u of ['/', '/hi/']) { await page.goto(BASE + u, { waitUntil: 'domcontentloaded' }); ok(await page.evaluate(() => { const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).find((x) => x['@type'] === 'FAQPage').mainEntity, vis = [...document.querySelectorAll('.faq details')].map((d) => [d.querySelector('summary').textContent, d.querySelector('.fa').textContent]); return ld.length === vis.length && ld.every((x, i) => x.name === vis[i][0] && x.acceptedAnswer.text === vis[i][1]); }), u + ' questions match the search markup word for word'); }
+    const pol = await get('/policies/');
+    ok(['terms', 'pricing', 'privacy', 'delivery', 'refunds'].every((id) => pol.t.includes(`id="${id}"`)) && /₹99, one time/.test(pol.t) && /Email us within 7 days of paying and you get your ₹99 back in full\./.test(pol.t) && !/mailto:|@[a-z0-9-]+\.[a-z]/i.test(pol.t.replace(/@(font-face|media)/g, '')), '/policies/: all five parts, the 7-day refund as on the payment page, no address printed');
+    ok(/state, food rule, fasting days/.test(pol.t) && /with its region, diet, goal and calorie target/.test(pol.t), '/policies/: says what stays on the phone and what is counted, as the privacy test above found it');
+    const l = await get('/llms.txt'), links = (l.t.match(/\]\((https:\/\/dietai\.in\/[^)]*)\)/g) || []).map((m) => m.slice(2, -1).replace('https://dietai.in', '')); let open = links.length > 30; for (const u of links) if ((await page.request.get(BASE + u)).status() !== 200) open = false;
+    ok(/^# Diet AI\n/.test(l.t) && open && /not medical advice/i.test(l.t) && /₹99/.test(l.t), '/llms.txt: every page it lists opens', links.length + ' links');
+    const rb = await get('/robots.txt'); ok(/Disallow: \/\*\?restore=/.test(rb.t) && /Sitemap: https:\/\/dietai\.in\/sitemap\.xml/.test(rb.t), 'robots.txt keeps restore links out of search and points to the sitemap');
+    ok((await get('/googlea16ee8de3adc33ae.html')).t.trim() === 'google-site-verification: googlea16ee8de3adc33ae.html', 'Google verification file served');
+    const site = ['index.html', 'hi/index.html', 'foods.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'sw.js', 'events.js', 'manifest.json', 'og-v3.png', 'og.png', 'og-india.png', 'app-192.png', 'app-512.png', 'app-512-maskable.png', 'icon-192.png', 'CNAME', 'fonts/anek.woff2', 'fonts/anek-rupee.woff2', '2cae93f145dcf1d71723273726fad40a.txt'];
+    const cfg = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8'), ex = ((cfg.match(/^exclude:\n((?:[ \t]+-[^\n]*\n?)+)/m) || [])[1] || '').split('\n').map((x) => x.replace(/^\s*-\s*/, '').trim()).filter(Boolean);
+    ok(site.every((f) => fs.existsSync(path.join(ROOT, f)) && !ex.includes(f.split('/')[0])) && ['REVENUE-NOTES.md', 'README.md', 'worker', 'tools'].every((x) => ex.includes(x)), 'every file the site needs is published, and the notes, tools and Worker source are not');
+    const gz = require('zlib').gzipSync; const size = ['index.html', 'foods.js', 'events.js'].reduce((s, f) => s + gz(fs.readFileSync(path.join(ROOT, f))).length, 0) + fs.statSync(path.join(ROOT, 'fonts/anek.woff2')).size;
+    ok(size < 120e3, 'the whole first visit stays small', Math.round(size / 1024) + ' KB');
+    const cp = require('child_process').spawnSync('bash', [path.join(__dirname, 'build.sh')], { env: Object.assign({}, process.env, { OUT: '/tmp/rebuild' }), encoding: 'utf8' });
+    const same = ['index.html', 'hi/index.html', 'foods.js', 'llms.txt', 'jain-diet-plan/index.html', 'policies/index.html'].filter((f) => { try { return fs.readFileSync(path.join('/tmp/rebuild', f), 'utf8') !== fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return true; } });
+    ok(cp.status === 0 && same.length === 0, 'building again from tools/src gives the same pages', same.join(', ') || 'identical');
+    await ctx.close();
+  });
+  await section('Only served on https://dietai.in', async () => {
+    const b = await chromium.launch({ args: ['--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable'] });
+    const c = await b.newContext(), hits = [];
+    await c.route(/^http:\/\/(www\.)?dietai\.in\//, (r) => { const u = new URL(r.request().url()); hits.push(u.pathname); const f = path.join(ROOT, u.pathname, 'index.html'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
+    await c.route(/^https:\/\/dietai\.in\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>https</title>' })); await c.route(/^https:\/\/(?!dietai\.in\/)/, (r) => r.abort());
+    for (const [from, to] of [['http://dietai.in/?restore=v1.pay_X.1.ab#week', 'https://dietai.in/?restore=v1.pay_X.1.ab#week'], ['http://www.dietai.in/hi/', 'https://dietai.in/hi/'], ['http://dietai.in/jain-diet-plan/', 'https://dietai.in/jain-diet-plan/']]) { const p = await c.newPage(); await p.goto(from, { waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForURL(/^https:/, { timeout: 4000 }).catch(() => {}); ok(p.url() === to, from + ' moves to https', p.url()); await p.close(); }
+    await b.close();
   });
   console.log('\nEvents the pages sent, as the Worker answered them');
   const byEv = {}; eventStatus.forEach((e) => { byEv[e.ev] = byEv[e.ev] || new Set(); byEv[e.ev].add(e.status); });

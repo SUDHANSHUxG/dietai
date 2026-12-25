@@ -1,42 +1,74 @@
 # Diet AI
 
-> Diet AI (dietai.in) is a free Indian diet planner that runs in the browser. It estimates daily calories and protein from a person's age, sex, height, weight, activity and goal, and builds a day of regional Indian meals to match. There is no account and no sign-up.
+> Diet AI (dietai.in) is a free Indian diet planner that runs in the browser. It estimates daily calories and protein from a person's age, sex, height, weight, activity and goal, and builds each day from about 350 home dishes of 31 Indian states and territories, with the amount of each thing in rotis, katoris and grams.
 
 ## Who it is for
 
 - Adults in India, or anyone who eats Indian food, who want a home-style meal plan for losing fat, staying the same weight or building muscle.
-- It covers North, South, East, West, Central and North-East Indian food and a Pan-India mix, in vegetarian, egg and non-vegetarian versions.
-- It is not meant for anyone under 18, or for anyone who is pregnant or managing a health condition without their doctor's or dietitian's advice. It does not make a fat-loss plan for someone who is already underweight.
+- Homes with food rules: Jain (no onion, garlic, potato or other roots), no onion or garlic, halal, Sikh homes that avoid halal meat, vegan, days without non-veg such as Tuesday, and vrat (fasting) days.
+- Homes where one person plans and another cooks: the day goes to the kitchen on WhatsApp in Hindi or English, without anybody's weight or calories.
+- It is not meant for anyone under 18, or for anyone who is pregnant or managing a health condition without their doctor's or dietitian's advice. It does not make a fat-loss plan for someone who is already underweight, and it does not plan under 1,200 kcal for women or 1,500 kcal for men.
 
 ## What is free
 
-- The planner: a calorie and protein estimate and a day of meals. A meal with more than one option has a "Swap dish" button.
-- The food tracker, with water and weight logs.
-- The guide pages listed below.
+- Today's plates, every day, with a new plate each day and a Swap button on every meal.
+- The message to the kitchen, the map of 31 kitchens, and the food, water and weight logs.
+- The guide pages and the calorie chart listed below.
 
 ## What is paid
 
-- One optional purchase, the Premium Pack: a 7-day plan matched to the person's region, with a grocery list. It costs ₹99, paid once through Razorpay. There is no subscription.
+- One optional purchase, the week pack: all seven days at once and the grocery list. It costs ₹99, paid once through Razorpay. There is no subscription.
+
+## How it works out a plan
+
+- Calories: Mifflin-St Jeor equation times activity, minus about 500 kcal to lose fat or plus about 300 to build muscle.
+- Portions: roti and rice are cut or added first; dal, paneer, egg and fish stay close to a full serving. Amounts are rounded to half a roti and a quarter katori, and the day total is added up from those rounded amounts.
+- Protein: aims for about 1.2 g per kg a day when losing fat, 1 g when steady and 1.6 g when building muscle, and builds a day again if it would fall under 0.83 g per kg.
 
 ## Things to know
 
 - Everything on Diet AI is a general nutrition estimate for education. It is not medical advice, and the calorie and protein figures are approximations.
-- What a person types into the planner and tracker (age, height, weight, food log, water and weight history) stays in their own browser and is not sent to Diet AI. The site counts anonymous events, such as a page view or that a plan was made, along with that plan's region, diet, goal and calorie target. No name, age, height or weight is sent.
+- What a person types (age, height, weight, state, food rule, logs) stays in their own browser and is not sent to Diet AI. The site counts anonymous events, such as a page view or that a plan was made, along with that plan's region, diet, goal and calorie target. No name, age, height or weight is sent.
 
 ## Main pages
 
-- [Planner and tracker](https://dietai.in/): make a free plan and track the day
-- [Indian diet plan for weight loss](https://dietai.in/indian-diet-plan-for-weight-loss/)
-- [Indian diet plan for weight gain](https://dietai.in/indian-diet-plan-for-weight-gain/)
+- [Planner](https://dietai.in/): make a free plan
+- [Planner in Hindi](https://dietai.in/hi/)
 - [Vegetarian Indian diet plan](https://dietai.in/vegetarian-indian-diet-plan/)
+- [Indian diet plan for weight gain](https://dietai.in/indian-diet-plan-for-weight-gain/)
+- [Indian food calorie chart](https://dietai.in/indian-food-calorie-chart/)
+- [Jain diet plan, without onion, garlic, potato or roots](https://dietai.in/jain-diet-plan/)
+- [No onion, no garlic diet plan](https://dietai.in/no-onion-no-garlic-diet-plan/)
+- [Vrat and Navratri diet plan](https://dietai.in/navratri-vrat-diet-plan/)
+- [Halal Indian diet plan](https://dietai.in/halal-indian-diet-plan/)
+- [Vegan Indian diet plan](https://dietai.in/vegan-indian-diet-plan/)
+- [Bengali diet plan](https://dietai.in/bengali-diet-plan/)
+- [Gujarati diet plan](https://dietai.in/gujarati-diet-plan/)
+- [Maharashtrian diet plan](https://dietai.in/maharashtrian-diet-plan/)
+- [Punjabi diet plan](https://dietai.in/punjabi-diet-plan/)
+- [Rajasthani diet plan](https://dietai.in/rajasthani-diet-plan/)
+- [Bihari diet plan](https://dietai.in/bihari-diet-plan/)
+- [Uttar Pradesh diet plan](https://dietai.in/uttar-pradesh-diet-plan/)
+- [Tamil Nadu diet plan](https://dietai.in/tamil-nadu-diet-plan/)
+- [Kerala diet plan](https://dietai.in/kerala-diet-plan/)
+- [Karnataka diet plan](https://dietai.in/karnataka-diet-plan/)
+- [Andhra diet plan](https://dietai.in/andhra-diet-plan/)
+- [Telangana diet plan](https://dietai.in/telangana-diet-plan/)
+- [Odia diet plan](https://dietai.in/odia-diet-plan/)
+- [Assamese diet plan](https://dietai.in/assamese-diet-plan/)
+- [Goan diet plan](https://dietai.in/goan-diet-plan/)
+- [Kashmiri diet plan](https://dietai.in/kashmiri-diet-plan/)
+- [Pahadi diet plan (Kumaon and Garhwal)](https://dietai.in/pahadi-diet-plan/)
+- [Madhya Pradesh diet plan](https://dietai.in/madhya-pradesh-diet-plan/)
+- [Indian diet plan for weight loss](https://dietai.in/indian-diet-plan-for-weight-loss/)
 - [North Indian diet plan](https://dietai.in/north-indian-diet-plan/)
 - [South Indian diet plan](https://dietai.in/south-indian-diet-plan/)
 - [East Indian diet plan](https://dietai.in/east-indian-diet-plan/)
 - [West Indian diet plan](https://dietai.in/west-indian-diet-plan/)
 - [Central Indian diet plan](https://dietai.in/central-indian-diet-plan/)
 - [North-East Indian diet plan](https://dietai.in/north-east-indian-diet-plan/)
-- [1200 calorie Indian diet plan](https://dietai.in/1200-calorie-indian-diet-plan/)
-- [1500 calorie Indian diet plan](https://dietai.in/1500-calorie-indian-diet-plan/)
-- [1800 calorie Indian diet plan](https://dietai.in/1800-calorie-indian-diet-plan/)
-- [2000 calorie Indian diet plan](https://dietai.in/2000-calorie-indian-diet-plan/)
+- [1,200 calorie Indian diet plan](https://dietai.in/1200-calorie-indian-diet-plan/)
+- [1,500 calorie Indian diet plan](https://dietai.in/1500-calorie-indian-diet-plan/)
+- [1,800 calorie Indian diet plan](https://dietai.in/1800-calorie-indian-diet-plan/)
+- [2,000 calorie Indian diet plan](https://dietai.in/2000-calorie-indian-diet-plan/)
 - [Terms, privacy, delivery and refunds policy](https://dietai.in/policies/)

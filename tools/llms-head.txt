@@ -1,0 +1,31 @@
+# Diet AI
+
+> Diet AI (dietai.in) is a free Indian diet planner that runs in the browser. It estimates daily calories and protein from a person's age, sex, height, weight, activity and goal, and builds each day from about {{DISHES}} home dishes of 31 Indian states and territories, with the amount of each thing in rotis, katoris and grams.
+
+## Who it is for
+
+- Adults in India, or anyone who eats Indian food, who want a home-style meal plan for losing fat, staying the same weight or building muscle.
+- Homes with food rules: Jain (no onion, garlic, potato or other roots), no onion or garlic, halal, Sikh homes that avoid halal meat, vegan, days without non-veg such as Tuesday, and vrat (fasting) days.
+- Homes where one person plans and another cooks: the day goes to the kitchen on WhatsApp in Hindi or English, without anybody's weight or calories.
+- It is not meant for anyone under 18, or for anyone who is pregnant or managing a health condition without their doctor's or dietitian's advice. It does not make a fat-loss plan for someone who is already underweight, and it does not plan under 1,200 kcal for women or 1,500 kcal for men.
+
+## What is free
+
+- Today's plates, every day, with a new plate each day and a Swap button on every meal.
+- The message to the kitchen, the map of 31 kitchens, and the food, water and weight logs.
+- The guide pages and the calorie chart listed below.
+
+## What is paid
+
+- One optional purchase, the week pack: all seven days at once and the grocery list. It costs ₹99, paid once through Razorpay. There is no subscription.
+
+## How it works out a plan
+
+- Calories: Mifflin-St Jeor equation times activity, minus about 500 kcal to lose fat or plus about 300 to build muscle.
+- Portions: roti and rice are cut or added first; dal, paneer, egg and fish stay close to a full serving. Amounts are rounded to half a roti and a quarter katori, and the day total is added up from those rounded amounts.
+- Protein: aims for about 1.2 g per kg a day when losing fat, 1 g when steady and 1.6 g when building muscle, and builds a day again if it would fall under 0.83 g per kg.
+
+## Things to know
+
+- Everything on Diet AI is a general nutrition estimate for education. It is not medical advice, and the calorie and protein figures are approximations.
+- What a person types (age, height, weight, state, food rule, logs) stays in their own browser and is not sent to Diet AI. The site counts anonymous events, such as a page view or that a plan was made, along with that plan's region, diet, goal and calorie target. No name, age, height or weight is sent.
