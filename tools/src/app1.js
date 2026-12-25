@@ -127,7 +127,15 @@ function drawRules(){
   $('dayBlock').hidden=form.diet==='veg';
   $('daySeg').innerHTML=DOW.map(function(d,i){var on=form.vd.indexOf(i)>=0;return '<button type="button" data-d="'+i+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+pickL(DOWL[i])+'">'+pickL(d)+'</button>';}).join('');
   $('noSeg').innerHTML=noChips(form.diet,form.no,form.rule);
+  var b=$('b12Note'),by=$(form.rule==='vegan'?'ruleSeg':'noSeg');b.hidden=!noB12(form.diet,form.rule,form.no);b.textContent=b12Text();if(b.previousElementSibling!==by)by.insertAdjacentElement('afterend',b); /* next to the choice that brought it up */
 }
+/* Plants hold no vitamin B12 of their own (NIH Office of Dietary Supplements, vitamin B12). Whoever has no milk, egg, fish
+   or meat left on the plate is told so, where they choose it and under You. */
+function noB12(diet,rule,no){
+  function has(k){return no.indexOf(k)<0;}
+  return !(rule!=='vegan'&&has('milk')||diet!=='veg'&&has('egg')||diet==='nonveg'&&(has('chicken')||has('mutton')||has('fish')));
+}
+function b12Text(){return L('Without milk, eggs, fish or meat there is almost no vitamin B12 on the plate. Ask a doctor about a B12 supplement or fortified food.','दूध, अंडे, मछली या मांस के बिना थाली में विटामिन B12 लगभग नहीं होता। B12 की गोली या B12 मिलाए हुए खाने के बारे में डॉक्टर से पूछिए।');}
 /* foods somebody never eats: a choice for each kind that their diet could bring */
 function noList(diet,rule){return Object.keys(F.NEVER).filter(function(k){return !(diet!=='nonveg'&&/^(egg|chicken|mutton|fish)$/.test(k)||rule==='jain'&&/^(potato|brinjal|mushroom)$/.test(k)||rule==='vegan'&&k==='milk');});}
 function noChips(diet,no,rule){return noList(diet,rule).map(function(k){var on=no.indexOf(k)>=0;return '<button type="button" class="chip'+(on?' on':'')+'" data-no="'+k+'" aria-pressed="'+on+'">'+esc(pickL(F.NEVER[k]))+'</button>';}).join('');}

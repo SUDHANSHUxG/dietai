@@ -467,7 +467,7 @@ function boostNames(){
   return l.length<2?l[0]:l.slice(0,-1).join(', ')+L(' or ',' या ')+l[l.length-1];
 }
 function renderMe(){
-  if(!lastPlan)return;var p=lastPlan,sub=[dietName(p.diet)];
+  if(!lastPlan)return;var p=lastPlan,sub=p.rule==='vegan'?[]:[dietName(p.diet)];
   if(p.rule!=='none')sub.push(ruleName(p.rule));
   if((p.vd||[]).length)sub.push(L('no non-veg on ','नॉन-वेज नहीं: ')+p.vd.map(function(d){return pickL(DOW[d]);}).join(', '));
   if(p.goal)sub.push(goalName(p.goal).toLowerCase());
@@ -477,7 +477,7 @@ function renderMe(){
   /* what the plates really hold, not a goal they may miss */
   var pr=Math.round(weekDays(0).reduce(function(s,d){return s+d.totP;},0)/7),n=[[nf(p.target),L('kcal a day','कैलोरी रोज़')],[pr+L(' g',' ग्राम'),L('protein a day','प्रोटीन रोज़')]];
   n.push(p.tdee?[nf(p.tdee),L('kcal keep you steady','कैलोरी में वज़न वही रहे')]:[Object.keys(kit).length+L(' of 31',' / 31'),L('kitchens tasted','रसोइयाँ')]);
-  $('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.light&&!p.floored?'<p class="small" style="grid-column:1/-1">'+L('Your weight is already in the healthy range for your height, so this is a small cut.','आपका वज़न कद के हिसाब से पहले से ठीक है, इसलिए कटौती छोटी है।')+'</p>':'')+(p.floored?'<p class="small" style="grid-column:1/-1">'+L('This is the lowest this planner goes. For less, talk to a doctor or dietitian.','यह प्लानर इससे नीचे नहीं जाता। कम चाहिए तो डॉक्टर या डाइटीशियन से बात कीजिए।')+'</p>':'');
+  $('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.light&&!p.floored?'<p class="small" style="grid-column:1/-1">'+L('Your weight is already in the healthy range for your height, so this is a small cut.','आपका वज़न कद के हिसाब से पहले से ठीक है, इसलिए कटौती छोटी है।')+'</p>':'')+(p.floored?'<p class="small" style="grid-column:1/-1">'+L('This is the lowest this planner goes. For less, talk to a doctor or dietitian.','यह प्लानर इससे नीचे नहीं जाता। कम चाहिए तो डॉक्टर या डाइटीशियन से बात कीजिए।')+'</p>':'')+(noB12(p.diet,p.rule,p.no||[])?'<p class="small" style="grid-column:1/-1">'+b12Text()+'</p>':'');
   $('moreBox').hidden=p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?L('Back to the usual amount','पहले जितना ही रखें'):L('Give me more protein','ज़्यादा प्रोटीन दें');
   $('moreText').textContent=p.more?L('More protein is on: '+boostNames()+', on most days.','ज़्यादा प्रोटीन चालू है: ज़्यादातर दिन '+boostNames()+'।'):L('For when you train, or stay hungry. Adds '+boostNames()+' on most days, inside the same calories.','कसरत करते हों या भूख बनी रहती हो तो। उतनी ही कैलोरी में ज़्यादातर दिन '+boostNames()+' जुड़ जाता है।');
   $('noBox').innerHTML='<h3>'+L('Never on my plate','मेरी थाली में कभी नहीं')+'</h3><p class="small">'+L('The planner leaves out dishes made with these, today and later. This is for what you choose not to eat. Recipes differ: for an allergy, check the ingredients, the packet and the pan yourself.','प्लानर इनसे बने व्यंजन छोड़ देता है, आज भी और आगे भी। यह आपकी पसंद के लिए है। रेसिपी अलग-अलग होती हैं: एलर्जी हो तो सामान, पैकेट और बर्तन ख़ुद जाँचिए।')+'</p><div class="chips" role="group" aria-label="'+L('Never on my plate','मेरी थाली में कभी नहीं')+'">'+noChips(p.diet,p.no||[],p.rule)+'</div>';

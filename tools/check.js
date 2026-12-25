@@ -795,6 +795,12 @@ async function section(title, fn) {
       await ctx.close();
     }
   });
+  await section('Vitamin B12, for a plate without milk, eggs, fish or meat', async () => {
+    ctx = await newCtx(); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const v = await page.evaluate(() => { const out = {}; for (const [k, d, r, n] of [['vegan', 'veg', 'vegan', []], ['veg', 'veg', 'none', []], ['jain', 'veg', 'jain', []], ['vegNoMilk', 'veg', 'none', ['milk']], ['eggNoMilk', 'egg', 'none', ['milk']], ['eggNone', 'egg', 'none', ['milk', 'egg']], ['fishOnly', 'nonveg', 'none', ['milk', 'egg', 'chicken', 'mutton']], ['allOut', 'nonveg', 'none', ['milk', 'egg', 'chicken', 'mutton', 'fish']]]) { form.diet = d; form.rule = r; form.no = n; drawRules(); out[k] = !$('b12Note').hidden && /B12/.test($('b12Note').textContent) && /doctor/.test($('b12Note').textContent); } return out; });
+    ok(JSON.stringify(v) === JSON.stringify({ vegan: true, veg: false, jain: false, vegNoMilk: true, eggNoMilk: false, eggNone: true, fishOnly: false, allOut: true }), 'whoever chooses a plate without any of them is told that it holds almost no B12, and whom to ask', JSON.stringify(v));
+    await fill(page, 34, 160, 68, { diet: 'veg', rule: 'vegan', tab: 'me' }); ok(/B12/.test(await page.innerText('#meNums')), 'and it stays under You'); await ctx.close();
+  });
   await section('What the public sees until the plans are opened', async () => {
     ctx = await newCtx({ pub: 1 }); page = await newPage(ctx); await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await fill(page, 34, 160, 68, { tab: 'week' }); await sleep(300);
     const v = await page.evaluate(() => ({ btn: $('payBtn').innerText, note: $('payNote').textContent, on: PAY.on, plans: $('planList').children.length, gift: !!document.querySelector('#tabWeek [data-give]:not([hidden])') && !$('giftBtn').hidden, all: document.body.innerText }));

@@ -196,6 +196,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
 .unit button{padding:2px 8px;color:var(--soft);min-height:28px}
 .unit button.on{color:var(--leaf);text-decoration:underline;text-underline-offset:4px}
 .ftin{display:flex;gap:8px;align-items:center}
+.step p.small.note,.note{margin-top:16px;padding:14px 18px;border-radius:20px;background:var(--haldi-l);color:var(--ink)}
 .stopbox{margin-top:18px;padding:18px;border-radius:20px;background:var(--haldi-l)}
 .stopbox b{font-size:20px;font-weight:650;display:block;margin-bottom:6px}
 .stopbox .row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
@@ -606,7 +607,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
     </div></div>
     <div class="step" data-step="rule"><h2 id="lblRule">Any food rules at home?</h2><p>This choice stays on your phone.</p><div class="opts" id="ruleSeg" role="group" aria-labelledby="lblRule"></div>
       <div class="block" id="dayBlock"><b>Days without non-veg or egg</b><p class="small">Tap the days you keep. None? Just continue.</p><div class="days" id="daySeg" role="group"></div></div>
-      <div class="block"><b id="lblNo">Anything you never eat?</b><p class="small">The planner leaves out dishes made with it. Recipes differ: for an allergy, check the ingredients, the packet and the pan yourself.</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div></div>
+      <div class="block"><b id="lblNo">Anything you never eat?</b><p class="small">The planner leaves out dishes made with it. Recipes differ: for an allergy, check the ingredients, the packet and the pan yourself.</p><div class="chips" id="noSeg" role="group" aria-labelledby="lblNo"></div><p class="small note" id="b12Note" role="status" hidden></p></div>
       <div class="stepfoot"><button type="button" class="btn" id="ruleNext">Continue</button></div></div>
     <div class="step" data-step="goal"><h2 id="lblGoal">What do you want?</h2><p></p><div class="opts" id="goalSeg" role="group" aria-labelledby="lblGoal">
       <button type="button" data-goal="lose"><span><b>Lose fat</b><span class="d">About 500 kcal a day below what you use. Less if your weight is already healthy</span></span></button>
@@ -666,8 +667,8 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="card" id="famToday"></div>
       <div class="card" id="tourToday" hidden></div>
       <div class="card"><h3 id="weekHead"></h3><div class="week7" id="week7"></div><p class="small" id="weekNote" style="margin-top:12px"></p></div>
-      <div class="card" id="askBox" hidden><h3>Keep them safe?</h3><p class="small" id="askText"></p><p class="small">One touch with your face or fingerprint. No password, no email, no number.</p>
-        <div class="askacts"><button type="button" class="btn sm" id="askYes">Save them</button><button type="button" class="link" id="askNo">Not now</button></div></div>
+      <div class="card" id="askBox" hidden><h3>Save a copy?</h3><p class="small" id="askText"></p><p class="small">One touch with your face or fingerprint. No password, no email, no number. If the passkey is lost, nobody can open the copy, not even us.</p>
+        <div class="askacts"><button type="button" class="btn sm" id="askYes">Save a copy</button><button type="button" class="link" id="askNo">Not now</button></div></div>
       <div class="card" id="tomorrow"></div>
       <div class="card"><h3><span>Water</span> <span class="small" id="waterLbl"></span></h3><div class="glasses" id="glasses"></div></div>
       <details class="card more" id="moreFood"><summary>Ate something else? Add it</summary>
@@ -893,7 +894,13 @@ $('ruleSeg').innerHTML=list.map(function(r){return optBtn('rule',r,form.rule===r
 $('dayBlock').hidden=form.diet==='veg';
 $('daySeg').innerHTML=DOW.map(function(d,i){var on=form.vd.indexOf(i)>=0;return '<button type="button" data-d="'+i+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+pickL(DOWL[i])+'">'+pickL(d)+'</button>';}).join('');
 $('noSeg').innerHTML=noChips(form.diet,form.no,form.rule);
+var b=$('b12Note'),by=$(form.rule==='vegan'?'ruleSeg':'noSeg');b.hidden=!noB12(form.diet,form.rule,form.no);b.textContent=b12Text();if(b.previousElementSibling!==by)by.insertAdjacentElement('afterend',b);
 }
+function noB12(diet,rule,no){
+function has(k){return no.indexOf(k)<0;}
+return !(rule!=='vegan'&&has('milk')||diet!=='veg'&&has('egg')||diet==='nonveg'&&(has('chicken')||has('mutton')||has('fish')));
+}
+function b12Text(){return 'Without milk, eggs, fish or meat there is almost no vitamin B12 on the plate. Ask a doctor about a B12 supplement or fortified food.';}
 function noList(diet,rule){return Object.keys(F.NEVER).filter(function(k){return !(diet!=='nonveg'&&/^(egg|chicken|mutton|fish)$/.test(k)||rule==='jain'&&/^(potato|brinjal|mushroom)$/.test(k)||rule==='vegan'&&k==='milk');});}
 function noChips(diet,no,rule){return noList(diet,rule).map(function(k){var on=no.indexOf(k)>=0;return '<button type="button" class="chip'+(on?' on':'')+'" data-no="'+k+'" aria-pressed="'+on+'">'+esc(pickL(F.NEVER[k]))+'</button>';}).join('');}
 function flipNo(no,k){var at=no.indexOf(k);if(at>=0)no.splice(at,1);else no.push(k);return no;}
@@ -1490,7 +1497,7 @@ if(p.diet!=='veg'&&has('egg'))l.push('eggs');l.push('roasted chana');
 return l.length<2?l[0]:l.slice(0,-1).join(', ')+' or '+l[l.length-1];
 }
 function renderMe(){
-if(!lastPlan)return;var p=lastPlan,sub=[dietName(p.diet)];
+if(!lastPlan)return;var p=lastPlan,sub=p.rule==='vegan'?[]:[dietName(p.diet)];
 if(p.rule!=='none')sub.push(ruleName(p.rule));
 if((p.vd||[]).length)sub.push('no non-veg on '+p.vd.map(function(d){return pickL(DOW[d]);}).join(', '));
 if(p.goal)sub.push(goalName(p.goal).toLowerCase());
@@ -1499,7 +1506,7 @@ $('meTitle').textContent=F.REGIONS[p.home]&&p.home==='pan'?'Home food from all o
 $('meSub').textContent=sub.join(', ');
 var pr=Math.round(weekDays(0).reduce(function(s,d){return s+d.totP;},0)/7),n=[[nf(p.target),'kcal a day'],[pr+' g','protein a day']];
 n.push(p.tdee?[nf(p.tdee),'kcal keep you steady']:[Object.keys(kit).length+' of 31','kitchens tasted']);
-$('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.light&&!p.floored?'<p class="small" style="grid-column:1/-1">'+'Your weight is already in the healthy range for your height, so this is a small cut.'+'</p>':'')+(p.floored?'<p class="small" style="grid-column:1/-1">'+'This is the lowest this planner goes. For less, talk to a doctor or dietitian.'+'</p>':'');
+$('meNums').innerHTML=n.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+(p.light&&!p.floored?'<p class="small" style="grid-column:1/-1">'+'Your weight is already in the healthy range for your height, so this is a small cut.'+'</p>':'')+(p.floored?'<p class="small" style="grid-column:1/-1">'+'This is the lowest this planner goes. For less, talk to a doctor or dietitian.'+'</p>':'')+(noB12(p.diet,p.rule,p.no||[])?'<p class="small" style="grid-column:1/-1">'+b12Text()+'</p>':'');
 $('moreBox').hidden=p.goal==='gain'||!p.pmore;$('moreBtn').textContent=p.more?'Back to the usual amount':'Give me more protein';
 $('moreText').textContent=p.more?('More protein is on: '+boostNames()+', on most days.'):('For when you train, or stay hungry. Adds '+boostNames()+' on most days, inside the same calories.');
 $('noBox').innerHTML='<h3>'+'Never on my plate'+'</h3><p class="small">'+'The planner leaves out dishes made with these, today and later. This is for what you choose not to eat. Recipes differ: for an allergy, check the ingredients, the packet and the pan yourself.'+'</p><div class="chips" role="group" aria-label="'+'Never on my plate'+'">'+noChips(p.diet,p.no||[],p.rule)+'</div>';
