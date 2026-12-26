@@ -171,7 +171,7 @@ footer .few,body.home footer .long{display:none}body.home footer .few{display:bl
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 4px}
 .days button{min-height:50px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;font-size:16px;padding:0}
 .days button.on{background:var(--on);color:#fff}
-.wask{background:var(--haldi-l);border-radius:20px;padding:14px 18px;margin-top:14px;font-size:17px;line-height:1.35}.wask p+p,.wask .btn{margin-top:10px}
+.wask{background:var(--haldi-l);border-radius:20px;padding:14px 18px;margin-top:14px;font-size:17px;line-height:1.35}.wask p+p,.wask .btn{margin-top:10px}.werr{color:var(--bad);font-size:17px;line-height:1.35;margin-top:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{min-height:44px;padding:6px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;font-size:16.5px}
 .card .chip{background:var(--well);box-shadow:none}
@@ -750,7 +750,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="card" id="noBox"></div>
       </div><div class="col">
       <div class="card"><h3>Weight</h3><p class="small">Once a week is enough. Daily ups and downs are mostly water.</p>
-        <div style="display:flex;gap:9px;margin-top:12px"><input id="wIn" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="kg" aria-label="Weight in kilograms"><button type="button" class="btn quiet" id="wBtn">Save</button></div>
+        <div style="display:flex;gap:9px;margin-top:12px"><input id="wIn" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="kg" aria-label="Weight in kilograms"><button type="button" class="btn quiet" id="wBtn">Save</button></div><p class="werr" id="wErr" role="alert" hidden></p>
         <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p><div class="wask" id="wAsk" role="status" hidden></div></div>
       <div class="card" id="moreBox"><h3>Want more protein?</h3><p class="small" id="moreText"></p><button type="button" class="link" id="moreBtn"></button></div>
       <div class="card" id="keepBox"><h3>Keep it on every phone</h3>
@@ -1013,7 +1013,7 @@ return {target:t,protein:more?up:Math.min(Math.round((PROTEIN[goal]||1)*ref),mos
 function keepTarget(p){try{if(p.plain)localStorage.removeItem('dietai_target');else localStorage.setItem('dietai_target',String(p.target));}catch(e){}}
 function change(p){lastPlan=carry(p,lastPlan||{});lastPlan.at=Date.now();save('dietai_plan',lastPlan);keepTarget(lastPlan);useFood(lastPlan);form.goal=lastPlan.goal||null;renderAll();accountTouch();}
 function clearStop(){$('stopBox').hidden=true;$('plainBtn').hidden=false;}
-function unsure(){if(me.ok){me.ok=0;delete me.held;save('dietai_me',me);}toPlain();}
+function unsure(){if(me.ok){me.ok=0;delete me.why;save('dietai_me',me);}toPlain();}
 function toPlain(){
 if(!lastPlan||lastPlan.plain)return;
 lastPlan=carry(plainPlan(foodOf(lastPlan),me.sex==='male'?2:1),lastPlan);lastPlan.at=Date.now();save('dietai_plan',lastPlan);
@@ -1036,8 +1036,8 @@ if(q.stop){
 if(lastPlan&&!lastPlan.plain&&!fit(foodOf(lastPlan),lastPlan.goal,lastPlan.more,b).p){dropPlan();document.body.classList.remove('home');}
 stop(q.stop,f,b);return false;
 }
-me={ok:1,sex:b.sex,age:b.age,height:b.h,weight:b.w,act:String(b.act)};save('dietai_me',me);
-var l=weights[weights.length-1];if(l&&l.d===todayStr&&!bodyOf(Object.assign({},me,{weight:l.w}))){l.w=b.w;save('dietai_weightlog',weights);}
+var l=weights[weights.length-1];if(l&&l.d===todayStr&&Math.abs(l.w-b.w)>=2){l.w=b.w;save('dietai_weightlog',weights);}
+me={ok:1,sex:b.sex,age:b.age,height:b.h,weight:b.w,act:String(b.act),log:l?l.d+' '+l.w:''};save('dietai_me',me);
 return begin(q.p,quick);
 }
 function goPlain(quick){
@@ -2127,32 +2127,36 @@ $('glasses').style.setProperty('--n',g>8?Math.ceil(g/2):g);$('glasses').innerHTM
 $('glasses').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(rollDay())renderAll();var i=+b.dataset.w;waterN=i<waterN?i:i+1;saveWater();buzz(6);renderWater();};
 function loadWeights(){var a=load('dietai_weightlog',[]),o=[];if(Array.isArray(a))a.forEach(function(x){if(typeof x==='number')o.push({d:'',w:x});else if(x&&(+x.w||+x.kg))o.push({d:x.d||x.date||'',w:+x.w||+x.kg});});return o;}
 var weights=loadWeights();
+$('wIn').oninput=function(){this.removeAttribute('aria-invalid');$('wErr').hidden=true;};
 $('wBtn').onclick=function(){
-rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast('Enter a weight from 20 to 400 kg.');return;}
-var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';
-var p=lastPlan,held=me.held&&me.held.d===todayStr?me.held:null,now=p&&bodyOf(Object.assign({},me,{weight:held&&Math.abs(v-held.w)<2?held.w:v}));
-if(p&&!now&&me.ok===1){me.weight=v;$('weight').value=v;unsure();}
-if(now&&(held||!p.plain)){
-var f=foodOf(p),goal=held?held.g:p.goal,why=stopFor(goal,now,f);
-if(why||held){
-me.held=why?{d:todayStr,w:held?held.w:me.weight,g:goal,m:held?held.m:p.more,why:why}:null;if(!me.held)delete me.held;
-me.weight=now.w;$('weight').value=now.w;save('dietai_me',me);change(settle(f,goal,held?held.m:p.more,now));
-}
+rollDay();var box=$('wIn'),v=parseFloat(box.value);
+if(!(v>=20&&v<=400)){box.setAttribute('aria-invalid','true');$('wErr').textContent='Not saved. Write your weight in kilograms, a number from 20 to 400.';$('wErr').hidden=false;box.focus();return;}
+box.oninput();
+var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);box.value='';
+var p=lastPlan,now=p&&bodyOf(Object.assign({},me,{weight:v})),why=now?stopFor(p.goal,now,foodOf(p)):'';
+if(p&&me.ok===1&&(!now||why)){
+if(!now||why==='light'||why==='high'){me.weight=v;$('weight').value=v;unsure();}
+else if(!p.plain){me.weight=v;$('weight').value=v;me.why={d:todayStr,c:why};save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,now));}
 }
 renderWeight();toast('Saved on this phone.');
 };
 function renderWeightAsk(last){
-var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2&&bodyOf(Object.assign({},me,{weight:last})),
-out=p&&p.plain&&last&&me.height&&!bodyOf(Object.assign({},me,{ok:1,weight:last})),light=out?last/Math.pow(me.height/100,2)<LIM.low:held&&held.why==='light',
-help=light?'That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.'
-:'At this weight a doctor or a registered dietitian should plan with you, so Diet AI does not work out amounts any more.';
-a.hidden=!(held||far||out);
-if(out){a.innerHTML='<p>'+help+' '+'These are ordinary home plates now.'+'</p><button type="button" class="link" id="wAgain">'+'Typed it wrong? Answer again'+'</button>';$('wAgain').onclick=askBody;}
-else if(held)a.innerHTML='<p>'+(held.why==='light'||held.why==='high'?help
-:held.why==='fine'?'That is in the healthy range for your height, so the fat-loss plan stops here.'
-:'Diet AI does not work out your earlier plan for this weight.')+' '+(p.plain?'These are ordinary home plates now.':'Your plates now keep you steady.')+' Typed it wrong? Save the right weight and your plan comes back.'+'</p>';
-else if(far){a.innerHTML='<p>'+('Your plates were made for '+me.weight+' kg.')+'</p><button type="button" class="btn wide" id="wFit">'+('Fit them to '+last+' kg')+'</button>';
-$('wFit').onclick=function(){var n=bodyOf(Object.assign({},me,{weight:last}));if(!n)return;me.weight=last;$('weight').value=last;save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,n));buzz(10);toast(('Done. Your plates now fit '+last+' kg.'));};}
+var a=$('wAsk'),p=lastPlan,l=weights[weights.length-1],n=p&&last?bodyOf(Object.assign({},me,{ok:1,weight:last})):null,light=last&&me.height&&last/Math.pow(me.height/100,2)<LIM.low,high=!light&&(!n||n.bmi>=LIM.high),
+off=p&&p.plain&&me.ok===0&&last,ended=p&&me.why&&me.why.d===todayStr?me.why.c:'',
+far=n&&!p.plain&&me.ok===1&&Math.abs(last-me.weight)>=2&&l.d+' '+l.w!==me.log,
+again='<button type="button" class="link" id="wAgain">'+(far?'Want your earlier plan back? Answer again':off&&!light&&!high?'Answer again':'Typed it wrong? Answer again')+'</button>',
+now=p&&p.plain?'These are ordinary home plates now.':'Your plates now keep you steady.',t='';
+if(off)t=light?'That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.'+' '+now
+:high?'At this weight a doctor or a registered dietitian should plan with you, so Diet AI does not work out amounts any more.'+' '+now
+:now+' '+'For amounts of your own, answer the questions again.';
+else if(ended&&!far)t=(ended==='fine'&&n&&n.bmi<LIM.cut?'That is in the healthy range for your height, so the fat-loss plan stops here.'
+:last===me.weight?'Diet AI does not work out your earlier plan for this weight.'
+:'Your earlier plan stopped with the weight you wrote before this one.')+' '+now;
+a.hidden=!(t||far);
+if(t)a.innerHTML='<p>'+t+'</p>'+again;
+else if(far){a.innerHTML='<p>'+('Your plates were made for '+me.weight+' kg.')+'</p><button type="button" class="btn wide" id="wFit">'+('Fit them to '+last+' kg')+'</button>'+(ended?again:'');
+$('wFit').onclick=function(){me.weight=last;$('weight').value=last;delete me.why;save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,n));buzz(10);toast(('Done. Your plates now fit '+last+' kg.'));};}
+if($('wAgain'))$('wAgain').onclick=askBody;
 }
 function renderWeight(){
 var s=$('spark'),ws=weights.slice(-30);s.innerHTML='';s.style.display=ws.length>1?'':'none';

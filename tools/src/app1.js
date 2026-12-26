@@ -281,7 +281,7 @@ function clearStop(){$('stopBox').hidden=true;$('plainBtn').hidden=false;}
 /* The last answers about the body are out of range, incomplete, or the health line is not ticked. A plan worked out from the answers
    before them goes at once, and stays gone after a reload: ordinary home plates take its place until a whole new set of answers is
    given and confirmed. The answers being typed right now are left alone. */
-function unsure(){if(me.ok){me.ok=0;delete me.held;save('dietai_me',me);}toPlain();}
+function unsure(){if(me.ok){me.ok=0;delete me.why;save('dietai_me',me);}toPlain();}
 function toPlain(){
   if(!lastPlan||lastPlan.plain)return;
   lastPlan=carry(plainPlan(foodOf(lastPlan),me.sex==='male'?2:1),lastPlan);lastPlan.at=Date.now();save('dietai_plan',lastPlan);
@@ -306,9 +306,9 @@ function generatePlan(quick){
     if(lastPlan&&!lastPlan.plain&&!fit(foodOf(lastPlan),lastPlan.goal,lastPlan.more,b).p){dropPlan();document.body.classList.remove('home');}
     stop(q.stop,f,b);return false;
   }
-  me={ok:1,sex:b.sex,age:b.age,height:b.h,weight:b.w,act:String(b.act)};save('dietai_me',me);
-  /* a slip in today's weight log goes with it */
-  var l=weights[weights.length-1];if(l&&l.d===todayStr&&!bodyOf(Object.assign({},me,{weight:l.w}))){l.w=b.w;save('dietai_weightlog',weights);}
+  /* the weight just confirmed takes the place of a slip in today's log, and an entry made before it is not offered to fit the plates to */
+  var l=weights[weights.length-1];if(l&&l.d===todayStr&&Math.abs(l.w-b.w)>=2){l.w=b.w;save('dietai_weightlog',weights);}
+  me={ok:1,sex:b.sex,age:b.age,height:b.h,weight:b.w,act:String(b.act),log:l?l.d+' '+l.w:''};save('dietai_me',me);
   return begin(q.p,quick);
 }
 /* ordinary home plates, for whoever would rather not answer, or for whom no amounts are worked out */

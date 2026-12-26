@@ -50,37 +50,41 @@ function renderWater(){
 $('glasses').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(rollDay())renderAll();var i=+b.dataset.w;waterN=i<waterN?i:i+1;saveWater();buzz(6);renderWater();};
 function loadWeights(){var a=load('dietai_weightlog',[]),o=[];if(Array.isArray(a))a.forEach(function(x){if(typeof x==='number')o.push({d:'',w:x});else if(x&&(+x.w||+x.kg))o.push({d:x.d||x.date||'',w:+x.w||+x.kg});});return o;}
 var weights=loadWeights();
+$('wIn').oninput=function(){this.removeAttribute('aria-invalid');$('wErr').hidden=true;};
 $('wBtn').onclick=function(){
-  rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast(L('Enter a weight from 20 to 400 kg.','20 से 400 किलो के बीच वज़न लिखिए।'));return;}
-  var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';
-  /* A weight that no longer fits the lines in app1.js changes the plan at once: a cut stops in the healthy range, and below it no
-     amounts are worked out at all. A slip of the finger, put right the same day, brings the plan back. */
-  var p=lastPlan,held=me.held&&me.held.d===todayStr?me.held:null,now=p&&bodyOf(Object.assign({},me,{weight:held&&Math.abs(v-held.w)<2?held.w:v}));
-  /* A weight the formulas do not take is no body to them: what was worked out before is gone until all the questions are answered again. */
-  if(p&&!now&&me.ok===1){me.weight=v;$('weight').value=v;unsure();}
-  if(now&&(held||!p.plain)){
-    var f=foodOf(p),goal=held?held.g:p.goal,why=stopFor(goal,now,f);
-    if(why||held){
-      me.held=why?{d:todayStr,w:held?held.w:me.weight,g:goal,m:held?held.m:p.more,why:why}:null;if(!me.held)delete me.held;
-      me.weight=now.w;$('weight').value=now.w;save('dietai_me',me);change(settle(f,goal,held?held.m:p.more,now));
-    }
+  rollDay();var box=$('wIn'),v=parseFloat(box.value);
+  if(!(v>=20&&v<=400)){box.setAttribute('aria-invalid','true');$('wErr').textContent=L('Not saved. Write your weight in kilograms, a number from 20 to 400.','सेव नहीं हुआ। अपना वज़न किलो में लिखिए, 20 से 400 के बीच।');$('wErr').hidden=false;box.focus();return;}
+  box.oninput();
+  var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);box.value='';
+  /* The weight just logged decides, and no other. Where it no longer fits the lines in app1.js the plan changes at once: a cut stops
+     in the healthy range; outside 18.5 to 40, or for a weight that the formulas do not take, amounts are not worked out at all and
+     the answers about the body no longer count as confirmed. A plan that went this way never comes back by itself, also not for
+     the right weight typed a minute later: only the questions, answered and confirmed again, make a new one. */
+  var p=lastPlan,now=p&&bodyOf(Object.assign({},me,{weight:v})),why=now?stopFor(p.goal,now,foodOf(p)):'';
+  if(p&&me.ok===1&&(!now||why)){
+    if(!now||why==='light'||why==='high'){me.weight=v;$('weight').value=v;unsure();}
+    else if(!p.plain){me.weight=v;$('weight').value=v;me.why={d:todayStr,c:why};save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,now));}
   }
   renderWeight();toast(L('Saved on this phone.','इस फ़ोन में सेव हो गया।'));
 };
-/* what the weight log changes: past two kilos either way, the plates can be fitted again */
+/* what the weight log changed, and the way to a new plan; past two kilos either way, the plates can be fitted again */
 function renderWeightAsk(last){
-  var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2&&bodyOf(Object.assign({},me,{weight:last})),
-    /* the last entry is a weight the formulas do not take */
-    out=p&&p.plain&&last&&me.height&&!bodyOf(Object.assign({},me,{ok:1,weight:last})),light=out?last/Math.pow(me.height/100,2)<LIM.low:held&&held.why==='light',
-    help=light?L('That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।')
-      :L('At this weight a doctor or a registered dietitian should plan with you, so Diet AI does not work out amounts any more.','इस वज़न पर प्लान डॉक्टर या रजिस्टर्ड डाइटीशियन के साथ बनना चाहिए, इसलिए Diet AI अब मात्रा नहीं निकालता।');
-  a.hidden=!(held||far||out);
-  if(out){a.innerHTML='<p>'+help+' '+L('These are ordinary home plates now.','अब ये घर की आम थालियाँ हैं।')+'</p><button type="button" class="link" id="wAgain">'+L('Typed it wrong? Answer again','ग़लत लिखा गया? फिर से जवाब दें')+'</button>';$('wAgain').onclick=askBody;}
-  else if(held)a.innerHTML='<p>'+(held.why==='light'||held.why==='high'?help
-      :held.why==='fine'?L('That is in the healthy range for your height, so the fat-loss plan stops here.','यह आपके कद के हिसाब से ठीक सीमा में है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।')
-      :L('Diet AI does not work out your earlier plan for this weight.','इस वज़न के लिए Diet AI पहले वाला प्लान नहीं निकालता।'))+' '+(p.plain?L('These are ordinary home plates now.','अब ये घर की आम थालियाँ हैं।'):L('Your plates now keep you steady.','अब थालियाँ वज़न बनाए रखेंगी।'))+L(' Typed it wrong? Save the right weight and your plan comes back.',' ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।')+'</p>';
-  else if(far){a.innerHTML='<p>'+L('Your plates were made for '+me.weight+' kg.','आपकी थालियाँ '+me.weight+' किलो के लिए बनी थीं।')+'</p><button type="button" class="btn wide" id="wFit">'+L('Fit them to '+last+' kg','उन्हें '+last+' किलो के हिसाब से करें')+'</button>';
-    $('wFit').onclick=function(){var n=bodyOf(Object.assign({},me,{weight:last}));if(!n)return;me.weight=last;$('weight').value=last;save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,n));buzz(10);toast(L('Done. Your plates now fit '+last+' kg.','हो गया। थालियाँ अब '+last+' किलो के हिसाब से हैं।'));};}
+  var a=$('wAsk'),p=lastPlan,l=weights[weights.length-1],n=p&&last?bodyOf(Object.assign({},me,{ok:1,weight:last})):null,light=last&&me.height&&last/Math.pow(me.height/100,2)<LIM.low,high=!light&&(!n||n.bmi>=LIM.high),
+    off=p&&p.plain&&me.ok===0&&last,ended=p&&me.why&&me.why.d===todayStr?me.why.c:'',
+    far=n&&!p.plain&&me.ok===1&&Math.abs(last-me.weight)>=2&&l.d+' '+l.w!==me.log,
+    again='<button type="button" class="link" id="wAgain">'+(far?L('Want your earlier plan back? Answer again','पहले वाला प्लान चाहिए? फिर से जवाब दें'):off&&!light&&!high?L('Answer again','फिर से जवाब दें'):L('Typed it wrong? Answer again','ग़लत लिखा गया? फिर से जवाब दें'))+'</button>',
+    now=p&&p.plain?L('These are ordinary home plates now.','अब ये घर की आम थालियाँ हैं।'):L('Your plates now keep you steady.','अब थालियाँ वज़न बनाए रखेंगी।'),t='';
+  if(off)t=light?L('That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।')+' '+now
+    :high?L('At this weight a doctor or a registered dietitian should plan with you, so Diet AI does not work out amounts any more.','इस वज़न पर प्लान डॉक्टर या रजिस्टर्ड डाइटीशियन के साथ बनना चाहिए, इसलिए Diet AI अब मात्रा नहीं निकालता।')+' '+now
+    :now+' '+L('For amounts of your own, answer the questions again.','अपनी मात्रा के लिए सवालों के जवाब फिर से दीजिए।');
+  else if(ended&&!far)t=(ended==='fine'&&n&&n.bmi<LIM.cut?L('That is in the healthy range for your height, so the fat-loss plan stops here.','यह आपके कद के हिसाब से ठीक सीमा में है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।')
+    :last===me.weight?L('Diet AI does not work out your earlier plan for this weight.','इस वज़न के लिए Diet AI पहले वाला प्लान नहीं निकालता।')
+    :L('Your earlier plan stopped with the weight you wrote before this one.','इससे पहले लिखे वज़न पर आपका पुराना प्लान रुक गया था।'))+' '+now;
+  a.hidden=!(t||far);
+  if(t)a.innerHTML='<p>'+t+'</p>'+again;
+  else if(far){a.innerHTML='<p>'+L('Your plates were made for '+me.weight+' kg.','आपकी थालियाँ '+me.weight+' किलो के लिए बनी थीं।')+'</p><button type="button" class="btn wide" id="wFit">'+L('Fit them to '+last+' kg','उन्हें '+last+' किलो के हिसाब से करें')+'</button>'+(ended?again:'');
+    $('wFit').onclick=function(){me.weight=last;$('weight').value=last;delete me.why;save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,n));buzz(10);toast(L('Done. Your plates now fit '+last+' kg.','हो गया। थालियाँ अब '+last+' किलो के हिसाब से हैं।'));};}
+  if($('wAgain'))$('wAgain').onclick=askBody;
 }
 function renderWeight(){
   var s=$('spark'),ws=weights.slice(-30);s.innerHTML='';s.style.display=ws.length>1?'':'none';
