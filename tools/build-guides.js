@@ -20,6 +20,13 @@ const nf = n => Math.round(n).toLocaleString('en-IN');
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const D = {}; F.DISHES.forEach(d => { D[d.t] = d; });
 const dish = (t, rule) => { const d = D[t]; if (!d) throw new Error('no dish ' + t); return F.dish(d, rule || 'none'); };
+/* a tip that compares two foods has to be true in our own table: if the table changes, the build stops here */
+{ const k = (id, n) => F.part(id, 'none').k * (n || 1), p = id => F.part(id, 'none').p, near = (a, b) => Math.abs(a - b) <= b * 0.12, share = (t, id) => { const x = dish(t), q = x.ps.find(y => y.c.id === id); return q.c.p * q.q / x.p; };
+  [[k('roti') < k('dal') && k('roti') > k('dal') * 0.8 && p('dal') > p('roti') * 1.75 && p('dal') < p('roti') * 2.1, 'one roti less saves nearly as much as a katori of dal less, and the dal has nearly twice the protein'],
+    [near(k('bhakri', 2), k('roti', 3)), 'two bhakri are close to three chapatis'], [near(k('bajraroti', 2), k('roti', 3)), 'two bajra rotis are close to three of wheat'], [k('ghee1', 3) > k('roti'), 'three spoons of ghee are worth more than a roti'],
+    [share('Puttu and kadala', 'kadala') > 0.55, 'most of the protein is in the kadala'], [share('Aloo pitika, dal, bhaat', 'masoordal') > 0.5, 'without the dal most of the protein goes too'],
+    [F.DISHES.filter(d => !d.vr && /B/.test(d.s) && d.st.some(s => ['TN', 'KL', 'KA', 'AP', 'TS'].includes(s))).map(d => F.dish(d, 'none')).filter(x => x.g === 'v').every(x => x.p <= dish('Pesarattu and chutney').p), 'pesarattu has the most protein of the vegetarian breakfasts in the south']
+  ].forEach(([ok, say]) => { if (!ok) throw new Error('a guide says what our table does not: ' + say); }); }
 function fill(s) {
   return s.replace(/\[(k|p|a|u|up|qp) ([^\]]+)\]/g, (m, c, x) => {
     if (c === 'k') return nf(dish(x).k); if (c === 'p') return Math.round(dish(x).p); if (c === 'a') { const t = F.sayAll(dish(x).ps); return t.charAt(0).toUpperCase() + t.slice(1); }

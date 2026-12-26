@@ -19,7 +19,7 @@ exports.STATES = {
   MH: { slug: 'maharashtrian-diet-plan', hi: 'महाराष्ट्र डाइट प्लान', adj: 'Maharashtrian', kw: 'Marathi diet chart',
     lead: 'Poha, usal, pithla bhakri, varan bhaat and a koshimbir on the side. Everyday Maharashtrian food leans on pulses and jowar, which gives you a good base to work from.',
     tips: [
-      ['Bhakri or chapati: much the same', 'One jowar bhakri is about [u bhakri] kcal and one chapati about [u roti] kcal. Eat the one you like, and count both.'],
+      ['Bhakri or chapati: two for three', 'One jowar bhakri is about [u bhakri] kcal and one chapati about [u roti] kcal, so two bhakri are close to three chapatis. Eat the one you like, and count it.'],
       ['Misal pav can stay', '[a Misal pav] is about [k Misal pav] kcal and [p Misal pav] g of protein. The extra farsan and tarri are what push it up, so ask for less of those, not less usal.'],
       ['Pithla is quick protein', '[a Pithla bhakri] is about [k Pithla bhakri] kcal and [p Pithla bhakri] g of protein, from besan that is already in the kitchen.']] },
   PB: { slug: 'punjabi-diet-plan', hi: 'पंजाबी डाइट प्लान', adj: 'Punjabi', kw: 'Punjabi diet chart',
@@ -32,7 +32,7 @@ exports.STATES = {
     lead: 'Bajra roti, gatte, ker sangri, panchmel dal, chaas. Rajasthani food was made for a dry land, so it runs on pulses, curd and millets, and all three are useful in a plan.',
     tips: [
       ['Dal baati without the ghee bath', '[a Dal baati (light)] is about [k Dal baati (light)] kcal, because the baati gets a little ghee instead of being dipped in it.'],
-      ['Bajra or wheat', 'One bajra roti is about [u bajraroti] kcal, one wheat roti about [u roti] kcal. Bajra is not "free", but it is a fine swap.'],
+      ['Bajra or wheat', 'One bajra roti is about [u bajraroti] kcal, one wheat roti about [u roti] kcal. Two of bajra are close to three of wheat, and a fine swap.'],
       ['Panchmel dal earns its place', '[a Panchmel dal and roti] is about [k Panchmel dal and roti] kcal and [p Panchmel dal and roti] g of protein.']] },
   BR: { slug: 'bihari-diet-plan', hi: 'बिहारी डाइट प्लान', adj: 'Bihari', kw: 'Bihari diet chart',
     lead: 'Litti-chokha, dahi-chura, sattu, dal-bhaat-bhujia, rohu in mustard. Bihar has an everyday protein that most diet plans forget: sattu.',
@@ -55,7 +55,7 @@ exports.STATES = {
   KL: { slug: 'kerala-diet-plan', hi: 'केरल डाइट प्लान', adj: 'Kerala', kw: 'Kerala diet chart',
     lead: 'Puttu and kadala, matta rice, sambar, thoran, meen curry, kanji and payar. Coconut is in nearly everything, so it helps to know what it costs.',
     tips: [
-      ['Puttu and kadala is a strong start', '[a Puttu and kadala] is about [k Puttu and kadala] kcal and [p Puttu and kadala] g of protein, more than most breakfasts.'],
+      ['Puttu needs its kadala', '[a Puttu and kadala] is about [k Puttu and kadala] kcal and [p Puttu and kadala] g of protein, and most of that protein is in the kadala.'],
       ['Kappa is a rice, not a vegetable', '[a Kappa and meen curry] is about [k Kappa and meen curry] kcal. One katori of kappa alone is about [u kappa] kcal, so it takes the place of the rice.'],
       ['Kanji and payar for a light night', '[a Kanji and payar] is about [k Kanji and payar] kcal and [p Kanji and payar] g of protein.']] },
   KA: { slug: 'karnataka-diet-plan', hi: 'कर्नाटक डाइट प्लान', adj: 'Karnataka', kw: 'Kannada diet chart',
@@ -118,7 +118,7 @@ exports.REGIONS = {
   pan: { slug: 'indian-diet-plan-for-weight-loss', hi: 'वज़न घटाने का डाइट प्लान', adj: 'Indian', h1: 'Indian diet plan for weight loss', kw: 'home food, with portions in rotis and katoris',
     lead: 'You can lose weight on dal, roti, rice, dahi and sabzi. What matters is how much of each goes on the plate, so here are full days with the amounts written down.',
     tips: [
-      ['Cut the roti and rice first', 'One roti is about [u roti] kcal and one katori of rice about [u rice] kcal. Going from three rotis to two saves more than skipping the dal ever will, and the dal is where the protein is.'],
+      ['Cut the roti and rice first', 'One roti is about [u roti] kcal and one katori of rice about [u rice] kcal. One roti less saves nearly as much as a katori of dal less, and the dal has nearly twice the protein.'],
       ['Put protein in every meal', 'A katori of dal has about [up dal] g, a katori of dahi about [up dahi] g, and 50 g of paneer about [qp paneerg 50] g.'],
       ['Measure the oil once', 'One spoon of ghee is about [u ghee1] kcal. Most home sabzi takes a spoon a person, and most of us have never counted.']] },
   north: { slug: 'north-indian-diet-plan', hi: 'उत्तर भारतीय डाइट प्लान', adj: 'North Indian', kw: 'paratha, rajma, saag, counted',
@@ -126,7 +126,7 @@ exports.REGIONS = {
     tips: [['One paratha, more dahi', '[a Paneer paratha and dahi] is about [k Paneer paratha and dahi] kcal and [p Paneer paratha and dahi] g of protein.'], ['Rajma-chawal is allowed', '[a Rajma-chawal] is about [k Rajma-chawal] kcal.'], ['Tandoori is the easy order', '[a Tandoori chicken and roti] is about [k Tandoori chicken and roti] kcal and [p Tandoori chicken and roti] g of protein.']] },
   south: { slug: 'south-indian-diet-plan', hi: 'दक्षिण भारतीय डाइट प्लान', adj: 'South Indian', kw: 'idli, sambar, rice, fish curry, counted',
     lead: 'Idli, dosa, sambar, rasam, matta rice, fish curry. Fermented, steamed and boiled food is a good start; the rice is what needs measuring.',
-    tips: [['More sambar, less chutney', 'A katori of sambar is about [u sambar] kcal and brings dal with it. A spoon of coconut chutney is about [u chutney] kcal and brings fat.'], ['Pesarattu has the most protein', '[a Pesarattu and chutney] is about [k Pesarattu and chutney] kcal and [p Pesarattu and chutney] g of protein.'], ['Fish curry with measured rice', '[a Mangalore fish curry and rice] is about [k Mangalore fish curry and rice] kcal and [p Mangalore fish curry and rice] g of protein.']] },
+    tips: [['More sambar, less chutney', 'A katori of sambar is about [u sambar] kcal and brings dal with it. A spoon of coconut chutney is about [u chutney] kcal and brings fat.'], ['Pesarattu for protein', '[a Pesarattu and chutney] is about [k Pesarattu and chutney] kcal and [p Pesarattu and chutney] g of protein, the most of any vegetarian breakfast on this page.'], ['Fish curry with measured rice', '[a Mangalore fish curry and rice] is about [k Mangalore fish curry and rice] kcal and [p Mangalore fish curry and rice] g of protein.']] },
   east: { slug: 'east-indian-diet-plan', hi: 'पूर्वी भारत डाइट प्लान', adj: 'East Indian', kw: 'macher jhol, litti, dalma, counted',
     lead: 'Macher jhol, litti-chokha, dalma, dhuska, sattu. Four states, four kitchens, and rice or sattu in most of them.',
     tips: [['Fish and rice, measured', '[a Macher jhol and bhaat] is about [k Macher jhol and bhaat] kcal and [p Macher jhol and bhaat] g of protein.'], ['Dalma does two jobs', '[a Dalma and rice] is about [k Dalma and rice] kcal.'], ['Sattu travels well', '[a Sattu sharbat and banana] is about [k Sattu sharbat and banana] kcal and [p Sattu sharbat and banana] g of protein.']] },
