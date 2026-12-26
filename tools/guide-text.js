@@ -165,5 +165,5 @@ exports.RULES = {
     lead: 'A lot of Indian food is vegan the moment the ghee and dahi are changed. These days do that, and make up the protein with tofu, soya, dal and peanuts.',
     swaps: [['Ghee', 'Oil'], ['Dahi, raita, chaas', 'Soy or peanut curd'], ['Milk', 'Unsweetened soy milk'], ['Paneer', 'Tofu']],
     tips: [['Tofu for paneer', 'Tofu and paneer have similar protein for 100 g, and tofu has far fewer calories.'], ['Vitamin B12 needs a plan', 'Plant food has almost no B12. Ask your doctor about a supplement or fortified food if you eat vegan every day.'], ['Watch the hidden dairy', 'Restaurant roti, dal makhani and most gravies have butter, cream or ghee.']],
-    faq: [['Where does the protein come from?', 'Dal, chana, rajma, soya, tofu, peanuts and soy milk. Each day below shows its total.'], ['Is curd rice possible without dairy?', 'Yes, with soy or peanut curd. The planner makes that change by itself.']] },
+    faq: [['Where does the protein come from?', 'Dal, chana, rajma, soya, tofu, peanuts and soy milk. Each day above shows its total.'], ['Is curd rice possible without dairy?', 'Yes, with soy or peanut curd. The planner makes that change by itself.']] },
 };

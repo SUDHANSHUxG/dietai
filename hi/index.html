@@ -219,7 +219,7 @@ body.home[data-tab=me] footer{margin-top:0;border:0}body.home[data-tab=me] foote
 .pad{max-width:680px;margin:0 auto;padding:72px 20px 0}
 .pad>h2{margin-bottom:4px}
 .cards{display:grid;gap:14px;max-width:680px;margin:0 auto;padding:14px 16px 0}
-.pad .cards{padding:16px 0 0;margin:0 -4px}
+.pad .cards{padding:16px 0 0;margin:0 -4px}.col{display:contents}
 .card{background:var(--card);border-radius:26px;padding:20px;box-shadow:var(--lift);min-width:0}
 .card>h3+.small{margin-top:3px}
 .scene{padding:58px 0 44px;position:relative;overflow:hidden;transition:background .5s}
@@ -466,7 +466,8 @@ body.home #main,body.home footer{margin-left:228px}
 @supports (animation-timeline:view(inline)){.slide .disc{animation:none}}
 .sheet{border-radius:30px;margin:0;box-shadow:var(--lift);padding:26px 26px 6px}.acts{bottom:0;padding-bottom:18px}
 #tabToday .cards{padding:14px 0 0;max-width:none;margin:0}
-.pad{max-width:1180px;padding:40px 36px 0}.pad .cards{margin:0;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.span2{grid-column:1/-1}
+.pad{max-width:1180px;padding:40px 36px 0}.pad .cards{margin:0;max-width:none;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.span2{grid-column:1/-1}
+.col{display:grid;gap:18px;align-content:start;min-width:0}
 .kitgrid{display:grid;grid-template-columns:minmax(360px,.9fr) 1.1fr;gap:28px;align-items:start;margin-top:14px}.kitgrid>div:first-child{position:sticky;top:24px}
 .strip{margin:18px 0 0;padding:2px 0 8px;gap:16px}.offer{margin:24px 0 0;padding:34px 34px 28px}.weekgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:0 24px;align-items:start}.weekgrid .gro{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto}
 body.home footer{padding-bottom:40px;margin-top:40px}
@@ -740,13 +741,14 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
 
   <section class="tabpage" id="tabMe" aria-label="You"><div class="pad">
     <h2>आप</h2>
-    <div class="cards">
+    <div class="cards"><div class="col">
       <div class="card"><div class="profile"><div class="disc" id="mePlate"></div><div><h3 id="meTitle"></h3><p class="small" id="meSub"></p></div></div>
         <div class="nums" id="meNums"></div>
         <button type="button" class="btn quiet wide" data-start style="margin-top:16px">जवाब बदलें</button></div>
       <div class="card" id="mePlus"></div>
       <div class="card" id="famBox"></div>
       <div class="card" id="noBox"></div>
+      </div><div class="col">
       <div class="card"><h3>वज़न</h3><p class="small">हफ़्ते में एक बार काफ़ी है। रोज़ का उतार-चढ़ाव ज़्यादातर पानी होता है।</p>
         <div style="display:flex;gap:9px;margin-top:12px"><input id="wIn" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="kg" aria-label="Weight in kilograms"><button type="button" class="btn quiet" id="wBtn">लिखें</button></div>
         <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p><div class="wask" id="wAsk" role="status" hidden></div></div>
@@ -760,7 +762,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="card"><p class="small">सामान्य पोषण का अनुमान है, डॉक्टर की सलाह नहीं। गर्भवती हैं, 18 से कम उम्र है या कोई बीमारी है, तो पहले डॉक्टर या डाइटीशियन से पूछिए।</p>
         <a class="link" href="/policies/">नियम, निजता और रिफ़ंड</a><br>
         <button type="button" class="link bad" id="wipeBtn">इस फ़ोन से सब मिटाएँ</button></div>
-    </div>
+    </div></div>
   </div></section>
 
   <nav class="tabbar" aria-label="Diet AI"><div>
@@ -2144,7 +2146,7 @@ out=p&&p.plain&&last&&me.height&&!bodyOf(Object.assign({},me,{ok:1,weight:last})
 help=light?'यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।'
 :'इस वज़न पर प्लान डॉक्टर या रजिस्टर्ड डाइटीशियन के साथ बनना चाहिए, इसलिए Diet AI अब मात्रा नहीं निकालता।';
 a.hidden=!(held||far||out);
-if(out){a.innerHTML='<p>'+help+' '+'अब ये घर की आम थालियाँ हैं।'+'</p><button type="button" class="btn wide" id="wAgain">'+'ग़लत लिखा गया? फिर से जवाब दें'+'</button>';$('wAgain').onclick=askBody;}
+if(out){a.innerHTML='<p>'+help+' '+'अब ये घर की आम थालियाँ हैं।'+'</p><button type="button" class="link" id="wAgain">'+'ग़लत लिखा गया? फिर से जवाब दें'+'</button>';$('wAgain').onclick=askBody;}
 else if(held)a.innerHTML='<p>'+(held.why==='light'||held.why==='high'?help
 :held.why==='fine'?'यह आपके कद के हिसाब से ठीक सीमा में है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।'
 :'इस वज़न के लिए Diet AI पहले वाला प्लान नहीं निकालता।')+' '+(p.plain?'अब ये घर की आम थालियाँ हैं।':'अब थालियाँ वज़न बनाए रखेंगी।')+' ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।'+'</p>';

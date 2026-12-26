@@ -177,10 +177,10 @@ Object.keys(T.RULES).forEach(rule => {
   let xs = F.DISHES.filter(d => rule === 'vrat' ? true : !d.vr).map(d => F.dish(d, rule)).filter(x => x && (rule === 'halal' ? x.g === 'n' : x.g === 'v') && (rule === 'vrat' || /[BLD]/.test(x.s)));
   const total = xs.length; xs = xs.sort((a, b) => b.p / b.k - a.p / a.k).slice(0, rule === 'vrat' ? 40 : 45);
   page({ slug: t.slug, h1: t.h1, short: t.h1, kind: 'rule', rule, name: t.name, hi: t.hi, title: t.title, desc: t.desc,
-    lead: t.lead, cta: [easy ? `Make my ${t.adj} plan` : 'Make it for my weight', `/?rule=${rule}&utm_source=guide-${rule}#planner`], links: 1,
+    lead: t.lead, cta: [easy ? `Make my ${t.adj.replace('Vegan', 'vegan')} plan` : 'Make it for my weight', `/?rule=${rule}&utm_source=guide-${rule}#planner`], links: 1,
     fig: ds[0][1].meals[1], body: `${t.swaps ? `<h2>What changes in the kitchen</h2>\n<div class="tw"><table><thead><tr><th scope="col">Instead of</th><th scope="col">Use</th></tr></thead><tbody>${t.swaps.map(s => `<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join('')}</tbody></table></div>` : ''}
 <h2>Three days at ${nf(K)} kcal</h2>
-${easy ? '<p>An ordinary day for many adults, not a diet. Diet AI does not cut calories in a ' + t.adj + ' kitchen until a dietitian has read such plans.</p>\n' : ''}${ds.map(([h, d], i) => dayTable(d, rule === 'vrat' ? 'Vrat day ' + (i + 1) : `Day ${i + 1}, ${h === 'pan' ? 'from all over India' : 'mostly from ' + F.STATES[h]}`)).join('\n')}
+${easy ? '<p>An ordinary day for many adults, not a diet. Diet AI does not cut calories in a ' + t.adj.replace('Vegan', 'vegan') + ' kitchen until a dietitian has read such plans.</p>\n' : ''}${ds.map(([h, d], i) => dayTable(d, rule === 'vrat' ? 'Vrat day ' + (i + 1) : `Day ${i + 1}, ${h === 'pan' ? 'from all over India' : 'mostly from ' + F.STATES[h]}`)).join('\n')}
 <h2>Good to know</h2>
 ${tips(t.tips)}
 <h2>${rule === 'vrat' ? 'Vrat dishes, one plate each' : 'Most protein for the calories'}</h2>

@@ -266,13 +266,14 @@
 
   <section class="tabpage" id="tabMe" aria-label="You"><div class="pad">
     <h2 data-hi="आप">You</h2>
-    <div class="cards">
+    <div class="cards"><div class="col">
       <div class="card"><div class="profile"><div class="disc" id="mePlate"></div><div><h3 id="meTitle"></h3><p class="small" id="meSub"></p></div></div>
         <div class="nums" id="meNums"></div>
         <button type="button" class="btn quiet wide" data-start style="margin-top:16px" data-hi="जवाब बदलें">Change my answers</button></div>
       <div class="card" id="mePlus"></div>
       <div class="card" id="famBox"></div>
       <div class="card" id="noBox"></div>
+      </div><div class="col">
       <div class="card"><h3 data-hi="वज़न">Weight</h3><p class="small" data-hi="हफ़्ते में एक बार काफ़ी है। रोज़ का उतार-चढ़ाव ज़्यादातर पानी होता है।">Once a week is enough. Daily ups and downs are mostly water.</p>
         <div style="display:flex;gap:9px;margin-top:12px"><input id="wIn" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="kg" aria-label="Weight in kilograms"><button type="button" class="btn quiet" id="wBtn" data-hi="लिखें">Save</button></div>
         <svg class="spark" id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg><p class="small" id="wHint"></p><div class="wask" id="wAsk" role="status" hidden></div></div>
@@ -286,7 +287,7 @@
       <div class="card"><p class="small" data-hi="सामान्य पोषण का अनुमान है, डॉक्टर की सलाह नहीं। गर्भवती हैं, 18 से कम उम्र है या कोई बीमारी है, तो पहले डॉक्टर या डाइटीशियन से पूछिए।">General nutrition estimates, not medical advice. If you are pregnant, under 18 or managing an illness, ask a doctor or registered dietitian first.</p>
         <a class="link" href="/policies/" data-hi="नियम, निजता और रिफ़ंड">Terms, privacy and refunds</a><br>
         <button type="button" class="link bad" id="wipeBtn" data-hi="इस फ़ोन से सब मिटाएँ">Erase everything on this phone</button></div>
-    </div>
+    </div></div>
   </div></section>
 
   <nav class="tabbar" aria-label="Diet AI"><div>
