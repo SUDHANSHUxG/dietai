@@ -120,7 +120,7 @@ function run(text,sample){
     if(!text.trim()){say(L('Paste your AI app\'s answer first, or type a few orders.','पहले अपने AI ऐप का जवाब पेस्ट कीजिए, या कुछ ऑर्डर लिखिए।'));$('in').focus();return;}
     var r=D.parse(text,{now:new Date()});
     if(!r.orders.length){
-      say(/list my recent food and grocery orders so I can check them in DietAI/i.test(text)?L('That is our prompt, not the answer. Paste it into your AI app first, then bring its reply back here.','यह हमारा प्रॉम्प्ट है, जवाब नहीं। पहले इसे अपने AI ऐप में पेस्ट कीजिए, फिर उसका जवाब यहाँ लाइए।')
+      say(/list my recent food and grocery orders so I can check them in Diet ?AI/i.test(text)?L('That is our prompt, not the answer. Paste it into your AI app first, then bring its reply back here.','यह हमारा प्रॉम्प्ट है, जवाब नहीं। पहले इसे अपने AI ऐप में पेस्ट कीजिए, फिर उसका जवाब यहाँ लाइए।')
         :r.cancelled?L('Those orders were all cancelled, so there is nothing to score.','ये सारे ऑर्डर कैंसल हुए थे, इसलिए स्कोर के लिए कुछ नहीं है।')
         :r.refused?L('Your AI app couldn\'t see any orders. Attach screenshots of your order pages there and send the prompt again, then paste its new answer here.','आपके AI ऐप को कोई ऑर्डर नहीं दिखा। वहाँ अपने ऑर्डर पेज के स्क्रीनशॉट लगाकर प्रॉम्प्ट फिर भेजिए, फिर नया जवाब यहाँ पेस्ट कीजिए।')
         :L('No orders found in that. If your AI app said it can\'t see them, attach screenshots of your order pages there and send the prompt again.','इसमें कोई ऑर्डर नहीं मिला। अगर AI ऐप ने कहा कि उसे ऑर्डर नहीं दिखे, तो वहाँ स्क्रीनशॉट लगाकर प्रॉम्प्ट फिर भेजिए।'));return;

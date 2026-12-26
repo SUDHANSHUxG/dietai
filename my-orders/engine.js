@@ -1160,7 +1160,7 @@
      connected app, and the person has to pick it. Both start with what to do when there is nothing to
      read, so no rule further down can be taken as "answer with a list anyway". */
   function ask(live) {
-    return 'Please list my recent food and grocery orders so I can check them in DietAI, an Indian diet planner.\n\n' +
+    return 'Please list my recent food and grocery orders so I can check them in Diet AI, an Indian diet planner.\n\n' +
       'First, look for my orders:\n' +
       (live ? '- Read my order history in the Swiggy, Instamart, Zomato or Zepto app connected to this chat. Go back as far as it lets you, up to 60 orders. Only read. Do not add to a cart, reorder or place anything.\n' +
           '- If I also attached screenshots or pasted orders, read those too.\n'

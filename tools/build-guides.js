@@ -315,7 +315,7 @@ page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privac
 
 /* the yearly self-audit for dark patterns, once it is signed (src/seller.js) */
 if (FLAGS.audit) page({ slug: 'self-audit', h1: 'No tricks, and we check it every year', short: 'Self-audit certificate', kind: 'policy', noindex: 0, nonote: 1, title: 'Self-Audit Certificate, Dark Patterns', desc: 'The yearly self-audit of dietai.in under the Guidelines for Prevention and Regulation of Dark Patterns, 2023.',
-  lead: 'From 2027 every online seller in India checks its own site for dark patterns once a year and shows the result. This is ours.', body: SELLER.put(fs.readFileSync(path.join(__dirname, 'self-audit.html'), 'utf8').trim()) });
+  lead: 'From 2027 every online seller in India has to check its own site for dark patterns once a year and show the result. This is ours.', body: SELLER.put(fs.readFileSync(path.join(__dirname, 'self-audit.html'), 'utf8').trim()) });
 
 /* what somebody sees at an address that does not exist; GitHub Pages serves 404.html for it */
 page({ slug: '404', file: '404.html', h1: 'This plate is empty', short: 'Page not found', kind: 'lost', noindex: 1, nonote: 1, title: 'Page not found', desc: 'There is no page at this address on dietai.in.',
