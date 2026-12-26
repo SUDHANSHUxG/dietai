@@ -2137,7 +2137,7 @@ var p=lastPlan,now=p&&bodyOf(Object.assign({},me,{weight:v})),why=now?stopFor(p.
 if(p&&me.ok===1&&(!now||why)){
 if(!now||why==='light'||why==='high'){me.weight=v;$('weight').value=v;unsure();}
 else if(!p.plain){me.weight=v;$('weight').value=v;me.why={d:todayStr,c:why};save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,now));}
-}
+}else if(p&&me.ok===0){me.weight=v;$('weight').value=v;save('dietai_me',me);}
 renderWeight();toast('इस फ़ोन में सेव हो गया।');
 };
 function renderWeightAsk(last){

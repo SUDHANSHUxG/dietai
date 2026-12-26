@@ -64,7 +64,7 @@ $('wBtn').onclick=function(){
   if(p&&me.ok===1&&(!now||why)){
     if(!now||why==='light'||why==='high'){me.weight=v;$('weight').value=v;unsure();}
     else if(!p.plain){me.weight=v;$('weight').value=v;me.why={d:todayStr,c:why};save('dietai_me',me);change(settle(foodOf(p),p.goal,p.more,now));}
-  }
+  }else if(p&&me.ok===0){me.weight=v;$('weight').value=v;save('dietai_me',me);} /* only what stands in the box when the questions are asked again */
   renderWeight();toast(L('Saved on this phone.','इस फ़ोन में सेव हो गया।'));
 };
 /* what the weight log changed, and the way to a new plan; past two kilos either way, the plates can be fitted again */
