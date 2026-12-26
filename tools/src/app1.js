@@ -307,6 +307,8 @@ function generatePlan(quick){
     stop(q.stop,f,b);return false;
   }
   me={ok:1,sex:b.sex,age:b.age,height:b.h,weight:b.w,act:String(b.act)};save('dietai_me',me);
+  /* a slip in today's weight log goes with it */
+  var l=weights[weights.length-1];if(l&&l.d===todayStr&&!bodyOf(Object.assign({},me,{weight:l.w}))){l.w=b.w;save('dietai_weightlog',weights);}
   return begin(q.p,quick);
 }
 /* ordinary home plates, for whoever would rather not answer, or for whom no amounts are worked out */

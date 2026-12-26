@@ -69,7 +69,7 @@ $('wBtn').onclick=function(){
 };
 /* what the weight log changes: past two kilos either way, the plates can be fitted again */
 function renderWeightAsk(last){
-  var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2,
+  var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2&&bodyOf(Object.assign({},me,{weight:last})),
     /* the last entry is a weight the formulas do not take */
     out=p&&p.plain&&last&&me.height&&!bodyOf(Object.assign({},me,{ok:1,weight:last})),light=out?last/Math.pow(me.height/100,2)<LIM.low:held&&held.why==='light',
     help=light?L('That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।')

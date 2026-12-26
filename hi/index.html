@@ -1037,6 +1037,7 @@ if(lastPlan&&!lastPlan.plain&&!fit(foodOf(lastPlan),lastPlan.goal,lastPlan.more,
 stop(q.stop,f,b);return false;
 }
 me={ok:1,sex:b.sex,age:b.age,height:b.h,weight:b.w,act:String(b.act)};save('dietai_me',me);
+var l=weights[weights.length-1];if(l&&l.d===todayStr&&!bodyOf(Object.assign({},me,{weight:l.w}))){l.w=b.w;save('dietai_weightlog',weights);}
 return begin(q.p,quick);
 }
 function goPlain(quick){
@@ -2141,7 +2142,7 @@ me.weight=now.w;$('weight').value=now.w;save('dietai_me',me);change(settle(f,goa
 renderWeight();toast('इस फ़ोन में सेव हो गया।');
 };
 function renderWeightAsk(last){
-var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2,
+var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2&&bodyOf(Object.assign({},me,{weight:last})),
 out=p&&p.plain&&last&&me.height&&!bodyOf(Object.assign({},me,{ok:1,weight:last})),light=out?last/Math.pow(me.height/100,2)<LIM.low:held&&held.why==='light',
 help=light?'यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।'
 :'इस वज़न पर प्लान डॉक्टर या रजिस्टर्ड डाइटीशियन के साथ बनना चाहिए, इसलिए Diet AI अब मात्रा नहीं निकालता।';
