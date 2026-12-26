@@ -56,6 +56,8 @@ $('wBtn').onclick=function(){
   /* A weight that no longer fits the lines in app1.js changes the plan at once: a cut stops in the healthy range, and below it no
      amounts are worked out at all. A slip of the finger, put right the same day, brings the plan back. */
   var p=lastPlan,held=me.held&&me.held.d===todayStr?me.held:null,now=p&&bodyOf(Object.assign({},me,{weight:held&&Math.abs(v-held.w)<2?held.w:v}));
+  /* A weight the formulas do not take is no body to them: what was worked out before is gone until all the questions are answered again. */
+  if(p&&!now&&me.ok===1){me.weight=v;$('weight').value=v;unsure();}
   if(now&&(held||!p.plain)){
     var f=foodOf(p),goal=held?held.g:p.goal,why=stopFor(goal,now,f);
     if(why||held){
@@ -67,8 +69,14 @@ $('wBtn').onclick=function(){
 };
 /* what the weight log changes: past two kilos either way, the plates can be fitted again */
 function renderWeightAsk(last){
-  var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far);
-  if(held)a.innerHTML='<p>'+(held.why==='light'?L('That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।')
+  var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2,
+    /* the last entry is a weight the formulas do not take */
+    out=p&&p.plain&&last&&me.height&&!bodyOf(Object.assign({},me,{ok:1,weight:last})),light=out?last/Math.pow(me.height/100,2)<LIM.low:held&&held.why==='light',
+    help=light?L('That is below the usual healthy range for your height, so Diet AI does not work out amounts any more. Please talk to a doctor or a registered dietitian.','यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।')
+      :L('At this weight a doctor or a registered dietitian should plan with you, so Diet AI does not work out amounts any more.','इस वज़न पर प्लान डॉक्टर या रजिस्टर्ड डाइटीशियन के साथ बनना चाहिए, इसलिए Diet AI अब मात्रा नहीं निकालता।');
+  a.hidden=!(held||far||out);
+  if(out){a.innerHTML='<p>'+help+' '+L('These are ordinary home plates now.','अब ये घर की आम थालियाँ हैं।')+'</p><button type="button" class="btn wide" id="wAgain">'+L('Typed it wrong? Answer again','ग़लत लिखा गया? फिर से जवाब दें')+'</button>';$('wAgain').onclick=askBody;}
+  else if(held)a.innerHTML='<p>'+(held.why==='light'||held.why==='high'?help
       :held.why==='fine'?L('That is in the healthy range for your height, so the fat-loss plan stops here.','यह आपके कद के हिसाब से ठीक सीमा में है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।')
       :L('Diet AI does not work out your earlier plan for this weight.','इस वज़न के लिए Diet AI पहले वाला प्लान नहीं निकालता।'))+' '+(p.plain?L('These are ordinary home plates now.','अब ये घर की आम थालियाँ हैं।'):L('Your plates now keep you steady.','अब थालियाँ वज़न बनाए रखेंगी।'))+L(' Typed it wrong? Save the right weight and your plan comes back.',' ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।')+'</p>';
   else if(far){a.innerHTML='<p>'+L('Your plates were made for '+me.weight+' kg.','आपकी थालियाँ '+me.weight+' किलो के लिए बनी थीं।')+'</p><button type="button" class="btn wide" id="wFit">'+L('Fit them to '+last+' kg','उन्हें '+last+' किलो के हिसाब से करें')+'</button>';
@@ -200,7 +208,7 @@ if(location.protocol==='https:')setTimeout(keepFood,6000);
 /* ---------- start ---------- */
 $('langLink').onclick=function(){var l=LANG==='hi'?'en':'hi';save('dietai_msg',l);save('dietai_lang',l);};
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden)return;if(rollDay())renderAll();
+  if(document.hidden)return;recheck();if(rollDay())renderAll();
   syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
 if(lastPlan){

@@ -5,8 +5,10 @@ function L(en,hi){return LANG==='hi'?hi:en;}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},Math.max(2400,String(msg).length*60));}
-function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v===null?d:v;}catch(e){return d;}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var mine={}; /* what this page last read or wrote, so that it notices when another tab changed it */
+function load(k,d){try{var s=localStorage.getItem(k),v=JSON.parse(s||'null');mine[k]=s;return v===null?d:v;}catch(e){return d;}}
+function save(k,v){try{var s=JSON.stringify(v);localStorage.setItem(k,s);mine[k]=s;}catch(e){}}
+function moved(k){try{return k in mine&&localStorage.getItem(k)!==mine[k];}catch(e){return false;}}
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 function nf(n){return Math.round(n).toLocaleString('en-IN');}
 function markField(id,msg){var el=$(id);if(el){el.setAttribute('aria-invalid','true');el.focus();}toast(msg);}
@@ -90,14 +92,15 @@ function settle(f,goal,more,b){var q=fit(f,goal,more,b);if(!q.p&&goal!=='maintai
 function carry(p,o){['sw','put','from'].forEach(function(k){if(o[k]&&typeof o[k]==='object')p[k]=o[k];});p.at=o.at||0;if(shortDays(p)){p.sw={};p.put={};p.from={};}return p;}
 /* How many of the next fourteen days would hold too little protein, whatever the engine tries. */
 function shortDays(p){var n=0;for(var i=TODAY;i<TODAY+14;i++)try{if(F.buildDay(p,i).low)n++;}catch(e){n++;}return n;}
-var oldPlan=false,oldSaid=null,lastPlan=(function(){
+var oldPlan=false,oldSaid=null,lastPlan=readPlan();
+function readPlan(){
   var p=load('dietai_plan',null);if(!p||typeof p!=='object')return null;
   var f=foodOf({home:p.home||p.region,diet:p.diet,rule:p.rule,vd:p.vd,no:p.no}),b=bodyOf(me);oldSaid=f;
   if(p.v===4&&f&&p.plain)return carry(plainPlan(f,p.z),p);
   if(p.v===4&&f&&b)return carry(settle(f,p.goal,p.more,b),p);
   oldPlan=true;return null; /* a plan of an older version, or one without a body on this phone: its food answers are kept, the goal and the body are asked again */
-})();
-function forget(p){try{if(p&&localStorage.getItem('dietai_target')===String(p.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');}catch(e){}}
+}
+function forget(p){try{if(p&&localStorage.getItem('dietai_target')===String(p.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');mine.dietai_plan=null;}catch(e){}}
 function dropPlan(){forget(lastPlan);lastPlan=null;}
 
 /* ---------- the questions ---------- */
@@ -156,7 +159,7 @@ function openSetup(opt){
   clearStop();$('okTick').checked=false;$('goalNote').textContent=opt.note||'';drawHome();markOn();
   showStep(nextStep('')||'home');if(!qStops)qStops=addStop({q:1,t:tStop});
 }
-function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);}
+function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);recheck();}
 function optBtn(attr,val,on,b,d,pre){return '<button type="button" data-'+attr+'="'+val+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'">'+(pre||'')+'<span><b>'+esc(b)+'</b>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'</span></button>';}
 /* the state's own plate beside its name; no state: the plate most homes know */
 function platePic(s){var x=s?stateDish(s):F.dish(dishById('dal-roti-sabzi-dahi'),'none');return '<div class="pic disc">'+plateSVG(x.ps,{s:1})+'</div>';}
@@ -271,12 +274,32 @@ function work(b,goal,more){
   return {target:t,protein:more?up:Math.min(Math.round((PROTEIN[goal]||1)*ref),most),pmore:up,pmin:Math.round((b.age>=LIM.cutAge?PROTEIN_OLD:PROTEIN_MIN)*ref),tdee:Math.round(tdee),floored:floored,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
 }
 /* another plan in the place of this one; the swaps and dishes chosen by hand stay */
-function change(p){lastPlan=carry(p,lastPlan||{});lastPlan.at=Date.now();save('dietai_plan',lastPlan);useFood(lastPlan);form.goal=lastPlan.goal||null;renderAll();accountTouch();}
+/* the number the site of 23 December kept beside the plan: never left behind by a plan that is gone */
+function keepTarget(p){try{if(p.plain)localStorage.removeItem('dietai_target');else localStorage.setItem('dietai_target',String(p.target));}catch(e){}}
+function change(p){lastPlan=carry(p,lastPlan||{});lastPlan.at=Date.now();save('dietai_plan',lastPlan);keepTarget(lastPlan);useFood(lastPlan);form.goal=lastPlan.goal||null;renderAll();accountTouch();}
 function clearStop(){$('stopBox').hidden=true;$('plainBtn').hidden=false;}
+/* The last answers about the body are out of range, incomplete, or the health line is not ticked. A plan worked out from the answers
+   before them goes at once, and stays gone after a reload: ordinary home plates take its place until a whole new set of answers is
+   given and confirmed. The answers being typed right now are left alone. */
+function unsure(){if(me.ok){me.ok=0;delete me.held;save('dietai_me',me);}toPlain();}
+function toPlain(){
+  if(!lastPlan||lastPlan.plain)return;
+  lastPlan=carry(plainPlan(foodOf(lastPlan),me.sex==='male'?2:1),lastPlan);lastPlan.at=Date.now();save('dietai_plan',lastPlan);
+  keepTarget(lastPlan);renderAll();accountTouch();
+}
+/* The English and the Hindi page, or two tabs, share one phone: what was changed or withdrawn in one holds in the other at once. */
+function recheck(){
+  if(!lastPlan||checkoutOpen||!$('planner').hidden||!(moved('dietai_me')||moved('dietai_plan')))return;
+  me=load('dietai_me',{});if(!me||typeof me!=='object')me={};lastPlan=readPlan();
+  if(!lastPlan){document.body.classList.remove('home');location.reload();return;}
+  weights=loadWeights();useFood(lastPlan);form.goal=lastPlan.goal||null;renderAll();
+}
+window.addEventListener('storage',function(e){if(!e.key||/^dietai_(me|plan)$/.test(e.key))recheck();});
+window.addEventListener('pageshow',function(e){if(e.persisted)recheck();});
 function generatePlan(quick){
-  clearStop();var b=readBody();if(!b)return false;
+  clearStop();var b=readBody();if(!b){unsure();return false;}
   var f=foodOf(form)||foodOf({home:'pan',diet:form.diet,rule:form.rule,vd:form.vd,no:form.no}),g=form.goal||'maintain';
-  if(!$('okTick').checked){stop('ask',f,b);return false;}
+  if(!$('okTick').checked){unsure();stop('ask',f,b);return false;}
   var q=fit(f,g,lastPlan&&lastPlan.more,b);
   if(q.stop){
     /* the plan there was stays only if it would also be made for the body just typed */
@@ -293,7 +316,7 @@ function goPlain(quick){
 }
 function begin(p,quick){
   lastPlan=p;homeFirst();lastPlan.at=Date.now();save('dietai_plan',lastPlan);oldPlan=false;
-  try{if(p.plain)localStorage.removeItem('dietai_target');else localStorage.setItem('dietai_target',String(p.target));}catch(e){}
+  keepTarget(p);
   /* The state and the food rule are not counted: a food rule can say what someone believes. */
   logEv('plan_generated',{region:regionOf(p),diet:p.diet,goal:p.plain?'plain':p.goal,target:p.plain?null:p.target});
   if(quick===true){enter();return true;}

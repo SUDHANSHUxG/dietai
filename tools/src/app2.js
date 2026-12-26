@@ -115,7 +115,7 @@ function renderMeal(){
   renderNow(d);renderFamToday();
 }
 /* what an ordinary plate is, and is not */
-function plainSay(){return L('An ordinary home plate for a healthy adult, estimated. It is not worked out for your body, and it is not a diet.','स्वस्थ बड़े व्यक्ति की आम घर की थाली, अनुमान से। यह आपके शरीर के हिसाब से नहीं निकाली गई, और यह डाइट नहीं है।');}
+function plainSay(){return L('An ordinary home plate for a healthy adult, estimated. It is not worked out for your body, and it is not a diet. With an illness, a pregnancy or a weight that worries you, ask a doctor or a registered dietitian.','स्वस्थ बड़े व्यक्ति की आम घर की थाली, अनुमान से। यह आपके शरीर के हिसाब से नहीं निकाली गई, और यह डाइट नहीं है। बीमारी, गर्भावस्था या वज़न की चिंता हो, तो डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।');}
 /* from ordinary plates, or from a link: only the goal and the body are asked, the food answers are here */
 function askBody(note){given={home:1,state:1,diet:1,rule:1};if(form.goal==='')form.goal=null;openSetup({keep:1,note:typeof note==='string'?note:''});}
 function renderNow(d){

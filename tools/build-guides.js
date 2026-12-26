@@ -297,7 +297,7 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
 
 /* policies */
 page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privacy and refunds', kind: 'policy', noindex: 0, nonote: 1, title: 'Terms, Privacy and Refunds', desc: 'The terms of use, pricing, privacy, delivery and refund policy of Diet AI (dietai.in).',
-  lead: 'Last updated 25 December 2026.', body: priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim())).replace('{{contact}}', CONTACT
+  lead: 'Last updated 26 December 2026.', body: priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim())).replace('{{contact}}', CONTACT
     ? `Write to <a href="mailto:${CONTACT}">${CONTACT}</a>. For a payment, add your payment ID, which starts with pay_.`
     : 'Email the address shown under "Contact Us" on <a href="https://pages.razorpay.com/dietai-premium" rel="nofollow noopener">the Razorpay payment page</a>, and add your payment ID, which starts with pay_. That page also names the seller, DIETAI Pvt Ltd.') });
 

@@ -784,8 +784,10 @@ function L(en,hi){return LANG==='hi'?hi:en;}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},Math.max(2400,String(msg).length*60));}
-function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v===null?d:v;}catch(e){return d;}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var mine={};
+function load(k,d){try{var s=localStorage.getItem(k),v=JSON.parse(s||'null');mine[k]=s;return v===null?d:v;}catch(e){return d;}}
+function save(k,v){try{var s=JSON.stringify(v);localStorage.setItem(k,s);mine[k]=s;}catch(e){}}
+function moved(k){try{return k in mine&&localStorage.getItem(k)!==mine[k];}catch(e){return false;}}
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 function nf(n){return Math.round(n).toLocaleString('en-IN');}
 function markField(id,msg){var el=$(id);if(el){el.setAttribute('aria-invalid','true');el.focus();}toast(msg);}
@@ -845,14 +847,15 @@ function plainPlan(f,z){z=z>=1&&z<=3?+z:2;return Object.assign({v:4,plain:1,z:z,
 function settle(f,goal,more,b){var q=fit(f,goal,more,b);if(!q.p&&goal!=='maintain')q=fit(f,'maintain',more,b);return q.p||plainPlan(f,b.sex==='male'?2:1);}
 function carry(p,o){['sw','put','from'].forEach(function(k){if(o[k]&&typeof o[k]==='object')p[k]=o[k];});p.at=o.at||0;if(shortDays(p)){p.sw={};p.put={};p.from={};}return p;}
 function shortDays(p){var n=0;for(var i=TODAY;i<TODAY+14;i++)try{if(F.buildDay(p,i).low)n++;}catch(e){n++;}return n;}
-var oldPlan=false,oldSaid=null,lastPlan=(function(){
+var oldPlan=false,oldSaid=null,lastPlan=readPlan();
+function readPlan(){
 var p=load('dietai_plan',null);if(!p||typeof p!=='object')return null;
 var f=foodOf({home:p.home||p.region,diet:p.diet,rule:p.rule,vd:p.vd,no:p.no}),b=bodyOf(me);oldSaid=f;
 if(p.v===4&&f&&p.plain)return carry(plainPlan(f,p.z),p);
 if(p.v===4&&f&&b)return carry(settle(f,p.goal,p.more,b),p);
 oldPlan=true;return null;
-})();
-function forget(p){try{if(p&&localStorage.getItem('dietai_target')===String(p.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');}catch(e){}}
+}
+function forget(p){try{if(p&&localStorage.getItem('dietai_target')===String(p.target))localStorage.removeItem('dietai_target');localStorage.removeItem('dietai_plan');mine.dietai_plan=null;}catch(e){}}
 function dropPlan(){forget(lastPlan);lastPlan=null;}
 var form={home:null,diet:null,rule:null,vd:[],no:[],goal:null,sex:me.sex||null};
 if(oldSaid){useFood(oldSaid);if(lastPlan)form.goal=lastPlan.goal||null;}
@@ -906,7 +909,7 @@ if(lastPlan&&!opt.keep)given={};
 clearStop();$('okTick').checked=false;$('goalNote').textContent=opt.note||'';drawHome();markOn();
 showStep(nextStep('')||'home');if(!qStops)qStops=addStop({q:1,t:tStop});
 }
-function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);}
+function closeSetup(){$('planner').hidden=true;document.body.style.overflow='';$('making').hidden=true;var n=qStops;qStops=0;dropStops(n);recheck();}
 function optBtn(attr,val,on,b,d,pre){return '<button type="button" data-'+attr+'="'+val+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'">'+(pre||'')+'<span><b>'+esc(b)+'</b>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'</span></button>';}
 function platePic(s){var x=s?stateDish(s):F.dish(dishById('dal-roti-sabzi-dahi'),'none');return '<div class="pic disc">'+plateSVG(x.ps,{s:1})+'</div>';}
 function narrowSay(f){
@@ -1005,12 +1008,27 @@ var ref=b.w;if(b.bmi>25){var ideal=25*Math.pow(b.h/100,2);ref=ideal+.4*(b.w-idea
 var most=Math.round(t*.35/4),up=Math.min(Math.round(PROTEIN_MORE*ref),most);
 return {target:t,protein:more?up:Math.min(Math.round((PROTEIN[goal]||1)*ref),most),pmore:up,pmin:Math.round((b.age>=LIM.cutAge?PROTEIN_OLD:PROTEIN_MIN)*ref),tdee:Math.round(tdee),floored:floored,water:Math.min(6,Math.max(2,Math.round(b.w*35/250)*.25))};
 }
-function change(p){lastPlan=carry(p,lastPlan||{});lastPlan.at=Date.now();save('dietai_plan',lastPlan);useFood(lastPlan);form.goal=lastPlan.goal||null;renderAll();accountTouch();}
+function keepTarget(p){try{if(p.plain)localStorage.removeItem('dietai_target');else localStorage.setItem('dietai_target',String(p.target));}catch(e){}}
+function change(p){lastPlan=carry(p,lastPlan||{});lastPlan.at=Date.now();save('dietai_plan',lastPlan);keepTarget(lastPlan);useFood(lastPlan);form.goal=lastPlan.goal||null;renderAll();accountTouch();}
 function clearStop(){$('stopBox').hidden=true;$('plainBtn').hidden=false;}
+function unsure(){if(me.ok){me.ok=0;delete me.held;save('dietai_me',me);}toPlain();}
+function toPlain(){
+if(!lastPlan||lastPlan.plain)return;
+lastPlan=carry(plainPlan(foodOf(lastPlan),me.sex==='male'?2:1),lastPlan);lastPlan.at=Date.now();save('dietai_plan',lastPlan);
+keepTarget(lastPlan);renderAll();accountTouch();
+}
+function recheck(){
+if(!lastPlan||checkoutOpen||!$('planner').hidden||!(moved('dietai_me')||moved('dietai_plan')))return;
+me=load('dietai_me',{});if(!me||typeof me!=='object')me={};lastPlan=readPlan();
+if(!lastPlan){document.body.classList.remove('home');location.reload();return;}
+weights=loadWeights();useFood(lastPlan);form.goal=lastPlan.goal||null;renderAll();
+}
+window.addEventListener('storage',function(e){if(!e.key||/^dietai_(me|plan)$/.test(e.key))recheck();});
+window.addEventListener('pageshow',function(e){if(e.persisted)recheck();});
 function generatePlan(quick){
-clearStop();var b=readBody();if(!b)return false;
+clearStop();var b=readBody();if(!b){unsure();return false;}
 var f=foodOf(form)||foodOf({home:'pan',diet:form.diet,rule:form.rule,vd:form.vd,no:form.no}),g=form.goal||'maintain';
-if(!$('okTick').checked){stop('ask',f,b);return false;}
+if(!$('okTick').checked){unsure();stop('ask',f,b);return false;}
 var q=fit(f,g,lastPlan&&lastPlan.more,b);
 if(q.stop){
 if(lastPlan&&!lastPlan.plain&&!fit(foodOf(lastPlan),lastPlan.goal,lastPlan.more,b).p){dropPlan();document.body.classList.remove('home');}
@@ -1025,7 +1043,7 @@ return begin(plainPlan(f,lastPlan&&lastPlan.plain?lastPlan.z:form.sex==='female'
 }
 function begin(p,quick){
 lastPlan=p;homeFirst();lastPlan.at=Date.now();save('dietai_plan',lastPlan);oldPlan=false;
-try{if(p.plain)localStorage.removeItem('dietai_target');else localStorage.setItem('dietai_target',String(p.target));}catch(e){}
+keepTarget(p);
 logEv('plan_generated',{region:regionOf(p),diet:p.diet,goal:p.plain?'plain':p.goal,target:p.plain?null:p.target});
 if(quick===true){enter();return true;}
 making();return true;
@@ -1235,7 +1253,7 @@ var d=dayOf(TODAY);
 $('meals4').innerHTML=d.meals.map(function(m,s){return '<button type="button" data-s="'+s+'" class="'+(s===selSlot?'on':'')+(ate(TODAY,s)?' ate':'')+'" aria-pressed="'+(s===selSlot)+'">'+esc(pickL(SHORT[s]))+'</button>';}).join('');
 renderNow(d);renderFamToday();
 }
-function plainSay(){return 'स्वस्थ बड़े व्यक्ति की आम घर की थाली, अनुमान से। यह आपके शरीर के हिसाब से नहीं निकाली गई, और यह डाइट नहीं है।';}
+function plainSay(){return 'स्वस्थ बड़े व्यक्ति की आम घर की थाली, अनुमान से। यह आपके शरीर के हिसाब से नहीं निकाली गई, और यह डाइट नहीं है। बीमारी, गर्भावस्था या वज़न की चिंता हो, तो डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।';}
 function askBody(note){given={home:1,state:1,diet:1,rule:1};if(form.goal==='')form.goal=null;openSetup({keep:1,note:typeof note==='string'?note:''});}
 function renderNow(d){
 var kat=all(d.meals[selSlot]).some(function(x){return x.c.P.u==='katori';})?'1 कटोरी यानी करीब 150 मिली।':'',low=d.low?'आज के प्रोटीन का अनुमान रोज़ की न्यूनतम मात्रा से कम है। किसी डाइटीशियन से पूछिए।'
@@ -2110,6 +2128,7 @@ $('wBtn').onclick=function(){
 rollDay();var v=parseFloat($('wIn').value);if(!v||v<20||v>400){toast('20 से 400 किलो के बीच वज़न लिखिए।');return;}
 var l=weights[weights.length-1];if(l&&l.d===todayStr)l.w=v;else weights.push({d:todayStr,w:v});weights=weights.slice(-120);save('dietai_weightlog',weights);$('wIn').value='';
 var p=lastPlan,held=me.held&&me.held.d===todayStr?me.held:null,now=p&&bodyOf(Object.assign({},me,{weight:held&&Math.abs(v-held.w)<2?held.w:v}));
+if(p&&!now&&me.ok===1){me.weight=v;$('weight').value=v;unsure();}
 if(now&&(held||!p.plain)){
 var f=foodOf(p),goal=held?held.g:p.goal,why=stopFor(goal,now,f);
 if(why||held){
@@ -2120,8 +2139,13 @@ me.weight=now.w;$('weight').value=now.w;save('dietai_me',me);change(settle(f,goa
 renderWeight();toast('इस फ़ोन में सेव हो गया।');
 };
 function renderWeightAsk(last){
-var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2;a.hidden=!(held||far);
-if(held)a.innerHTML='<p>'+(held.why==='light'?'यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।'
+var a=$('wAsk'),p=lastPlan,b=p&&bodyOf(me),held=b&&me.held&&me.held.d===todayStr?me.held:null,far=b&&!p.plain&&last&&Math.abs(last-me.weight)>=2,
+out=p&&p.plain&&last&&me.height&&!bodyOf(Object.assign({},me,{ok:1,weight:last})),light=out?last/Math.pow(me.height/100,2)<LIM.low:held&&held.why==='light',
+help=light?'यह आपके कद के हिसाब से सामान्य सीमा से कम है, इसलिए Diet AI अब मात्रा नहीं निकालता। किसी डॉक्टर या रजिस्टर्ड डाइटीशियन से बात कीजिए।'
+:'इस वज़न पर प्लान डॉक्टर या रजिस्टर्ड डाइटीशियन के साथ बनना चाहिए, इसलिए Diet AI अब मात्रा नहीं निकालता।';
+a.hidden=!(held||far||out);
+if(out){a.innerHTML='<p>'+help+' '+'अब ये घर की आम थालियाँ हैं।'+'</p><button type="button" class="btn wide" id="wAgain">'+'ग़लत लिखा गया? फिर से जवाब दें'+'</button>';$('wAgain').onclick=askBody;}
+else if(held)a.innerHTML='<p>'+(held.why==='light'||held.why==='high'?help
 :held.why==='fine'?'यह आपके कद के हिसाब से ठीक सीमा में है, इसलिए वज़न घटाने का प्लान यहीं रुकता है।'
 :'इस वज़न के लिए Diet AI पहले वाला प्लान नहीं निकालता।')+' '+(p.plain?'अब ये घर की आम थालियाँ हैं।':'अब थालियाँ वज़न बनाए रखेंगी।')+' ग़लत लिखा गया? सही वज़न लिखिए, प्लान लौट आएगा।'+'</p>';
 else if(far){a.innerHTML='<p>'+('आपकी थालियाँ '+me.weight+' किलो के लिए बनी थीं।')+'</p><button type="button" class="btn wide" id="wFit">'+('उन्हें '+last+' किलो के हिसाब से करें')+'</button>';
@@ -2234,7 +2258,7 @@ caches.open('dietai-food-1').then(function(c){Object.keys(u).forEach(function(x)
 if(location.protocol==='https:')setTimeout(keepFood,6000);
 $('langLink').onclick=function(){var l=LANG==='hi'?'en':'hi';save('dietai_msg',l);save('dietai_lang',l);};
 document.addEventListener('visibilitychange',function(){
-if(document.hidden)return;if(rollDay())renderAll();
+if(document.hidden)return;recheck();if(rollDay())renderAll();
 syncPremium();acctPull();if(!checkoutOpen&&readPending())checkPending({quiet:true});
 });
 if(lastPlan){

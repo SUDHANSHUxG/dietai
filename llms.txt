@@ -16,7 +16,7 @@
 - Calories are cut only for ages 18 to 64 and a BMI of 23 or more, by about 500 kcal and never more than a quarter of what the person uses.
 - About 300 kcal are added for building muscle only at a BMI from 20 to under 30.
 - No calorie cut in a Jain or vegan kitchen, or one that leaves out two everyday sources of protein (such as milk and soya), and no plans for fasting days, until a dietitian has read such plans.
-- No plan under 1,200 kcal for women or 1,500 kcal for men, and none that would hold less than 0.83 g of protein per kg of body weight (1 g from the age of 65). It never suggests bringing back a food that somebody leaves out.
+- No plan worked out for a body goes under 1,200 kcal for women or 1,500 kcal for men, and each one is checked against an estimated protein minimum: 0.83 g per kg of body weight, 1 g from the age of 65. Ordinary home plates are cooking examples in three adult sizes, not a complete diet. If somebody's last answers are out of range, incomplete or not confirmed, a plan from earlier answers is not shown any more. The planner never suggests bringing back a food that somebody leaves out.
 
 ## What is free
 
