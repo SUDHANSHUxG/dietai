@@ -85,9 +85,10 @@ function payLabel(){
   return p==='30'?L('Get 30 days for ','30 दिन पाएँ: ')+rs(P.r):L('Keep it for ','हमेशा के लिए पाएँ: ')+rs(P.r);
 }
 /* what the money does, said before anybody pays: today, later, how to stop, how to get it back, and who is selling */
+var SOLD=/*seller*/null; /* name, email and phone from seller.json, once they are there */
 function payTerms(){
   if(PAY.on===false)return [[L('Today','आज'),L('₹99, once, on Razorpay\'s page','₹99, एक बार, Razorpay के पेज पर')],[L('Open','खुला रहेगा'),L('For as long as Diet AI runs','जब तक Diet AI चलता है')],[L('Renews','रिन्यू'),L('Never','कभी नहीं')],[L('Money back','पैसे वापस'),L('In full, if you ask within 7 days of paying','पूरे, अगर भुगतान के 7 दिन के अंदर माँगें')],
-    [L('Sold by','बेचने वाला'),L('DIETAI Pvt Ltd, as Razorpay\'s page shows it. Its email is there, under Contact Us.','DIETAI Pvt Ltd, जैसा Razorpay के पेज पर लिखा है। उनका ईमेल वहीं है, Contact Us में।')]];
+    [L('Sold by','बेचने वाला'),SOLD?SOLD.n+', '+SOLD.e+', '+SOLD.p:L('DIETAI Pvt Ltd, as Razorpay\'s page shows it. Its email is there, under Contact Us.','DIETAI Pvt Ltd, जैसा Razorpay के पेज पर लिखा है। उनका ईमेल वहीं है, Contact Us में।')]];
   var k=planKey(),P=PLANS[k],o=[],now=Date.now()/1000,back=[L('Money back','पैसे वापस'),L('In full, if you ask within 7 days of a payment','पूरे, अगर भुगतान के 7 दिन के अंदर माँगें')];
   if(gifting)o.push([L('Today','आज'),L(rs(P.r)+', once',rs(P.r)+', एक बार')],[L('Their year','उनका साल'),L('Starts on the day they open your link','जिस दिन वे आपका लिंक खोलें, उसी दिन से')],[L('Renews','रिन्यू'),L('Never','कभी नहीं')]);
   else if(PAY.renew&&P.every&&!once){

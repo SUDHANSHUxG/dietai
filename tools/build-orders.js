@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 const ROOT = process.env.OUT || path.resolve(__dirname, '..'), SRC = path.join(__dirname, 'src'), SITE = 'https://dietai.in';
-const F = require(path.join(path.resolve(ROOT), 'foods.js')), D = require('./src/orders-engine.js');
+const F = require(path.join(path.resolve(ROOT), 'foods.js')), D = require('./src/orders-engine.js'), FLAGS = require('./src/flags.js');
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8'), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ctx = { F }; vm.createContext(ctx);
 vm.runInContext('function esc(s){return String(s).replace(/[&<>"\']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}\n' + read('plate.js'), ctx);
@@ -132,7 +132,7 @@ ${HTTPS_JS}
 <div class="go" id="go" hidden><div><b id="goSay" aria-live="polite"></b><button type="button" class="btn" id="goBtn" aria-disabled="true">${esc(t.go)}</button></div></div>
 <dialog id="cardBox" aria-labelledby="cardH"><h3 id="cardH" class="sr">${esc(t.cardh)}</h3><img id="cardImg" alt="" width="1080" height="1350"><label class="sw">${esc(t.on)}<input type="checkbox" role="switch" id="cardScore"></label><p class="small" id="cardNote"></p>
 <div class="stack"><button type="button" class="btn wide" id="cardBtn" aria-disabled="true">${esc(t.send)}</button><button type="button" class="btn quiet wide" id="cardWa">${esc(t.wa)}</button><button type="button" class="link" id="cardShut" style="justify-self:center">${esc(t.shut)}</button></div></dialog>
-<footer><div class="wrap">&copy; ${new Date().getFullYear()} dietai.in, <a href="${t.home}">${esc(t.hm)}</a>, <a href="/policies/">${esc(t.pol)}</a></div></footer>
+<footer><div class="wrap">&copy; ${new Date().getFullYear()} dietai.in, <a href="${t.home}">${esc(t.hm)}</a>, <a href="/policies/">${esc(t.pol)}</a>${FLAGS.seller ? `, <a href="/policies/#seller">${hi ? 'Diet AI कौन चलाता है' : 'who runs Diet AI'}</a>` : ''}${FLAGS.audit ? `, <a href="/self-audit/">${hi ? 'सेल्फ़-ऑडिट प्रमाणपत्र' : 'self-audit certificate'}</a>` : ''}</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.DIETAI_HOME=${JSON.stringify(homes(hi)).replace(/</g, '\\u003c')};</script>
 <script src="/my-orders/engine.js?v=${V1}"></script>

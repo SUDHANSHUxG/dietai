@@ -405,5 +405,5 @@ $('cardShut').addEventListener('click',function(){var d=$('cardBox');d.close?d.c
 $('cardBox').addEventListener('click',function(e){if(e.target===this&&this.close)this.close();});
 /* somebody who took up the challenge finds it first when coming back */
 (function(){var g=goal(),b=$('goalTop');if(!g)return;(function paint(){b.hidden=false;fill(b,goalBox(g,paint).concat([el('button',{'class':'link',type:'button',text:L('Remove the challenge','चैलेंज हटाएँ'),on:{click:function(){goal(null);b.hidden=true;}}})]));})();})();
-window.__orders={S:S,run:run,start:start,readTaps:readTaps,paintCard:paintCard};
+window.__orders={S:S,run:run,start:start,readTaps:readTaps,paintCard:paintCard,back:back};
 })();

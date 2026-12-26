@@ -44,10 +44,10 @@ svg.plate{display:block;width:100%;height:auto;overflow:visible}
 /* top bar */
 .bar{position:sticky;top:0;z-index:20;background:var(--page)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.mark{font-weight:700;font-size:23px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
+.mark{min-height:44px;font-weight:700;font-size:23px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
 .mark img{width:30px;height:30px;border-radius:8px}
 .bar nav{display:flex;gap:16px;align-items:center}
-.bar nav a.lang{color:var(--ink);font-weight:600;text-decoration:none;padding:10px 4px}
+.bar nav a.lang{color:var(--ink);font-weight:600;text-decoration:none;padding:10px 4px;min-width:44px;text-align:center}
 
 /* first visit */
 body:not(.home) .bar{position:absolute;left:0;right:0;background:none}
@@ -100,9 +100,10 @@ body:not(.home) .bar.stuck{position:fixed;background:var(--glass);-webkit-backdr
 .faq details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 .oldpay .faq .pl{display:none}
 .faq .fa{padding:0 0 18px;color:var(--soft);max-width:64ch}
+.act2{margin-top:20px}.order4{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:330px;margin:0 auto;padding:18px;border-radius:34px;background:linear-gradient(180deg,#FFC99E,#FBE7D3)}.order4 img{width:100%;height:auto;filter:drop-shadow(0 10px 9px rgba(60,30,10,.28))}@media (prefers-color-scheme:dark){.order4{background:linear-gradient(180deg,#54301D,#2A1E17)}}
 .dir{margin-top:14px}
 .dir ul{list-style:none;padding-bottom:14px}
-.dir a{display:block;padding:9px 0;font-size:17px;color:var(--soft);text-decoration:none}
+.dir a{display:block;padding:10px 0;font-size:17px;color:var(--soft);text-decoration:none}
 .dir a:hover{color:var(--ink);text-decoration:underline}
 @media (min-width:900px){.dir{display:grid;grid-template-columns:2.45fr 1.1fr 1.2fr 1.1fr;gap:0 26px;margin-top:22px}.dir details,.dir details:first-of-type{border:0}.dir summary{pointer-events:none;padding:0 0 8px}.dir summary::after{display:none}.dir details:first-child ul{columns:2;column-gap:26px}.dir a{padding:5px 0;font-size:16.5px}}
 footer{margin-top:60px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}

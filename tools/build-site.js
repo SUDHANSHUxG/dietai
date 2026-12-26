@@ -46,7 +46,7 @@ const foods="/* Diet AI: the food tables and the portion maths. Built by tools/b
 wr('foods.js',foods);
 
 // ---- the page, once in each language ----------------------------------------
-const FLAGS=require(path.join(SRC,'flags.js')),flagged=s=>s.replace(/\/\*flag:(\w+)\*\/false/g,(m,k)=>String(Boolean(FLAGS[k])));
+const FLAGS=require(path.join(SRC,'flags.js')),SELLER=require(path.join(SRC,'seller.js')),flagged=s=>s.replace(/\/\*flag:(\w+)\*\/false/g,(m,k)=>String(Boolean(FLAGS[k]))).replace('/*seller*/null',()=>SELLER.ready?JSON.stringify({n:SELLER.s.legal,e:SELLER.s.email,p:SELLER.s.phone.replace(/ /g,'\u00a0')}):'null');
 const js=['app1.js','tour.js','plate.js','plans.js','app2.js','pay.js',FLAGS.account?'account.js':'account-off.js','app3.js'].map(f=>slim(flagged(rd(f)))).join('\n');
 const JSL={en:oneLanguage(js,false),hi:oneLanguage(js,true)};
 const css=rd('style.css').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\n\s*/g,'\n').trim();
@@ -73,7 +73,7 @@ const RULES=['vegetarian-indian-diet-plan','vegan-indian-diet-plan','jain-diet-p
 function directory(hi){
   const name=g=>hi&&g.hi?g.hi:g.name,by=l=>l.map(s=>guides.find(g=>g.slug===s)).filter(Boolean),known=new Set([...RULES,...NEEDS,...PARTS]),
     states=guides.filter(g=>!known.has(g.slug)).sort((a,b)=>name(a).localeCompare(name(b),hi?'hi':'en'));
-  return [[hi?'राज्य के हिसाब से':'By state',states],[hi?'खाने के नियम से':'By food rule',by(RULES)],[hi?'लक्ष्य और कैलोरी से':'By goal and calories',by(NEEDS)],[hi?'इलाके के हिसाब से':'By region',by(PARTS)]]
+  return [[hi?'राज्य के हिसाब से':'By state',states],[hi?'खाने के नियम से':'By food rule',by(RULES)],[hi?'लक्ष्य और कैलोरी से':'By goal and calories',[...by(NEEDS),{slug:'my-orders',name:'Food order score',hi:'फ़ूड ऑर्डर का स्कोर',hs:'hi/my-orders'}]],[hi?'इलाके के हिसाब से':'By region',by(PARTS)]]
     .map(([t,l])=>`<details open><summary>${t}</summary><ul>${l.map(g=>`<li><a href="/${hi&&g.hs?g.hs:g.slug}/">${esc(name(g))}</a></li>`).join('')}</ul></details>`).join('\n');
 }
 function page(lang){
@@ -97,7 +97,7 @@ function page(lang){
       .replace('<meta property="og:url" content="https://dietai.in/"/>','<meta property="og:url" content="https://dietai.in/hi/"/>')
       .replace('<meta property="og:title" content="Free Indian diet plan, from your own kitchen"/>','<meta property="og:title" content="आपकी अपनी रसोई का मुफ़्त डाइट प्लान"/>')
       .replace(/<meta property="og:description" content="[^"]*"\/>/,'<meta property="og:description" content="31 राज्यों और प्रदेशों के 280 घरेलू व्यंजन, जैन से नॉन-वेज तक, आपके लिए अनुमानित मात्रा में। मुफ़्त, साइन-अप नहीं।"/>')
-      .replace('<a class="mark" href="/">','<a class="mark" href="/hi/">')
+      .replace('<a class="mark" href="/">','<a class="mark" href="/hi/">').replace(/ href="\/my-orders\/"/g,' href="/hi/my-orders/"')
       .replace('href="/hi/" lang="hi" hreflang="hi">हिंदी</a>','href="/" lang="en" hreflang="en-IN">English</a>');
   }
   h=h.replace(/\{\{DISHES\}\}/g,N).replace(/280 घरेलू/g,N+' घरेलू');

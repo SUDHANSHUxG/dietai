@@ -15,6 +15,8 @@ and optional accounts; a second Worker for the ChatGPT plugin.
 | Prices of Plus | `tools/src/plans.js` (what is shown, everywhere) and `PLANS` in `worker/index.js` (what is charged); a test compares them |
 | Pictures of the food | `food/*.webp` and the small ones in `food/s/`, made with Blender from `tools/render/`; which food uses which picture, and where it lies on the plate: `plate.js` |
 | Guide pages, calorie chart, policies, llms.txt, sitemap | `tools/build-guides.js`, words in `tools/guide-text.js`, `tools/policies.html`, `tools/llms-head.txt` |
+| Food order score, `/my-orders/` | `tools/src/orders-engine.js` (reads the list, scores it), `orders-page.js`, `orders.css`, `tools/build-orders.js`. What is tapped or pasted never leaves the phone; `check.js` tests it with marker words |
+| Who sells, and the yearly self-audit | `tools/src/seller.json` (only facts the owner has given), `seller.js`, `tools/self-audit.html`. Empty: no page speaks of them. Filled in: the block in the policies, the line under the price, the certificate and the links in every footer appear by themselves |
 | Payments, counts, accounts | `worker/index.js` (steps in `worker/README.md`) |
 | ChatGPT plugin | `tools/mcp/` (built into `worker/chatgpt.js`), package in `tools/mcp/package/` |
 
@@ -27,6 +29,7 @@ Never edit `index.html`, `hi/index.html`, `foods.js` or a guide page by hand: th
     npx http-server -p 8099 -s . &
     node tools/check.js            # the whole site with the real Worker code, about 3 minutes
     node tools/check-mcp.js        # the ChatGPT plugin
+    node tools/check-orders.js     # the order score's reader alone (check.js runs it too)
 
 Both checks need Playwright with Chromium; `check-mcp.js` also needs `@modelcontextprotocol/sdk`.
 Going live is a push to `main`. Change the cache name in `sw.js` with every release, and the number in
@@ -53,6 +56,10 @@ they would let through.
 - Age, height, weight, state and food rule never leave the phone in a form we can read. `check.js` tests it.
 - Amounts are estimates and are called that.
 - No countdowns, no hidden renewals: the offer says what is charged, when, and how to stop. `check.js` reads it.
+- The self-audit for dark patterns (rule 4(15) of the e-commerce rules, from 1 January 2027) is done again every year and before every
+  change in how we sell. Its certificate is signed by a person, and says no more than what was checked.
+- No free days that need a payment method or an autopay agreement: the guidelines call that a subscription trap. The 7 free days in
+  `plans.js` and `worker/index.js` have to go before RENEWALS is ever switched on.
 - No calories for anybody but the person whose phone it is. No plate is sized for a child or a teenager.
 - Nothing about money that Razorpay has not confirmed: not "no money was taken", not "stopped", not "it comes back".
 - No reward for eating less: plates, kitchens and the week fill up by eating what was planned.

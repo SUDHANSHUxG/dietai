@@ -44,6 +44,7 @@
 
 - [Planner](https://dietai.in/): make a free plan
 - [Planner in Hindi](https://dietai.in/hi/)
+- [Food order score](https://dietai.in/my-orders/): what somebody's Swiggy, Zomato and Blinkit orders say, a score out of 100 and a better next order
 - [31 kitchens in 31 days](https://dietai.in/31-kitchens-in-31-days/)
 - [Vegetarian Indian diet plan](https://dietai.in/vegetarian-indian-diet-plan/)
 - [Indian diet plan for weight gain](https://dietai.in/indian-diet-plan-for-weight-gain/)

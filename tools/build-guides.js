@@ -13,7 +13,7 @@ const SRC = path.join(__dirname, 'src');
 const ctx = { F }; vm.createContext(ctx);
 vm.runInContext('function esc(s){return String(s).replace(/[&<>"\']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}\n' + fs.readFileSync(path.join(SRC, 'plate.js'), 'utf8'), ctx);
 const CONTACT = fs.readFileSync(path.join(__dirname, 'src', 'contact.txt'), 'utf8').trim(); // the address customers write to; empty until there is one
-const FLAGS = require('./src/flags.js'), PLANS = require('./src/plans.js'), priced = s => s.replace(/\{\{((?:me|home|gift)_[a-z0-9]+)\}\}/g, (m, k) => '\u20b9' + PLANS[k].r.toLocaleString('en-IN')); // {{me_y}}: the price in src/plans.js
+const SELLER = require('./src/seller.js'), FLAGS = require('./src/flags.js'), PLANS = require('./src/plans.js'), priced = s => s.replace(/\{\{((?:me|home|gift)_[a-z0-9]+)\}\}/g, (m, k) => '\u20b9' + PLANS[k].r.toLocaleString('en-IN')); // {{me_y}}: the price in src/plans.js
 const DAY0 = 20819; // a Monday
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nf = n => Math.round(n).toLocaleString('en-IN');
@@ -42,9 +42,9 @@ td.pc{width:92px;padding-right:14px}td.pc svg{width:86px}td.th{width:46px;paddin
 td .m{font-weight:650;margin-right:4px}td small{display:block;color:var(--soft);font-size:16px}tfoot td,tfoot th{font-weight:650;border-bottom:0}tbody tr[id]{scroll-margin-top:76px}
 .tips{list-style:none;margin-top:10px}.tips li{padding:12px 0;border-bottom:1px solid var(--line)}.tips b{display:block;font-weight:650;font-size:19px}.tips span{color:var(--soft)}
 .g details{border-bottom:1px solid var(--line)}.g summary{padding:16px 34px 16px 0;font-weight:650;font-size:19px;cursor:pointer;list-style:none;position:relative}.g summary::-webkit-details-marker{display:none}.g summary::after{content:"";position:absolute;right:6px;top:24px;width:10px;height:10px;border-right:2.5px solid var(--leaf);border-bottom:2.5px solid var(--leaf);transform:rotate(45deg);transition:transform .2s}.g details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}.g details div{padding:0 0 16px;color:var(--soft);max-width:66ch}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.links a{padding:9px 16px;font-weight:550;font-size:16.5px;background:var(--card);border-radius:20px;text-decoration:none;color:var(--ink)}.note{color:var(--soft);font-size:16px;margin-top:40px}.act{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.links a{padding:11px 16px;font-weight:550;font-size:16.5px;background:var(--card);border-radius:20px;text-decoration:none;color:var(--ink)}.note{color:var(--soft);font-size:16px;margin-top:40px}.act{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px}
 .end{margin:52px 0 0;border-radius:34px;overflow:hidden;background:var(--dusk);padding:30px 26px 0;--sc:#1D2023;--sc2:#3F4A52;color:var(--sc)}.end h2{margin:0 0 6px;color:var(--sc)}.end p{color:var(--sc2);font-size:19px}.end .disc{width:min(78%,300px);margin:24px auto -34%}@media (prefers-color-scheme:dark){.end{--sc:#F6F3EC;--sc2:#C9CDD0}}@media (min-width:640px){.end{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:0 0 0 38px;min-height:290px}.end .disc{width:112%;margin:-20px 0}}
-.find{margin:26px 0 4px}.find input{width:100%;min-height:58px;border-radius:20px;border:0;background:var(--card);padding:8px 20px;font:600 19px var(--font);box-shadow:var(--lift)}
+.cert{padding:20px 22px 22px;margin:26px 0 24px}.g .cert h2{margin:0 0 8px}.cert p+p{margin-top:12px}.find{margin:26px 0 4px}.find input{width:100%;min-height:58px;border-radius:20px;border:0;background:var(--card);padding:8px 20px;font:600 19px var(--font);box-shadow:var(--lift)}
 footer{margin-top:44px;padding:22px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}footer a{color:var(--ink)}
 @media (max-width:480px){th,td{padding-right:8px}td.pc{width:70px;padding-right:10px}td.pc svg{width:66px}.card{padding:12px 14px;margin-left:-8px;margin-right:-8px}.hidem{display:none}}
 @media print{.bar,.act,footer,.links,.end{display:none}body{background:#fff}}`.replace(/\n/g, '');
@@ -95,8 +95,8 @@ function dataFaq(home, adj) {
 
 /* ---------- the page ---------- */
 const W = {
-  en: { html: 'en-IN', make: 'Make my plan', end: 'Now make it yours', endp: 'A few quick questions, then today\u2019s four plates in your own amounts. Free, no sign-up.', q: 'Questions', more: 'More plans', home: '/', pol: 'terms, privacy and refunds', note: 'Portions and figures come from the Diet AI food table: raw amounts of an ordinary home recipe, worked out from standard Indian food values. Your kitchen will differ, so treat them as estimates. This is general information, not medical advice. If you are pregnant, under 18, or have diabetes, kidney disease or another condition, ask your doctor or a registered dietitian first.' },
-  hi: { html: 'hi-IN', make: 'मेरा प्लान बनाएँ', end: 'अब इसे अपना बनाइए', endp: 'कुछ छोटे सवाल, फिर आज की चार थालियाँ आपकी अपनी मात्रा में। मुफ़्त, साइन-अप नहीं।', q: 'सवाल-जवाब', more: 'और प्लान', home: '/hi/', pol: 'नियम, प्राइवेसी और रिफ़ंड', note: 'मात्रा और कैलोरी Diet AI की खाने की टेबल से हैं: घर की आम रेसिपी का कच्चा वज़न, भारतीय खाने के मानक आँकड़ों से जोड़ा हुआ। आपकी रसोई में थोड़ा फ़र्क़ होगा, इसलिए इन्हें अनुमान मानिए। यह सामान्य जानकारी है, डॉक्टर की सलाह नहीं। गर्भवती हों, 18 से कम उम्र के हों, या डायबिटीज़, किडनी की या कोई और बीमारी हो, तो पहले अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।' } };
+  en: { html: 'en-IN', make: 'Make my plan', end: 'Now make it yours', endp: 'A few quick questions, then today\u2019s four plates in your own amounts. Free, no sign-up.', q: 'Questions', more: 'More plans', home: '/', pol: 'terms, privacy and refunds', who: 'who runs Diet AI', cert: 'self-audit certificate', note: 'Portions and figures come from the Diet AI food table: raw amounts of an ordinary home recipe, worked out from standard Indian food values. Your kitchen will differ, so treat them as estimates. This is general information, not medical advice. If you are pregnant, under 18, or have diabetes, kidney disease or another condition, ask your doctor or a registered dietitian first.' },
+  hi: { html: 'hi-IN', make: 'मेरा प्लान बनाएँ', end: 'अब इसे अपना बनाइए', endp: 'कुछ छोटे सवाल, फिर आज की चार थालियाँ आपकी अपनी मात्रा में। मुफ़्त, साइन-अप नहीं।', q: 'सवाल-जवाब', more: 'और प्लान', home: '/hi/', pol: 'नियम, प्राइवेसी और रिफ़ंड', who: 'Diet AI कौन चलाता है', cert: 'सेल्फ़-ऑडिट प्रमाणपत्र', note: 'मात्रा और कैलोरी Diet AI की खाने की टेबल से हैं: घर की आम रेसिपी का कच्चा वज़न, भारतीय खाने के मानक आँकड़ों से जोड़ा हुआ। आपकी रसोई में थोड़ा फ़र्क़ होगा, इसलिए इन्हें अनुमान मानिए। यह सामान्य जानकारी है, डॉक्टर की सलाह नहीं। गर्भवती हों, 18 से कम उम्र के हों, या डायबिटीज़, किडनी की या कोई और बीमारी हो, तो पहले अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।' } };
 const pages = [];
 function page(o) {
   const w = W[o.lang || 'en'], url = `${SITE}/${o.slug}/`, faq = (o.faq || []).map(([q, a]) => [q, fill(a)]);
@@ -133,7 +133,7 @@ ${o.cta && o.fig && !o.file ? `<section class="end"><div><h2>${w.end}</h2><p>${w
 ${o.links ? `<h2>${w.more}</h2>\n<div class="links"><!--LINKS ${o.slug}--></div>` : ''}
 ${o.nonote ? '' : '<p class="note">' + w.note + '</p>'}
 </div></main>
-<footer><div class="wrap">&copy; ${new Date().getFullYear()} dietai.in, <a href="/policies/">${w.pol}</a></div></footer>
+<footer><div class="wrap">&copy; ${new Date().getFullYear()} dietai.in, <a href="/policies/">${w.pol}</a>${FLAGS.seller ? `, <a href="/policies/#seller">${w.who}</a>` : ''}${FLAGS.audit ? `, <a href="/self-audit/">${w.cert}</a>` : ''}</div></footer>
 </body>
 </html>
 `;
@@ -297,9 +297,13 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
 
 /* policies */
 page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privacy and refunds', kind: 'policy', noindex: 0, nonote: 1, title: 'Terms, Privacy and Refunds', desc: 'The terms of use, pricing, privacy, delivery and refund policy of Diet AI (dietai.in).',
-  lead: 'Last updated 26 December 2026.', body: priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim())).replace('{{contact}}', CONTACT
+  lead: 'Last updated 26 December 2026.', body: SELLER.put(priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim()))).replace('{{contact}}', FLAGS.seller ? 'The email, the phone number and the person for complaints stand <a href="#seller">at the top of this page</a>.' : CONTACT
     ? `Write to <a href="mailto:${CONTACT}">${CONTACT}</a>. For a payment, add your payment ID, which starts with pay_.`
     : 'Email the address shown under "Contact Us" on <a href="https://pages.razorpay.com/dietai-premium" rel="nofollow noopener">the Razorpay payment page</a>, and add your payment ID, which starts with pay_. That page also names the seller, DIETAI Pvt Ltd.') });
+
+/* the yearly self-audit for dark patterns, once it is signed (src/seller.js) */
+if (FLAGS.audit) page({ slug: 'self-audit', h1: 'No tricks, and we check it every year', short: 'Self-audit certificate', kind: 'policy', noindex: 0, nonote: 1, title: 'Self-Audit Certificate, Dark Patterns', desc: 'The yearly self-audit of dietai.in under the Guidelines for Prevention and Regulation of Dark Patterns, 2023.',
+  lead: 'From 2027 every online seller in India checks its own site for dark patterns once a year and shows the result. This is ours.', body: SELLER.put(fs.readFileSync(path.join(__dirname, 'self-audit.html'), 'utf8').trim()) });
 
 /* what somebody sees at an address that does not exist; GitHub Pages serves 404.html for it */
 page({ slug: '404', file: '404.html', h1: 'This plate is empty', short: 'Page not found', kind: 'lost', noindex: 1, nonote: 1, title: 'Page not found', desc: 'There is no page at this address on dietai.in.',
@@ -324,8 +328,8 @@ pages.forEach(p => {
 const front = kinds.tour.concat(kinds.need, kinds.rule, kinds.state, kinds.region, kinds.kcal);
 fs.mkdirSync(path.join(ROOT, 'tools'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'tools', 'guides.json'), JSON.stringify(front.map(p => ({ slug: p.slug, name: p.name || p.h1, hi: p.hi, hs: p.hs })), null, 1) + '\n');
-const today = new Date().toISOString().slice(0, 10), urls = [['/', '1.0'], ['/hi/', '0.9'], ['/hi/31-din-31-rasoi/', '0.8']].concat(front.map(p => ['/' + p.slug + '/', p.kind === 'kcal' || p.kind === 'region' ? '0.7' : '0.8']));
+const today = new Date().toISOString().slice(0, 10), urls = [['/', '1.0'], ['/hi/', '0.9'], ['/hi/31-din-31-rasoi/', '0.8'], ['/my-orders/', '0.8'], ['/hi/my-orders/', '0.7']].concat(front.map(p => ['/' + p.slug + '/', p.kind === 'kcal' || p.kind === 'region' ? '0.7' : '0.8']));
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 const N = Math.floor(F.DISHES.length / 10) * 10;
-fs.writeFileSync(path.join(ROOT, 'llms.txt'), priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8'))).replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);
+fs.writeFileSync(path.join(ROOT, 'llms.txt'), priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8'))).replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n- [Food order score](https://dietai.in/my-orders/): what somebody\'s Swiggy, Zomato and Blinkit orders say, a score out of 100 and a better next order\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);
 console.log(pages.length + ' pages, ' + urls.length + ' URLs in the sitemap, largest ' + Math.max(...pages.map(p => p.html.length)) + ' bytes');

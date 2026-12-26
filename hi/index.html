@@ -70,10 +70,10 @@ svg.plate{display:block;width:100%;height:auto;overflow:visible}
 @media (prefers-color-scheme:dark){.scene,.hero{--sc:#F6F3EC;--sc2:#C9CDD0}}
 .bar{position:sticky;top:0;z-index:20;background:var(--page)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.mark{font-weight:700;font-size:23px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
+.mark{min-height:44px;font-weight:700;font-size:23px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
 .mark img{width:30px;height:30px;border-radius:8px}
 .bar nav{display:flex;gap:16px;align-items:center}
-.bar nav a.lang{color:var(--ink);font-weight:600;text-decoration:none;padding:10px 4px}
+.bar nav a.lang{color:var(--ink);font-weight:600;text-decoration:none;padding:10px 4px;min-width:44px;text-align:center}
 body:not(.home) .bar{position:absolute;left:0;right:0;background:none}
 .hero[data-m="3"] .pill{background:rgba(255,255,255,.14);color:#F6F3EC}.hero[data-m="3"] .pill.on{background:#F6F3EC;color:#1D2023}
 body:not(.home) .bar.night:not(.stuck) .mark,body:not(.home) .bar.night:not(.stuck) a.lang{color:#F6F3EC}
@@ -124,9 +124,10 @@ body:not(.home) .bar.stuck{position:fixed;background:var(--glass);-webkit-backdr
 .faq details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 .oldpay .faq .pl{display:none}
 .faq .fa{padding:0 0 18px;color:var(--soft);max-width:64ch}
+.act2{margin-top:20px}.order4{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:330px;margin:0 auto;padding:18px;border-radius:34px;background:linear-gradient(180deg,#FFC99E,#FBE7D3)}.order4 img{width:100%;height:auto;filter:drop-shadow(0 10px 9px rgba(60,30,10,.28))}@media (prefers-color-scheme:dark){.order4{background:linear-gradient(180deg,#54301D,#2A1E17)}}
 .dir{margin-top:14px}
 .dir ul{list-style:none;padding-bottom:14px}
-.dir a{display:block;padding:9px 0;font-size:17px;color:var(--soft);text-decoration:none}
+.dir a{display:block;padding:10px 0;font-size:17px;color:var(--soft);text-decoration:none}
 .dir a:hover{color:var(--ink);text-decoration:underline}
 @media (min-width:900px){.dir{display:grid;grid-template-columns:2.45fr 1.1fr 1.2fr 1.1fr;gap:0 26px;margin-top:22px}.dir details,.dir details:first-of-type{border:0}.dir summary{pointer-events:none;padding:0 0 8px}.dir summary::after{display:none}.dir details:first-child ul{columns:2;column-gap:26px}.dir a{padding:5px 0;font-size:16.5px}}
 footer{margin-top:60px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
@@ -556,6 +557,13 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
     <div id="landState"></div>
   </div></section>
 
+  <section class="sec" id="ordered"><div class="wrap split">
+    <div><h2>इन दिनों बाहर से बहुत मँगवाया?</h2>
+    <p class="lead">जो मँगवाया, उसे छूइए। अपना फ़ूड टाइप, 100 में से स्कोर और एक बेहतर अगला ऑर्डर देखिए।</p>
+    <p class="act2"><a class="btn quiet" href="/hi/my-orders/">मेरे ऑर्डर क्या कहते हैं?</a></p></div>
+    <div class="order4" aria-hidden="true"><img src="/food/s/biryani.webp" alt="" width="150" height="150" loading="lazy"><img src="/food/s/pizza.webp" alt="" width="150" height="150" loading="lazy"><img src="/food/s/masaladosa.webp" alt="" width="150" height="150" loading="lazy"><img src="/food/s/burger.webp" alt="" width="150" height="150" loading="lazy"></div>
+  </div></section>
+
   <section class="sec"><div class="wrap">
     <h2>यह संख्या कहाँ से आती है</h2>
     <div class="how" style="margin-top:20px">
@@ -589,7 +597,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
     <h2>राज्य और ज़रूरत के हिसाब से प्लान (अंग्रेज़ी में)</h2>
     <div class="faq dir"><details open><summary>राज्य के हिसाब से</summary><ul><li><a href="/assamese-diet-plan/">असमिया डाइट प्लान</a></li><li><a href="/andhra-diet-plan/">आंध्र डाइट प्लान</a></li><li><a href="/uttar-pradesh-diet-plan/">उत्तर प्रदेश डाइट प्लान</a></li><li><a href="/odia-diet-plan/">ओडिया डाइट प्लान</a></li><li><a href="/karnataka-diet-plan/">कर्नाटक डाइट प्लान</a></li><li><a href="/kashmiri-diet-plan/">कश्मीरी डाइट प्लान</a></li><li><a href="/kerala-diet-plan/">केरल डाइट प्लान</a></li><li><a href="/gujarati-diet-plan/">गुजराती डाइट प्लान</a></li><li><a href="/goan-diet-plan/">गोवा डाइट प्लान</a></li><li><a href="/tamil-nadu-diet-plan/">तमिलनाडु डाइट प्लान</a></li><li><a href="/telangana-diet-plan/">तेलंगाना डाइट प्लान</a></li><li><a href="/punjabi-diet-plan/">पंजाबी डाइट प्लान</a></li><li><a href="/pahadi-diet-plan/">पहाड़ी डाइट प्लान</a></li><li><a href="/bengali-diet-plan/">बंगाली डाइट प्लान</a></li><li><a href="/bihari-diet-plan/">बिहारी डाइट प्लान</a></li><li><a href="/madhya-pradesh-diet-plan/">मध्य प्रदेश डाइट प्लान</a></li><li><a href="/maharashtrian-diet-plan/">महाराष्ट्र डाइट प्लान</a></li><li><a href="/rajasthani-diet-plan/">राजस्थानी डाइट प्लान</a></li></ul></details>
 <details open><summary>खाने के नियम से</summary><ul><li><a href="/vegetarian-indian-diet-plan/">शाकाहारी डाइट प्लान</a></li><li><a href="/vegan-indian-diet-plan/">वीगन डाइट प्लान</a></li><li><a href="/jain-diet-plan/">जैन डाइट प्लान</a></li><li><a href="/no-onion-no-garlic-diet-plan/">बिना प्याज़-लहसुन डाइट प्लान</a></li><li><a href="/halal-indian-diet-plan/">हलाल डाइट प्लान</a></li></ul></details>
-<details open><summary>लक्ष्य और कैलोरी से</summary><ul><li><a href="/indian-diet-plan-for-weight-loss/">वज़न घटाने का डाइट प्लान</a></li><li><a href="/indian-diet-plan-for-weight-gain/">वज़न बढ़ाने का डाइट प्लान</a></li><li><a href="/1200-calorie-indian-diet-plan/">1,200 कैलोरी का प्लान</a></li><li><a href="/1500-calorie-indian-diet-plan/">1,500 कैलोरी का प्लान</a></li><li><a href="/1800-calorie-indian-diet-plan/">1,800 कैलोरी का प्लान</a></li><li><a href="/2000-calorie-indian-diet-plan/">2,000 कैलोरी का प्लान</a></li><li><a href="/indian-food-calorie-chart/">खाने का कैलोरी चार्ट</a></li></ul></details>
+<details open><summary>लक्ष्य और कैलोरी से</summary><ul><li><a href="/indian-diet-plan-for-weight-loss/">वज़न घटाने का डाइट प्लान</a></li><li><a href="/indian-diet-plan-for-weight-gain/">वज़न बढ़ाने का डाइट प्लान</a></li><li><a href="/1200-calorie-indian-diet-plan/">1,200 कैलोरी का प्लान</a></li><li><a href="/1500-calorie-indian-diet-plan/">1,500 कैलोरी का प्लान</a></li><li><a href="/1800-calorie-indian-diet-plan/">1,800 कैलोरी का प्लान</a></li><li><a href="/2000-calorie-indian-diet-plan/">2,000 कैलोरी का प्लान</a></li><li><a href="/indian-food-calorie-chart/">खाने का कैलोरी चार्ट</a></li><li><a href="/hi/my-orders/">फ़ूड ऑर्डर का स्कोर</a></li></ul></details>
 <details open><summary>इलाके के हिसाब से</summary><ul><li><a href="/hi/31-din-31-rasoi/">31 दिन, 31 रसोइयाँ</a></li><li><a href="/north-indian-diet-plan/">उत्तर भारतीय डाइट प्लान</a></li><li><a href="/south-indian-diet-plan/">दक्षिण भारतीय डाइट प्लान</a></li><li><a href="/east-indian-diet-plan/">पूर्वी भारत डाइट प्लान</a></li><li><a href="/west-indian-diet-plan/">पश्चिमी भारत डाइट प्लान</a></li><li><a href="/central-indian-diet-plan/">मध्य भारत डाइट प्लान</a></li><li><a href="/north-east-indian-diet-plan/">पूर्वोत्तर डाइट प्लान</a></li></ul></details></div>
   </div></section>
 </div>
@@ -756,6 +764,7 @@ body.home #main{margin:0}#tabWeek{display:block!important}.pad{max-width:none;pa
       <div class="card" id="keepBox"><h3>हर फ़ोन पर रखें</h3>
 
         <div id="linkBox"><p class="small">लिंक बनाइए और अपने दूसरे फ़ोन पर खोलिए। उसमें आपका राज्य, खाने के नियम, छोड़ी हुई चीज़ें और रसोइयों का नक्शा जाता है, और लिंक जिसके पास है वह इन्हें देख सकता है। लक्ष्य, कैलोरी, उम्र, कद और वज़न उसमें नहीं होते: दूसरा फ़ोन ये एक बार पूछता है।</p><button type="button" class="link" id="moveBtn">लिंक भेजें या कॉपी करें</button></div></div>
+      <div class="card"><h3>बाहर से मँगवाया?</h3><p class="small">हाल के ऑर्डर छूइए: फ़ूड टाइप, स्कोर और एक बेहतर अगला ऑर्डर। वहाँ जो छूते हैं, वह इसी फ़ोन में रहता है।</p><a class="link" href="/hi/my-orders/">मेरे ऑर्डर क्या कहते हैं?</a></div>
       <div class="card"><h3>थाली कब देखेंगे?</h3><p class="small">किसी रोज़ की आदत से जोड़ दीजिए। आपके कैलेंडर में रोज़ का रिमाइंडर लग जाएगा।</p>
         <div class="opts" id="nudge" style="margin-top:12px"><button type="button" data-h="8"><b>सुबह की चाय के साथ, 8 बजे</b></button><button type="button" data-h="13"><b>दोपहर के खाने से पहले, 1 बजे</b></button><button type="button" data-h="21"><b>रात के खाने के बाद, 9 बजे</b></button></div>
         <button type="button" class="btn quiet wide" id="installBtn" hidden style="margin-top:10px">होम स्क्रीन पर लगाएँ</button></div>
@@ -1704,9 +1713,10 @@ if(p==='y')return freeDays(k)?(P.free+' दिन मुफ़्त शुर�
 if(p==='m')return PAY.renew?('Plus पाएँ: '+rs(P.r)+' महीना'):'30 दिन पाएँ: '+rs(P.r);
 return p==='30'?'30 दिन पाएँ: '+rs(P.r):'हमेशा के लिए पाएँ: '+rs(P.r);
 }
+var SOLD=null;
 function payTerms(){
 if(PAY.on===false)return [['आज','₹99, एक बार, Razorpay के पेज पर'],['खुला रहेगा','जब तक Diet AI चलता है'],['रिन्यू','कभी नहीं'],['पैसे वापस','पूरे, अगर भुगतान के 7 दिन के अंदर माँगें'],
-['बेचने वाला','DIETAI Pvt Ltd, जैसा Razorpay के पेज पर लिखा है। उनका ईमेल वहीं है, Contact Us में।']];
+['बेचने वाला',SOLD?SOLD.n+', '+SOLD.e+', '+SOLD.p:'DIETAI Pvt Ltd, जैसा Razorpay के पेज पर लिखा है। उनका ईमेल वहीं है, Contact Us में।']];
 var k=planKey(),P=PLANS[k],o=[],now=Date.now()/1000,back=['पैसे वापस','पूरे, अगर भुगतान के 7 दिन के अंदर माँगें'];
 if(gifting)o.push(['आज',(rs(P.r)+', एक बार')],['उनका साल','जिस दिन वे आपका लिंक खोलें, उसी दिन से'],['रिन्यू','कभी नहीं']);
 else if(PAY.renew&&P.every&&!once){

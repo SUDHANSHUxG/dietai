@@ -92,6 +92,13 @@
     <div id="landState"></div>
   </div></section>
 
+  <section class="sec" id="ordered"><div class="wrap split">
+    <div><h2 data-hi="इन दिनों बाहर से बहुत मँगवाया?">Ordered in a lot lately?</h2>
+    <p class="lead" data-hi="जो मँगवाया, उसे छूइए। अपना फ़ूड टाइप, 100 में से स्कोर और एक बेहतर अगला ऑर्डर देखिए।">Tap what you ordered. See your food type, a score out of 100 and a better next order.</p>
+    <p class="act2"><a class="btn quiet" href="/my-orders/" data-hi="मेरे ऑर्डर क्या कहते हैं?">What do my orders say?</a></p></div>
+    <div class="order4" aria-hidden="true"><img src="/food/s/biryani.webp" alt="" width="150" height="150" loading="lazy"><img src="/food/s/pizza.webp" alt="" width="150" height="150" loading="lazy"><img src="/food/s/masaladosa.webp" alt="" width="150" height="150" loading="lazy"><img src="/food/s/burger.webp" alt="" width="150" height="150" loading="lazy"></div>
+  </div></section>
+
   <section class="sec"><div class="wrap">
     <h2 data-hi="यह संख्या कहाँ से आती है">Where the numbers come from</h2>
     <div class="how" style="margin-top:20px">
@@ -281,11 +288,12 @@
       <div class="card" id="keepBox"><h3 data-hi="हर फ़ोन पर रखें">Keep it on every phone</h3>
 <!--account-->        <div id="acctBox" hidden><p class="small" id="acctText"></p><button type="button" class="btn wide" id="acctBtn" style="margin-top:12px"></button><button type="button" class="link" id="acctIn"></button><button type="button" class="link" id="acctOut" hidden></button></div><!--/account-->
         <div id="linkBox"><p class="small" data-hi="लिंक बनाइए और अपने दूसरे फ़ोन पर खोलिए। उसमें आपका राज्य, खाने के नियम, छोड़ी हुई चीज़ें और रसोइयों का नक्शा जाता है, और लिंक जिसके पास है वह इन्हें देख सकता है। लक्ष्य, कैलोरी, उम्र, कद और वज़न उसमें नहीं होते: दूसरा फ़ोन ये एक बार पूछता है।">Make a link and open it on your other phone. It carries your state, food rules, foods left out and your kitchens map, and whoever has the link can see those. Your goal, calories, age, height and weight are not in it: the other phone asks for them once.</p><button type="button" class="link" id="moveBtn" data-hi="लिंक भेजें या कॉपी करें">Send or copy the link</button></div></div>
+      <div class="card"><h3 data-hi="बाहर से मँगवाया?">Ordered in?</h3><p class="small" data-hi="हाल के ऑर्डर छूइए: फ़ूड टाइप, स्कोर और एक बेहतर अगला ऑर्डर। वहाँ जो छूते हैं, वह इसी फ़ोन में रहता है।">Tap your last few orders: your food type, a score and a better next order. What you tap there stays on this phone.</p><a class="link" href="/my-orders/" data-hi="मेरे ऑर्डर क्या कहते हैं?">What do my orders say?</a></div>
       <div class="card"><h3 data-hi="थाली कब देखेंगे?">When will you look at your plate?</h3><p class="small" data-hi="किसी रोज़ की आदत से जोड़ दीजिए। आपके कैलेंडर में रोज़ का रिमाइंडर लग जाएगा।">Tie it to something you already do. It adds a daily reminder to your calendar.</p>
         <div class="opts" id="nudge" style="margin-top:12px"><button type="button" data-h="8"><b data-hi="सुबह की चाय के साथ, 8 बजे">With my morning chai, at 8</b></button><button type="button" data-h="13"><b data-hi="दोपहर के खाने से पहले, 1 बजे">Before lunch, at 1</b></button><button type="button" data-h="21"><b data-hi="रात के खाने के बाद, 9 बजे">After dinner, at 9</b></button></div>
         <button type="button" class="btn quiet wide" id="installBtn" hidden style="margin-top:10px" data-hi="होम स्क्रीन पर लगाएँ">Put Diet AI on my home screen</button></div>
       <div class="card"><p class="small" data-hi="सामान्य पोषण का अनुमान है, डॉक्टर की सलाह नहीं। गर्भवती हैं, 18 से कम उम्र है या कोई बीमारी है, तो पहले डॉक्टर या डाइटीशियन से पूछिए।">General nutrition estimates, not medical advice. If you are pregnant, under 18 or managing an illness, ask a doctor or registered dietitian first.</p>
-        <a class="link" href="/policies/" data-hi="नियम, निजता और रिफ़ंड">Terms, privacy and refunds</a><br>
+        <a class="link" href="/policies/" data-hi="नियम, निजता और रिफ़ंड">Terms, privacy and refunds</a><br><!--seller--><a class="link" href="/policies/#seller" data-hi="Diet AI कौन चलाता है, और शिकायत">Who runs Diet AI, and complaints</a><br><!--/seller--><!--audit--><a class="link" href="/self-audit/" data-hi="सेल्फ़-ऑडिट प्रमाणपत्र">Self-audit certificate</a><br><!--/audit-->
         <button type="button" class="link bad" id="wipeBtn" data-hi="इस फ़ोन से सब मिटाएँ">Erase everything on this phone</button></div>
     </div></div>
   </div></section>
@@ -299,7 +307,7 @@
 </div>
 </main>
 
-<footer><div class="wrap">© 2026 dietai.in, <a href="/policies/" data-hi="नियम, निजता और रिफ़ंड">terms, privacy and refunds</a>
+<footer><div class="wrap">© 2026 dietai.in, <a href="/policies/" data-hi="नियम, निजता और रिफ़ंड">terms, privacy and refunds</a><!--seller-->, <a href="/policies/#seller" data-hi="Diet AI कौन चलाता है">who runs Diet AI</a><!--/seller--><!--audit-->, <a href="/self-audit/" data-hi="सेल्फ़-ऑडिट प्रमाणपत्र">self-audit certificate</a><!--/audit-->
   <p class="few" data-hi="सामान्य पोषण का अनुमान, डॉक्टर की सलाह नहीं।">General nutrition estimates, not medical advice.</p>
   <p class="long" data-hi="Diet AI सामान्य पोषण का अनुमान देता है, सिर्फ़ जानकारी के लिए। यह डॉक्टर की सलाह नहीं है और कैलोरी व प्रोटीन की संख्या अनुमानित है। खाने में बड़ा बदलाव करने से पहले डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए, ख़ासकर अगर आप गर्भवती हैं, 18 से कम हैं या कोई बीमारी है।">Diet AI gives general nutrition estimates for education. It is not medical advice, and calorie and protein figures are approximations. Ask a qualified doctor or registered dietitian before a big change in what you eat, especially if you are pregnant, under 18 or managing a health condition.</p>
 </div></footer>

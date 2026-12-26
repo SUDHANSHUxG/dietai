@@ -1,0 +1,15 @@
+{
+  "legal": "",
+  "company": false,
+  "cin": "",
+  "gst": "",
+  "address": "",
+  "branches": "",
+  "email": "",
+  "phone": "",
+  "hours": "",
+  "person": "",
+  "role": "Grievance officer",
+  "role_hi": "शिकायत अधिकारी",
+  "audit": { "date": "", "by": "", "role": "", "build": "" }
+}
