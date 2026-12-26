@@ -444,7 +444,7 @@ Siddu and dahi|सिड्डू और दही|HP|B|siddu 1.25,dahi 1
 Chana madra and rice|चना मदरा और चावल|HP|LD|madra 1.25,rice 1.5
 Trout, rice and greens|कुल्लू की ट्राउट, चावल और साग|HP|D|fishgrill 160,rice 1.25,xaak 1
 Himachali khatti dal and rice|हिमाचली खट्टी दाल और चावल|HP|LD|khattidal 1.5,rice 1.5,beansk .75
-Apple and walnuts, almonds|सेब और बादाम|HP,JK|S|fruitf 1,almond 12
+Apple and almonds|सेब और बादाम|HP,JK|S|fruitf 1,almond 12
 Haak and rice with dahi|हाक, चावल और दही|JK|LD|haak 1.5,rice 1.5,dahi 1
 Kashmiri chaman and rice|कश्मीरी चमन और चावल|JK|LD|chaman 1.25,rice 1.25,haak .5
 Nadru yakhni and rice|नदरू यखनी और चावल|JK|LD|nadru 1.5,rice 1.5
