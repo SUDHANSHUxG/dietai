@@ -8,17 +8,25 @@
  {
   "slug": "vegetarian-indian-diet-plan",
   "name": "Vegetarian diet plan",
-  "hi": "शाकाहारी डाइट प्लान"
+  "hi": "शाकाहारी डाइट प्लान",
+  "hs": "hi/shakahari-diet-plan"
  },
  {
   "slug": "indian-diet-plan-for-weight-gain",
   "name": "Weight gain diet plan",
-  "hi": "वज़न बढ़ाने का डाइट प्लान"
+  "hi": "वज़न बढ़ाने का डाइट प्लान",
+  "hs": "hi/vajan-badhane-ka-diet-plan"
  },
  {
   "slug": "indian-food-calorie-chart",
   "name": "Calorie chart",
-  "hi": "खाने का कैलोरी चार्ट"
+  "hi": "खाने का कैलोरी चार्ट",
+  "hs": "hi/calorie-chart"
+ },
+ {
+  "slug": "diet-plan-price-india",
+  "name": "What a diet plan costs",
+  "hi": "डाइट प्लान का ख़र्च"
  },
  {
   "slug": "jain-diet-plan",
@@ -133,7 +141,8 @@
  {
   "slug": "indian-diet-plan-for-weight-loss",
   "name": "Indian diet plan for weight loss",
-  "hi": "वज़न घटाने का डाइट प्लान"
+  "hi": "वज़न घटाने का डाइट प्लान",
+  "hs": "hi/vajan-ghatane-ka-diet-plan"
  },
  {
   "slug": "north-indian-diet-plan",

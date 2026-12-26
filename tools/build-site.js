@@ -68,13 +68,13 @@ const hero=lang=>{
 };
 /* every guide, grouped like the foot of a good shop: four closed lines on a phone, four open columns on a computer */
 const RULES=['vegetarian-indian-diet-plan','vegan-indian-diet-plan','jain-diet-plan','no-onion-no-garlic-diet-plan',...(FLAGS.vrat?['navratri-vrat-diet-plan']:[]),'halal-indian-diet-plan'],
-  NEEDS=['indian-diet-plan-for-weight-loss','indian-diet-plan-for-weight-gain','1200-calorie-indian-diet-plan','1500-calorie-indian-diet-plan','1800-calorie-indian-diet-plan','2000-calorie-indian-diet-plan','indian-food-calorie-chart'],
+  NEEDS=['indian-diet-plan-for-weight-loss','indian-diet-plan-for-weight-gain','1200-calorie-indian-diet-plan','1500-calorie-indian-diet-plan','1800-calorie-indian-diet-plan','2000-calorie-indian-diet-plan','indian-food-calorie-chart','diet-plan-price-india'],
   PARTS=['31-kitchens-in-31-days','north-indian-diet-plan','south-indian-diet-plan','east-indian-diet-plan','west-indian-diet-plan','central-indian-diet-plan','north-east-indian-diet-plan'];
 function directory(hi){
   const name=g=>hi&&g.hi?g.hi:g.name,by=l=>l.map(s=>guides.find(g=>g.slug===s)).filter(Boolean),known=new Set([...RULES,...NEEDS,...PARTS]),
     states=guides.filter(g=>!known.has(g.slug)).sort((a,b)=>name(a).localeCompare(name(b),hi?'hi':'en'));
   return [[hi?'राज्य के हिसाब से':'By state',states],[hi?'खाने के नियम से':'By food rule',by(RULES)],[hi?'लक्ष्य और कैलोरी से':'By goal and calories',[...by(NEEDS),{slug:'my-orders',name:'Food order score',hi:'फ़ूड ऑर्डर का स्कोर',hs:'hi/my-orders'}]],[hi?'इलाके के हिसाब से':'By region',by(PARTS)]]
-    .map(([t,l])=>`<details open><summary>${t}</summary><ul>${l.map(g=>`<li><a href="/${hi&&g.hs?g.hs:g.slug}/">${esc(name(g))}</a></li>`).join('')}</ul></details>`).join('\n');
+    .map(([t,l])=>`<details open><summary>${t}</summary><ul>${l.map(g=>`<li><a href="/${hi&&g.hs?g.hs:g.slug}/">${esc(name(g))}${hi&&!g.hs?' <small lang="en">English</small>':''}</a></li>`).join('')}</ul></details>`).join('\n');
 }
 function page(lang){
   const hi=lang==='hi';let h=FLAGS.blocks(rd('page.html')),n=(h.match(/ data-hi="/g)||[]).length,done=0;

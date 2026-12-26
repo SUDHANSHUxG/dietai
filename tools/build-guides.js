@@ -39,7 +39,7 @@ const CSS = style.slice(style.indexOf('@font-face'), style.indexOf('/* first vis
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0 4px}table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.32}caption{text-align:left;font-weight:650;font-size:20px;padding:4px 0 6px}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}th{font-weight:650}thead th{color:var(--soft);font-weight:600;font-size:15.5px}td.n,th.n{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px;width:1%}
 td.pc{width:92px;padding-right:14px}td.pc svg{width:86px}td.th{width:46px;padding:6px 12px 6px 0}td.th img{display:block;object-fit:contain}tbody tr:last-child td{border-bottom:0}tfoot td,tfoot th{border-top:1px solid var(--line)}
-td .m{font-weight:650;margin-right:4px}td small{display:block;color:var(--soft);font-size:16px}tfoot td,tfoot th{font-weight:650;border-bottom:0}tbody tr[id]{scroll-margin-top:76px}
+td .m{font-weight:650;margin-right:4px}td small{display:block;color:var(--soft);font-size:16px}.pr td{vertical-align:top}.pr td:last-child{width:48%}.pr b{font-weight:650}.pr span{display:block}tfoot td,tfoot th{font-weight:650;border-bottom:0}tbody tr[id]{scroll-margin-top:76px}
 .tips{list-style:none;margin-top:10px}.tips li{padding:12px 0;border-bottom:1px solid var(--line)}.tips b{display:block;font-weight:650;font-size:19px}.tips span{color:var(--soft)}
 .g details{border-bottom:1px solid var(--line)}.g summary{padding:16px 34px 16px 0;font-weight:650;font-size:19px;cursor:pointer;list-style:none;position:relative}.g summary::-webkit-details-marker{display:none}.g summary::after{content:"";position:absolute;right:6px;top:24px;width:10px;height:10px;border-right:2.5px solid var(--leaf);border-bottom:2.5px solid var(--leaf);transform:rotate(45deg);transition:transform .2s}.g details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}.g details div{padding:0 0 16px;color:var(--soft);max-width:66ch}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.links a{padding:11px 16px;font-weight:550;font-size:16.5px;background:var(--card);border-radius:20px;text-decoration:none;color:var(--ink)}.note{color:var(--soft);font-size:16px;margin-top:40px}.act{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px}
@@ -72,13 +72,14 @@ function days(home, diet, rule, kcal, n, used, from) {
   }
   return out.map(x => x.d);
 }
-const small = m => ctx.plateSVG(m.ps.concat(m.adds || []), { s: 1, label: m.t });
+const small = (m, hi) => ctx.plateSVG(m.ps.concat(m.adds || []), { s: 1, label: hi ? m.hi : m.t });
 const thumb = x => `<img src="${ctx.picUrl(ctx.picOf(ctx.mainOf(x.ps)), 1)}" alt="" width="46" height="46" loading="lazy" decoding="async">`;
-const dayTable = (d, cap) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">On the plate</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead><tbody>${
-  d.meals.map(m => `<tr><td class="pc">${small(m)}</td><td><b class="m">${esc(m.name.replace('Evening snack', 'Snack'))}</b> ${esc(m.t)}<small>${esc(F.sayAll(m.ps.concat(m.adds), 'en', 1))}</small></td><td class="n">${nf(m.k)}</td><td class="n">${m.p} g</td></tr>`).join('')
-}</tbody><tfoot><tr><th scope="row" colspan="2">The whole day</th><td class="n">${nf(d.totK)}</td><td class="n">${d.totP} g</td></tr></tfoot></table></div>`;
-const dishTable = (xs, cap, ids) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">Dish</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead><tbody>${
-  xs.map(x => `<tr${ids ? ` id="${x.id}"` : ''}><td class="th">${thumb(x)}</td><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span><small>${esc(F.sayAll(x.ps, 'en', 1))}</small></td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`).join('')}</tbody></table></div>`;
+const G = hi => hi ? 'ग्रा' : 'g'; // grams in a narrow column
+const dayTable = (d, cap, hi) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">${hi ? 'थाली में' : 'On the plate'}</th><th scope="col" class="n">${hi ? 'कैलोरी' : 'kcal'}</th><th scope="col" class="n">${hi ? 'प्रोटीन' : 'Protein'}</th></tr></thead><tbody>${
+  d.meals.map(m => `<tr><td class="pc">${small(m, hi)}</td><td><b class="m">${esc(hi ? m.hiName : m.name.replace('Evening snack', 'Snack'))}</b> ${esc(hi ? m.hi : m.t)}<small>${esc(F.sayAll(m.ps.concat(m.adds), hi ? 'hi' : 'en', 1))}</small></td><td class="n">${nf(m.k)}</td><td class="n">${m.p} ${G(hi)}</td></tr>`).join('')
+}</tbody><tfoot><tr><th scope="row" colspan="2">${hi ? 'पूरा दिन' : 'The whole day'}</th><td class="n">${nf(d.totK)}</td><td class="n">${d.totP} ${G(hi)}</td></tr></tfoot></table></div>`;
+const dishTable = (xs, cap, ids, hi) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">${hi ? 'खाना' : 'Dish'}</th><th scope="col" class="n">${hi ? 'कैलोरी' : 'kcal'}</th><th scope="col" class="n">${hi ? 'प्रोटीन' : 'Protein'}</th></tr></thead><tbody>${
+  xs.map(x => `<tr${ids ? ` id="${x.id}"` : ''}><td class="th">${thumb(x)}</td><td><b style="font-weight:650">${esc(hi ? x.hi : x.t)}</b> <span class="hidem" lang="${hi ? 'en' : 'hi'}">${esc(hi ? x.t : x.hi)}</span><small>${esc(F.sayAll(x.ps, hi ? 'hi' : 'en', 1))}</small></td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} ${G(hi)}</td></tr>`).join('')}</tbody></table></div>`;
 const ownDishes = (home, rule) => F.DISHES.filter(d => !d.vr && (F.REGIONS[home] ? d.st.length && F.REGION_OF[d.st[0]] === home : d.st[0] === home)).map(d => F.dish(d, rule || 'none')).filter(Boolean);
 const TAG = { v: 'veg', e: 'egg', n: 'non-veg' };
 
@@ -102,6 +103,7 @@ function page(o) {
   const w = W[o.lang || 'en'], url = `${SITE}/${o.slug}/`, faq = (o.faq || []).map(([q, a]) => [q, fill(a)]);
   const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Diet AI', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: o.h1, item: url }] }];
   if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  const figT = o.fig && (o.lang === 'hi' ? o.fig.hi : o.fig.t);
   const act = o.cta ? `<p class="act"><a class="btn" href="${o.cta[1].replace(/&/g, '&amp;')}">${esc(o.cta[0])}</a>${o.cta2 ? ` <a class="btn quiet" href="${o.cta2[1].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${esc(o.cta2[0])}</a>` : ''}</p>` : '';
   const html = `<!DOCTYPE html>
 <html lang="${w.html}">
@@ -125,11 +127,11 @@ ${o.file ? '' : '<script src="/events.js"></script>\n'}<style>${CSS}</style>
 <div class="hero${o.fig ? '' : ' bare'}" data-m="1"><div class="wrap"><div class="hero-text"><p class="crumb"><a href="${w.home}">Diet AI</a> / ${esc(o.short || o.h1)}</p>
 <h1>${esc(o.h1)}</h1>
 <p class="lead">${esc(fill(o.lead))}</p>
-${act}</div>${o.fig ? `<figure><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: o.fig.t })}</div><figcaption><b>${esc(o.fig.t)}</b>${esc(F.sayAll(o.fig.ps.concat(o.fig.adds || []), 'en', 1))}</figcaption></figure>` : ''}</div></div>
+${act}</div>${o.fig ? `<figure><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: figT })}</div><figcaption><b>${esc(figT)}</b>${esc(F.sayAll(o.fig.ps.concat(o.fig.adds || []), o.lang || 'en', 1))}</figcaption></figure>` : ''}</div></div>
 <div class="wrap g">
 ${o.body}
 ${faq.length ? `<h2>${w.q}</h2>\n${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join('\n')}` : ''}
-${o.cta && o.fig && !o.file ? `<section class="end"><div><h2>${w.end}</h2><p>${w.endp}</p><p class="act"><a class="btn" href="${o.cta[1].replace(/&/g, '&amp;')}">${w.make}</a></p></div><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: o.fig.t })}</div></section>` : ''}
+${o.cta && o.fig && !o.file ? `<section class="end"><div><h2>${w.end}</h2><p>${w.endp}</p><p class="act"><a class="btn" href="${o.cta[1].replace(/&/g, '&amp;')}">${w.make}</a></p></div><div class="disc">${ctx.plateSVG(o.fig.ps.concat(o.fig.adds || []), { label: figT })}</div></section>` : ''}
 ${o.links ? `<h2>${w.more}</h2>\n<div class="links"><!--LINKS ${o.slug}--></div>` : ''}
 ${o.nonote ? '' : '<p class="note">' + w.note + '</p>'}
 </div></main>
@@ -141,6 +143,9 @@ ${o.nonote ? '' : '<p class="note">' + w.note + '</p>'}
 }
 const tips = a => `<ul class="tips">${a.map(([b, t]) => `<li><b>${esc(b)}</b><span>${esc(fill(t))}</span></li>`).join('')}</ul>`;
 
+/* a page and its Hindi version point at each other (guides-more.js) */
+const both = (en, hi) => ({ hs: 'hi/' + hi, alt: [['en-IN', en], ['hi-IN', 'hi/' + hi], ['x-default', en]] });
+
 /* states and regions */
 function placePage(home, t) {
   const K = 1500, used = {}, veg = days(home, 'veg', 'none', K, 3, used), xs = ownDishes(home), hasMeat = xs.filter(x => x.g !== 'v' && /[LD]/.test(x.s)).length;
@@ -150,7 +155,8 @@ function placePage(home, t) {
   page({ slug: t.slug, h1, short: t.adj + ' diet plan', home, kind: F.STATES[home] ? 'state' : 'region', name: home === 'pan' ? 'Indian diet plan for weight loss' : t.adj + ' diet plan', hi: t.hi,
     title: home === 'pan' ? 'Indian Diet Plan for Weight Loss: Home Food in Rotis and Katoris' : `${h1.replace(' (Kumaon and Garhwal)', '')}: ${table.length} Dishes, 3 Days, Portions`,
     desc: `${home === 'pan' ? 'Full days of Indian home food' : `Full days of ${t.adj} home food`} at 1,500 kcal${non.length ? ' and 1,800 kcal' : ''}, in rotis, katoris and grams, with calories and protein for ${table.length} dishes. Free, no sign-up.`,
-    lead: t.lead, cta: [home === 'pan' ? 'Make it for my weight' : 'Make it for my weight', `/?${q}&utm_source=guide-${home.toLowerCase()}#planner`], links: 1,
+    ...(home === 'pan' ? both(t.slug, 'vajan-ghatane-ka-diet-plan') : {}),
+    lead: t.lead, cta: ['Make it for my weight', `/?${q}&utm_source=guide-${home.toLowerCase()}#planner`], links: 1,
     fig: veg[0].meals[1], body: `<h2>Three vegetarian days at 1,500 kcal</h2>
 <p>An example size, close to what the planner gives many women who want to lose fat. Yours may be higher or lower, and the plate changes with it.</p>
 ${veg.map((d, i) => dayTable(d, 'Day ' + (i + 1))).join('\n')}
@@ -227,28 +233,30 @@ ${tips([['Vegetables first', 'A katori of lauki sabzi is about [u laukik] kcal a
 {
   const used = {}, ds = [['PB', 1500], ['MH', 1500], ['KA', 1500]].map(([h, k], i) => [h, days(h, 'veg', 'none', k, 1, used, i * 2)[0]]);
   const xs = F.DISHES.filter(d => !d.vr && /[LD]/.test(d.s)).map(d => F.dish(d, 'none')).filter(x => x.g === 'v').sort((a, b) => b.p / b.k - a.p / a.k).slice(0, 40);
-  page({ slug: 'vegetarian-indian-diet-plan', h1: 'Vegetarian Indian diet plan', kind: 'need', name: 'Vegetarian diet plan', hi: 'शाकाहारी डाइट प्लान', title: 'Vegetarian Indian Diet Plan: 3 Days, and 40 High-Protein Dishes', desc: 'Three vegetarian days at 1,500 kcal in rotis, katoris and grams, and the 40 vegetarian Indian meals with the most protein for their calories. Free, no sign-up.',
+  page({ ...both('vegetarian-indian-diet-plan', 'shakahari-diet-plan'), slug: 'vegetarian-indian-diet-plan', h1: 'Vegetarian Indian diet plan', kind: 'need', name: 'Vegetarian diet plan', hi: 'शाकाहारी डाइट प्लान', title: 'Vegetarian Indian Diet Plan: 3 Days, and 40 High-Protein Dishes', desc: 'Three vegetarian days at 1,500 kcal in rotis, katoris and grams, and the 40 vegetarian Indian meals with the most protein for their calories. Free, no sign-up.',
     lead: 'No egg, no meat, no fish, and no protein powder either. The protein comes from dal, chana, dahi, milk and paneer, and it adds up faster when you know which dishes carry it.', cta: ['Make it for my weight', '/?diet=veg&utm_source=guide-veg#planner'], links: 1,
     fig: ds[0][1].meals[1], body: `<h2>Three days at 1,500 kcal</h2>\n${ds.map(([h, d], i) => dayTable(d, `Day ${i + 1}, mostly from ${F.STATES[h]}`)).join('\n')}
 <h2>Where the protein is</h2>\n${tips([['Dal is the base', 'A katori of dal has about [up dal] g of protein, rajma about [up rajmak] g, chole about [up chole] g.'], ['Dahi and milk fill the gaps', 'A katori of dahi has about [up dahi] g and a glass of milk about [up doodh] g.'], ['Paneer in small amounts', '50 g of paneer has about [qp paneerg 50] g of protein. It also has fat, so 50 to 75 g is usually enough.'], ['Soya if you want more', '30 g of dry soya chunks has about [qp soyachunks 30] g, more than any dal. The planner adds it only if you ask for more protein.']])}
 <h2>40 vegetarian meals, by protein</h2>\n${dishTable(xs, 'Most protein for the calories first')}`,
     faq: [['How much protein can a vegetarian Indian day have at 1,500 kcal?', `The three days above have ${list(ds.map(x => x[1].totP + ' g'))}, from home food.`], ['Is egg included?', 'Not on this page. In the planner you can choose "Veg and egg" and egg dishes join the list.'], ['Does it work without onion and garlic?', 'Yes, choose that rule, or Jain, in the planner.']] });
   const g = [['PB', 'nonveg'], ['MH', 'veg'], ['KL', 'nonveg']].map(([h, d], i) => [h, d, days(h, d, 'none', 2800, 1, {}, i * 2 + 1)[0]]);
-  page({ slug: 'indian-diet-plan-for-weight-gain', h1: 'Indian diet plan for weight gain', kind: 'need', name: 'Weight gain diet plan', hi: 'वज़न बढ़ाने का डाइट प्लान', title: 'Indian Diet Plan for Weight Gain: 3 Days at 2,800 kcal', desc: 'Three full days of Indian home food at 2,800 kcal for building muscle, with amounts, calories and protein. Milk, banana, peanuts and roti instead of a mass gainer. Free.',
+  page({ ...both('indian-diet-plan-for-weight-gain', 'vajan-badhane-ka-diet-plan'), slug: 'indian-diet-plan-for-weight-gain', h1: 'Indian diet plan for weight gain', kind: 'need', name: 'Weight gain diet plan', hi: 'वज़न बढ़ाने का डाइट प्लान', title: 'Indian Diet Plan for Weight Gain: 3 Days at 2,800 kcal', desc: 'Three full days of Indian home food at 2,800 kcal for building muscle, with amounts, calories and protein. Milk, banana, peanuts and roti instead of a mass gainer. Free.',
     lead: 'Gaining well is the same plate, bigger, plus training. Milk, banana, peanuts and one more roti do what a tin of mass gainer promises.', cta: ['Make it for my weight', '/?goal=gain&utm_source=guide-gain#planner'], links: 1,
     fig: g[0][2].meals[1], body: `<h2>Three days at 2,800 kcal</h2>\n<p>About right for many young men who train. Yours may differ.</p>\n${g.map(([h, d, x], i) => dayTable(x, `Day ${i + 1}, mostly from ${F.STATES[h]}, ${d === 'veg' ? 'vegetarian' : 'with egg, fish or meat'}`)).join('\n')}
 <h2>Good to know</h2>\n${tips([['About 300 kcal above what you use', 'The planner adds roughly 300 kcal a day to what you burn. Much more than that mostly becomes fat.'], ['Protein at 1.6 g per kg', 'That is what it aims for when you choose Build muscle (above a BMI of 25, on an adjusted weight). Studies of people who lift find little extra gain above it.'], ['Easy calories', 'A glass of milk is about [u doodh] kcal, a banana about [u bananaf] kcal, and 30 g of peanuts about ' + Math.round(F.part('peanutsg', 'none').k * 30) + ' kcal.']])}`,
     faq: [['Can I gain weight on vegetarian food?', `Yes. Day 2 above is vegetarian: ${nf(g[1][2].totK)} kcal and ${g[1][2].totP} g of protein.`], ['Do I need a mass gainer?', 'Not for the calories. They are mostly sugar and milk powder. Two glasses of milk, two bananas and a handful of peanuts bring about ' + nf(F.part('doodh', 'none').k * 2 + F.part('bananaf', 'none').k * 2 + F.part('peanutsg', 'none').k * 30) + ' kcal.'], ['I am underweight. Is this for me?', 'Please ask a doctor or a registered dietitian first, above all if you lost weight without trying. Under a BMI of 20 the planner does not add calories, and under 18.5 it does not work out amounts at all. It can show ordinary home plates.']] });
 }
 
+/* one roti, one katori: the first table of the calorie chart, in both languages */
+const basicsOf = () => ['roti', 'paratha', 'bhakri', 'bajraroti', 'idli', 'dosa', 'rice', 'matta', 'khichdi', 'pulao', 'biryani', 'dal', 'rajmak', 'chole', 'sambar', 'rasam', 'kadhi', 'sabzi', 'laukik', 'bhindik', 'aloosabzi', 'palakpaneer', 'paneersabzi', 'dahi', 'chaas', 'doodh', 'kachumber', 'chutney', 'ghee1', 'gur'].map(id => { const c = F.part(id, 'none'); return { id: 'x-' + id, t: F.say({ c, q: 1 }).replace(/^./, m => m.toUpperCase()), hi: F.say({ c, q: 1 }, 'hi'), ps: [], pic: `<img src="${ctx.picUrl(ctx.picOf({ c, q: 1 }), 1)}" alt="" width="46" height="46" loading="lazy">`, k: c.k, p: c.p }; });
 /* the calorie chart: every dish, one plate, searchable */
 {
   const all = F.DISHES.filter(d => !d.vr).map(d => F.dish(d, 'none')), by = {}; all.forEach(x => { const k = x.st[0] || '-'; (by[k] = by[k] || []).push(x); });
   const order = ['-'].concat(Object.keys(F.STATES)).filter(k => by[k]);
-  const basics = ['roti', 'paratha', 'bhakri', 'bajraroti', 'idli', 'dosa', 'rice', 'matta', 'khichdi', 'pulao', 'biryani', 'dal', 'rajmak', 'chole', 'sambar', 'rasam', 'kadhi', 'sabzi', 'laukik', 'bhindik', 'aloosabzi', 'palakpaneer', 'paneersabzi', 'dahi', 'chaas', 'doodh', 'kachumber', 'chutney', 'ghee1', 'gur'].map(id => { const c = F.part(id, 'none'); return { id: 'x-' + id, t: F.say({ c, q: 1 }).replace(/^./, m => m.toUpperCase()), hi: F.say({ c, q: 1 }, 'hi'), ps: [], pic: `<img src="${ctx.picUrl(ctx.picOf({ c, q: 1 }), 1)}" alt="" width="46" height="46" loading="lazy">`, k: c.k, p: c.p }; });
+  const basics = basicsOf();
   const row = x => `<tr id="${x.id}"><td class="th">${x.pic || thumb(x)}</td><td><b style="font-weight:650">${esc(x.t)}</b> <span class="hidem" lang="hi">${esc(x.hi)}</span>${x.ps.length ? `<small>${esc(F.sayAll(x.ps, 'en', 1))}</small>` : ''}</td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} g</td></tr>`;
   const head = '<thead><tr><th scope="col" colspan="2">Dish</th><th scope="col" class="n">kcal</th><th scope="col" class="n">Protein</th></tr></thead>';
-  page({ slug: 'indian-food-calorie-chart', h1: 'Indian food calorie chart', kind: 'need', name: 'Calorie chart', hi: 'खाने का कैलोरी चार्ट', title: `Indian Food Calorie Chart: ${all.length} Home Dishes by Plate`,
+  page({ ...both('indian-food-calorie-chart', 'calorie-chart'), slug: 'indian-food-calorie-chart', h1: 'Indian food calorie chart', kind: 'need', name: 'Calorie chart', hi: 'खाने का कैलोरी चार्ट', title: `Indian Food Calorie Chart: ${all.length} Home Dishes by Plate`,
     desc: `Calories and protein for ${all.length} Indian home dishes from 31 states and territories, one plate each, in rotis, katoris and grams. Search by dish or state.`,
     lead: `${all.length} home dishes from every state, measured the way they are served: one plate, in rotis, katoris and grams, not "per 100 g".`, cta: ['Size these to my own number', '/?utm_source=chart#planner'], links: 1,
     body: `<div class="find"><label for="q" style="position:absolute;left:-9999px">Find a dish or a state</label><input id="q" type="search" placeholder="Find a dish or a state" autocomplete="off"></div><p id="qn" class="note" style="margin-top:8px" role="status"></p>
@@ -295,6 +303,10 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
       ['क्या यह वज़न घटाने की डाइट है?', 'आप चाहें तभी। व्यंजन सबके लिए एक है, मात्रा आपकी अपनी कैलोरी से बनती है। जिनका BMI 23 से कम है, उनके लिए यह प्लानर कैलोरी नहीं घटाता। 18 से कम उम्र वालों के लिए यह नहीं है।']] });
 }
 
+/* what a diet plan costs, and the guides in Hindi */
+vm.runInContext(fs.readFileSync(path.join(SRC, 'app1.js'), 'utf8').match(/var STATE_HI=\{[^}]*\};/)[0] + ';this.STATE_HI=STATE_HI;', ctx);
+require('./guides-more.js')({ F, page, days, dish, dayTable, dishTable, list, nf, esc, fill, tips, thumb, ctx, SITE, stateHi: c => ctx.STATE_HI[c], basics: basicsOf });
+
 /* policies */
 page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privacy and refunds', kind: 'policy', noindex: 0, nonote: 1, title: 'Terms, Privacy and Refunds', desc: 'The terms of use, pricing, privacy, delivery and refund policy of Diet AI (dietai.in).',
   lead: 'Last updated 26 December 2026.', body: SELLER.put(priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'policies.html'), 'utf8').trim()))).replace('{{contact}}', FLAGS.seller ? 'The email, the phone number and the person for complaints stand <a href="#seller">at the top of this page</a>.' : CONTACT
@@ -313,7 +325,7 @@ page({ slug: '404', file: '404.html', h1: 'This plate is empty', short: 'Page no
 
 /* ---------- links between pages, then write everything ---------- */
 const link = p => `<a href="/${p.slug}/">${esc(p.name || p.h1)}</a>`;
-const kinds = { tour: pages.filter(p => p.kind === 'tour'), need: pages.filter(p => p.kind === 'need'), rule: pages.filter(p => p.kind === 'rule'), state: pages.filter(p => p.kind === 'state'), region: pages.filter(p => p.kind === 'region'), kcal: pages.filter(p => p.kind === 'kcal') };
+const kinds = { tour: pages.filter(p => p.kind === 'tour'), need: pages.filter(p => p.kind === 'need'), rule: pages.filter(p => p.kind === 'rule'), state: pages.filter(p => p.kind === 'state'), region: pages.filter(p => p.kind === 'region'), kcal: pages.filter(p => p.kind === 'kcal'), needhi: pages.filter(p => p.kind === 'needhi') };
 function related(p) {
   const near = p.kind === 'state' ? kinds.state.filter(x => F.REGION_OF[x.home] === F.REGION_OF[p.home]).concat(kinds.region.filter(x => x.home === F.REGION_OF[p.home])) : p.kind === 'region' ? kinds.state.filter(x => p.home === 'pan' || F.REGION_OF[x.home] === p.home) : kinds[p.kind] || [];
   const all = near.concat(kinds.tour, kinds.need, kinds.rule, kinds.kcal, p.kind === 'region' ? kinds.region : [], p.kind === 'rule' || p.kind === 'need' ? kinds.state : []);
@@ -328,8 +340,8 @@ pages.forEach(p => {
 const front = kinds.tour.concat(kinds.need, kinds.rule, kinds.state, kinds.region, kinds.kcal);
 fs.mkdirSync(path.join(ROOT, 'tools'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'tools', 'guides.json'), JSON.stringify(front.map(p => ({ slug: p.slug, name: p.name || p.h1, hi: p.hi, hs: p.hs })), null, 1) + '\n');
-const today = new Date().toISOString().slice(0, 10), urls = [['/', '1.0'], ['/hi/', '0.9'], ['/hi/31-din-31-rasoi/', '0.8'], ['/my-orders/', '0.8'], ['/hi/my-orders/', '0.7']].concat(front.map(p => ['/' + p.slug + '/', p.kind === 'kcal' || p.kind === 'region' ? '0.7' : '0.8']));
+const today = new Date().toISOString().slice(0, 10), urls = [['/', '1.0'], ['/hi/', '0.9'], ['/hi/31-din-31-rasoi/', '0.8'], ['/my-orders/', '0.8'], ['/hi/my-orders/', '0.7'], ...kinds.needhi.map(p => ['/' + p.slug + '/', '0.8'])].concat(front.map(p => ['/' + p.slug + '/', p.kind === 'kcal' || p.kind === 'region' ? '0.7' : '0.8']));
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 const N = Math.floor(F.DISHES.length / 10) * 10;
-fs.writeFileSync(path.join(ROOT, 'llms.txt'), priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8'))).replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n- [Food order score](https://dietai.in/my-orders/): what somebody\'s Swiggy, Zomato and Blinkit orders say, a score out of 100 and a better next order\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);
+fs.writeFileSync(path.join(ROOT, 'llms.txt'), priced(FLAGS.blocks(fs.readFileSync(path.join(__dirname, 'llms-head.txt'), 'utf8'))).replace(/\{\{DISHES\}\}/g, N) + '\n## Main pages\n\n- [Planner](https://dietai.in/): make a free plan\n- [Planner in Hindi](https://dietai.in/hi/)\n- [Food order score](https://dietai.in/my-orders/): what somebody\'s Swiggy, Zomato and Blinkit orders say, a score out of 100 and a better next order\n' + front.map(p => `- [${p.h1}](${SITE}/${p.slug}/)`).concat(kinds.needhi.map(p => `- [${p.h1}](${SITE}/${p.slug}/), in Hindi`)).join('\n') + `\n- [Terms, privacy, delivery and refunds policy](${SITE}/policies/)\n`);
 console.log(pages.length + ' pages, ' + urls.length + ' URLs in the sitemap, largest ' + Math.max(...pages.map(p => p.html.length)) + ' bytes');
