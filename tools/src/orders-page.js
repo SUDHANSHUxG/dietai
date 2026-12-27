@@ -157,6 +157,15 @@ function reality(o){
 }
 var GOOD={f:{veg:['Vegetables turn up in most of your meals.','ज़्यादातर खानों में सब्ज़ी है।'],pro:['Most of your meals come with a protein food.','ज़्यादातर खानों में प्रोटीन है।'],whole:['Most of your meals come with whole grains.','ज़्यादातर खानों में साबुत अनाज है।'],fried:['You go easy on fried and rich food.','तला और भारी खाना कम है।'],sweet:['You go easy on sweets and sugary drinks.','मीठा और मीठी ड्रिंक कम हैं।']},
   g:{veg:['Vegetables and fruit make up a good part of what you buy.','सब्ज़ी और फल ख़रीदारी का अच्छा हिस्सा हैं।'],pro:['Protein foods keep turning up in your baskets.','टोकरी में प्रोटीन वाला सामान बार-बार है।'],whole:['Most of the grains you buy are whole.','ज़्यादातर अनाज साबुत है।'],sweet:['You go easy on packets and sugary drinks.','पैकेट और मीठी ड्रिंक कम हैं।']}};
+/* the praise for sweets stands only where there is none at all; otherwise the line says how many */
+function easy(o){
+  var c=o.score.c.sweet,n=o.score.n,cola=0,other=0;
+  if(!c)return GOOD[o.kind].sweet[HI?1:0];
+  if(o.kind==='g')return L('Only '+c+' of '+n.items+' groceries '+(c===1?'is a sweet, a sugary drink or a packet.':'are sweets, sugary drinks or packets.'),n.items+' में से सिर्फ़ '+c+' सामान मीठा, मीठी ड्रिंक या पैकेट वाला है।');
+  o.plates.forEach(function(p){p.parts.forEach(function(x){if(x.p.t===1&&x.p.drink)cola+=x.item.qty||1;else if(x.p.t)other++;});});
+  if(!other)return L((cola===1?'One sugary drink':cola+' sugary drinks')+' in these '+n.eaten+' orders.','इन '+n.eaten+' ऑर्डर में '+(cola===1?'एक':cola)+' मीठी ड्रिंक।');
+  return L('Only '+c+' of these '+n.eaten+' orders had a sweet, a sugary drink or a packet.','इन '+n.eaten+' में से सिर्फ़ '+c+' ऑर्डर में मीठा, मीठी ड्रिंक या पैकेट था।');
+}
 var PART={veg:['Vegetables and fruit','सब्ज़ी और फल'],pro:['Dal, curd, egg, paneer, fish or meat','दाल, दही, अंडा, पनीर, मछली या मीट'],whole:['Whole grains','साबुत अनाज'],fried:['Easy on fried and rich food','तला और भारी कम'],sweet:['Easy on sweets, sugary drinks and packets','मीठा, मीठी ड्रिंक और पैकेट कम']};
 function detail(k,o){
   var c=o.score.c,n=o.score.n;
@@ -238,7 +247,7 @@ function goalBox(g,after){
 }
 function drawOne(){
   var a=S.a,o=a.main,box=$('one'),kids=[],h=o.habit,gl=S.sample?null:goal();box.hidden=!a.enough;if(!a.enough)return;
-  kids.push(el('h2',{text:reality(o)}));if(o.best)kids.push(el('p',{'class':'good',text:GOOD[o.kind][o.best][HI?1:0]}));
+  kids.push(el('h2',{text:reality(o)}));if(o.best)kids.push(el('p',{'class':'good',text:o.best==='sweet'?easy(o):GOOD[o.kind][o.best][HI?1:0]}));
   if(h){kids.push(el('div',{'class':'change'},[el('h3',{text:L('The one change that lifts it most','वह एक बदलाव जो सबसे ज़्यादा बढ़ाए')}),el('p',{},lift(h,a.score.value)),
     S.sample||(gl&&gl.k===h.k&&gl.t<gl.n)?null:el('button',{'class':'btn sm',type:'button',text:L('Try it in my next '+(shop(h.k)?'3 baskets':h.n===1?'order':Math.min(h.n,5)+' orders'),shop(h.k)?'अगली 3 ख़रीदारी में आज़माएँ':'अगले '+Math.min(h.n,5)+' ऑर्डर में आज़माएँ'),on:{click:function(){if(goal({k:h.k,n:shop(h.k)?3:Math.min(h.n,5),t:0,diet:a.diet})){drawOne();toast(L('Challenge on. Tick each order here.','चैलेंज शुरू। हर ऑर्डर यहाँ टिक करें।'));}else toast(L('This browser doesn\'t allow saving','यह ब्राउज़र सेव नहीं करने देता'));}}})]));}
   if(gl)kids.push(el('div',{'class':'change',id:'goal'},goalBox(gl,drawOne)));

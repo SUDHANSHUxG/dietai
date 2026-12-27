@@ -193,7 +193,9 @@ ok('spend with no year stands apart until the person says when it was, and they 
 });
 ok('the prompt reads only what was attached; opening a connected app is a separate choice', function () {
   assert(/Read only the screenshots or text/.test(D.PROMPT) && /Do not open any connected app/.test(D.PROMPT) && !/Read my order history in/.test(D.PROMPT)); assert(/Read my order history in the Swiggy/.test(D.LIVE));
-  [D.PROMPT, D.LIVE].forEach(function (p) { assert(/list it once/.test(p) && /year is not shown, do not add one/.test(p) && /leave the total empty/.test(p)); assert.equal(read(p).orders.length, 0); });
+  /* Swiggy's tool gives 5 orders unless it is asked for more, and 15 at most */
+  assert(/my last 15 orders/.test(D.LIVE) && !/last 15 orders/.test(D.PROMPT));
+  [D.PROMPT, D.LIVE].forEach(function (p) { assert(/list it once/.test(p) && /year is not shown, do not add one: write the date like 20 Dec, even though the shape below shows a year/.test(p) && /leave the total empty/.test(p) && /total is not shown, leave it empty/.test(p)); assert.equal(read(p).orders.length, 0); });
 });
 ok('with no orders to read, the prompt asks for one plain sentence and no list, and the page understands that reply', function () {
   [D.PROMPT, D.LIVE].forEach(function (p) {

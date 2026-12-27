@@ -19,7 +19,7 @@ exports.STATES = {
   MH: { slug: 'maharashtrian-diet-plan', hi: 'महाराष्ट्र डाइट प्लान', adj: 'Maharashtrian', kw: 'Marathi diet chart',
     lead: 'Poha, usal, pithla bhakri, varan bhaat and a koshimbir on the side. Everyday Maharashtrian food leans on pulses and jowar, which gives you a good base to work from.',
     tips: [
-      ['Bhakri or chapati: two for three', 'One jowar bhakri is about [u bhakri] kcal and one chapati about [u roti] kcal, so two bhakri are close to three chapatis. Eat the one you like, and count it.'],
+      ['Bhakri or chapati?', 'One jowar bhakri is about [u bhakri] kcal and one chapati about [u roti] kcal. Two jowar bhakris have nearly as many calories as three chapatis. Eat the one you like, and count the calories.'],
       ['Misal pav can stay', '[a Misal pav] is about [k Misal pav] kcal and [p Misal pav] g of protein. The extra farsan and tarri are what push it up, so ask for less of those, not less usal.'],
       ['Pithla is quick protein', '[a Pithla bhakri] is about [k Pithla bhakri] kcal and [p Pithla bhakri] g of protein, from besan that is already in the kitchen.']] },
   PB: { slug: 'punjabi-diet-plan', hi: 'पंजाबी डाइट प्लान', adj: 'Punjabi', kw: 'Punjabi diet chart',
@@ -32,7 +32,7 @@ exports.STATES = {
     lead: 'Bajra roti, gatte, ker sangri, panchmel dal, chaas. Rajasthani food was made for a dry land, so it runs on pulses, curd and millets, and all three are useful in a plan.',
     tips: [
       ['Dal baati without the ghee bath', '[a Dal baati (light)] is about [k Dal baati (light)] kcal, because the baati gets a little ghee instead of being dipped in it.'],
-      ['Bajra or wheat', 'One bajra roti is about [u bajraroti] kcal, one wheat roti about [u roti] kcal. Two of bajra are close to three of wheat, and a fine swap.'],
+      ['Bajra or wheat?', 'One bajra roti is about [u bajraroti] kcal and one wheat roti about [u roti] kcal. Two bajra rotis have slightly more calories than three wheat rotis.'],
       ['Panchmel dal earns its place', '[a Panchmel dal and roti] is about [k Panchmel dal and roti] kcal and [p Panchmel dal and roti] g of protein.']] },
   BR: { slug: 'bihari-diet-plan', hi: 'बिहारी डाइट प्लान', adj: 'Bihari', kw: 'Bihari diet chart',
     lead: 'Litti-chokha, dahi-chura, sattu, dal-bhaat-bhujia, rohu in mustard. Bihar has an everyday protein that most diet plans forget: sattu.',

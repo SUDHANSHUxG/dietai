@@ -1162,7 +1162,7 @@
   function ask(live) {
     return 'Please list my recent food and grocery orders so I can check them in Diet AI, an Indian diet planner.\n\n' +
       'First, look for my orders:\n' +
-      (live ? '- Read my order history in the Swiggy, Instamart, Zomato or Zepto app connected to this chat. Go back as far as it lets you, up to 60 orders. Only read. Do not add to a cart, reorder or place anything.\n' +
+      (live ? '- Read my order history in the Swiggy, Instamart, Zomato or Zepto app connected to this chat. Ask it for my last 15 orders, because it may give only 5 if you do not say how many. If it can go back further, read up to 60. Only read. Do not add to a cart, reorder or place anything.\n' +
           '- If I also attached screenshots or pasted orders, read those too.\n'
         : '- Read only the screenshots or text of my orders that I put in this chat. Do not open any connected app or look anywhere else.\n') +
       '- If you can see no orders, reply with one plain sentence that ' + (live ? 'says so and ' : '') + 'asks me for screenshots or text of my orders, with my name, address, phone number and payment details hidden. Then stop. No list, no example and no code block.\n' +
@@ -1170,7 +1170,7 @@
       'If you can see my orders, follow these rules:\n' +
       '- Only list orders you can really see. Never guess, fill a gap or make up an example. If something is not shown, leave that space empty.\n' +
       '- If the same order shows up twice, for example on two screenshots, list it once.\n' +
-      '- If the year is not shown, do not add one. Write the date like 20 Dec. If the time is not shown, write only the date.\n' +
+      '- If the year is not shown, do not add one: write the date like 20 Dec, even though the shape below shows a year. If the time is not shown, write only the date. If the total is not shown, leave it empty.\n' +
       '- Leave out cancelled orders and anything that is not food or drink.\n' +
       '- Keep an order that was partly refunded. Write what I paid in the end only if you can see it. If you cannot, leave the total empty.\n' +
       '- Leave out my name, address, phone number, payment details and order numbers.\n' +
