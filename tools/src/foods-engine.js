@@ -28,7 +28,7 @@ function inHome(c,home){return renamed(c,WORDS[home]&&WORDS[home][c.id]);}
 
 var STATES={PB:'Punjab',HR:'Haryana',DL:'Delhi',UP:'Uttar Pradesh',UK:'Uttarakhand',HP:'Himachal Pradesh',JK:'Jammu and Kashmir',LA:'Ladakh',RJ:'Rajasthan',
   GJ:'Gujarat',MH:'Maharashtra',GA:'Goa',MP:'Madhya Pradesh',CG:'Chhattisgarh',WB:'West Bengal',BR:'Bihar',OD:'Odisha',JH:'Jharkhand',
-  TN:'Tamil Nadu',KL:'Kerala',KA:'Karnataka',AP:'Andhra Pradesh',TS:'Telangana',
+  TN:'Tamil Nadu',KL:'Keralam',KA:'Karnataka',AP:'Andhra Pradesh',TS:'Telangana',
   AS:'Assam',AR:'Arunachal Pradesh',MN:'Manipur',ML:'Meghalaya',MZ:'Mizoram',NL:'Nagaland',SK:'Sikkim',TR:'Tripura'};
 var REGIONS={
   north:{n:'North',st:['PB','RJ','UP','DL','HR','JK','HP','UK','LA'],f:'paratha, rajma, saag'},

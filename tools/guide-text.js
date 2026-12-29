@@ -52,8 +52,8 @@ exports.STATES = {
       ['Idli with more sambar than chutney', '[a Idli-sambar] is about [k Idli-sambar] kcal and [p Idli-sambar] g of protein. One spoon of coconut chutney is about [u chutney] kcal; a katori of sambar is about [u sambar] kcal and brings the dal.'],
       ['Rasam costs almost nothing', 'One katori of rasam is about [u rasam] kcal. Start lunch with it.'],
       ['Usili is the clever poriyal', '[a Paruppu usili, rasam, rice] is about [k Paruppu usili, rasam, rice] kcal and [p Paruppu usili, rasam, rice] g of protein, because the vegetable is cooked with ground dal.']] },
-  KL: { slug: 'kerala-diet-plan', hi: 'केरल डाइट प्लान', adj: 'Kerala', kw: 'Kerala diet chart',
-    lead: 'Puttu and kadala, matta rice, sambar, thoran, meen curry, kanji and payar. Coconut is in nearly everything, so it helps to know what it costs.',
+  KL: { slug: 'kerala-diet-plan', hi: 'केरलम डाइट प्लान', adj: 'Kerala', kw: 'Kerala diet chart',
+    lead: 'The home food of Keralam, as the state is officially called since August 2026: puttu and kadala, matta rice, sambar, thoran, meen curry, kanji and payar. Coconut is in nearly everything, so it helps to know what it costs.',
     tips: [
       ['Puttu needs its kadala', '[a Puttu and kadala] is about [k Puttu and kadala] kcal and [p Puttu and kadala] g of protein, and most of that protein is in the kadala.'],
       ['Kappa is a rice, not a vegetable', '[a Kappa and meen curry] is about [k Kappa and meen curry] kcal. One katori of kappa alone is about [u kappa] kcal, so it takes the place of the rice.'],
@@ -114,6 +114,13 @@ exports.STATES = {
       ['Kadhi-chawal is easy to size', '[a Kadhi-chawal] is about [k Kadhi-chawal] kcal and [p Kadhi-chawal] g of protein.']] },
 };
 
+/* a week of dishes that most Indian kitchens know, for the two pages people open for a "7-day diet chart": breakfast, lunch, snack, dinner */
+exports.WEEK = {
+  veg: [['Kanda poha', 'Dal, roti, sabzi, dahi', 'Roasted chana and chaas', 'Palak paneer and roti'], ['Idli-sambar', 'Rajma-chawal', 'Fruit and peanuts', 'Lauki, chana dal, roti'], ['Besan chilla and chutney', 'Rice, dal, bhindi', 'Dahi and fruit', 'Paneer bhurji and roti'],
+    ['Upma and dahi', 'Lobia and rice', 'Chana chaat', 'Dal khichdi and dahi'], ['Oats, milk, banana', 'Kadhi-chawal', 'Peanut chikki and chaas', 'Paneer sabzi and roti'], ['Dosa and sambar', 'Veg pulao and raita', 'Boiled chana and lemon', 'Dal makhani and roti'], ['Methi paratha and dahi', 'Arhar dal, rice, lauki', 'Makhana and milk', 'Soya keema and roti']],
+  jain: [['Moong dal chilla and chutney', 'Rice, dal, bhindi', 'Fruit and peanuts', 'Palak paneer and roti'], ['Upma and dahi', 'Rajma-chawal', 'Makhana and milk', 'Lauki, chana dal, roti'], ['Oats, milk, banana', 'Kadhi-chawal', 'Khakhra and peanuts', 'Paneer sabzi and roti'], ['Idli-sambar', 'Arhar dal, rice, lauki', 'Dahi and fruit', 'Dal khichdi and dahi']]
+};
+
 exports.REGIONS = {
   pan: { slug: 'indian-diet-plan-for-weight-loss', hi: 'वज़न घटाने का डाइट प्लान', adj: 'Indian', h1: 'Indian diet plan for weight loss', kw: 'home food, with portions in rotis and katoris',
     lead: 'You can lose weight on dal, roti, rice, dahi and sabzi. What matters is how much of each goes on the plate, so here are full days with the amounts written down.',
@@ -142,7 +149,7 @@ exports.REGIONS = {
 };
 
 exports.RULES = {
-  jain: { slug: 'jain-diet-plan', name: 'Jain diet plan', desc: 'Jain diet plan without onion, garlic, potato or roots: three full days at 2,000 kcal in rotis and katoris, and what to use instead. Free, no sign-up.', hi: 'जैन डाइट प्लान', adj: 'Jain', h1: 'Jain diet plan, without onion, garlic, potato or roots', title: 'Jain Diet Plan Without Onion, Garlic or Potato: 3 Full Days', homes: ['GJ', 'RJ', 'MH'],
+  jain: { slug: 'jain-diet-plan', name: 'Jain diet plan', desc: 'A 7-day Jain diet chart without onion, garlic, potato or roots: full days at 2,000 kcal in rotis and katoris, and what to use instead. Free, no sign-up.', hi: 'जैन डाइट प्लान', adj: 'Jain', h1: 'Jain diet plan, without onion, garlic, potato or roots', title: '7-Day Jain Diet Plan Without Onion, Garlic or Potato', homes: ['GJ', 'RJ', 'MH'], week: 1,
     lead: 'Most diet charts say "vegetarian" and then hand you aloo and onion. This one leaves out onion, garlic, potato and every other root, along with egg, meat, brinjal, mushroom, sprouts and yeast bread, and puts something proper in their place.',
     swaps: [['Onion and garlic', 'Hing and tomato'], ['Potato', 'Raw banana'], ['Carrot, arbi and other roots', 'Lauki, turai, tomato, peas, beans'], ['Sprouted moong or matki', 'Whole lobia or moong, soaked but not sprouted'], ['Curd next to dal or besan', 'Curd in one meal, dal in another; paneer or milk instead'], ['Bread and pav', 'Roti, bhakri or thepla']],
     tips: [['Dinner before sunset', 'If your home keeps chauvihar, the message to the kitchen says "before sunset" next to dinner by itself.'], ['Curd and pulses apart', 'Many Jain homes do not serve raw curd with dal, besan or any pulse in the same meal (dwidal). The planner keeps them apart. Kadhi, where the curd is cooked, stays.'], ['Practice differs', 'Some homes also leave out green vegetables on tithi days, or eat potato but not onion. Any dish can be swapped. This plan does not cover ayambil, ekasana or other fasts; follow your own tradition, and your doctor, for those.']],

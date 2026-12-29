@@ -29,6 +29,11 @@
   "hi": "डाइट प्लान का ख़र्च"
  },
  {
+  "slug": "indian-diet-plan-abroad",
+  "name": "For Indians abroad",
+  "hi": "विदेश में रहने वालों के लिए"
+ },
+ {
   "slug": "jain-diet-plan",
   "name": "Jain diet plan",
   "hi": "जैन डाइट प्लान"
@@ -91,7 +96,7 @@
  {
   "slug": "kerala-diet-plan",
   "name": "Kerala diet plan",
-  "hi": "केरल डाइट प्लान"
+  "hi": "केरलम डाइट प्लान"
  },
  {
   "slug": "karnataka-diet-plan",
