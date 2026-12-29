@@ -1,5 +1,5 @@
 /* Diet AI service worker: the app and the pictures of the food open without internet. */
-var CACHE = 'dietai-v14'; /* v14: the food order score, guides in Hindi, what others charge */
+var CACHE = 'dietai-v15'; /* v15: the page for Indians abroad, Keralam, the seller's own name */
 var FOOD = 'dietai-food-1'; /* the pictures stay when the app is updated; raise this number only if the pictures change */
 var ASSETS = ['/', '/hi/', '/foods.js?v=13', '/fonts/anek.woff2', '/fonts/anek-rupee.woff2', '/events.js', '/manifest.json', '/hi/manifest.json', '/app-192.png', '/app-512.png'];
 var FIRST = ['thali', 'roti', 'rice', 'dal', 'dahi'].map(function (n) { return '/food/' + n + '.webp'; }).concat(['/food/s/thali.webp']);

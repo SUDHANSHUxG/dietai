@@ -189,7 +189,7 @@
     [W("brown rice|red rice|black rice|(?:(?:foxtail|little|kodi|kodo|barnyard|pearl|finger|proso|browntop) )?millets?|ragi|nachni|jowar|jwar|bajra|quinoa|oats|oatmeal|daliya?|broken wheat|muesli|multi ?grain|whole ?wheat|whole ?grain|atta|brown(?= bread)|missi(?: roti)?|makk[ai]i?(?: ki)?(?: di)? roti|bhakris?|bhakar|rotlas?|theplas?"), { G: 1 }],
     [W("rumali roti|roomali roti"), { g: 0 }],
     [W("(?:tandoori |butter |plain |tawa )?rotis?|chapatt?h?is?|phulkas?|fulkas?|rotlis?"), { g: 1 }],
-    [W("malabar parott?as?|kerala parott?as?|parott?as?|porott?as?|kothu parotta"), { g: 0, r: .5 }],
+    [W("malabar parott?as?|keralam? parott?as?|parott?as?|porott?as?|kothu parotta"), { g: 0, r: .5 }],
     [W("lachh?a para?n?thas?|laccha para?n?thas?"), { g: .5, r: .5 }],
     [W("para?n?t?thas?|parathas?|paronth?as?|pranthas?"), { g: 1, r: .5 }],
 
@@ -222,7 +222,7 @@
     [W("ba+tis?"), { g: 1, r: .5 }],
 
     /* whole meals */
-    [W("(?:south indian|andhra|telangana|kerala|malabar|tamil|chettinad|karnataka|udupi|mini|bengali|odia|assamese|fish|rice) (?:[a-z]+ )?(?:thalis?|meals?)|sadhya|sadya|meals"), { v: 1, p: 1, g: .5, ml: 1 }],
+    [W("(?:south indian|andhra|telangana|keralam?|malabar|tamil|chettinad|karnataka|udupi|mini|bengali|odia|assamese|fish|rice) (?:[a-z]+ )?(?:thalis?|meals?)|sadhya|sadya|meals"), { v: 1, p: 1, g: .5, ml: 1 }],
     [W("thalis?|(?:north indian|gujarati|rajasthani|punjabi|marathi|maharashtrian|veg|nonveg|executive|lunch|unlimited|full|home ?style|homely) meals?|tiffin|dabba|lunch ?box"), { v: 1, p: 1, g: 1, ml: 1 }],
 
     /* protein */
@@ -244,7 +244,7 @@
   ];
 
   var REGION = [
-    ['south', /\b(idl[iy]|dosa|sambh?ar|uttapam|pongal|appam|puttu|parott?a|porotta|rasam|meen|chettinad|andhra|kerala|malabar|bisi|vadai|medu|filter coffee|poriyal|thoran|avial)/],
+    ['south', /\b(idl[iy]|dosa|sambh?ar|uttapam|pongal|appam|puttu|parott?a|porotta|rasam|meen|chettinad|andhra|keralam?|malabar|bisi|vadai|medu|filter coffee|poriyal|thoran|avial)/],
     ['west', /\b(vada ?pav|wada pav|misal|thepla|dhokla|khaman|dabeli|undhiyu|pav ?bhaji|khandvi|kolhapuri|puran poli|sabudana|bhakri|poha|handvo|usal)/],
     ['east', /\b(litti|chokha|mishti|sandesh|maach|macher|ilish|kosha|mangsho|jhal ?muri|puchka|phuchka|ghugni|shukto|luchi|rosogolla|kolkata|bhetki)/],
     ['northeast', /\b(thukpa|bamboo shoot|axone|jadoh|masor tenga|khar)\b/],

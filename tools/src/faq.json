@@ -1,5 +1,11 @@
 [
  [
+  "How do I get a free Indian diet chart here?",
+  "Tap \"Make my plan\" and answer a few short questions: your state, what you eat, any food rule at home, your goal, and your age, height and weight. Today's diet chart then opens at once: four plates with the amount of each thing in rotis, katoris and grams, and the calories and protein of every meal. It is free and there is no sign-up.",
+  "यहाँ मुफ़्त भारतीय डाइट चार्ट कैसे मिलेगा?",
+  "\"मेरा प्लान बनाएँ\" दबाइए और कुछ छोटे सवालों के जवाब दीजिए: आपका राज्य, आप क्या खाते हैं, घर का कोई नियम, आपका लक्ष्य, और उम्र, कद व वज़न। आज का डाइट चार्ट तुरंत खुलता है: चार थालियाँ, हर चीज़ की मात्रा रोटी, कटोरी और ग्राम में, और हर खाने की कैलोरी और प्रोटीन। यह मुफ़्त है और इसके लिए साइन-अप भी नहीं करना पड़ता।"
+ ],
+ [
   "Is it really free?",
   "Yes. Today's four plates with estimated amounts, swaps for today, plates for the other adults at home, the message to the kitchen, the kitchens map and the food, water and weight logs are free every day, for as long as you like.<!--plans--> Plus is optional. It opens every day at once with one grocery list.<!--/plans--><!--no-plans--> One thing costs money, and only if you want it: ₹99, paid once, opens every day of the week at once with one grocery list and a page to print.<!--/no-plans-->",
   "क्या यह सच में मुफ़्त है?",
@@ -18,6 +24,18 @@
   "₹99 में क्या मिलता है, और क्या यह रिन्यू होता है?",
   "सिर्फ़ आज की जगह हफ़्ते के सारे दिन एक साथ, किसी भी दिन बदलाव, एक किराने की लिस्ट और प्रिंट के लिए एक पेज। भुगतान एक बार होता है, Razorpay के पेज पर, और यह कभी रिन्यू नहीं होता। 7 दिन के अंदर पूरे पैसे वापस माँग सकते हैं: बेचने वाले का ईमेल उसी पेज पर है, Contact Us में।",
   "!plans"
+ ],
+ [
+  "Is Diet AI an AI diet planner for Indian food?",
+  "It is a free diet planner for Indian food. AI helped build the program, the table of about {{DISHES}} home dishes, the pictures and the words in two languages. Fixed rules in your browser work out your diet chart from your answers. Nothing you type into the planner goes to an AI.",
+  "क्या Diet AI भारतीय खाने का AI डाइट प्लानर है?",
+  "यह भारतीय खाने का मुफ़्त डाइट प्लानर है, और इसे बनाने में AI ने मदद की है: करीब {{DISHES}} घरेलू व्यंजनों की तालिका, तस्वीरें और दोनों भाषाओं का टेक्स्ट। आपका डाइट चार्ट कोई चैटबॉट नहीं लिखता। वह आपके राज्य, घर के नियम, उम्र, कद और वज़न से, तय नियमों के हिसाब से आपके ही फ़ोन पर बनता है। इसलिए हर मात्रा तालिका से आती है, और प्लानर में आप जो लिखते हैं वह किसी AI को नहीं जाता।"
+ ],
+ [
+  "How is this different from asking ChatGPT for a diet plan?",
+  "ChatGPT can write you a plan too. Diet AI works from one fixed table of dishes and ingredients, so the amounts on the plate add up to your calories, a food rule holds for the whole week, and the grocery list matches the meals. A dietitian who knows you is better than both.",
+  "ChatGPT से डाइट प्लान पूछने से यह कैसे अलग है?",
+  "ChatGPT भी प्लान लिख सकता है। Diet AI व्यंजनों और सामान की एक तय तालिका से काम करता है, इसलिए थाली की मात्रा आपकी कैलोरी से मेल खाती है, घर का नियम पूरे हफ़्ते चलता है, और किराने की लिस्ट खाने से मेल खाती है। जो डाइटीशियन आपको जानता है, वह दोनों से बेहतर है।"
  ],
  [
   "Does it have a Jain diet plan without onion, garlic or potato?",
@@ -48,12 +66,6 @@
   "No. The plan is built from everyday home food. Losing weight comes from amounts, so roti and rice are cut first while dal, paneer, egg and fish stay close to a full serving.",
   "क्या मुझे सलाद और उबला चिकन खाना पड़ेगा?",
   "नहीं। प्लान रोज़ के घर के खाने से बनता है। वज़न मात्रा से घटता है, इसलिए पहले रोटी और चावल घटाए जाते हैं और दाल, पनीर, अंडा, मछली लगभग पूरी रहती है।"
- ],
- [
-  "How is this different from asking ChatGPT for a diet plan?",
-  "ChatGPT can write you a plan too. Diet AI works from one fixed table of dishes and ingredients, so the amounts on the plate add up to your calories, a food rule holds for the whole week, and the grocery list matches the meals. A dietitian who knows you is better than both.",
-  "ChatGPT से डाइट प्लान पूछने से यह कैसे अलग है?",
-  "ChatGPT भी प्लान लिख सकता है। Diet AI व्यंजनों और सामान की एक तय तालिका से काम करता है, इसलिए थाली की मात्रा आपकी कैलोरी से मेल खाती है, घर का नियम पूरे हफ़्ते चलता है, और किराने की लिस्ट खाने से मेल खाती है। जो डाइटीशियन आपको जानता है, वह दोनों से बेहतर है।"
  ],
  [
   "Is my data private?",

@@ -79,11 +79,17 @@ function days(home, diet, rule, kcal, n, used, from) {
   }
   return out.map(x => x.d);
 }
+/* the everyday week of guide-text.js at one calorie target. A little less protein is asked for than in the planner, so that hardly a plate needs paneer on top */
+/* stands above every small example, not under it */
+const NOT_FOR = 'not for anybody who is under 18, pregnant or breastfeeding, or whose BMI is under 23.', SIZE = 'Each example shows one day\u2019s portions for fat loss. Your portions may be larger or smaller. These examples are ' + NOT_FOR;
+const weekDays = (names, rule, kcal, from) => names.map((w, j) => { const i = DAY0 + (from || 0) + j, put = {}; w.forEach((t, s) => { put[i + '-' + s] = dish(t).id; }); return F.buildDay({ home: 'pan', diet: 'veg', rule, target: kcal, protein: Math.round(kcal * .16 / 4), pmin: Math.round(kcal * .14 / 4), vd: [], put, vr: null }, i); });
+/* the whole week on one screen */
+const glance = (ds, cap, hi) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col">${hi ? 'दिन' : 'Day'}</th><th scope="col">${hi ? 'नाश्ता, दोपहर, शाम, रात' : 'Breakfast, lunch, snack, dinner'}</th><th scope="col" class="n">${hi ? 'कैलोरी' : 'kcal'}</th><th scope="col" class="n">${hi ? 'प्रोटीन' : 'Protein'}</th></tr></thead><tbody>${ds.map((d, i) => `<tr><td>${i + 1}</td><td>${d.meals.map(m => esc(hi ? m.hi : m.t)).join('<br>')}</td><td class="n">${nf(d.totK)}</td><td class="n">${d.totP} ${G(hi)}</td></tr>`).join('')}</tbody></table></div>`;
 const small = (m, hi) => ctx.plateSVG(m.ps.concat(m.adds || []), { s: 1, label: hi ? m.hi : m.t });
 const thumb = x => `<img src="${ctx.picUrl(ctx.picOf(ctx.mainOf(x.ps)), 1)}" alt="" width="46" height="46" loading="lazy" decoding="async">`;
 const G = hi => hi ? 'ग्रा' : 'g'; // grams in a narrow column
-const dayTable = (d, cap, hi) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">${hi ? 'थाली में' : 'On the plate'}</th><th scope="col" class="n">${hi ? 'कैलोरी' : 'kcal'}</th><th scope="col" class="n">${hi ? 'प्रोटीन' : 'Protein'}</th></tr></thead><tbody>${
-  d.meals.map(m => `<tr><td class="pc">${small(m, hi)}</td><td><b class="m">${esc(hi ? m.hiName : m.name.replace('Evening snack', 'Snack'))}</b> ${esc(hi ? m.hi : m.t)}<small>${esc(F.sayAll(m.ps.concat(m.adds), hi ? 'hi' : 'en', 1))}</small></td><td class="n">${nf(m.k)}</td><td class="n">${m.p} ${G(hi)}</td></tr>`).join('')
+const dayTable = (d, cap, hi, say) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">${hi ? 'थाली में' : 'On the plate'}</th><th scope="col" class="n">${hi ? 'कैलोरी' : 'kcal'}</th><th scope="col" class="n">${hi ? 'प्रोटीन' : 'Protein'}</th></tr></thead><tbody>${
+  d.meals.map(m => `<tr><td class="pc">${small(m, hi)}</td><td><b class="m">${esc(hi ? m.hiName : m.name.replace('Evening snack', 'Snack'))}</b> ${esc(hi ? m.hi : m.t)}<small>${esc(say ? say(m.ps.concat(m.adds)) : F.sayAll(m.ps.concat(m.adds), hi ? 'hi' : 'en', 1))}</small></td><td class="n">${nf(m.k)}</td><td class="n">${m.p} ${G(hi)}</td></tr>`).join('')
 }</tbody><tfoot><tr><th scope="row" colspan="2">${hi ? 'पूरा दिन' : 'The whole day'}</th><td class="n">${nf(d.totK)}</td><td class="n">${d.totP} ${G(hi)}</td></tr></tfoot></table></div>`;
 const dishTable = (xs, cap, ids, hi) => `<div class="card tw"><table><caption>${esc(cap)}</caption><thead><tr><th scope="col" colspan="2">${hi ? 'खाना' : 'Dish'}</th><th scope="col" class="n">${hi ? 'कैलोरी' : 'kcal'}</th><th scope="col" class="n">${hi ? 'प्रोटीन' : 'Protein'}</th></tr></thead><tbody>${
   xs.map(x => `<tr${ids ? ` id="${x.id}"` : ''}><td class="th">${thumb(x)}</td><td><b style="font-weight:650">${esc(hi ? x.hi : x.t)}</b> <span class="hidem" lang="${hi ? 'en' : 'hi'}">${esc(hi ? x.t : x.hi)}</span><small>${esc(F.sayAll(x.ps, hi ? 'hi' : 'en', 1))}</small></td><td class="n">${nf(x.k)}</td><td class="n">${Math.round(x.p)} ${G(hi)}</td></tr>`).join('')}</tbody></table></div>`;
@@ -103,8 +109,8 @@ function dataFaq(home, adj) {
 
 /* ---------- the page ---------- */
 const W = {
-  en: { html: 'en-IN', make: 'Make my plan', end: 'Now make it yours', endp: 'A few quick questions, then today\u2019s four plates in your own amounts. Free, no sign-up.', q: 'Questions', more: 'More plans', home: '/', pol: 'terms, privacy and refunds', who: 'who runs Diet AI', cert: 'self-audit certificate', note: 'Portions and figures come from the Diet AI food table: raw amounts of an ordinary home recipe, worked out from standard Indian food values. Your kitchen will differ, so treat them as estimates. This is general information, not medical advice. If you are pregnant, under 18, or have diabetes, kidney disease or another condition, ask your doctor or a registered dietitian first.' },
-  hi: { html: 'hi-IN', make: 'मेरा प्लान बनाएँ', end: 'अब इसे अपना बनाइए', endp: 'कुछ छोटे सवाल, फिर आज की चार थालियाँ आपकी अपनी मात्रा में। मुफ़्त, साइन-अप नहीं।', q: 'सवाल-जवाब', more: 'और प्लान', home: '/hi/', pol: 'नियम, प्राइवेसी और रिफ़ंड', who: 'Diet AI कौन चलाता है', cert: 'सेल्फ़-ऑडिट प्रमाणपत्र', note: 'मात्रा और कैलोरी Diet AI की खाने की टेबल से हैं: घर की आम रेसिपी का कच्चा वज़न, भारतीय खाने के मानक आँकड़ों से जोड़ा हुआ। आपकी रसोई में थोड़ा फ़र्क़ होगा, इसलिए इन्हें अनुमान मानिए। यह सामान्य जानकारी है, डॉक्टर की सलाह नहीं। गर्भवती हों, 18 से कम उम्र के हों, या डायबिटीज़, किडनी की या कोई और बीमारी हो, तो पहले अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।' } };
+  en: { html: 'en-IN', make: 'Make my plan', end: 'Now make it yours', endp: 'A few quick questions, then today\u2019s four plates in your own amounts. Free, no sign-up.', q: 'Questions', more: 'More plans', home: '/', pol: 'terms, privacy and refunds', who: 'who runs Diet AI', cert: 'self-audit certificate', note: 'Portions and figures come from the Diet AI food table: raw amounts of an ordinary home recipe, worked out from standard Indian food values. Your kitchen will differ, so treat them as estimates. This is general information, not medical advice. If you are pregnant or breastfeeding, under 18, or have diabetes, kidney disease or another condition, ask your doctor or a registered dietitian first.' },
+  hi: { html: 'hi-IN', make: 'मेरा प्लान बनाएँ', end: 'अब इसे अपना बनाइए', endp: 'कुछ छोटे सवाल, फिर आज की चार थालियाँ आपकी अपनी मात्रा में। मुफ़्त, साइन-अप नहीं।', q: 'सवाल-जवाब', more: 'और प्लान', home: '/hi/', pol: 'नियम, प्राइवेसी और रिफ़ंड', who: 'Diet AI कौन चलाता है', cert: 'सेल्फ़-ऑडिट प्रमाणपत्र', note: 'मात्रा और कैलोरी Diet AI की खाने की टेबल से हैं: घर की आम रेसिपी का कच्चा वज़न, भारतीय खाने के मानक आँकड़ों से जोड़ा हुआ। आपकी रसोई में थोड़ा फ़र्क़ होगा, इसलिए इन्हें अनुमान मानिए। यह सामान्य जानकारी है, डॉक्टर की सलाह नहीं। गर्भवती हों या स्तनपान कराती हों, 18 से कम उम्र के हों, या डायबिटीज़, किडनी की या कोई और बीमारी हो, तो पहले अपने डॉक्टर या रजिस्टर्ड डाइटीशियन से पूछिए।' } };
 const pages = [];
 function page(o) {
   const w = W[o.lang || 'en'], url = `${SITE}/${o.slug}/`, faq = (o.faq || []).map(([q, a]) => [q, fill(a)]);
@@ -155,24 +161,26 @@ const both = (en, hi) => ({ hs: 'hi/' + hi, alt: [['en-IN', en], ['hi-IN', 'hi/'
 
 /* states and regions */
 function placePage(home, t) {
-  const K = 1500, used = {}, veg = days(home, 'veg', 'none', K, 3, used), xs = ownDishes(home), hasMeat = xs.filter(x => x.g !== 'v' && /[LD]/.test(x.s)).length;
+  const K = 1500, used = {}, week = home === 'pan', veg = week ? weekDays(T.WEEK.veg, 'none', K) : days(home, 'veg', 'none', K, 3, used), xs = ownDishes(home), hasMeat = xs.filter(x => x.g !== 'v' && /[LD]/.test(x.s)).length;
   const non = hasMeat ? days(home, 'nonveg', 'none', 1800, Math.min(2, hasMeat), {}, 3) : [];
   const name = F.STATES[home] || (home === 'pan' ? 'India' : F.REGIONS[home].n + ' India'), h1 = t.h1 || t.adj + ' diet plan', q = F.STATES[home] ? 'state=' + home : 'region=' + home;
   const table = home === 'pan' ? F.DISHES.filter(d => !d.vr && !d.st.length).map(d => F.dish(d, 'none')) : xs;
   page({ slug: t.slug, h1, short: t.adj + ' diet plan', home, kind: F.STATES[home] ? 'state' : 'region', name: home === 'pan' ? 'Indian diet plan for weight loss' : t.adj + ' diet plan', hi: t.hi,
-    title: home === 'pan' ? 'Indian Diet Plan for Weight Loss: Home Food in Rotis and Katoris' : `${h1.replace(' (Kumaon and Garhwal)', '')}: ${table.length} Dishes, 3 Days, Portions`,
-    desc: `${home === 'pan' ? 'Full days of Indian home food' : `Full days of ${t.adj} home food`} at 1,500 kcal${non.length ? ' and 1,800 kcal' : ''}, in rotis, katoris and grams, with calories and protein for ${table.length} dishes. Free, no sign-up.`,
+    title: week ? '7-Day Indian Diet Chart for Weight Loss, in Rotis and Katoris' : `${h1.replace(' (Kumaon and Garhwal)', '')}: ${table.length} Dishes, 3 Days, Portions`,
+    desc: week ? `Indian diet plan for weight loss as a 7-day chart: home food at 1,500 kcal a day in rotis, katoris and grams, calories and protein for every meal. Free, no sign-up.` : `Full days of ${t.adj} home food at 1,500 kcal${non.length ? ' and 1,800 kcal' : ''}, in rotis, katoris and grams, with calories and protein for ${table.length} dishes. Free, no sign-up.`,
     ...(home === 'pan' ? both(t.slug, 'vajan-ghatane-ka-diet-plan') : {}),
     lead: t.lead, cta: ['Make it for my weight', `/?${q}&utm_source=guide-${home.toLowerCase()}#planner`], links: 1,
-    fig: veg[0].meals[1], body: `<h2>Three vegetarian days at 1,500 kcal</h2>
-<p>An example size, close to what the planner gives many women who want to lose fat. Yours may be higher or lower, and the plate changes with it.</p>
-${veg.map((d, i) => dayTable(d, 'Day ' + (i + 1))).join('\n')}
+    fig: veg[0].meals[1], body: `<h2>${week ? 'A 7-day diet chart at 1,500 kcal, vegetarian' : 'Three vegetarian days at 1,500 kcal'}</h2>
+<p>${week ? 'This example provides about 1,500 kcal a day. It is ' + NOT_FOR + ' Your needs may be higher or lower, and your portions will change accordingly. For many men and taller or more active adults, 1,500 kcal may be too little. <a href="/?region=pan&amp;utm_source=guide-pan#planner">Work out your own number</a> before following the whole week.' : SIZE}</p>
+${week ? glance(veg, 'The week on one screen') + '\n<h2>Each day with its amounts</h2>\n' : ''}${veg.map((d, i) => dayTable(d, 'Day ' + (i + 1))).join('\n')}
 ${non.length ? `<h2>${non.length > 1 ? 'Two days' : 'A day'} with ${home === 'GJ' ? 'egg' : 'egg, fish or meat'} at 1,800 kcal</h2>\n${non.map((d, i) => dayTable(d, 'Day ' + (i + 1))).join('\n')}` : ''}
 <h2>Good to know</h2>
 ${tips(t.tips)}
 <h2>What one plate holds</h2>
 ${dishTable(table, `${table.length} ${home === 'pan' ? 'everyday dishes' : 'dishes from ' + name}, one full plate each`)}`,
     faq: home === 'pan' ? [
+      ['What is a simple 7-day Indian diet chart for weight loss?', veg.map((d, i) => `Day ${i + 1}: ${d.meals.map(m => m.t).join('; ')}.`).join(' ') + ` Each day is about ${nf(K)} kcal with ${Math.min(...veg.map(d => d.totP))} to ${Math.max(...veg.map(d => d.totP))} g of protein. The amounts of everything are in the tables above.`],
+      ['What do I do after the 7 days?', 'Start again, or swap a meal for another one with about the same calories from the table above. The planner also makes a new day every morning, in your own amounts, free.'],
       ['Can I lose weight eating rice and roti every day?', 'Yes, if the amounts fit your number. One roti is about [u roti] kcal and one katori of cooked rice about [u rice] kcal. The planner cuts these first and keeps dal, dahi, paneer, egg and fish close to a full serving.'],
       ['How many calories should I eat to lose weight?', 'It depends on your age, height, weight and day. Diet AI estimates what you use with the Mifflin-St Jeor equation and goes about 500 kcal below it, and never more than a quarter of it. It does not cut at all if your BMI is under 23, and never goes under 1,200 for women or 1,500 for men.'],
       ['How much protein do I need?', 'The ICMR-NIN figure for a healthy adult is 0.83 g per kg of body weight a day. When you are losing fat the planner aims for about 1.2 g per kg (above a BMI of 25, of an adjusted weight that counts 40% of the extra kilos), from dal, dahi, paneer, milk, chana, egg or fish.'],
@@ -186,14 +194,14 @@ Object.keys(T.RULES).forEach(rule => {
   if (rule === 'vrat' && !FLAGS.vrat) return;
   /* a Jain or vegan example is an ordinary day, never a small one: a cut in such a kitchen waits for a dietitian (LIM in app1.js) */
   const t = T.RULES[rule], diet = t.diet || 'veg', easy = rule === 'jain' || rule === 'vegan', K = easy ? 2000 : 1500, used = {};
-  const ds = t.homes.map((h, i) => [h, days(rule === 'vrat' ? 'pan' : h, diet, rule, K, 1, used, i * 2)[0]]);
+  const ds = t.homes.map((h, i) => [h, days(rule === 'vrat' ? 'pan' : h, diet, rule, K, 1, used, i * 2)[0]]).concat(t.week ? weekDays(T.WEEK[rule], rule, K, 9).map(d => ['any', d]) : []);
   let xs = F.DISHES.filter(d => rule === 'vrat' ? true : !d.vr).map(d => F.dish(d, rule)).filter(x => x && (rule === 'halal' ? x.g === 'n' : x.g === 'v') && (rule === 'vrat' || /[BLD]/.test(x.s)));
   const total = xs.length; xs = xs.sort((a, b) => b.p / b.k - a.p / a.k).slice(0, rule === 'vrat' ? 40 : 45);
   page({ slug: t.slug, h1: t.h1, short: t.h1, kind: 'rule', rule, name: t.name, hi: t.hi, title: t.title, desc: t.desc,
     lead: t.lead, cta: [easy ? `Make my ${t.adj.replace('Vegan', 'vegan')} plan` : 'Make it for my weight', `/?rule=${rule}&utm_source=guide-${rule}#planner`], links: 1,
     fig: ds[0][1].meals[1], body: `${t.swaps ? `<h2>What changes in the kitchen</h2>\n<div class="tw"><table><thead><tr><th scope="col">Instead of</th><th scope="col">Use</th></tr></thead><tbody>${t.swaps.map(s => `<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join('')}</tbody></table></div>` : ''}
-<h2>Three days at ${nf(K)} kcal</h2>
-${easy ? '<p>An ordinary day for many adults, not a diet. Diet AI does not cut calories in a ' + t.adj.replace('Vegan', 'vegan') + ' kitchen until a dietitian has read such plans.</p>\n' : ''}${ds.map(([h, d], i) => dayTable(d, rule === 'vrat' ? 'Vrat day ' + (i + 1) : `Day ${i + 1}, ${h === 'pan' ? 'from all over India' : 'mostly from ' + F.STATES[h]}`)).join('\n')}
+<h2>${ds.length === 7 ? 'A 7-day diet chart' : 'Three days'} at ${nf(K)} kcal</h2>
+${t.week ? `<p>This example provides about ${nf(K)} kcal a day. Your needs may differ. Diet AI does not offer calorie-reduced ${t.adj} plans until a dietitian has read them.</p>\n` : easy ? '<p>An ordinary day for many adults, not a diet. Diet AI does not cut calories in a ' + t.adj.replace('Vegan', 'vegan') + ' kitchen until a dietitian has read such plans.</p>\n' : `<p>${SIZE}</p>\n`}${t.week ? glance(ds.map(x => x[1]), 'The week on one screen') + '\n<h2>Each day with its amounts</h2>\n' : ''}${ds.map(([h, d], i) => dayTable(d, rule === 'vrat' ? 'Vrat day ' + (i + 1) : `Day ${i + 1}, ${h === 'pan' ? 'from all over India' : h === 'any' ? 'dishes most kitchens know' : 'mostly from ' + F.STATES[h]}`)).join('\n')}
 <h2>Good to know</h2>
 ${tips(t.tips)}
 <h2>${rule === 'vrat' ? 'Vrat dishes, one plate each' : 'Most protein for the calories'}</h2>
@@ -226,7 +234,7 @@ function who(kcal) {
     cta: ['Find my own number', `/?utm_source=cal-${k}#planner`], links: 1,
     fig: ds[0][2].meals[1], body: `<h2>Who gets ${nf(k)} kcal</h2>
 ${w.length ? `<p>People the planner sends to about this number:</p><ul class="tips">${w.map(e => `<li><b>${e.sex === 'male' ? 'Man' : 'Woman'}, ${e.age}, ${e.h} cm, ${e.w} kg</b><span>${ACT[e.act]}, ${e.goal === 'lose' ? 'to lose fat' : 'to stay the same weight'}: about ${nf(e.t)} kcal</span></li>`).join('')}</ul>` : ''}
-${k === 1200 ? '<p style="margin-top:12px">Diet AI does not plan under 1,200 kcal for women or 1,500 for men, and it does not cut calories for anyone whose BMI is under 23. If you are always hungry, tired or dizzy on 1,200, eat more and talk to a doctor.</p>' : ''}
+<p style="margin-top:12px">${k === 1200 ? 'Diet AI does not plan under 1,200 kcal for women or 1,500 for men, and it does not cut calories for anyone whose BMI is under 23. It makes no plan for anybody under 18, pregnant or breastfeeding. If you are always hungry, tired or dizzy on 1,200, eat more and talk to a doctor.' : 'Diet AI makes no plan for anybody under 18, pregnant or breastfeeding, and it does not cut calories for anyone whose BMI is under 23.'}</p>
 <h2>Three days at ${nf(k)} kcal</h2>
 ${ds.map(([h, d, x], i) => dayTable(x, `Day ${i + 1}, ${h === 'GJ' ? 'Gujarati, veg' : h === 'TN' ? 'Tamil, veg' : 'Bengali, with fish, egg or meat'}`)).join('\n')}
 <h2>If you are still hungry</h2>
@@ -242,7 +250,7 @@ ${tips([['Vegetables first', 'A katori of lauki sabzi is about [u laukik] kcal a
   const xs = F.DISHES.filter(d => !d.vr && /[LD]/.test(d.s)).map(d => F.dish(d, 'none')).filter(x => x.g === 'v').sort((a, b) => b.p / b.k - a.p / a.k).slice(0, 40);
   page({ ...both('vegetarian-indian-diet-plan', 'shakahari-diet-plan'), slug: 'vegetarian-indian-diet-plan', h1: 'Vegetarian Indian diet plan', kind: 'need', name: 'Vegetarian diet plan', hi: 'शाकाहारी डाइट प्लान', title: 'Vegetarian Indian Diet Plan: 3 Days, and 40 High-Protein Dishes', desc: 'Three vegetarian days at 1,500 kcal in rotis, katoris and grams, and the 40 vegetarian Indian meals with the most protein for their calories. Free, no sign-up.',
     lead: 'No egg, no meat, no fish, and no protein powder either. The protein comes from dal, chana, dahi, milk and paneer, and it adds up faster when you know which dishes carry it.', cta: ['Make it for my weight', '/?diet=veg&utm_source=guide-veg#planner'], links: 1,
-    fig: ds[0][1].meals[1], body: `<h2>Three days at 1,500 kcal</h2>\n${ds.map(([h, d], i) => dayTable(d, `Day ${i + 1}, mostly from ${F.STATES[h]}`)).join('\n')}
+    fig: ds[0][1].meals[1], body: `<h2>Three days at 1,500 kcal</h2>\n<p>${SIZE}</p>\n${ds.map(([h, d], i) => dayTable(d, `Day ${i + 1}, mostly from ${F.STATES[h]}`)).join('\n')}
 <h2>Where the protein is</h2>\n${tips([['Dal is the base', 'A katori of dal has about [up dal] g of protein, rajma about [up rajmak] g, chole about [up chole] g.'], ['Dahi and milk fill the gaps', 'A katori of dahi has about [up dahi] g and a glass of milk about [up doodh] g.'], ['Paneer in small amounts', '50 g of paneer has about [qp paneerg 50] g of protein. It also has fat, so 50 to 75 g is usually enough.'], ['Soya if you want more', '30 g of dry soya chunks has about [qp soyachunks 30] g, more than any dal. The planner adds it only if you ask for more protein.']])}
 <h2>40 vegetarian meals, by protein</h2>\n${dishTable(xs, 'Most protein for the calories first')}`,
     faq: [['How much protein can a vegetarian Indian day have at 1,500 kcal?', `The three days above have ${list(ds.map(x => x[1].totP + ' g'))}, from home food.`], ['Is egg included?', 'Not on this page. In the planner you can choose "Veg and egg" and egg dishes join the list.'], ['Does it work without onion and garlic?', 'Yes, choose that rule, or Jain, in the planner.']] });
@@ -312,7 +320,7 @@ ${order.map(k => `<section class="grp" data-s="${esc((F.STATES[k] || 'everywhere
 
 /* what a diet plan costs, and the guides in Hindi */
 vm.runInContext(fs.readFileSync(path.join(SRC, 'app1.js'), 'utf8').match(/var STATE_HI=\{[^}]*\};/)[0] + ';this.STATE_HI=STATE_HI;', ctx);
-require('./guides-more.js')({ F, page, days, dish, dayTable, dishTable, list, nf, esc, fill, tips, thumb, ctx, SITE, stateHi: c => ctx.STATE_HI[c], basics: basicsOf });
+require('./guides-more.js')({ F, page, days, weekDays, glance, dish, dayTable, dishTable, list, nf, esc, fill, tips, thumb, ctx, SITE, stateHi: c => ctx.STATE_HI[c], basics: basicsOf });
 
 /* policies */
 page({ slug: 'policies', h1: 'Terms, privacy and refunds', short: 'Terms, privacy and refunds', kind: 'policy', noindex: 0, nonote: 1, title: 'Terms, Privacy and Refunds', desc: 'The terms of use, pricing, privacy, delivery and refund policy of Diet AI (dietai.in).',

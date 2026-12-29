@@ -1065,7 +1065,7 @@ if(!w)return c;var P={},o={},k;for(k in c.P)P[k]=c.P[k];P.n=w[0];P.ns=w[1];P.hi=
 function inHome(c,home){return renamed(c,WORDS[home]&&WORDS[home][c.id]);}
 var STATES={PB:'Punjab',HR:'Haryana',DL:'Delhi',UP:'Uttar Pradesh',UK:'Uttarakhand',HP:'Himachal Pradesh',JK:'Jammu and Kashmir',LA:'Ladakh',RJ:'Rajasthan',
 GJ:'Gujarat',MH:'Maharashtra',GA:'Goa',MP:'Madhya Pradesh',CG:'Chhattisgarh',WB:'West Bengal',BR:'Bihar',OD:'Odisha',JH:'Jharkhand',
-TN:'Tamil Nadu',KL:'Kerala',KA:'Karnataka',AP:'Andhra Pradesh',TS:'Telangana',
+TN:'Tamil Nadu',KL:'Keralam',KA:'Karnataka',AP:'Andhra Pradesh',TS:'Telangana',
 AS:'Assam',AR:'Arunachal Pradesh',MN:'Manipur',ML:'Meghalaya',MZ:'Mizoram',NL:'Nagaland',SK:'Sikkim',TR:'Tripura'};
 var REGIONS={
 north:{n:'North',st:['PB','RJ','UP','DL','HR','JK','HP','UK','LA'],f:'paratha, rajma, saag'},
@@ -1499,9 +1499,10 @@ const VRAT = false; // fasting days wait for a dietitian's reading (tools/src/fl
 const ADULTS = 'For healthy adults only. Do not use it for anyone under 18, pregnant or breastfeeding, with a BMI under 18.5 or of 40 and more, wanting to lose weight at a BMI under 23 or from the age of 65, recovering from an eating disorder, or managing a medical condition: suggest a doctor or registered dietitian instead. Never suggest that somebody brings back a food or a rule they keep.';
 const INSTRUCTIONS = 'Diet AI plans Indian home food from a fixed table of dishes, so amounts add up and a food rule holds for every meal of the day. Ask for the state or region, veg, egg or non-veg, and any food rule at home before planning. Send only a daily calorie number, never age, height, weight or health details. ' + ADULTS;
 const STATE_NAMES = Object.keys(F.STATES).map((k) => F.STATES[k]);
-const HOMES = ['All India', 'North India', 'South India', 'East India', 'West India', 'Central India', 'North-East India'].concat(STATE_NAMES);
+const OLD_NAMES = { Kerala: 'KL' }; // Keralam since 25 August 2026; people and ChatGPT still say both
+const HOMES = ['All India', 'North India', 'South India', 'East India', 'West India', 'Central India', 'North-East India'].concat(STATE_NAMES, Object.keys(OLD_NAMES));
 const REGION_KEY = { 'All India': 'pan', 'North India': 'north', 'South India': 'south', 'East India': 'east', 'West India': 'west', 'Central India': 'central', 'North-East India': 'northeast' };
-const homeKey = (n) => REGION_KEY[n] || Object.keys(F.STATES).find((k) => F.STATES[k] === n) || null;
+const homeKey = (n) => REGION_KEY[n] || OLD_NAMES[n] || Object.keys(F.STATES).find((k) => F.STATES[k] === n) || null;
 const DIET = { veg: 'veg', veg_and_egg: 'egg', non_veg: 'nonveg' };
 const RULE = { none: 'none', jain: 'jain', no_onion_garlic: 'satvik', halal: 'halal', no_halal_meat: 'sikh', vegan: 'vegan', vrat: 'vrat' };
 if (!VRAT) delete RULE.vrat;
@@ -1587,7 +1588,7 @@ function plan(raw) {
   const msg = (hi) => [hi ? 'आज का खाना, एक व्यक्ति के लिए' : "Today's food, for one person"].concat(meals.map((m, s) => line(m, s, hi)), RULE_TEXT[rule] && !hi ? [RULE_TEXT[rule] + '.'] : [], no.length ? [(hi ? 'कभी नहीं: ' : 'Never: ') + no.map((k) => F.NEVER[k][hi ? 1 : 0]).join(', ')] : [], [hi ? '1 कटोरी = करीब 150 मिली' : '1 katori = about 150 ml']).join('\n\n');
   const has = (k) => !no.includes(k), plants = !((rule !== 'vegan' && has('milk')) || (diet !== 'veg' && has('egg')) || (diet === 'nonveg' && (has('chicken') || has('mutton') || has('fish')))), note = [NOTE, plants ? 'Without milk, eggs, fish or meat there is almost no vitamin B12 in this food: ask a doctor about a supplement or fortified food.' : '', T < 1500 ? 'Under 1,500 kcal is too little for most men.' : '', d.raised ? `This day is a little over ${T.toLocaleString('en-IN')} kcal so that it holds enough protein.` : ''].filter(Boolean).join(' ');
   const q = new URLSearchParams({ [F.STATES[home] ? 'state' : 'region']: home, diet: diet, utm_source: 'chatgpt-app' }); if (rule !== 'none') q.set('rule', rule);
-  const out = { title: `${a.home === 'All India' ? 'Indian home food' : 'Home food from ' + a.home}, about ${T.toLocaleString('en-IN')} kcal`, asked_kcal: T, total_kcal: d.totK, total_protein_g: d.totP, food_rule_text: [RULE_TEXT[rule], no.length ? 'Left out: ' + no.map((k) => F.NEVER[k][0].toLowerCase()).join(', ') : ''].filter(Boolean).join('. '), meals, kitchen_message: msg(false), kitchen_message_hindi: msg(true), note, open_url: 'https://dietai.in/?' + q + '#planner', request: Object.assign({}, a) };
+  const out = { title: `${a.home === 'All India' ? 'Indian home food' : 'Home food from ' + (F.STATES[home] || a.home)}, about ${T.toLocaleString('en-IN')} kcal`, asked_kcal: T, total_kcal: d.totK, total_protein_g: d.totP, food_rule_text: [RULE_TEXT[rule], no.length ? 'Left out: ' + no.map((k) => F.NEVER[k][0].toLowerCase()).join(', ') : ''].filter(Boolean).join('. '), meals, kitchen_message: msg(false), kitchen_message_hindi: msg(true), note, open_url: 'https://dietai.in/?' + q + '#planner', request: Object.assign({}, a) };
   const text = [out.title + (out.food_rule_text ? '. ' + out.food_rule_text : '')].concat(meals.map((m) => `${m.meal}: ${m.dish}${m.from.length ? ' (' + m.from[0] + ')' : ''}: ${m.items.map((x) => x.amount).join(', ')}. ${m.kcal} kcal, ${m.protein_g} g protein`), `Day: ${d.totK} kcal, ${d.totP} g protein. ${note}`, 'The person can size this to their own body, privately on their phone, at ' + out.open_url).join('\n');
   return { content: [{ type: 'text', text }], structuredContent: out, _meta: { plates: d.meals.map((m) => plateSVG(m.ps.concat(m.adds), { label: m.t }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('>', '>' + DEFS)) } };
 }

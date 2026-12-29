@@ -15,6 +15,7 @@ and optional accounts; a second Worker for the ChatGPT plugin.
 | Prices of Plus | `tools/src/plans.js` (what is shown, everywhere) and `PLANS` in `worker/index.js` (what is charged); a test compares them |
 | Pictures of the food | `food/*.webp` and the small ones in `food/s/`, made with Blender from `tools/render/`; which food uses which picture, and where it lies on the plate: `plate.js` |
 | Guide pages, calorie chart, policies, llms.txt, sitemap | `tools/build-guides.js`, words in `tools/guide-text.js`, `tools/policies.html`, `tools/llms-head.txt` |
+| What diet plans cost, home food abroad, the guides in Hindi | `tools/guides-more.js`. Every price was read on the seller's own page, and `SEEN` says on which day; `check.js` fails once that is more than 125 days ago |
 | Food order score, `/my-orders/` | `tools/src/orders-engine.js` (reads the list, scores it), `orders-page.js`, `orders.css`, `tools/build-orders.js`. What is tapped or pasted never leaves the phone; `check.js` tests it with marker words |
 | Who sells, and the yearly self-audit | `tools/src/seller.json` (only facts the owner has given), `seller.js`, `tools/self-audit.html`. Empty: no page speaks of them. Filled in: the block in the policies, the line under the price, the certificate and the links in every footer appear by themselves |
 | Payments, counts, accounts | `worker/index.js` (steps in `worker/README.md`) |
@@ -27,7 +28,7 @@ Never edit `index.html`, `hi/index.html`, `foods.js` or a guide page by hand: th
     tools/build.sh                 # pages, guides, sitemap
     node tools/mcp/build.js        # the ChatGPT Worker
     npx http-server -p 8099 -s . &
-    node tools/check.js            # the whole site with the real Worker code, about 3 minutes
+    node tools/check.js            # the whole site with the real Worker code, about 6 minutes
     node tools/check-mcp.js        # the ChatGPT plugin
     node tools/check-orders.js     # the order score's reader alone (check.js runs it too)
 

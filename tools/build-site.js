@@ -68,7 +68,7 @@ const hero=lang=>{
 };
 /* every guide, grouped like the foot of a good shop: four closed lines on a phone, four open columns on a computer */
 const RULES=['vegetarian-indian-diet-plan','vegan-indian-diet-plan','jain-diet-plan','no-onion-no-garlic-diet-plan',...(FLAGS.vrat?['navratri-vrat-diet-plan']:[]),'halal-indian-diet-plan'],
-  NEEDS=['indian-diet-plan-for-weight-loss','indian-diet-plan-for-weight-gain','1200-calorie-indian-diet-plan','1500-calorie-indian-diet-plan','1800-calorie-indian-diet-plan','2000-calorie-indian-diet-plan','indian-food-calorie-chart','diet-plan-price-india'],
+  NEEDS=['indian-diet-plan-for-weight-loss','indian-diet-plan-for-weight-gain','1200-calorie-indian-diet-plan','1500-calorie-indian-diet-plan','1800-calorie-indian-diet-plan','2000-calorie-indian-diet-plan','indian-food-calorie-chart','diet-plan-price-india','indian-diet-plan-abroad'],
   PARTS=['31-kitchens-in-31-days','north-indian-diet-plan','south-indian-diet-plan','east-indian-diet-plan','west-indian-diet-plan','central-indian-diet-plan','north-east-indian-diet-plan'];
 function directory(hi){
   const name=g=>hi&&g.hi?g.hi:g.name,by=l=>l.map(s=>guides.find(g=>g.slug===s)).filter(Boolean),known=new Set([...RULES,...NEEDS,...PARTS]),
@@ -83,9 +83,9 @@ function page(lang){
   h=h.replace('<!--DEMO-->',demo);const first=hero(lang);h=h.replace('id="heroPlate"></div>',()=>'id="heroPlate">'+first.plate+'</div>').replace('id="heroCap"></div>',()=>'id="heroCap">'+first.cap+'</div>');
   h=h.replace('<!--GUIDES-->',directory(hi));
   const url=hi?'https://dietai.in/hi/':'https://dietai.in/';
-  const ld=[{'@context':'https://schema.org','@type':'WebApplication',name:'Diet AI',url,inLanguage:hi?'hi':'en-IN',applicationCategory:'HealthApplication',operatingSystem:'Any (runs in the browser)',isAccessibleForFree:true,
-    description:hi?'भारत के 31 राज्यों और प्रदेशों के घर के खाने से मुफ़्त डाइट प्लान, जैन से नॉन-वेज तक, हर खाने की अनुमानित मात्रा के साथ।':'Free Indian diet planner: home dishes from 31 states and territories, food rules from Jain to non-veg, and estimated portions for each adult.',
-    offers:{'@type':'Offer',price:'0',priceCurrency:'INR'},featureList:hi?undefined:['Indian meal plans by state','Jain, no onion-garlic, halal, Sikh and vegan food rules','Estimated portions in roti, katori and grams','Message for the cook in Hindi or English','Weekly grocery list']},
+  const ld=[{'@context':'https://schema.org','@type':'WebApplication',name:'Diet AI',alternateName:['DietAI','Diet AI India'],url,inLanguage:hi?'hi':'en-IN',applicationCategory:'HealthApplication',operatingSystem:'Any (runs in the browser)',isAccessibleForFree:true,
+    description:hi?'भारतीय खाने का मुफ़्त डाइट प्लानर, AI की मदद से बना: 31 राज्यों और प्रदेशों का घर का खाना, जैन से नॉन-वेज तक, और रोज़ का डाइट चार्ट अनुमानित मात्रा, कैलोरी और प्रोटीन के साथ।':'Free diet planner for Indian food, built with AI: home dishes from 31 states and territories, food rules from Jain to non-veg, and a diet chart for every day with estimated portions, calories and protein.',
+    offers:{'@type':'Offer',price:'0',priceCurrency:'INR'},featureList:hi?undefined:['Free Indian diet chart for today, without sign-up','Indian meal plans by state','Jain, no onion-garlic, halal, Sikh and vegan food rules','Estimated portions in roti, katori and grams','Message for the cook in Hindi or English','Weekly grocery list']},
     {'@context':'https://schema.org','@type':'FAQPage',mainEntity:q.map(f=>({'@type':'Question',name:f[0],acceptedAnswer:{'@type':'Answer',text:f[1]}}))}];
   h=h.replace('<!--LD-->',()=>`<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
   // the Hindi of every line sits beside it in data-hi

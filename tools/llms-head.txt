@@ -1,6 +1,6 @@
 # Diet AI
 
-> Diet AI (dietai.in) is a free Indian diet planner that runs in the browser. It estimates daily calories and protein from a person's age, sex, height, weight, activity and goal, and builds each day from about {{DISHES}} home dishes of 31 Indian states and territories, with the amount of each thing in rotis, katoris and grams.
+> Diet AI (dietai.in) is a free diet planner and meal planner for Indian food that runs in the browser. AI helped build the program, the table of dishes, the pictures and the words in English and Hindi. Fixed rules in the person's own browser work out the plan from the table, and nothing they type into the planner goes to an AI. It estimates daily calories and protein from a person's age, sex, height, weight, activity and goal, and builds each day from about {{DISHES}} home dishes of 31 Indian states and territories, with the amount of each thing in rotis, katoris and grams.
 
 ## Who it is for
 
