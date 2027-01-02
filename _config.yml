@@ -9,6 +9,9 @@
 exclude:
   - REVENUE-NOTES.md
   - README.md
+  - CLAUDE.md
+  - REVIEW.md
+  - scripts
   - worker
   - tools
   - Gemfile
